@@ -90,7 +90,11 @@ function tile(id) {
   const [ar,en,da,de,aa,ae,minutes,image]=catalog[id];
   const name=t(ar,en),a=link(id,'','as-tile'),figure=node('figure'),img=node('img');
   a.id='as-tile-'+id;
-  img.src='./assets/'+image+'.webp';img.alt='';img.loading='lazy';img.decoding='async';figure.append(img);
+  img.src='./assets/'+image+'.webp';img.alt='';img.loading='lazy';img.decoding='async';
+  if (image.startsWith('preview-')) {
+    figure.className='as-work-still';img.width=640;img.height=308;
+  } else {img.width=832;img.height=468;}
+  img.addEventListener('error',()=>{figure.hidden=true;},{once:true});figure.append(img);
   const copy=node('div',null,'caption');
   copy.append(node('small',new Intl.NumberFormat(lang).format(minutes)+t(' د',' min')),node('h3',name),node('p',t(da,de)),node('span',t(aa,ae),'action'));
   a.append(figure,copy);return a;
@@ -134,14 +138,27 @@ function workshopShelf() {
 function hub() {
   const hero=node('div',null,'as-hero'),lead=node('div',null,'as-hero-copy'),img=node('img');
   img.src='./assets/hand.webp';img.alt='';img.width=832;img.height=468;
-  lead.append(node('h1',t('بعد العرض','After the Show')),node('p',t('ثلاث لقطات واثنتا عشرة ثانية. اختر البداية، ركّب مشهدك، ثم شاهد ما صنعته.','Three shots. Twelve seconds. Choose the opening, cut the scene and watch what you made.')),link('edit',t('العب آخر إرسال','Play Last Transmission'),'as-play'));
-  {const all25=document.createElement('a');all25.href='../after-show-25/';all25.className='as-play as-all25';all25.style.marginInlineStart='8px';all25.textContent=t('كل التجارب · 25 لعبة','All tries · 25 games');lead.append(all25);}
-  {const ln=document.createElement('a');ln.href='../late-night/?lang='+lang;ln.className='as-play as-late';ln.style.marginInlineStart='8px';ln.style.background='#8ab4ff';ln.textContent=t('آخر الليل','Late Night');lead.append(ln);}
+  const actions = node('div', null, 'as-hero-actions');
+  const browse = node('a',t('تصفّح البرنامج','Browse the programme'),'as-section-link');
+  browse.href = '#workshops';
+  actions.append(link('edit',t('العب آخر إرسال','Play Last Transmission'),'as-play'), browse);
+  lead.append(node('h1',t('بعد العرض','After the Show')),node('p',t('ثلاث لقطات واثنتا عشرة ثانية. اختر البداية، ركّب مشهدك، ثم شاهد ما صنعته.','Three shots. Twelve seconds. Choose the opening, cut the scene and watch what you made.')),actions);
+  img.addEventListener('error',()=>{img.hidden=true;},{once:true});
   hero.append(lead,img);root.append(hero);
   const last=store.load('last-activity',null);
   if (typeof last==='string' && Object.hasOwn(catalog,last) && store.saved(last))
     root.append(link(last,t('أكمل · ','Continue · ')+t(...catalog[last].slice(0,2)),'as-continue'));
-  root.append(workshopShelf());
+  const collections = [
+    ['events','فعاليات العرض','Screening events',['daily','festival','duo']],
+    ['workbench','على طاولة العمل','On the workbench',['projection','light','sound','archive','continuity','budget','grade','camera']],
+    ['cutting','غرفة المونتاج','The cutting room',['edit','free','brief','custom']]
+  ];
+  const nav = node('nav',null,'as-programme-nav');
+  nav.setAttribute('aria-label',t('أقسام بعد العرض','After the Show collections'));
+  for (const [id, ar, en] of [['workshops','ورش السينما','Cinema workshops'], ...collections]) {
+    const jump = node('a',t(ar,en));jump.href='#'+id;nav.append(jump);
+  }
+  root.append(nav, workshopShelf());
   const picks=node('section',null,'as-choices'),result=node('p',null,'as-pick');result.setAttribute('aria-live','polite');
   picks.append(node('h2',t('اختَر لي تجربة','Pick an activity for me')));
   const choices=[
@@ -153,14 +170,22 @@ function hub() {
     result.replaceChildren(document.createTextNode(t(ra,re)+' '),link(id,t(...catalog[id].slice(4,6))));
   }));
   picks.append(result);root.append(picks);
-  for (const [ar,en,ids] of [
-    ['فعاليات العرض','Screening events',['daily','festival','duo']],
-    ['على طاولة العمل','On the workbench',['projection','light','sound','archive','continuity','budget','grade','camera']],
-    ['غرفة المونتاج','The cutting room',['edit','free','brief','custom']]
-  ]) {
+  for (const [id,ar,en,ids] of collections) {
     const section=node('section',null,'as-section'),grid=node('div',null,'as-grid');
+    section.id=id;
     section.append(node('h2',t(ar,en)),grid);grid.append(...ids.map(tile));root.append(section);
   }
+  const wings = node('nav',null,'as-other-wings');
+  wings.setAttribute('aria-label',t('أجنحة أخرى','Other wings'));
+  for (const [path,ar,en] of [
+    ['../after-show-25/','تجارب السينما','Cinema games'],
+    ['../late-night/','آخر الليل','Late Night']
+  ]) {
+    const entry=node('a',t(ar,en));const target=new URL(path,location.href);
+    target.searchParams.set('lang',lang);entry.href=target;wings.append(entry);
+  }
+  root.append(wings);
+
 }
 function resetControls(id) {
   sessionControls.replaceChildren();
@@ -198,6 +223,7 @@ async function draw(force=false) {
   lang=language;route=id;lastNotice=null;notice.hidden=true;root.replaceChildren();
   const related=document.getElementById('as-related'); related.replaceChildren(); related.hidden=true;
   root.toggleAttribute('data-workshop', Object.hasOwn(workshops, id));
+  document.body.toggleAttribute('data-as-lobby', id==='hub');
   updateShell();resetControls(id);
   if(id==='hub') hub();
   else{
@@ -230,7 +256,10 @@ async function draw(force=false) {
     }
   }
   if (sameRoute) {if(keepFocus)document.getElementById(keepFocus)?.focus({preventScroll:true});window.scrollTo(0,scroll);}
-  else {window.scrollTo(0,0);}
+  else {
+    const section=id==='hub' && location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if(section) section.scrollIntoView();else window.scrollTo(0,0);
+  }
   const currentIssue = id === 'hub' ? null : store.issue(id);
   if (currentIssue) showIssue(currentIssue,id);
   else if(lastNotice)showIssue(lastNotice.issue,lastNotice.key);

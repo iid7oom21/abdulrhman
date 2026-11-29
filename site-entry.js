@@ -1,7 +1,7 @@
 // A session welcome, independent of the persistent soundtrack and page routing.
 // The silent ident and its still share one entrance. Every destination is
 // available immediately, including when motion or data use is reduced.
-export function createEntryGate({ root, show = false, onEnter, onClose, navigate } = {}) {
+export function createEntryGate({ root, show = false, onEnter, onClose, onLanguage, navigate } = {}) {
   if (!show || typeof HTMLDialogElement === 'undefined') return null;
   let seen = false;
   try { seen = sessionStorage.getItem('raven_studio_ident_v1') === '1'; } catch {}
@@ -18,42 +18,60 @@ export function createEntryGate({ root, show = false, onEnter, onClose, navigate
   dialog.innerHTML = `
     <header class="archive-entry-bar">
       <span class="archive-wordmark" dir="ltr" translate="no">RAVEN</span>
-      <button id="archive-skip" type="button">إلى الرئيسية</button>
-    </header>
-    <div class="archive-entry-media">
-      <img class="archive-entry-art" alt="">
-      <video class="archive-intro" playsinline muted preload="metadata" aria-label="مقدمة رايفن"></video>
-      <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
-    </div>
-    <div class="archive-entry-content">
-      <div class="archive-feature">
-        <p id="archive-entry-copy">سينما وألعاب وورش</p>
-        <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
+      <div class="archive-bar-actions">
+        <button id="archive-language" type="button" lang="en">EN</button>
+        <button id="archive-skip" type="button">إلى الرئيسية</button>
       </div>
-      <nav class="archive-night-shortcuts">
-        <a id="archive-episodes">حلقات RAVEN 17</a>
-        <a id="archive-case">الاسم المحذوف</a>
-        <a id="archive-after-show">بعد العرض</a>
-        <a id="archive-night-hub">آخر الليل</a>
-        <a id="archive-ink">ليالي الحبر</a>
-        <a id="archive-studio">الاستوديو</a>
-        <a id="archive-behind">خلف الكادر</a>
-        <a id="archive-play-edit">العب آخر إرسال</a>
-      </nav>
-      <nav class="archive-time-shortcuts">
-        <a id="archive-night-short">عندي دقيقتين</a>
-        <a id="archive-night-evening">أبي أمسية كاملة</a>
-      </nav>
-      <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
+    </header>
+    <div class="archive-spread">
+      <div class="archive-screen">
+        <div class="archive-entry-media">
+          <img class="archive-entry-art" alt="" width="910" height="512">
+          <video class="archive-intro" playsinline muted preload="metadata" aria-label="مقدمة رايفن"></video>
+          <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
+        </div>
+      </div>
+      <div class="archive-entry-content">
+        <div class="archive-feature">
+          <p id="archive-entry-copy">سينما وألعاب وورش</p>
+          <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
+        </div>
+        <nav class="archive-story-shortcuts">
+          <a id="archive-episodes">حلقات RAVEN 17</a>
+          <a id="archive-case">الاسم المحذوف</a>
+        </nav>
+        <nav class="archive-time-shortcuts">
+          <a id="archive-night-short">عندي دقيقتين</a>
+          <a id="archive-night-evening">أبي أمسية كاملة</a>
+        </nav>
+        <nav class="archive-night-shortcuts">
+          <a id="archive-play-edit">العب آخر إرسال</a>
+          <a id="archive-after-show">بعد العرض</a>
+          <a id="archive-night-hub">آخر الليل</a>
+          <a id="archive-ink">ليالي الحبر</a>
+          <a id="archive-studio">الاستوديو</a>
+          <a id="archive-behind">خلف الكادر</a>
+        </nav>
+        <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
+      </div>
     </div>`;
   const video = dialog.querySelector('.archive-intro');
   const soundButton = dialog.querySelector('#archive-sound');
   const skipButton = dialog.querySelector('#archive-skip');
+  const languageButton = dialog.querySelector('#archive-language');
   const enterButton = dialog.querySelector('#archive-enter');
-  dialog.querySelector('.archive-entry-art').src = new URL('raven/terminal-preview/assets/hero-poster.jpg', root).href;
+  const artwork = dialog.querySelector('.archive-entry-art');
+  artwork.addEventListener('error', () => {
+    artwork.addEventListener('error', () => dialog.classList.add('art-unavailable'), {once:true});
+    artwork.src = new URL('assets/intro/raven-intro-wide.jpg', root).href;
+  }, {once:true});
+  artwork.src = new URL('raven/terminal-preview/assets/hero-poster.jpg', root).href;
   const sync = (language = document.documentElement.lang) => {
     const en = language === 'en';
     dialog.lang = en ? 'en' : 'ar';
+    languageButton.lang = en ? 'ar' : 'en';
+    languageButton.textContent = en ? 'AR' : 'EN';
+    languageButton.setAttribute('aria-label', en ? 'اقرأ بالعربية' : 'Read in English');
     const shortcuts = [
       ['archive-episodes','raven/episodes/','حلقات RAVEN 17','RAVEN 17 episodes'],
       ['archive-case','raven/deleted-name/','الاسم المحذوف','The Deleted Name'],
@@ -76,6 +94,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, navigate
     dialog.dir = en ? 'ltr' : 'rtl';
     dialog.querySelector('#archive-entry-title').textContent = en ? 'Where to tonight?' : 'أين تبدأ الليلة؟';
     dialog.querySelector('#archive-entry-copy').textContent = en ? 'Cinema, games and workshops' : 'سينما وألعاب وورش';
+    dialog.querySelector('.archive-story-shortcuts').setAttribute('aria-label',en?'Episodes and case':'الحلقات والقضية');
     dialog.querySelector('.archive-night-shortcuts').setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
     dialog.querySelector('.archive-time-shortcuts').setAttribute('aria-label',en?'Choose by time':'اختر بحسب وقتك');
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';
@@ -107,6 +126,11 @@ export function createEntryGate({ root, show = false, onEnter, onClose, navigate
     if (navigate?.(link.href)) event.preventDefault();
     dialog.close();
   });
+  languageButton.addEventListener('click', () => {
+    const nextLanguage = languageButton.lang;
+    sync(nextLanguage);
+    onLanguage?.(nextLanguage);
+  });
   skipButton.addEventListener('click', () => dialog.close());
   soundButton.addEventListener('click', () => {
     video.muted = !video.muted;
@@ -132,7 +156,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, navigate
   try { dialog.showModal(); } catch { dialog.remove(); return null; }
   if (intro) {
     const mediaBox = dialog.querySelector('.archive-entry-media').getBoundingClientRect();
-    const wide = mediaBox.width > mediaBox.height * 1.8;
+    const wide = mediaBox.width >= mediaBox.height;
     video.src = new URL(wide ? 'assets/intro/raven-intro-wide.mp4' : 'assets/intro/raven-intro.mp4', root).href;
     video.poster = new URL(wide ? 'assets/intro/raven-intro-wide.jpg' : 'assets/intro/raven-intro.jpg', root).href;
     stall = setTimeout(() => { if (video.readyState < 2) showFallback(); }, 12000);

@@ -23,6 +23,9 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
     try{
       const page=await ctx.newPage();
       await page.route('https://**/*',r=>r.abort());
+      if (width === 320) {
+        await page.route(/\/(hero-poster|raven-intro-wide)\.jpg$/, request => request.abort());
+      }
       await page.goto(origin+'/abdulrhman/raven/?lang='+lang,{waitUntil:'domcontentloaded'});
       const entry=page.locator('dialog[open] #archive-episodes');
       await entry.waitFor();
@@ -31,6 +34,36 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
       assert.equal(await page.locator('#archive-case').getAttribute('href'),origin+'/abdulrhman/raven/deleted-name/?lang='+lang);
       assert.equal(await page.locator('.archive-intro').getAttribute('src'),null);
       assert.equal(await page.locator('#archive-episodes').evaluate(a=>a===document.activeElement),true);
+      const destinations = page.locator('dialog[open] nav a');
+      if (width === 320) {
+        await page.locator('dialog.art-unavailable').waitFor();
+        assert.equal(await page.locator('.archive-screen').isVisible(), false);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        assert.equal(await page.locator('dialog').evaluate(d => d.scrollWidth === d.clientWidth), true);
+        assert.equal(await destinations.evaluateAll(links => links.every(link => link.getClientRects().length)), true);
+        await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+      }
+      const visibleTargets = await destinations.evaluateAll(links => links.map(link => {
+        const box = link.getBoundingClientRect();
+        return { id:link.id, height:box.height, left:box.left, right:box.right };
+      }));
+      assert.equal(visibleTargets.length, 10);
+      for (const target of visibleTargets) {
+        assert.ok(target.height >= 44 && target.left >= 0 && target.right <= width, target.id);
+      }
+      const introHandle = await page.locator('.archive-intro').elementHandle();
+      const gateLanguage = page.locator('#archive-language');
+      for (const next of [lang === 'ar' ? 'en' : 'ar', lang]) {
+        await gateLanguage.focus();
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(next => document.documentElement.lang === next &&
+          document.querySelector('#site-content').contentDocument.documentElement.lang === next, next);
+        assert.equal(await gateLanguage.evaluate(button => button === document.activeElement), true);
+        assert.equal(await page.locator('dialog[open]').getAttribute('lang'), next);
+        assert.equal(await destinations.evaluateAll((links,next) =>
+          links.every(link => new URL(link.href).searchParams.get('lang') === next), next), true);
+        assert.equal(await introHandle.evaluate(video => video === document.querySelector('.archive-intro') && video.muted), true);
+      }
       await entry.tap();await page.waitForURL('**/episodes/?lang='+lang);
       await page.frameLocator('#site-content').locator('main h1').first().waitFor();
       assert.equal(await page.locator('#site-soundtrack').evaluate(a=>a.paused),true);

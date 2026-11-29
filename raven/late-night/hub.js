@@ -2,6 +2,10 @@ import {mount, element, link} from './night-shell.js';
 import {activities, sections, extras, featured} from './catalog.js';
 
 const tonight = featured();
+let searchText = '';
+function searchKey(value) {
+  return value.normalize('NFKD').replace(/[\p{M}ـ]/gu,'').toLowerCase().trim();
+}
 
 function still(id, loading) {
   const image = element('img');
@@ -36,11 +40,25 @@ mount({
     feature.append(still(id, 'eager'), lead);
     root.append(feature);
 
+    const directory = element('section', null, 'night-directory');
+    directory.id = 'catalog';
+    const catalogueHead = element('div', null, 'night-directory-head');
+    const catalogueTitle = element('h2', t('كل التجارب', 'All experiences'));
+    const searchLabel = element('label', null, 'night-search');
+    const searchTitle = element('span',t('ابحث في التجارب','Find an experience'));
+    const search = element('input');
+    search.type='search';search.id='night-search';search.value=searchText;
+    search.placeholder=t('عنوان أو فعل…','Title or action…');
+    searchLabel.append(searchTitle,search);
+    catalogueHead.append(catalogueTitle,searchLabel);
     const nav = element('nav', null, 'night-filters');
-    nav.id = 'catalog';
     nav.setAttribute('aria-label', t('أقسام التجارب', 'Experience categories'));
     sections.forEach((name, i) => nav.append(link(t(...name), '#room-' + i)));
-    root.append(nav);
+    const summary=element('p',null,'night-match-count');
+    summary.setAttribute('role','status');
+    directory.append(catalogueHead,nav,summary);
+    const searchable = [];
+    const groups = [];
 
     const ink = link('', url('ink-studio.html'), 'night-ink-entry');
     ink.dataset.inkProgram = '';
@@ -57,7 +75,7 @@ mount({
       element('span', t('ادخل المرفأ المرسوم', 'Enter the ink-drawn harbour'))
     );
     ink.append(print, inkCopy);
-    root.append(ink);
+    root.append(ink,directory);
 
     sections.forEach((name, i) => {
       const section = element('section', null, 'night-room');
@@ -68,12 +86,33 @@ mount({
         const caption = element('div');
         caption.append(element('h3', t(ar, en)), element('small', t(aa, ae) + ' · ' + duration(minutes)));
         card.append(still(id, 'lazy'), caption);
+        searchable.push({card,group:i,key:searchKey([ar,en,aa,ae,...name].join(' '))});
         grid.append(card);
       }
       section.append(element('h2', t(...name)), grid);
-      root.append(section);
+      groups.push(section);
+      directory.append(section);
     });
 
+    function filter() {
+      searchText=search.value;
+      const words=searchKey(searchText).split(/\s+/).filter(Boolean);
+      const count=groups.map(()=>0);
+      for (const {card,key,group} of searchable) {
+        card.hidden=!words.every(word=>key.includes(word));
+        if(!card.hidden) count[group]++;
+      }
+      groups.forEach((section,i)=>{
+        section.hidden=!count[i];nav.children[i].hidden=!count[i];
+      });
+      nav.hidden=!count.some(Boolean);
+      const found=count.reduce((a,b)=>a+b,0);
+      summary.textContent = !words.length ? '' : found
+        ? t('عدد النتائج: ','Matches: ')+number.format(found)
+        : t('ما لقينا تجربة بهالكلمات. جرّب اسمًا أو فعلًا آخر.','No matches. Try another title or action.');
+    }
+    search.addEventListener('input',filter);
+    filter();
     const more = element('section', null, 'night-room');
     more.append(element('h2', t('أكمل أمسيتك', 'Continue your evening')));
     const links = element('nav', null, 'night-links');

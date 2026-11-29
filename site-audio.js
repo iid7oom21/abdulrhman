@@ -123,6 +123,7 @@ export function createSoundtrack(rootURL) {
       error: mt('load_failed'),
       paused: english ? 'RAVEN · Music paused' : 'RAVEN · الأغنية متوقفة'
     };
+    status.dataset.phase = phase;
     status.textContent = messages[phase];
     if (trackNumber) trackNumber.textContent = english ? `Track ${index + 1} of ${TRACKS.length}` : `${index + 1} من ${TRACKS.length}`;
     if (trackTitle) { trackTitle.textContent = TRACKS[index].title; trackTitle.setAttribute('aria-label',mt('current_song') + ': ' + TRACKS[index].title); }

@@ -1,4 +1,4 @@
-import {mount, element, link} from '../night-shell.js';
+import {mount, element, link, action} from '../night-shell.js';
 
 import {items} from './catalog.js';
 
@@ -7,9 +7,44 @@ mount({
   title: ['ليالي الحبر', 'Ink Nights'],
   intro: ['اختر كيف تقضي الليلة في مرفأ مرسوم بالحبر.', 'Choose how to spend a night in an ink-drawn harbour.'],
   render({root, t, url}) {
+    const collections=[
+      ['all','الكل','All'], ['stories','قصص','Stories'], ['games','ألعاب','Games'], ['workshops','ورش','Workshops']
+    ];
+    const requested=new URL(location.href).searchParams.get('collection');
+    const filters=element('div',null,'ink-filters');
+    filters.setAttribute('role','group');
+    filters.setAttribute('aria-label',t('نوع التجربة','Experience type'));
+    const count=element('span',null,'ink-count');
+    count.setAttribute('role','status');
     const programme = element('div', null, 'ink-programme');
+    programme.id='ink-programme';
+    function select(value, updateUrl) {
+      for (const control of filters.querySelectorAll('button')) {
+        control.setAttribute('aria-pressed',String(control.dataset.collection===value));
+      }
+      let visible=0;
+      for (const card of programme.children) {
+        card.hidden=value!=='all' && card.dataset.collection!==value;
+        if(!card.hidden) visible++;
+      }
+      count.textContent=t('عدد التجارب: ','Experiences: ')+new Intl.NumberFormat(t('ar-u-nu-arab','en')).format(visible);
+      programme.toggleAttribute('data-all',value==='all');
+      if(updateUrl){
+        const target=new URL(location.href);
+        if(value==='all') target.searchParams.delete('collection');else target.searchParams.set('collection',value);
+        history.replaceState(history.state,'',target);
+      }
+    }
+    for (const [value,ar,en] of collections) {
+      const control=action(t(ar,en),()=>select(value,true));
+      control.dataset.collection=value;
+      control.setAttribute('aria-controls',programme.id);
+      filters.append(control);
+    }
+    filters.append(count);
     for (const [index, item] of items.entries()) {
       const card = link('', url(item.page + '.html'), 'ink-listing');
+      card.dataset.collection=item.collection;
       card.dataset.inkRoute = item.page.slice(4);
       const image = element('img');
       image.alt = '';
@@ -30,6 +65,7 @@ mount({
       card.append(image, copy);
       programme.append(card);
     }
-    root.append(programme);
+    select(collections.some(([value])=>value===requested) ? requested : 'all',false);
+    root.append(filters,programme);
   }
 });

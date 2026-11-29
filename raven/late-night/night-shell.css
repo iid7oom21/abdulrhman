@@ -23,3 +23,16 @@ img,video,canvas,svg{max-width:100%}fieldset{min-width:0;border:1px solid var(--
   .with-location .night-intro{grid-column:1 / -1;margin-block-start:.6rem}
   .night-location{grid-row:1;align-self:center;aspect-ratio:3 / 2;height:auto;min-height:0}
 }
+
+:root {--night:#101413;--paper:#f3ecdd;--gold:#dab985;--muted:#acc0b2;--edge:#38423f}
+body {background:var(--night)}
+.night-mast {background:var(--night)}
+.night-bar {direction:ltr;min-height:3.75rem;gap:clamp(.6rem,2vw,1.5rem)}
+.night-bar a {min-height:44px;display:inline-flex;align-items:center}
+.night-brand {letter-spacing:.2em}
+.night-wing {border-inline-start:1px solid var(--edge);padding-inline-start:clamp(.65rem,2vw,1.5rem);font-weight:400;color:var(--muted)!important}
+.night-lang {min-width:44px;background:transparent;border-color:transparent;color:var(--paper)}
+.night-bar :is(a,button):hover,.night-foot a:hover {text-decoration:underline;text-underline-offset:.3em}
+.night-foot {flex-wrap:wrap;gap:.25rem 1rem}
+html[lang=en] .night-heading h1 {font-family:Georgia,serif;font-weight:400}
+@media(max-width:550px) {.night-bar {min-height:3.25rem}}

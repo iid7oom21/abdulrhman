@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
-import { createSoundtrack } from './site-audio.js?v=mati-1.0.1';
-import { createEntryGate } from './site-entry.js?v=original-masthead-1';
+import { createSoundtrack } from './site-audio.js?v=cinema-programme-1';
+import { createEntryGate } from './site-entry.js?v=cinema-programme-1';
 
 const root = new URL('./', import.meta.url);
 // History navigation changes the document base even though the shell stays mounted.
@@ -260,6 +260,12 @@ entryGate = createEntryGate({
   navigate,
   show: initial.pathname === homePath && !initial.hash,
   onEnter: soundtrack.enter,
+  onLanguage(language) {
+    const target = new URL(destination.url);
+    target.searchParams.set('lang', language);
+    updateHistory(target, false, destination.childState, destination.view);
+    show(target, destination.childState, destination.view, true);
+  },
   onClose() {
     destination.focus = true;
     // The masthead can be visible while the document's deferred scripts are still loading.

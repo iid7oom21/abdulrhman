@@ -22,6 +22,14 @@
       else node.removeAttribute('aria-current');
     });
   }
+  // Reuse the responsive series artwork already selected for this screen.
+  const cover = document.querySelector('.ep-hero-image img');
+  const player = document.getElementById('ravenEpisodePlayer');
+  if (cover && player) {
+    const setPoster = () => { if (cover.currentSrc) player.poster = cover.currentSrc; };
+    if (cover.complete) setPoster();
+    else cover.addEventListener('load', setPoster, { once: true });
+  }
   for (const card of document.querySelectorAll('[data-visual-episode], [data-gallery-play]')) {
     const id = Number(card.dataset.visualEpisode || card.dataset.galleryPlay);
     card.addEventListener('click', event => {

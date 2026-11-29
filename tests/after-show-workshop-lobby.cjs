@@ -32,6 +32,13 @@ test('a workshop shelf can be shared, switched and reopened without loading game
   await expect(frame.locator('[data-room="practical"]')).toHaveAttribute('aria-pressed','true');
   await expect(shelf.locator('a')).toHaveCount(4);
   await expect(shelf.locator('[data-as-route="leitmotif"]')).toBeVisible();
+  await expect(frame.locator('.as-hero .as-play')).toHaveCount(1);
+  await frame.locator('.as-programme-nav a[href="#events"]').press('Enter');
+  await expect(page).toHaveURL(/#events$/);
+  await expect(frame.locator('#events h2')).toBeInViewport();
+  await frame.locator('.as-programme-nav a[href="#workshops"]').press('Enter');
+  await expect(frame.locator('#workshops h2')).toBeInViewport();
+  await expect(frame.locator('.as-other-wings a[href*="late-night"]')).toHaveAttribute('href',/lang=ar$/);
   await frame.locator('[data-room="illusions"]').click();
   await expect(page).toHaveURL(/room=illusions/);
   await expect(shelf.locator('[data-as-route="forced-scale"]')).toBeVisible();
