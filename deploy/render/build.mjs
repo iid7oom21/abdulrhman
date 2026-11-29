@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {AFTER_SHOW_FILES, AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES} from '../../server/ai-dialogue/src/site-mount.js';
+import {AFTER_SHOW_FILES, AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES, STUDIO_ENTRY_ASSETS} from '../../server/ai-dialogue/src/site-mount.js';
 
 export const SITE_COMMIT = '72aff91f3ba86a3b869b3fd5efc66a3da85c1620';
 export const PUBLIC_RELEASE = '2026-11-29-midnight-programme-1';
@@ -48,6 +48,26 @@ function ordinaryFile(files, root, relative) {
   check(info.isFile() && info.size > 0,'missing_public_file'); return current;
 }
 
+// Vite writes a module entry and a stylesheet relative to the Studio directory.
+export function validateStudioBundle(root, {files=fs, expectedEntries} = {}) {
+  check(!exists(files,path.join(root,'raven')) && !exists(files,path.join(root,'dist')),'studio_contains_site_copy');
+  const html=files.readFileSync(ordinaryFile(files,root,'index.html'),'utf8');
+  const entries=[];
+  for (const tag of html.match(/<(?:script|link)\b[^>]*>/gi) || []) {
+    const script=/^<script\b/i.test(tag);
+    if (!script && !/\srel=["']stylesheet["']/i.test(tag)) continue;
+    const field=script ? /\ssrc=["']([^"']+)["']/i : /\shref=["']([^"']+)["']/i;
+    const relative=tag.match(field)?.[1];
+    const valid=script ? /^\.\/assets\/index-[\w-]+\.js$/ : /^\.\/assets\/index-[\w-]+\.css$/;
+    check(relative && valid.test(relative) && (!script || /\stype=["']module["']/i.test(tag)),'studio_entry_mismatch');
+    entries.push(relative.slice(2));
+  }
+  check(sameList(entries.map(name=>path.extname(name)),['.js','.css']),'studio_entry_mismatch');
+  if (expectedEntries) check(sameList(entries.map(name=>'studio/'+name),expectedEntries),'studio_entry_mismatch');
+  for (const relative of entries) ordinaryFile(files,root,relative);
+  return entries;
+}
+
 export function validatePublicExport(root, {files=fs, release=PUBLIC_RELEASE} = {}) {
   try {
     const rootInfo=files.lstatSync(root);
@@ -62,6 +82,7 @@ export function validatePublicExport(root, {files=fs, release=PUBLIC_RELEASE} = 
       metadata.musicTracks===13 && metadata.raven17Episodes===3 &&
       Array.isArray(metadata.languages) && sameList(metadata.languages,['ar','en']),'public_release_mismatch');
     for (const relative of CORE_FILES) ordinaryFile(files,root,relative);
+    validateStudioBundle(path.join(root,'studio'),{files,expectedEntries:STUDIO_ENTRY_ASSETS});
     const audio='assets/audio/raven';
     check(sameList(files.readdirSync(path.join(root,audio)).filter(name=>/\.mp3$/i.test(name)),TRACKS),'music_inventory_mismatch');
     for (const track of TRACKS) ordinaryFile(files,root,`${audio}/${track}`);

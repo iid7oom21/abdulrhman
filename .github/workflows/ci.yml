@@ -1,4 +1,4 @@
-# Builds the studio and runs both test suites on every pull request and on main.
+# Builds the Studio and tests the server, browser journeys and pinned public export.
 # A red check here is what catches a broken build before a deploy does.
 name: CI
 
@@ -34,8 +34,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build the studio
-        run: npm run build
+      - name: Check TypeScript
+        run: npm run lint
+
+      - name: Build and verify the Studio at its published relative base
+        run: |
+          npm run build -- --base=./
+          node --input-type=module -e "import {validateStudioBundle} from './deploy/render/build.mjs'; validateStudioBundle('dist')"
 
       - name: Studio component tests
         run: npm run test:app
@@ -45,3 +50,18 @@ jobs:
 
       - name: Public export and Render startup tests
         run: node --test deploy/render/*.test.mjs
+
+      - name: Build the pinned Pages export with its exact Studio entry
+        run: node deploy/render/build.mjs
+
+      - name: Browser tests for the dialogue room and written-case fixtures
+        shell: bash
+        run: |
+          browser_tools="$RUNNER_TEMP/raven-browser-tools"
+          npm install --prefix "$browser_tools" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.0
+          export NODE_PATH="$browser_tools/node_modules"
+          CHROMIUM_PATH="$(command -v google-chrome || command -v chromium)"
+          export CHROMIUM_PATH
+          npm run test:browser
+          node --test server/ai-dialogue/tests/site-mount-browser.cjs
+          node server/ai-dialogue/tests/case-dialogue-e2e-browser.cjs

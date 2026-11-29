@@ -105,6 +105,8 @@ Only after these checks should the GitHub Pages gateway link to the new full-cas
 
 ## Updates and recovery
 
+A Studio-only rollback can be prepared in an isolated Pages worktree. Restore the previously reviewed `studio/index.html` from its commit and confirm both referenced bundle files are still present. Retain the newer hashed assets for open tabs. Open `/studio/` and `/abdulrhman/studio/`, select a scene and verify the film seeks. Review the rollback as a Pages change. Once it merges, restore the matching `STUDIO_ENTRY_ASSETS` and pin the resulting Pages commit in the server release.
+
 Disable automatic deployment; review source, public commit and story version together. Preserve a private backup of the content and checkpoint key, and of the disk when using disk mode. Changing a story version leaves old sessions read-only and exportable; it does not silently rewrite their progress. For browser recovery, old checkpoints require the same key and compatible checkpoint format. Restore a compatible source/public/content set together when rolling back, retaining recovery material.
 
 Both modes are intended for a limited playtest. Browser mode bounds live sessions and checkpoint sizes; recovery remains dependent on the browser's latest saved copy. In disk mode, the existing snapshot limit, operation limits and exclusive-write lock remain in effect. After an interrupted disk write, inspect the store and lock before recovery; never delete a lock or reset saves just to make a health check pass. A persistent disk is not a substitute for a separately retained backup.

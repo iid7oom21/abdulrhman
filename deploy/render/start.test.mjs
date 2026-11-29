@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {STUDIO_ENTRY_ASSETS} from '../../server/ai-dialogue/src/site-mount.js';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {execFileSync,spawn} from 'node:child_process';
@@ -21,6 +22,8 @@ function fixture(t) {
   for(const directory of [siteRoot,mount,secrets])fs.mkdirSync(directory);
   function put(relative,body='fixture') { const file=path.join(siteRoot,relative);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,body); }
   for(const file of CORE_FILES)put(file);
+  const [entry,style]=STUDIO_ENTRY_ASSETS.map(name=>name.replace('studio/','./'));
+  put('studio/index.html',`<script type="module" src="${entry}"></script><link rel="stylesheet" href="${style}">`);
   put('site-audio.js',Array.from({length:13},(_,i)=>`{file:'assets/audio/raven/${String(i+1).padStart(2,'0')}.mp3'}`).join(','));
   for(let n=1;n<=13;n++)put(`assets/audio/raven/${String(n).padStart(2,'0')}.mp3`);
   for(let n=1;n<=3;n++)put(`raven/terminal-preview/raven-17/part-${n}/index.html`);

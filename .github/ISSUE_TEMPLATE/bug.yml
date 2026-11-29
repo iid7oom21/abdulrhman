@@ -1,0 +1,45 @@
+name: "خلل في RAVEN"
+description: "خطوات تمكّن الفريق من إعادة الخلل على جهاز آخر."
+title: "[خلل] "
+body:
+  - type: markdown
+    attributes:
+      value: "اكتب ما ظهر في الواجهة العامة. احتفظ بالنصوص الخاصة وبيانات اللاعب ورموز الجلسة خارج البلاغ."
+  - type: input
+    id: location
+    attributes:
+      label: "الصفحة واللغة"
+      description: "اكتب اسم الشاشة أو مسارها العام، واذكر العربية أو الإنجليزية."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "الجهاز والنظام والمتصفح"
+      description: "اذكر النوع والإصدار وعرض الشاشة وطريقة الإدخال إذا كانت معروفة."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "كيف نعيد الخلل؟"
+      description: "ابدأ من مدخل معروف. اذكر ما ضغطته بالترتيب، وهل كانت هذه أول زيارة أم استئنافًا."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "ما النتيجة التي توقعتها؟"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: "ماذا حدث فعلًا؟"
+      description: "اذكر أثر الخلل وهل يتكرر. أرفق لقطة منقّحة إذا كان السلوك يحتاجها."
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: "الإصدار أو التاريخ التقريبي للتجربة"

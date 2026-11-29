@@ -427,6 +427,24 @@ test('reviewed images and recovery scripts serve exact bytes while adjacent file
   for (const name of names) assert.equal((await fetch(s.root + `/raven/assets/images/deleted-name/${name}.jpg`)).status,404);
 });
 
+test('project-prefixed written case routes retain their language and only redirect approved files', async t => {
+  const f = fixture(t);
+  f.write('raven/deleted-name/play/index.html','<p>Fictional test player</p>');
+  const s = await start(t,{siteRoot:f.root});
+  for (const entry of ['/raven/deleted-name','/raven/deleted-name/','/raven/deleted-name/play','/raven/deleted-name/play/']) {
+    const url = s.root + '/abdulrhman' + entry + '?lang=en';
+    const response = await fetch(url,{redirect:'manual'});
+    assert.equal(response.status,308);
+    assert.equal(response.headers.get('location'),entry.replace(/\/?$/, '/') + '?lang=en');
+    assert.equal((await fetch(url)).status,200);
+  }
+  f.write('raven/deleted-name/play/unlisted.json','PRIVATE_FIXTURE');
+  const hidden = await fetch(s.root+'/abdulrhman/raven/deleted-name/play/unlisted.json',{redirect:'manual'});
+  assert.equal(hidden.status,404);
+  assert.equal(hidden.headers.get('location'),null);
+  assert.doesNotMatch(await hidden.text(),/PRIVATE_FIXTURE/);
+});
+
 test('only the exact legacy case entry URLs redirect to canonical pages with query strings intact', async t => {
   const f = fixture(t);f.write('raven/deleted-name/content.html','<!doctype html><p>Canonical case reading</p>');
   const aliases = [
