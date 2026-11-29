@@ -55,6 +55,23 @@ export function replay(path) {
   return round;
 }
 
+// Each edge belongs to both of its cells. Walking back over the same street
+// draws one segment; replay/undo changes the visible trail with the actual path.
+export function streetTrail(path) {
+  const edges = new Map();
+  const directions = {1:['east','west'], '-1':['west','east'], 5:['south','north'], '-5':['north','south']};
+  let previous = START;
+  for (const cell of path) {
+    const [forward, backward] = directions[cell - previous];
+    for (const [index, direction] of [[previous, forward], [cell, backward]]) {
+      if (!edges.has(index)) edges.set(index, new Set());
+      edges.get(index).add(direction);
+    }
+    previous = cell;
+  }
+  return edges;
+}
+
 export function validOrder(order) {
   return Array.isArray(order) && order.length === 3 && PANELS.every(id => order.includes(id));
 }

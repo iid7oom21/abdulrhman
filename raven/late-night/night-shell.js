@@ -83,6 +83,10 @@ export function mount({id,title,intro=['',''],render}) {
     }
   }
   const ui={root:bench,t,url, get lang(){return lang;}, editData:original?.data ?? null,
+    clearSavedNotice(pieceId){
+      if(lastSaved?.id!==pieceId)return;
+      lastSaved=null;notice.hidden=true;notice.replaceChildren();
+    },
     pieces, events, savePiece:p=>{
       const item=writePiece(id,p);
       if(item)showSaved(item);

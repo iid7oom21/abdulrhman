@@ -218,3 +218,132 @@ test('a visitor edits and screens a timed cut through the real Pages project mou
     })
   ));
 });
+
+test('a failed editor module retries; switching language keeps the playing or paused cut and completes it once', {timeout: 70000}, async t => {
+  const origin = await localSite(t);
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport: {width:1280,height:900}, reducedMotion:'reduce'});
+  await page.addInitScript(() => {
+    window.screenedCuts = [];
+    document.addEventListener('aftershow:cut', event => window.screenedCuts.push(event.detail));
+  });
+  const attempts = [];
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname.endsWith('/after-show/edit.js')) {
+      attempts.push(url.search);
+      if (attempts.length === 1) return route.abort('failed');
+    }
+    if (url.pathname.endsWith('/after-show/assets/hand.webp')) return route.abort('failed');
+    return route.continue();
+  });
+  await page.goto(origin + mount + 'raven/?lang=en');
+  await page.locator('#archive-play-edit').press('Enter');
+  const frame = page.frameLocator('#site-content');
+  await frame.getByRole('button', {name:'Retry activity'}).press('Enter');
+  for (const [index,shot] of shots.entries()) {
+    await frame.locator('[data-shot="'+shot+'"]').press('Enter');
+    await frame.locator('[data-slot="'+index+'"]').press('Space');
+  }
+  assert.equal(attempts.length, 2);
+  assert.notEqual(attempts[0], attempts[1]);
+  const started = Date.now();
+  await frame.locator('[data-edit-action=play]').press('Enter');
+  await expect(frame.locator('[data-current-shot=hand] .cut-fallback')).toBeVisible({timeout:9500});
+  const progress = frame.locator('.cut-progress');
+  const point = () => progress.evaluate(el => el.value);
+  let last = await point();
+  assert.ok(last >= 5);
+  for (let i = 0; i < 10; i++) {
+    await frame.locator('#as-language').press('Enter');
+    await expect(frame.locator('html')).toHaveAttribute('lang', i % 2 ? 'en' : 'ar');
+    const next = await point();
+    assert.ok(next >= last, 'switching language must not restart the current shot');
+    last = next;
+  }
+  const pause = frame.locator('[data-edit-action=pause]');
+  await pause.press('Space');
+  const paused = await point();
+  await page.goBack();
+  await expect(frame.locator('html')).toHaveAttribute('lang', 'ar');
+  await page.goForward();
+  await expect(frame.locator('html')).toHaveAttribute('lang', 'en');
+  assert.equal(await point(), paused);
+  await expect(pause).toHaveText('Resume');
+  await pause.press('Enter');
+  await expect(frame.locator('[data-edit-result]')).toHaveAttribute('data-order', 'true', {timeout:9500});
+  const verdict = await frame.locator('html').evaluate(() => window.screenedCuts);
+  assert.equal(verdict.length, 1);
+  assert.deepEqual(verdict[0].shots, shots);
+  assert.equal(verdict[0].seconds, 12);
+  if (process.env.AFTER_SHOW_QA_DIR) {
+    const file = path.join(process.env.AFTER_SHOW_QA_DIR, 'montage-language-1280.json');
+    fs.writeFileSync(file, JSON.stringify({width:1280, attempts, paused, seconds:(Date.now()-started)/1000, verdict}, null, 2)+'\n');
+  }
+});
+
+test('the same music player preserves the visitor’s intent through the editor, history and episode retry', {timeout:90000}, async t => {
+  const origin = await localSite(t);
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+  t.after(() => browser.close());
+  for (const [sound,lang,width] of [[false,'ar',320],[true,'en',390]]) {
+    await t.test(sound ? 'music on' : 'silent', async t => {
+      const context = await browser.newContext({viewport:{width,height:844}, hasTouch:true});
+      t.after(() => context.close());
+      let episodeRequests = 0;
+      let retryAllowed = false;
+      await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === origin) return route.continue();
+        if (url.pathname.endsWith('/raven17/episode-1.mp4')) {
+          episodeRequests++;
+          if (!retryAllowed) return route.abort('failed');
+          // Test the native retry and audio handoff offline with the existing local Studio film.
+          return route.fulfill({path:path.join(project,'studio/visual-lab/media/raven-landscape.mp4'),contentType:'video/mp4'});
+        }
+        return route.abort('failed');
+      });
+      const page = await context.newPage();
+      await page.goto(origin + mount + 'raven/?lang='+lang);
+      const music = page.locator('#site-soundtrack');
+      expect(await music.evaluate(a=>a.paused)).toBe(true);
+      await page.locator(sound ? '#archive-enter' : '#archive-skip').tap();
+      const child = page.frameLocator('#site-content');
+      const home = child.locator('[data-after-show-play]');
+      const editor = child.locator('[data-shot=hand]');
+      await home.waitFor();
+      await music.evaluate(a => { window.initialMusicElement = a; });
+      await expect.poll(()=>music.evaluate(a=>a.paused)).toBe(!sound);
+      if (sound) await expect.poll(()=>music.evaluate(a=>a.currentTime)).toBeGreaterThan(0);
+      await home.tap();
+      await editor.waitFor();
+      await page.goBack();
+      await home.waitFor();
+      await page.goForward();
+      await editor.waitFor();
+      await expect(child.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page).toHaveURL(new RegExp('activity=edit&lang='+lang+'$'));
+      await page.goBack();
+      await child.locator('.rvnHeroWatch').tap();
+      await child.locator('[data-gallery-play="1"]').tap();
+      const video = child.locator('#ravenEpisodePlayer');
+      await expect(video).toBeVisible();
+      await video.press('Space');
+      await expect(child.locator('#rvnRetryVideo')).toBeVisible();
+      retryAllowed = true;
+      await child.locator('#rvnRetryVideo').tap();
+      await expect.poll(()=>video.evaluate(v=>v.readyState)).toBeGreaterThanOrEqual(2);
+      await video.evaluate(v=>v.play());
+      await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(0);
+      await expect.poll(()=>music.evaluate(a=>a.paused)).toBe(true);
+      await video.evaluate(v=>v.pause());
+      await expect.poll(()=>music.evaluate(a=>a.paused)).toBe(!sound);
+      assert.ok(episodeRequests >= 2);
+      assert.equal(await page.locator('audio#site-soundtrack').count(), 1);
+      assert.equal(await child.locator('#site-content').count(), 0);
+      assert.equal(await music.evaluate(a=>a===window.initialMusicElement), true);
+    });
+  }
+});

@@ -1,5 +1,5 @@
 import {mount,element as el,action,link} from './night-shell.js';
-import {deletePiece,download,loadDraft,saveDraft,writePiece} from './night-store.js';
+import {deletePiece,download,loadDraft,readPortfolio,saveDraft,writePiece} from './night-store.js';
 import {activities,extras} from './catalog.js';
 import {items as inkActivities} from './ink/catalog.js';
 const id=document.querySelector('#night-app').dataset.room;
@@ -49,7 +49,7 @@ function portfolio(ui) {
   };
   const paint=()=>{
     root.replaceChildren();
-    const shelf=el('div',null,'night-shelf'),items=ui.pieces();
+    const shelf=el('div',null,'night-shelf'),{items,damaged}=readPortfolio();
     root.append(el('p',t('القطع التي اخترت حفظها على هذا الجهاز.','Work you chose to keep on this device.')),shelf);
     if(!items.length)shelf.append(link(t('اصنع أول مشهد','Create your first scene'),ui.url('director-sentence.html'),'night-cta'));
     for(const p of items){
@@ -71,6 +71,28 @@ function portfolio(ui) {
         row.replaceChildren(el('span',t('تحذف هذه القطعة؟','Delete this piece?')),action(t('حذف','Delete'),()=>{if(deletePiece(p.id))paint();}),action(t('رجوع','Cancel'),paint));
       });
       row.append(remove);card.append(name,info,row);shelf.append(card);
+    }
+    if (damaged.length) {
+      const recovery=el('details',null,'night-chapter');
+      recovery.append(el('summary',t('قطع تعذّر فتحها','Pieces that could not be opened')+' ('+damaged.length+')'));
+      for (const {id,raw} of damaged) {
+        const entry=el('div',null,'night-row'),buttons=el('div',null,'night-row');
+        entry.append(el('span',t('معرّف القطعة','Piece ID')+' · '+id),buttons);
+        const backup=action(t('تنزيل السجل الأصلي','Download original record'),()=>download('late-night-'+id+'.txt',raw,'text/plain;charset=utf-8'));
+        const remove=action(t('حذف السجل','Remove record'),()=>{
+          const cancel=action(t('إلغاء','Cancel'),()=>{buttons.replaceChildren(backup,remove);remove.focus();});
+          const confirmRemoval=action(t('تأكيد الحذف','Confirm removal'),()=>{
+            const removed=deletePiece(id,raw);
+            paint();
+            const result=el('p',removed?t('حُذف السجل المحدد.','The selected record was removed.'):
+              t('تعذّر تأكيد الحذف. راجع الدفتر قبل المحاولة مجددًا.','Removal could not be confirmed. Check the portfolio before retrying.'));
+            result.tabIndex=-1;result.setAttribute('role','status');root.prepend(result);result.focus();
+          });
+          buttons.replaceChildren(confirmRemoval,cancel);cancel.focus();
+        });
+        buttons.append(backup,remove);recovery.append(entry);
+      }
+      root.append(recovery);
     }
     if(workFiles) {
       const form=el('section',null,'night-chapter'),label=el('label',t('استورد قطعة من ملف JSON','Import work from a JSON file'));

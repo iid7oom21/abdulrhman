@@ -87,8 +87,9 @@ function loadState(raw, fallback) {
   return state;
 }
 export default function mount(ui) {
-  const { root, route, lang, t } = ui;
-  const fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+  const { root, route, t } = ui;
+  let lang = ui.lang;
+  let fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const nowDate = () => new Date().toISOString().slice(0, 10);
   const fallback = startState(nowDate(), route, lang);
   let state = loadState(ui.load(route, null), fallback);
@@ -505,7 +506,10 @@ export default function mount(ui) {
     }
     const img = node('img');
     img.alt = local(clip.description);
-    img.addEventListener('error', missing, { once: true });
+    img.addEventListener('error', () => {
+      // A slow request may fail after the monitor has advanced to another shot.
+      if (img.parentNode === holder) missing();
+    }, { once: true });
     img.src = clip.image;
     holder.append(img, info);
   }
@@ -851,4 +855,12 @@ export default function mount(ui) {
   if (!isFree() && spec && state.mode === 'cut' && currentCut().length !== spec.slots)
     resetCuts(spec.slots);
   render();
+  return {
+    setLanguage(language) {
+      lang = language;
+      fmt = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+      render();
+      if (preview) updateFrame();
+    }
+  };
 }

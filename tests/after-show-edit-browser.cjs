@@ -30,7 +30,7 @@ async function setup(t) {
   await page.route('**/*', r => r.request().url().startsWith(origin + '/') ? r.continue() : r.abort());
   await page.clock.install({ time: new Date('2026-11-20T23:59:39Z') });
   const open = async (id, lang = 'en') => {
-    await page.goto(origin + '/abdulrhman/raven/after-show/content.html?activity=' + id + '&lang=' + lang);
+    await page.goto(origin + '/abdulrhman/raven/after-show/content.html?activity=' + id + '&lang=' + lang, {waitUntil: 'domcontentloaded'});
     await expect(page.locator('.after-cut')).toBeVisible();
   };
   const action = id => page.locator('[data-edit-action="' + id + '"]');
@@ -75,6 +75,28 @@ test('plays the actual 12-second cut, pauses, shows a timed fallback and preserv
   await action('version-A').click();
   await expect(page.locator('[data-slot="0"]')).toContainText('الظرف');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+test('a delayed missing still cannot overwrite the next shot', async (t) => {
+  const { page, open, place, action } = await setup(t);
+  let request;
+  await page.route('**/after-show/assets/hand.webp', route => { request = route; });
+  await open('edit');
+  for (const [index, shot] of ['exterior', 'hand', 'envelope'].entries()) await place(shot, index);
+  await action('play').click();
+  await page.clock.fastForward(5100);
+  const lateImage = await page.locator('[data-current-shot=hand] img').elementHandle();
+  await page.clock.fastForward(4100);
+  const final = page.locator('[data-current-shot=envelope]');
+  await expect(final.locator('img')).toBeVisible();
+  await expect.poll(() => Boolean(request)).toBe(true);
+  const failed = lateImage.evaluate(image =>
+    new Promise(resolve => image.addEventListener('error', () => resolve(true), {once:true})));
+  await request.abort('failed');
+  await failed;
+  await expect(final.locator('img')).toBeVisible();
+  await expect(final.locator('.cut-fallback')).toHaveCount(0);
+  await page.clock.fastForward(3100);
+  await expect(page.locator('[data-edit-result]')).toHaveAttribute('data-order', 'true');
 });
 test('free A/B cut, repeated shots, handoff, local brief and playable imported challenge', async (t) => {
   const { page, open, place, action } = await setup(t);

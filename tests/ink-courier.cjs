@@ -137,6 +137,18 @@ test('Ink Nights programme and the Rain Courier round', {timeout:240000}, async 
           await expect(cell(page,20)).toHaveAttribute('aria-current','true');
         }
         await moves(page,victory.slice(0,2),touch);
+        await expect(cell(page,20)).toHaveAttribute('data-trail','north');
+        await expect(cell(page,15)).toHaveAttribute('data-trail',/south/);
+        await expect(cell(page,15)).toHaveAttribute('data-trail',/north/);
+        await expect(cell(page,10)).toHaveAttribute('data-trail','south');
+        // Inspecting a neighbouring street shows its cost without drawing it.
+        await action(cell(page,11),touch);
+        await expect(page.locator('#preview')).toContainText(lang==='ar'?'+٢٢':'+22');
+        await expect(cell(page,11)).toHaveAttribute('data-trail','');
+        if(width===390){
+          await page.locator('#board').scrollIntoViewIfNeeded();
+          await snapshot(page,'courier-road-'+label);
+        }
         const head = await page.locator('#steps-meter').innerText();
         for(let i=0;i<10;i++) await action(page.locator('[data-night-language]'),touch);
         await expect(page.locator('html')).toHaveAttribute('lang',lang);
@@ -233,7 +245,7 @@ test('courier survives missing scripts, failed art and unavailable device storag
     for(const lang of ['ar','en']){
       const page=await browser.newPage({viewport:{width:320,height:800}});
       try{
-        const script='**/ink/courier.js';
+        const script='**/ink/courier.js*';
         await page.route(script,r=>r.abort());
         await page.goto(room+'ink-courier.html?lang='+lang);
         const retry=page.getByRole('button',{name:lang==='ar'?'أعد تحميل التجربة':'Retry loading'});
@@ -254,13 +266,13 @@ test('courier survives missing scripts, failed art and unavailable device storag
       await moves(page,[15],true);
       const before=await page.locator('#steps-meter').innerText();
       await expect(page.locator('#retry-stage')).toBeVisible();await expect(page.locator('#caption')).not.toBeEmpty();
-      assert.ok(denied>0);await page.unroute(shot);await page.locator('#retry-stage').tap();
+      assert.ok(denied>0);await page.unroute(shot);await page.locator('#retry-stage').press('Enter');await expect(page.locator('#caption')).toBeFocused();
       await page.locator('#stage-art').evaluate(img=>img.decode());await expect(page.locator('#steps-meter')).toHaveText(before);
       await page.route(weather,r=>r.abort());await page.locator('#weatherTab').tap();
       await expect(page.locator('#retry-weather')).toBeVisible();
       await page.locator('#rain').fill('70');await page.locator('#wind').fill('20');
       await expect(page.locator('#print')).toBeDisabled();await expect(page.locator('#measure')).not.toBeEmpty();
-      await page.unroute(weather);await page.locator('#retry-weather').tap();await expect(page.locator('#print')).toBeEnabled();
+      await page.unroute(weather);await page.locator('#retry-weather').press('Enter');await expect(page.locator('#weather-caption')).toBeFocused();await expect(page.locator('#print')).toBeEnabled();
       assert.equal(await page.locator('#rain').inputValue(),'70');assert.equal(await page.locator('#wind').inputValue(),'20');
       await page.locator('#gameTab').tap();await expect(cell(page,15)).toHaveAttribute('aria-current','true');
     } finally {await page.close();}
@@ -276,6 +288,50 @@ test('courier survives missing scripts, failed art and unavailable device storag
       await expect(page.locator('.night-notice')).toContainText(/Saving could not be confirmed/);
       const file=await readDownload(page,page.locator('#export'));assert.deepEqual(JSON.parse(file.bytes).data.path,soaked);
       assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.includes('.piece.'))),[]);
+    } finally {await page.close();}
+  });
+  await t.test('recovering a printed panel preserves focus; separate portfolio copies retain their own settings',async()=>{
+    const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try {
+      const art='**/ink/art/courier/print-shelter.webp';
+      await page.route(art,request=>request.abort());
+      await page.goto(room+'ink-courier.html?lang=en');
+      await moves(page,soaked,false);
+      await page.locator('#see-manga').press('Enter');
+      const last=page.locator('[data-panel=end]');
+      const retry=last.getByRole('button',{name:'Reload panel'});
+      await expect(retry).toBeVisible();
+      await page.unroute(art);
+      await retry.press('Enter');await expect(last.locator('p')).toBeFocused();
+      await last.locator('img').evaluate(image=>image.decode());
+      const state=page.locator('#manga-status');
+      const order=()=>page.locator('#panels [data-panel]').evaluateAll(cards=>cards.map(card=>card.dataset.panel));
+      const save=page.locator('#save-manga'),middle=page.locator('[data-panel=middle]');
+      await save.press('Enter');await expect(state).toContainText('is saved');
+      const firstOrder=await order();
+      await middle.locator('.move-later').press('Enter');
+      await expect(state).toContainText('has changed');
+      await expect(page.locator('.night-notice')).toBeHidden();
+      await middle.locator('.move-earlier').press('Enter');
+      await expect(state).toContainText('is saved');
+      await page.locator('#weatherTab').press('Enter');
+      await page.locator('#wind').fill('-30');
+      await page.locator('#mangaTab').press('Enter');await expect(state).toContainText('has changed');
+      await page.locator('[data-night-language]').press('Enter');await expect(state).toContainText('تغيّرت');
+      await middle.locator('.move-later').press('Enter');
+      const secondOrder=await order();assert.notDeepEqual(firstOrder,secondOrder);
+      await save.press('Enter');await expect(state).toContainText('محفوظة');
+      await page.locator('.night-notice a[href*="my-notebook"]').click();
+      const links=await page.locator('a[href*="ink-courier.html?piece="]').evaluateAll(items=>items.map(i=>i.href));
+      assert.equal(links.length,2);
+      const copies=[];
+      for(const url of links){
+        await page.goto(url);await expect(state).toContainText('محفوظة');
+        const layout=await order();await page.locator('#weatherTab').press('Enter');
+        copies.push({layout,wind:await page.locator('#wind').inputValue()});
+      }
+      assert.deepEqual(copies.find(copy=>copy.wind==='15')?.layout,firstOrder);
+      assert.deepEqual(copies.find(copy=>copy.wind==='-30')?.layout,secondOrder);
     } finally {await page.close();}
   });
   await t.test('an unreadable record and a well-formed but impossible trajectory are retained for recovery',async()=>{
@@ -303,4 +359,16 @@ test('a letter arriving on the boundary is soaked even on the last move', async(
   assert.equal(result.outcome,'soaked');assert.equal(result.steps,16);assert.equal(result.wetness,100);
   assert.equal(advance(result,19),null);
   assert.equal(advance({...prior,wetness:96},CINEMA).outcome,'delivered');
+});
+
+
+test('the street chart follows confirmed movement, repeated streets and undo',async()=>{
+  const {streetTrail}=await import('../raven/late-night/ink/courier-rules.js');
+  const path=[15,10,5,0,1,0];
+  const turns=streetTrail(path);
+  assert.deepEqual([...turns.get(0)].sort(), ['east','south']);
+  assert.deepEqual([...turns.get(1)], ['west']);
+  assert.deepEqual([...turns.get(20)], ['north']);
+  assert.equal(streetTrail(path.slice(0,4)).has(1),false);
+  assert.equal(streetTrail([]).size,0);
 });
