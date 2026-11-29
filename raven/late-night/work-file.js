@@ -1,14 +1,19 @@
 import {validPiece as validSeatEnding} from './nightshift/seat-rules.js';
 import {checkedSelection} from './ink/print-panels.js';
 import {validApologyPage} from './ink/apology-rules.js';
-import {validDraft as validRecordingLog} from './recordings/rules.js';
-import {validState as validRoom} from './room03/rules.js';
-import {validAlleyPlan} from './ink/alley-rules.js';
 import {validPaintPlan} from './ink/paint-room-rules.js';
 // A portable work carries editable settings. Each activity chooses its own bundled artwork.
 import {validateCourierManga, MANGA_FORMAT} from './ink/courier-rules.js';
 import {validScene,describe} from './creative/scene.js';
 import {cameraRun} from './sims/camera-rules.js';
+
+// If a workshop module fails to load, other portfolio files can still be opened.
+const [recordings, room, stars, alley] = await Promise.all([
+  import('./recordings/rules.js').catch(() => null),
+  import('./room03/rules.js').catch(() => null),
+  import('./stars/rules.js').catch(() => null),
+  import('./ink/alley-rules.js').catch(() => null)
+]);
 
 export const MAX_FILE_BYTES=64*1024;
 const format='raven-late-night-work';
@@ -50,14 +55,15 @@ function seatEnding(s){
 }
 function roomResult(packet){
   if(!ownKeys(packet,['format','version','state']) || packet.format!=='raven-room03-session' || packet.version!==1 ||
-    !validRoom(packet.state) || !['expired','escaped'].includes(packet.state.status))return null;
+    !room?.validState(packet.state) || !['expired','escaped'].includes(packet.state.status))return null;
   return structuredClone(packet);
 }
 const types=new Map([
-  ['ink-recordings',{kind:'journal',type:'recording-log',check:data=>validRecordingLog(data)?structuredClone(data):null}],
+  ['ink-stars',{kind:'plan',type:'star-path',check:data=>stars?.validStarPath(data) ? structuredClone(data) : null}],
+  ['ink-recordings',{kind:'journal',type:'recording-log',check:data=>recordings?.validDraft(data)?structuredClone(data):null}],
   ['ink-room03',{kind:'report',type:'room03-run',check:roomResult}],
   ['ink-apology',{kind:'story',type:'apology-page',check:data=>validApologyPage(data) ? structuredClone(data) : null}],
-  ['ink-alley',{kind:'plan',type:'alley-plan',check:data=>validAlleyPlan(data) ? structuredClone(data) : null}],
+  ['ink-alley',{kind:'plan',type:'alley-plan',check:data=>alley?.validAlleyPlan(data) ? structuredClone(data) : null}],
   ['ink-paint-room',{kind:'plan',type:'paint-room-plan',check:data=>validPaintPlan(data) ? structuredClone(data) : null}],
   ['nightshift-seat',{kind:'scene',type:'seat-ending',check:seatEnding}],
   ['ink-courier',{kind:'manga',type:MANGA_FORMAT,check:manga}],

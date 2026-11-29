@@ -1,7 +1,7 @@
 """python tests/recordings-browser.py /tmp/recordings-evidence [site base URL ending in /abdulrhman/]"""
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import threading,tempfile,sys,os,json,zipfile,hashlib,re
+import threading,tempfile,sys,os,json,zipfile,hashlib,re,time
 from playwright.sync_api import sync_playwright,expect
 
 site=Path(__file__).resolve().parents[1]
@@ -13,6 +13,17 @@ class Handler(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
 base=sys.argv[2] if len(sys.argv)>2 else 'http://127.0.0.1:'+str(server.server_address[1])+'/abdulrhman/'
 route=base+'raven/late-night/ink-recordings.html'
+def poll(predicate,message,timeout=11):
+    # The mounted site's player deliberately forbids string evaluation. Sample
+    # the native media property or test hook directly from the browser driver.
+    deadline=time.monotonic()+timeout
+    while not predicate():
+        if time.monotonic()>=deadline:raise AssertionError(message)
+        time.sleep(.05)
+def has_played(page,threshold):
+    poll(lambda:page.locator('audio').evaluate('(audio,time)=>audio.currentTime>time',threshold),'Audio did not reach '+str(threshold)+'s')
+def import_waiting(page):
+    poll(lambda:page.evaluate("()=>typeof window.releaseReading==='function'"),'The pending file read did not start')
 def run(browser,lang,width,deep=False,stress=False):
     mobile=width<500
     ctx=browser.new_context(viewport={'width':width,'height':844},locale=lang,has_touch=mobile,is_mobile=mobile,reduced_motion='reduce')
@@ -54,7 +65,7 @@ def run(browser,lang,width,deep=False,stress=False):
         assert page.evaluate('document.documentElement.scrollWidth-document.documentElement.clientWidth')<=1
         ctx.close();return {'width':width,'lang':lang,'deniedStorageImageAndAudio':True}
     if lang=='en' and width==1280:
-        click('seek-1');page.wait_for_function("document.querySelector('audio').currentTime>1")
+        click('seek-1');has_played(page,1)
         assert audio_requests[-1].endswith('/r01.mp3')
     def find(word,clip):search(word);click('open-'+clip);expect(q('current')).to_have_attribute('data-recording',clip)
     find('القماش' if lang=='ar' else 'canvas','r02')
@@ -62,7 +73,7 @@ def run(browser,lang,width,deep=False,stress=False):
         q('query').fill('القماش');click('pin');search('مصباح')
         assert q('open-r02').is_visible() and not q('open-r05').count()
         click('unpin-0');expect(q('open-r05')).to_be_visible()
-        click('seek-0');page.wait_for_function("document.querySelector('audio').currentTime > .15")
+        click('seek-0');has_played(page,.15)
         details('note');q('note').fill('مذكرتي <tag> على جهازي')
         page.reload();expect(q('current')).to_have_attribute('data-recording','r02');details('note');expect(q('note')).to_have_value('مذكرتي <tag> على جهازي')
         for _ in range(2):
@@ -128,24 +139,24 @@ def guard_cases(browser):
     def selected(name,data):
         rec('file').set_input_files({'name':name,'mimeType':'application/json','buffer':json.dumps(
             {'format':'raven-harbour-recordings','version':1,'data':data}).encode()})
-    selected('slow.json',base_state);page.wait_for_function("typeof window.releaseReading==='function'")
+    selected('slow.json',base_state);import_waiting(page)
     selected('new.json',{**base_state,'notes':'newer file'})
     expect(rec('apply')).to_be_visible();page.evaluate('releaseReading()');rec('apply').click()
     expect(rec('note')).to_have_value('newer file')
-    selected('slow.json',base_state);page.wait_for_function("typeof window.releaseReading==='function'")
+    selected('slow.json',base_state);import_waiting(page)
     rec('note').fill('I edited while the file was opening');page.evaluate('releaseReading()')
     expect(rec('apply')).to_have_count(0);expect(rec('note')).to_have_value('I edited while the file was opening')
     selected('new.json',base_state);expect(rec('apply')).to_be_visible();rec('note').fill('New local draft')
     expect(rec('apply')).to_have_count(0)
-    selected('slow.json',base_state);page.wait_for_function("typeof window.releaseReading==='function'")
+    selected('slow.json',base_state);import_waiting(page)
     page.locator('[data-night-language]').click();page.evaluate('releaseReading()');expect(rec('apply')).to_have_count(0)
     # A cue change retains the semantic place between language-specific recordings and stays paused.
     clip=page.locator('.rec-player')
-    rec('seek-1').click();page.wait_for_function("document.querySelector('audio').currentTime>1")
+    rec('seek-1').click();has_played(page,1)
     for _ in range(10):
         page.locator('[data-night-language]').click();assert page.locator('audio').count()==1
         assert clip.evaluate('a=>a.paused')
-    clip.evaluate('a=>a.play()');page.wait_for_function("document.querySelector('audio').currentTime>1")
+    clip.evaluate('a=>a.play()');has_played(page,1)
     page.evaluate('(k)=>localStorage.setItem(k,"invalid-json")',key);page.reload()
     expect(page.locator('.night-notice')).to_be_visible();assert rec('query').is_editable()
     ctx.close()

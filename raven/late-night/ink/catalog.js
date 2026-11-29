@@ -12,13 +12,19 @@ export const items = [
     minutes: 7, type: 'game', status: 'lab', schemaVersion: 1
   },
   {
+    page: 'ink-stars', collection: 'games', cover: 'stars-cover', title: ['قوس نجوم من صنع يدك', 'A Constellation in Your Hands'],
+    action: ['قُد النجمة', 'Steer the star'],
+    description: ['وجّه نجمة بين أضواء المرفأ قبل نفاد وهجها، واحفظ المسار ككوكبة.', 'Steer a star between the harbour lights before its glow runs out, then save the path as a constellation.'],
+    minutes: 3, type: 'game', status: 'lab', schemaVersion: 1
+  },
+  {
     page: 'ink-cut', collection: 'workshops', cover: 'ferry-signal', title: ['القطع الأخير', 'The Final Cut'],
     action: ['ركّب اللقطات', 'Cut the sequence']
   },
   {
     page: 'ink-apology', collection: 'stories', cover: 'folio-apology', title: ['اعتذار وصل للشخص الخطأ', 'A Misdelivered Apology'],
     action: ['رتّب لوحات الرسالة', 'Arrange the letter’s four panels'],
-    description: ['اختر من يقرأ الرسالة ومن يسمع الاعتذار.', 'Choose who reads the letter and who hears the apology.'],
+    description: ['اختر من يقرأ الرسالة ومن يسمع الاعتذار. يمكنك أيضًا تسليم اللوحات لقارئ ثانٍ ليفسّرها.', 'Choose who reads the letter and who hears the apology. You can also pass the four panels to a second player for their reading.'],
     minutes: 4, type: 'story', status: 'lab', schemaVersion: 1
   },
   {

@@ -30,7 +30,7 @@ exportsFor('late-night','my-notebook',['JSON','saved image']);
 exportsFor('late-night','nightshift-paper harbour-watch',['PNG']);
 exportsFor('ink','ink-recordings',['JSON','ZIP']);
 exportsFor('ink','ink-camera ink-page',['PNG']);
-exportsFor('ink','ink-courier ink-alley',['PNG','JSON']);
+exportsFor('ink','ink-courier ink-alley ink-stars',['PNG','JSON']);
 exportsFor('ink','ink-apology ink-paint-room ink-room03',['JSON']);
 
 const workshopGames=group('edit','continuity','budget','daily','duo','custom','blocking','wayfinding');
