@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "r01-ar",
+      "path": "raven/late-night/recordings/audio/r01-ar.mp3",
+      "type": "audio/mpeg",
+      "language": "ar",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 16.3309,
+      "bytes": 98588,
+      "sha256": "829c249d6320ea6a8aecbe4aff448b05717236cf6030e718d34e6198f22fdbf9",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "eSpeak NG 1.52.0 Arabic voice ar (espeakng-loader 0.2.4)",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 7.946,
+          "rmsPCM16": 2871.08
+        },
+        {
+          "start": 8.186,
+          "end": 16.231,
+          "rmsPCM16": 2332.43
+        }
+      ]
+    },
+    {
+      "id": "r01-en",
+      "path": "raven/late-night/recordings/audio/r01.mp3",
+      "type": "audio/mpeg",
+      "language": "en",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 11.786,
+      "bytes": 71372,
+      "sha256": "4d7a7ab76bdd7ebb978b245ad78fbda409d97dbaccad42936499e045d3d0ad29",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "FFmpeg Flite, voice fixed per role in interviews.json",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 4.805,
+          "rmsPCM16": 4723.88
+        },
+        {
+          "start": 5.045,
+          "end": 11.685,
+          "rmsPCM16": 4680.79
+        }
+      ]
+    },
+    {
+      "id": "r02-ar",
+      "path": "raven/late-night/recordings/audio/r02-ar.mp3",
+      "type": "audio/mpeg",
+      "language": "ar",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 16.4234,
+      "bytes": 99164,
+      "sha256": "fbaea1ae9011cd53123e056b41bed82333b272a7e085b5ba49c22bad4d55c21e",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "eSpeak NG 1.52.0 Arabic voice ar (espeakng-loader 0.2.4)",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 9.058,
+          "rmsPCM16": 2705.02
+        },
+        {
+          "start": 9.298,
+          "end": 16.323,
+          "rmsPCM16": 2891.13
+        }
+      ]
+    },
+    {
+      "id": "r02-en",
+      "path": "raven/late-night/recordings/audio/r02.mp3",
+      "type": "audio/mpeg",
+      "language": "en",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 13.605,
+      "bytes": 82172,
+      "sha256": "78b6013f3f7b76073f3d13a01a0a97adaf08f7c1c3b6975892b773a52d64dcbb",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "FFmpeg Flite, voice fixed per role in interviews.json",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 7.935,
+          "rmsPCM16": 2628.82
+        },
+        {
+          "start": 8.175,
+          "end": 13.505,
+          "rmsPCM16": 2749.31
+        }
+      ]
+    },
+    {
+      "id": "r03-ar",
+      "path": "raven/late-night/recordings/audio/r03-ar.mp3",
+      "type": "audio/mpeg",
+      "language": "ar",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 15.3465,
+      "bytes": 92684,
+      "sha256": "ca0cbbc75867ce08626c6b1ff7ef55185b779bf16fd9b61a886b4622d59b108c",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "eSpeak NG 1.52.0 Arabic voice ar (espeakng-loader 0.2.4)",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 8.873,
+          "rmsPCM16": 2594.66
+        },
+        {
+          "start": 9.113,
+          "end": 15.246,
+          "rmsPCM16": 2889.45
+        }
+      ]
+    },
+    {
+      "id": "r03-en",
+      "path": "raven/late-night/recordings/audio/r03.mp3",
+      "type": "audio/mpeg",
+      "language": "en",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 11.32,
+      "bytes": 68492,
+      "sha256": "d0ef00909b5a22fc21d5cee7b1b9221124b1eb4478cabd5209ae29fea2a2d4cb",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "FFmpeg Flite, voice fixed per role in interviews.json",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 5.76,
+          "rmsPCM16": 2999.95
+        },
+        {
+          "start": 6.0,
+          "end": 11.22,
+          "rmsPCM16": 3111.05
+        }
+      ]
+    },
+    {
+      "id": "r04-ar",
+      "path": "raven/late-night/recordings/audio/r04-ar.mp3",
+      "type": "audio/mpeg",
+      "language": "ar",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 14.9315,
+      "bytes": 90236,
+      "sha256": "b18579f701fe5d871f8fdf4e6da68923f377f822785c81392a786246a56278f5",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "eSpeak NG 1.52.0 Arabic voice ar (espeakng-loader 0.2.4)",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 7.765,
+          "rmsPCM16": 2778.85
+        },
+        {
+          "start": 8.005,
+          "end": 14.832,
+          "rmsPCM16": 2817.54
+        }
+      ]
+    },
+    {
+      "id": "r04-en",
+      "path": "raven/late-night/recordings/audio/r04.mp3",
+      "type": "audio/mpeg",
+      "language": "en",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 11.066,
+      "bytes": 67052,
+      "sha256": "6f246df3308cea9d267b373fd41e2d636afa0284e14c80294a1377c13c01d1db",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "FFmpeg Flite, voice fixed per role in interviews.json",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 5.585,
+          "rmsPCM16": 4705.34
+        },
+        {
+          "start": 5.825,
+          "end": 10.965,
+          "rmsPCM16": 4785.17
+        }
+      ]
+    },
+    {
+      "id": "r05-ar",
+      "path": "raven/late-night/recordings/audio/r05-ar.mp3",
+      "type": "audio/mpeg",
+      "language": "ar",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 14.8795,
+      "bytes": 89804,
+      "sha256": "f7ac1c6fdb1f6cbe617520bc46b4d62dc549b6085c0a456137415e4b1804402c",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "eSpeak NG 1.52.0 Arabic voice ar (espeakng-loader 0.2.4)",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 8.905,
+          "rmsPCM16": 2755.06
+        },
+        {
+          "start": 9.145,
+          "end": 14.779,
+          "rmsPCM16": 2775.57
+        }
+      ]
+    },
+    {
+      "id": "r05-en",
+      "path": "raven/late-night/recordings/audio/r05.mp3",
+      "type": "audio/mpeg",
+      "language": "en",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 11.3715,
+      "bytes": 68780,
+      "sha256": "ab4fca42c6cb828b24610dc1135a91baf22d55e4263b21e1de38ceb17f86af7b",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "FFmpeg Flite, voice fixed per role in interviews.json",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 7.005,
+          "rmsPCM16": 1321.19
+        },
+        {
+          "start": 7.245,
+          "end": 11.271,
+          "rmsPCM16": 992.86
+        }
+      ]
+    },
+    {
+      "id": "r06-ar",
+      "path": "raven/late-night/recordings/audio/r06-ar.mp3",
+      "type": "audio/mpeg",
+      "language": "ar",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 19.3732,
+      "bytes": 116876,
+      "sha256": "0a4ea6a57e2ed413f51e9522f02cbbf8b8ec9e4bf765470e192e83087c76d0ec",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "eSpeak NG 1.52.0 Arabic voice ar (espeakng-loader 0.2.4)",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 10.23,
+          "rmsPCM16": 2678.79
+        },
+        {
+          "start": 10.47,
+          "end": 19.273,
+          "rmsPCM16": 2666.15
+        }
+      ]
+    },
+    {
+      "id": "r06-en",
+      "path": "raven/late-night/recordings/audio/r06.mp3",
+      "type": "audio/mpeg",
+      "language": "en",
+      "decodedMonoHz": 24000,
+      "decodedSeconds": 14.3,
+      "bytes": 86348,
+      "sha256": "574ce8bfc3d0c0a3ea02e2f0104ce99f55fe1bf503f720dbe515fb46f0e805ae",
+      "source": "Original harbour-cinema training script in tools/recordings/interviews.json; computer-generated speech, no human voice sample.",
+      "generator": "FFmpeg Flite, voice fixed per role in interviews.json",
+      "license": "Original scripted recording produced locally for RAVEN; tools and voices retain their respective upstream terms. No third-party interview sampled.",
+      "screen": "ink-recordings.html, player, searchable transcript, opened material in exported ZIP.",
+      "cues": [
+        {
+          "start": 0.0,
+          "end": 7.255,
+          "rmsPCM16": 4671.61
+        },
+        {
+          "start": 7.495,
+          "end": 14.2,
+          "rmsPCM16": 4924.6
+        }
+      ]
+    },
+    {
+      "id": "recordings-cover",
+      "path": "raven/late-night/ink/art/recordings-cover.webp",
+      "type": "image/webp",
+      "dimensions": [
+        720,
+        450
+      ],
+      "bytes": 20694,
+      "sha256": "e788acb97db16436230394e0c8057503a478ce16e76a3e7108260e49329598c7",
+      "language": "Visual original without type",
+      "source": "Original local procedural Blender 4.3.2 scene, tools/recordings/render_cover.py. 24 samples; Pillow median blend and WebP encoding.",
+      "license": "Original illustration prepared for RAVEN; no third-party image input.",
+      "screen": "Ink Nights card and tape player head.",
+      "alt": "Desktop field recorder with two steel reels, transport levers and pencilled shift notes."
+    }
+  ]
+}
