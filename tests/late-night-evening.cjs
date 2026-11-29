@@ -19,6 +19,7 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
  const titleFrame=p.frameLocator('#site-content'),q=id=>titleFrame.locator('[data-sc="'+id+'"]'),win=id=>p.locator('[data-scene="'+id+'"]');
  const items=()=>p.locator('.night-item');
  // The coastal still is a single wide image, unlike the adjacent three-shot montage.
+ // Since the compact home cards (c35cd04) the frame crops it, so it must fill the frame without stretching.
  for (const [width, lang] of [[320,'en'],[390,'ar'],[1280,'en']]) {
    await p.setViewportSize({width,height:844});
    await p.goto(host+'?lang='+lang+'#late-night');
@@ -29,12 +30,16 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
    assert.equal(loaded.split('/').pop(),width <= 640 ? 'harbour-cinema-mobile.webp' : 'harbour-cinema.webp');
    const fits = await feature.locator('img').evaluate(async image => {
      await image.decode();
-     return Math.abs(image.clientWidth - image.parentElement.clientWidth) <= 1
-       && Math.abs(image.clientWidth / image.clientHeight - image.naturalWidth / image.naturalHeight) < 0.02;
+     const fit = getComputedStyle(image).objectFit;
+     const fills = Math.abs(image.clientWidth - image.parentElement.clientWidth) <= 1 && image.clientHeight > 0;
+     const undistorted = fit === 'cover' || fit === 'contain'
+       || Math.abs(image.clientWidth / image.clientHeight - image.naturalWidth / image.naturalHeight) < 0.02;
+     return fills && undistorted;
    });
-   assert.ok(fits, width+'px: the coastal artwork fills its frame at its original proportions');
+   assert.ok(fits, width+'px: the coastal artwork fills its frame without stretching');
    await feature.locator('.afterShowPlay').click();
-   await p.waitForURL(base+'?lang='+lang);
+   // The card's games link opens the Late Night catalogue section (c35cd04).
+   await p.waitForURL(base+'?lang='+lang+'#catalog');
    await p.locator('.night-grid a').first().waitFor();
  }
  await p.setViewportSize({width:390,height:844});
