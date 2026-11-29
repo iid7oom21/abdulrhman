@@ -175,6 +175,8 @@ test('atmosphere gallery remains optional, silent and independent of case state'
       assert.ok(await video.evaluate((media,before)=>media.currentTime>=before,time));await plays(video);
       await scope.locator('.rvnHeroWatch').click();
       await page.waitForURL(url => url.pathname.endsWith('/raven/episodes/'));
+      // The host changes the URL before the gallery document commits in the iframe.
+      await scope.locator('[data-visual-episode="1"]').first().waitFor({state:'visible'});
       assert.equal(await scope.locator('[data-atmosphere-card] video').count(),0,'leaving the homepage unloads its clips');
       await scope.locator('[data-visual-episode="1"]').click();
       await scope.locator('#episodeModal.open').waitFor();
