@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const words = {
+    watchNav:['المشاهدة والقضية','Screenings and the case'],
+    productionNav:['الإنتاج والتواصل','Production and contact'],
+    openStudio:['افتح الاستوديو','Open the Studio'],
     caseName:['الاسم المحذوف','The Deleted Name'],creativeStudio:['الاستوديو','Studio'],playAndMake:['العب واصنع','Play and create'],
     exploreNight:['الألعاب والمحاكاة','Games and simulations'],animeManga:['الأنمي والمانجا','Anime and manga'],
     lateNight:['آخر الليل','Late Night'],twoMinutes:['عندي دقيقتين','I have two minutes'],fullEvening:['أبي أمسية كاملة','Plan a full evening'],

@@ -195,6 +195,41 @@ test('Late Night public directory, both languages, real paths, recovery and navi
     assert.deepEqual(errors, []);
   });
 
+  await t.test('directory search and Ink collections work with a keyboard in both languages', async st => {
+    const {page}=await context(st,320,'ar');
+    await page.goto(base+'?lang=ar');
+    const field=page.getByRole('searchbox');
+    await field.fill('station');
+    await field.press('Tab');
+    assert.deepEqual(await routes(page,'.night-card:visible'),['station-shadow']);
+    await page.locator('[data-night-language]').click();
+    assert.equal(await field.inputValue(),'station');
+    await field.fill('المحطة');
+    assert.deepEqual(await routes(page,'.night-card:visible'),['station-shadow']);
+    await field.fill('unlisted-019');
+    assert.equal(await page.locator('.night-card:visible').count(),0);
+    assert.match(await page.locator('.night-match-count').innerText(),/No matches/);
+    await field.fill('');
+    assert.deepEqual(await routes(page,'.night-card:visible'),activities);
+    await page.evaluate(()=>{ document.documentElement.style.fontSize='200%'; });
+    await inspect(page,'en','directory at double text size');
+    await page.locator('[data-ink-program]').click();
+    const stories=page.locator('button[data-collection="stories"]');
+    await stories.press('Enter');
+    const visibleInk=()=>routes(page,'.ink-listing:visible');
+    assert.deepEqual(await visibleInk(),['ink-apology','ink-ferry']);
+    await page.reload();
+    assert.equal(await stories.getAttribute('aria-pressed'),'true');
+    await page.locator('[data-night-language]').click();
+    assert.deepEqual(await visibleInk(),['ink-apology','ink-ferry']);
+    await page.locator('button[data-collection="games"]').click();
+    assert.deepEqual(await visibleInk(),['ink-paint-room','ink-beacon','ink-courier']);
+    await page.locator('button[data-collection="all"]').click();
+    assert.equal(await page.locator('.ink-listing:visible').count(),10);
+    assert.equal(new URL(page.url()).searchParams.has('collection'),false);
+    await inspect(page,'ar','ink-collections');
+  });
+
   await t.test('390px | failed entry module displays localized retry and then opens the original activity', async st => {
     const {page, ctx} = await context(st, 390, 'en');
     await page.goto(base + '?lang=en'); await ready(page);

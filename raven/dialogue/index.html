@@ -89,13 +89,13 @@
     #player-help .hint { margin:0; color:var(--gold); }
     footer { text-align:center; font-size:0.8125rem; color:var(--muted); border-top:1px solid var(--line); padding:16px; }
   </style>
-  <link rel="stylesheet" href="./preview-room.css?v=interview-room-1">
+  <link rel="stylesheet" href="./preview-room.css?v=cinema-design-1">
 </head>
 <body class="rvnInterviewRoom">
   <header class="rvnRoomHeader">
     <div class="rvnRoomBrand">
       <span class="rvnRoomEyebrow" data-room-ar="غرفة الحوار" data-room-en="Conversation room">غرفة الحوار</span>
-      <h1>RAVEN — الاسم المحذوف</h1>
+      <a class="rvnRoomReturn" href="../deleted-name/" data-room-attr="aria-label" data-room-ar="العودة إلى صفحة الاسم المحذوف" data-room-en="Back to The Deleted Name"><h1>RAVEN — الاسم المحذوف</h1></a>
     </div>
     <span class="badge" id="mode-badge">محاكاة محلية</span>
   </header>
@@ -130,7 +130,6 @@
         </div>
         <div class="rvnRoomTranscript">
           <div id="dialogue-empty" class="rvnRoomEmpty">
-            <span class="rvnRoomPaperMark" aria-hidden="true">R</span>
             <h3 id="empty-title" data-room-ar="ابدأ بسؤال واحد" data-room-en="Begin with one question">ابدأ بسؤال واحد</h3>
             <p id="empty-description" data-room-ar="اختر الشخصية واسأل عمّا ظهر لك. ستظهر رسائلك وردودها هنا." data-room-en="Choose a character and ask about what you have seen. Your questions and their replies will appear here.">اختر الشخصية واسأل عمّا ظهر لك. ستظهر رسائلك وردودها هنا.</p>
           </div>
@@ -208,6 +207,7 @@
       if (el.dataset.roomAttr) el.setAttribute(el.dataset.roomAttr, value);
       else el.textContent = value;
     });
+    document.querySelector('.rvnRoomReturn').search = '?lang=' + lang;
     if (!en) return;
     const set = (sel, value, attr) => {
       const el = document.querySelector(sel);

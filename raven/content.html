@@ -35,7 +35,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-redesign-v1.css?v=scope-20261119" rel="stylesheet"/>
 <link href="./assets/raven-polish-v2.css?v=scope-20261119" rel="stylesheet"/>
 <link href="./assets/raven-media-fallback.css?v=screening-room-1" rel="stylesheet"/>
-<link href="./assets/raven-visual-home.css?v=original-masthead-1" rel="stylesheet"/>
+<link href="./assets/raven-visual-home.css?v=cinema-programme-1" rel="stylesheet"/>
 <link href="./assets/raven-home-resume.css?v=watch-later-1" rel="stylesheet"/>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RAVEN">
@@ -82,8 +82,6 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a data-rvn-v2="deletedName" href="#deleted-name-experience">الاسم المحذوف</a>
 <a data-rvn-v2="studio" href="#studio">خلف الكادر</a>
 <a data-rvn-visual="workshops" href="#workshops">ورش وتجارب</a>
-<a data-rvn-v2="creatorNav" href="#about">صانع RAVEN</a>
-<a data-rvn-i18n="contact" href="#raven-collaborate">التواصل</a>
 </div>
 <div class="ravenNavTools">
 <div aria-label="اختيار لغة الموقع" class="rvnLanguage" role="group" translate="no">
@@ -95,17 +93,23 @@ window.ravenIntro={complete:true,finish:function(){}};
 </div>
 </div>
 <div class="rvnNavPanel" hidden="" id="ravenNavPanel">
+<div class="homeMenuGroup"><p data-rvn-visual="watchNav">المشاهدة والقضية</p>
 <a data-rvn-i18n="home" href="#top">الرئيسية</a>
 <a data-rvn-i18n="films" data-raven-route="./episodes/" href="./episodes/?lang=ar">الأفلام</a>
 <a data-rvn-v2="deletedName" href="#deleted-name-experience">الاسم المحذوف</a>
-<a data-rvn-v2="studio" href="#studio">خلف الكادر</a>
+</div>
+<div class="homeMenuGroup"><p data-rvn-visual="playAndMake">العب واصنع</p>
 <a data-after-show-menu data-night-route="./after-show/" href="./after-show/" data-rvn-visual="afterShow">بعد العرض</a>
 <a data-night-route="./late-night/" href="./late-night/" data-rvn-visual="lateNight">آخر الليل</a>
 <a data-night-route="./late-night/ink-studio.html" href="./late-night/ink-studio.html" data-rvn-visual="inkTitle">ليالي الحبر</a>
+</div>
+<div class="homeMenuGroup"><p data-rvn-visual="productionNav">الإنتاج والتواصل</p>
+<a data-rvn-v2="studio" href="#studio">خلف الكادر</a>
 <a data-night-route="../studio/" href="../studio/" data-rvn-visual="creativeStudio">الاستوديو</a>
 <a data-rvn-v2="creatorNav" href="#about">صانع RAVEN</a>
 <a data-rvn-v2="vault" href="#vault">المواد البصرية</a>
 <a data-rvn-i18n="contact" href="#raven-collaborate">التواصل</a>
+</div>
 <div class="ravenMenuMedia"><button aria-label="إيقاف حركة الخلفية" class="refMotionToggle" hidden="" id="ravenMotionToggle" title="إيقاف حركة الخلفية" type="button"><span aria-hidden="true">Ⅱ</span><span data-motion-label="">إيقاف حركة الخلفية</span></button></div>
 </div>
 </nav>
@@ -151,13 +155,12 @@ window.ravenIntro={complete:true,finish:function(){}};
 <div class="screenPrint" aria-hidden="true"><img src="./late-night/ink/art/ferry-pier-print.webp" width="520" height="293" loading="lazy" decoding="async" alt=""></div>
 <div class="screenFeatureCopy"><h3 id="ink-title"><a href="./late-night/ink-studio.html" data-night-route="./late-night/ink-studio.html" data-rvn-visual="inkTitle">ليالي الحبر</a></h3>
 <p data-rvn-visual="inkPitch">ركّب مشهد أنمي أو اطبع صفحة مانغا من لقطات المرفأ.</p>
-<div><a data-night-route="./late-night/ink-studio.html" data-rvn-visual="animeManga" href="./late-night/ink-studio.html">الأنمي والمانجا</a></div></div></article>
-</div></div></section>
+<span class="screenFeatureType" data-rvn-visual="animeManga">الأنمي والمانجا</span></div></article>
+</div>
 <nav class="screenChoices" data-rvn-visual-label="explore" aria-label="اختر تجربة">
 <a data-night-route="./late-night/station-shadow.html" data-rvn-visual="twoMinutes" href="./late-night/station-shadow.html">عندي دقيقتين</a>
 <a data-night-route="./late-night/festival-chair.html" data-rvn-visual="fullEvening" href="./late-night/festival-chair.html">أبي أمسية كاملة</a>
-<a data-home-studio data-night-route="../studio/" href="../studio/?lang=ar" data-rvn-visual="creativeStudio">الاستوديو</a>
-<a data-home-backstage href="#behind-paper-phone" data-rvn-visual="behind">خلف الكادر</a></nav>
+</nav></div></section>
 <section aria-labelledby="rvnDeletedNameTitle" class="rvnArchiveExperience rvnCaseSpotlight" id="dialogue-preview">
 <span id="deleted-name-experience" aria-hidden="true"></span>
 <div class="wrap">
@@ -211,7 +214,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 <section class="rvnStudio" id="studio">
 <div class="wrap">
 <div class="sectionHead"><div><h2>خلف الكادر</h2></div><p>الشخصية ثابتة. الحركة مقصودة. والتفاصيل تخدم الحكاية.</p></div>
-<div class="screenProductionFilm"><a class="rvnVisualTextLink" data-rvn-visual="openPaperClip" href="#atmosphere-paper-detail-title">افتح مقطع «الورق والهاتف»</a></div>
+<div class="screenProductionFilm">
+<a class="productionAction" data-home-backstage href="#behind-paper-phone" data-rvn-visual="openPaperClip">افتح مقطع «الورق والهاتف»</a>
+<a data-home-studio data-night-route="../studio/" href="../studio/?lang=ar" data-rvn-visual="openStudio">افتح الاستوديو</a>
+</div>
 <details class="screenProduction"><summary data-rvn-visual="notes">ملاحظات الإنتاج</summary>
 <div class="rvnStudioGrid">
 <article class="rvnStudioCard reveal"><small>01 · ثبات الشخصية</small><h3>هوية لا تتبدّل</h3><p>ملامح الوجه، الشعر، الهيئة والملابس مرجع ثابت. نضبط الإكسسوارات والإضاءة وما يُسمح بتغييره قبل بناء المشهد.</p></article>
@@ -355,7 +361,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <script defer="" src="./assets/raven-refinement-v2.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-media-fallback.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-deleted-name-home.js?v=atmosphere-20261119"></script>
-<script defer src="./assets/raven-visual-home.js?v=home-programme-2"></script>
+<script defer src="./assets/raven-visual-home.js?v=cinema-programme-1"></script>
 <script defer src="./assets/raven-home-resume.js?v=screening-room-1"></script>
 <script>
     (()=>{

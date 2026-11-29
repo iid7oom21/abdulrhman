@@ -6,22 +6,22 @@
 }
 
 .raven-play-visual {
-  --ink: #0b0a08;
-  --panel: #17140f;
-  --line: #58452f;
-  --gold: #d4b284;
-  --text: #f0e9df;
-  --soft: #d4cabd;
-  --muted: #b9ad9c;
+  --ink: #101413;
+  --panel: #1a2220;
+  --line: #38423f;
+  --gold: #dab985;
+  --text: #f3ecdd;
+  --soft: #d0d5cb;
+  --muted: #acc0b2;
   --paper: #e8dfce;
   --paper-ink: #2a241d;
   --paper-soft: #625443;
-  background: radial-gradient(ellipse at 92% 0, #302319 0, transparent 43rem), var(--ink);
+  background: var(--ink);
   line-height: 1.9;
 }
 
 .raven-play-visual .wrap { width: min(100% - 40px, 1080px); }
-.raven-play-visual .top { padding-block: 18px; border-bottom-color: #695137; }
+.raven-play-visual .top { padding-block: 18px; border-bottom-color: var(--line); }
 .raven-play-visual .brand { font-family: RavenPlayDisplay, Georgia, serif; letter-spacing: .2em; font-size: 24px; }
 .raven-play-visual .language { gap: 4px; }
 .raven-play-visual .language button { border-color: transparent; background: transparent; border-radius: 0; }
@@ -31,7 +31,7 @@
 .raven-play-visual h1 { font-size: clamp(32px, 5vw, 50px); line-height: 1.45; }
 .raven-play-visual h2 { font-size: clamp(23px, 3.5vw, 30px); line-height: 1.65; }
 .raven-play-visual h3 { line-height: 1.75; }
-.raven-play-visual .panel { border-color: #493b2d; padding: clamp(18px, 3vw, 32px); margin-bottom: 24px; border-radius: 3px; }
+.raven-play-visual .panel { border-color: var(--line); padding: clamp(18px, 3vw, 32px); margin-bottom: 24px; border-radius: 3px; }
 .raven-play-visual #case-link { font-size: 15px; text-underline-offset: 5px; }
 .raven-play-visual #scene-panel { border-block-start: 2px solid #a17c4f; }
 .raven-play-visual #scene-body { font-size: 18px; }
@@ -42,13 +42,13 @@
 .raven-play-visual .case-art img { border-radius: 2px; }
 .raven-play-visual .case-art figcaption { color: var(--muted); font-size: 14px; }
 .raven-play-visual #save-status { padding-block: 5px; font-size: 14px; }
-.raven-play-visual .connection { background: #211b14; border-inline-start: 3px solid var(--gold); }
+.raven-play-visual .connection { max-width: 52rem; background: var(--panel); border-inline-start: 3px solid var(--gold); }
 
 .raven-play-visual button,
 .raven-play-visual summary,
 .raven-play-visual select { touch-action: manipulation; }
 .raven-play-visual button { min-height: 48px; border-radius: 3px; padding: 12px 18px; line-height: 1.65; }
-.raven-play-visual button.primary { background: #d1af7d; border-color: #d1af7d; color: #201a12; }
+.raven-play-visual button.primary { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 .raven-play-visual button:hover:not(:disabled) { border-color: #edd2a8; }
 .raven-play-visual button.primary:hover:not(:disabled) { background: #e4c79f; }
 .raven-play-visual :focus-visible { outline: 3px solid #e5c292; outline-offset: 4px; }
@@ -176,3 +176,15 @@ html[lang="en"] [data-visual-lang="ar"] { display: none; }
     scroll-behavior: auto !important;
   }
 }
+
+.raven-play-visual .connection h2 { color: var(--text); }
+.raven-play-visual .page-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+.raven-play-visual .page-heading h1 { margin: 0; }
+.raven-play-visual #case-link { color: var(--muted); text-decoration-color: #69776f; }
+.raven-play-visual #connection-actions button { border-color: #728178; background: transparent; }
