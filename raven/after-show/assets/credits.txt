@@ -30,5 +30,5 @@ These workshops are fictional rehearsal material for the coastal cinema.
 reports/last-call-ar.mp3 and reports/last-call-en.mp3: original training dialogue
 and interference mixed locally for RAVEN. Speech generated with eSpeak NG
 1.52.0 (Arabic and English voices with a final whispered cue), plus deterministic
-noise seeds 1701 and 1702, encoded to MP3 with FFmpeg. Duration 17 s each,
+noise seed 1701 for both mixes, encoded to MP3 with FFmpeg. Duration 17 s each,
 mono at 24 kHz. No external voice recording, service or voice data is distributed.
