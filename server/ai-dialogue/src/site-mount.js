@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 
-export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-DDSwcdNq.js', 'studio/assets/index-CueOxSS_.css'];
+export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-DWG5aLon.js', 'studio/assets/index-2tefUYK8.css'];
+const serviceStatusFiles = ['raven/status.html', 'raven/assets/service-status.js', 'raven/assets/service-status.css'];
 
 export const AFTER_SHOW_FILES = [
   'index.html', 'content.html', 'app.js', 'state.js', 'style.css',
@@ -122,9 +123,10 @@ export const SITE_FILES = [
   'raven/assets/visual-20261119/case-entry-mobile.webp',
   'raven/assets/visual-20261119/cinema-atmosphere-mobile.webp',
   'site-player.js', 'site-audio.js', 'site-entry.js', 'site-bridge.js', 'site-player.css',
-  'raven/index.html', 'raven/content.html',
+  'raven/index.html', 'raven/content.html', ...serviceStatusFiles,
   'raven/dialogue/preview-room.css',
   'raven/deleted-name/index.html', 'raven/deleted-name/content.html', 'raven/deleted-name/reading-tools.js',
+  'raven/deleted-name/player-feedback.js', 'raven/deleted-name/player-feedback.css',
   'raven/deleted-name/case-entry.js', 'raven/deleted-name/opening-artwork.js', 'raven/release.json',
   'raven/deleted-name/play/index.html', 'raven/deleted-name/play/content.html',
   'raven/deleted-name/play/app.js', 'raven/deleted-name/play/style.css',
@@ -164,6 +166,7 @@ export const SITE_FILES = [
   // Runtime files used by the pinned homepage and its linked studio, not the source/download bundle.
   'studio/index.html', ...STUDIO_ENTRY_ASSETS,
   // Previous releases, for cached clients.
+  'studio/assets/index-DDSwcdNq.js', 'studio/assets/index-CueOxSS_.css',
   'studio/assets/index-BoK576Ek.js', 'studio/assets/index-kZAJXaI_.css',
   'studio/assets/index-WOHAaYmS.js', 'studio/assets/index-B8hYmrFe.css',
   'studio/assets/index-C7tRTuJ0.js', 'studio/assets/index-DI-to4yn.css', 'studio/assets/index-B9yDZDSb.js',
@@ -217,7 +220,7 @@ export function siteRequestPath(target) {
 const localPagePolicy = "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; " +
   "font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; " +
   "frame-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'";
-const localPages = new Set([...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES].filter(name => name.endsWith('.html')));
+const localPages = new Set(['raven/status.html', ...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES].filter(name => name.endsWith('.html')));
 const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 export function siteContentSecurityPolicy(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m => hash(m[1]));
@@ -240,6 +243,7 @@ export function createSiteMount(directory) {
       if (['/abdulrhman/raven', '/abdulrhman/raven/', '/abdulrhman/raven/index.html'].includes(pathname)) return '/raven/';
       if (pathname.startsWith('/abdulrhman/')) {
         const canonical = pathname.slice('/abdulrhman'.length);
+        if (serviceStatusFiles.includes(canonical.slice(1)) || canonical === '/raven/release.json') return canonical;
         if (pagesSections.includes(canonical)) return canonical + '/';
         if (pagesSections.some(section => canonical.startsWith(section + '/')) && routes.has(canonical)) return canonical;
       }
