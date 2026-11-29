@@ -99,11 +99,16 @@ def check_deployment(request, home, commit, release, files, local):
                         break
                     response = request.get(home + posixpath.relpath(name, "raven") + tag,
                                            timeout=60000 if sizes[name] > LARGE_FILE else 8000)
-                    expected = pinned_bytes(blobs[name])
-                    if not response.ok or response.body() != expected:
+                    body = response.body()
+                    response.dispose()
+                    # The tree already contains the Git object ID of every file. Verify the
+                    # downloaded bytes against it without spawning git 500+ times during polling.
+                    blob = hashlib.sha1(f"blob {len(body)}\0".encode())
+                    blob.update(body)
+                    if not response.ok or len(body) != sizes[name] or blob.hexdigest() != blobs[name]:
                         failure = reason = f"{name} differs from {commit} (HTTP {response.status})"
                         break
-                    verified[name] = hashlib.sha256(expected).hexdigest()
+                    verified[name] = hashlib.sha256(body).hexdigest()
                 else:
                     return verified
         except (Error, ValueError) as exc:

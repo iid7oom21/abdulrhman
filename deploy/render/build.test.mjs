@@ -31,6 +31,7 @@ function fixture(t) {
   git(repo,['init','--object-format=sha1']);publicFiles(repo);
   write(repo,'docs/review.txt','HISTORICAL_REVIEW_NOT_RUNTIME');
   write(repo,'raven/late-night/shelf-experiment.html','UNLISTED_WING_PAGE');
+  write(repo,'raven/after-show-25/work-in-progress.html','UNLISTED_GAME');
   write(repo,'raven/late-night/manga/notes.js','PRIVATE_DRAWING_NOTE');
   write(repo,'raven/late-night/nightshift/art/draft.webp','UNRELEASED_STILL');
   write(repo,'raven/late-night/nightshift/unreleased-preview.js','UNRELEASED_STORY');
@@ -60,6 +61,7 @@ test('export comes from the exact Git tree, ignores dirty source/untracked secre
   assert.equal(fs.existsSync(path.join(old,'.git')),false);
   assert.equal(fs.existsSync(path.join(old,'docs')),false);
   assert.equal(fs.existsSync(path.join(old,'raven/late-night/shelf-experiment.html')),false);
+  assert.equal(fs.existsSync(path.join(old,'raven/after-show-25/work-in-progress.html')),false);
   assert.equal(fs.existsSync(path.join(old,'raven/episodes/edit-proposal.html')),false);
   assert.equal(fs.existsSync(path.join(old,'raven/late-night/manga/notes.js')),false);
   for (const name of ['art/draft.webp', 'unreleased-preview.js'])
