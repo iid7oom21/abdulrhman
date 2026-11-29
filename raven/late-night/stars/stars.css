@@ -1,0 +1,45 @@
+.star-work{color:#f2e8d4;background:#172336;border:1px solid #465465;min-inline-size:0}
+.star-view{margin:0;background:#111a28}
+.star-view canvas{display:block;width:100%;aspect-ratio:16/9;height:auto;direction:ltr}
+.star-view figcaption,.star-ledger{font-variant-numeric:tabular-nums;line-height:1.65}
+.star-view figcaption{border-block:1px solid #465465;padding:.45rem .85rem;color:#e9d6ae}
+.star-controls,.star-record{padding:clamp(.65rem,2.4vw,1.35rem)}
+.star-controls{display:grid;grid-template-columns:minmax(10rem,14rem) minmax(0,1fr);gap:.7rem 1.2rem;background:#1a293a}
+.star-compass{align-self:start;display:grid;direction:ltr;grid-template-columns:repeat(3,minmax(44px,1fr));gap:.14rem}
+.star-work button,.star-work input,.star-work select,.star-import{font:inherit;min-height:44px;max-width:100%;margin:0}
+.star-work button,.star-work select,.star-import{background:#253547;color:#f2e8d4;border:1px solid #687683;padding:.4rem .65rem;line-height:1.5;border-radius:2px;cursor:pointer}
+.star-work button[disabled]{opacity:.52;cursor:default}
+.star-work button:focus-visible,.star-work :is(input,select,summary):focus-visible,.star-result:focus-visible{outline:3px solid #f5bf82;outline-offset:2px}
+.star-compass button{min-width:44px;padding:.15rem;line-height:1;font-family:system-ui,sans-serif;font-size:1.45rem}
+.star-compass button[aria-pressed="true"]{background:#eed2a0;color:#12202e;border-color:#f4dcb4}
+.star-compass .star-origin{display:grid;place-items:center;color:#f3d6a4;font-size:1.2rem}
+.star-work .star-primary{background:#ecd0a2;color:#15202c;border-color:#ecd0a2;font-weight:650}
+.star-tools,.star-file-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.42rem}
+.star-ledger{margin:0 0 .45rem}
+.star-work label,.star-work summary{line-height:1.5}
+.star-pace,.star-name,.star-seek{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .65rem;margin-block:.5rem;min-width:0}
+.star-work select,.star-work input{min-width:0}
+.star-name input{background:#102032;border:1px solid #647782;color:#f2eadf;padding:.25rem .55rem;max-inline-size:100%;box-sizing:border-box}
+.star-record{background:#101e2c}
+.star-record details{padding-block:.4rem;border-block-start:1px solid #465465}
+.star-record summary{cursor:pointer;min-height:44px;display:list-item}
+.star-result{margin:0 0 .6rem;line-height:1.6}
+.star-work [hidden]{display:none!important}
+.star-map li,.star-help{line-height:1.6}
+.star-seek input{max-inline-size:100%;accent-color:#f0d4a6}
+.star-import-box{margin-block:.5rem}
+.star-import-box input{display:block;color:#e0d8cb}
+.star-foot{display:block;margin-top:.6rem}
+@media(max-width:620px){.star-controls{grid-template-columns:minmax(0,1fr)}.star-compass{grid-template-columns:repeat(3,minmax(44px,3.35rem));justify-content:start}}
+/* Draw a compass needle even on devices whose text font omits diagonal arrows. */
+.star-compass button{display:grid;place-items:center}
+.star-arrow{display:block;position:relative;width:19px;height:2px;background:currentColor;pointer-events:none;transform:rotate(var(--bearing,0deg))}
+.star-arrow::after{content:"";position:absolute;right:0;top:50%;width:9px;height:9px;border-top:2px solid;border-right:2px solid;transform:translateY(-50%) rotate(45deg)}
+[data-stars-heading="N"]{--bearing:-90deg}[data-stars-heading="S"]{--bearing:90deg}
+[data-stars-heading="W"]{--bearing:180deg}[data-stars-heading="NE"]{--bearing:-45deg}
+[data-stars-heading="NW"]{--bearing:-135deg}[data-stars-heading="SW"]{--bearing:135deg}
+[data-stars-heading="SE"]{--bearing:45deg}
+@media(min-width:370px) and (max-width:620px){
+  .star-controls{grid-template-columns:minmax(134px,.85fr) minmax(0,1.15fr);gap:.65rem}
+  .star-compass{grid-template-columns:repeat(3,minmax(44px,1fr))}
+}
