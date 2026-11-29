@@ -1,6 +1,7 @@
 import {validPiece as validSeatEnding} from './nightshift/seat-rules.js';
 import {checkedSelection} from './ink/print-panels.js';
 import {validApologyPage} from './ink/apology-rules.js';
+import {validDraft as validRecordingLog} from './recordings/rules.js';
 import {validState as validRoom} from './room03/rules.js';
 import {validAlleyPlan} from './ink/alley-rules.js';
 import {validPaintPlan} from './ink/paint-room-rules.js';
@@ -53,6 +54,7 @@ function roomResult(packet){
   return structuredClone(packet);
 }
 const types=new Map([
+  ['ink-recordings',{kind:'journal',type:'recording-log',check:data=>validRecordingLog(data)?structuredClone(data):null}],
   ['ink-room03',{kind:'report',type:'room03-run',check:roomResult}],
   ['ink-apology',{kind:'story',type:'apology-page',check:data=>validApologyPage(data) ? structuredClone(data) : null}],
   ['ink-alley',{kind:'plan',type:'alley-plan',check:data=>validAlleyPlan(data) ? structuredClone(data) : null}],

@@ -6,6 +6,12 @@ export const items = [
     challengeMinutes: 30, type: 'game', status: 'lab', schemaVersion: 1
   },
   {
+    page: 'ink-recordings', collection: 'games', cover: 'recordings-cover', title: ['كلمة تفتح تسجيلًا', 'A Word Unlocks a Recording'],
+    action: ['افتح التسجيل الأول', 'Open the first recording'],
+    description: ['تتبّع كلمات العاملين في سينما المرفأ، واجمع الشهادات التي تفسّر أين انتقل العرض ولماذا.', 'Follow the words of the harbour cinema crew and find the testimony that explains where the screening moved and why.'],
+    minutes: 7, type: 'game', status: 'lab', schemaVersion: 1
+  },
+  {
     page: 'ink-cut', collection: 'workshops', cover: 'ferry-signal', title: ['القطع الأخير', 'The Final Cut'],
     action: ['ركّب اللقطات', 'Cut the sequence']
   },
