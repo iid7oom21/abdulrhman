@@ -42,11 +42,15 @@ export const LATE_NIGHT_FILES = [
     'art/window-assets.json', ...['room', 'wait', 'gaze', 'curtain', 'boat', 'cover'].map(id => 'art/window-' + id + '.webp')
   ].map(file => 'nightshift/' + file),
   ...nightActivities.flatMap(id => [id + '.html', 'thumbs/' + id + '.webp', 'assets/photo/' + id + '.webp']),
-  ...['studio', 'beacon', 'cut', 'camera', 'ferry', 'page', 'courier', 'lines', 'letters'].map(name => 'ink-' + name + '.html'),
+  ...['studio', 'beacon', 'cut', 'camera', 'ferry', 'page', 'courier', 'lines', 'letters', 'apology', 'paint-room'].map(name => 'ink-' + name + '.html'),
   ...['catalog.js', 'programme.js', 'ink.css', 'beacon.js', 'cut.js', 'camera.js', 'ferry.js', 'page.js', 'print-panels.js', 'courier.js', 'courier-rules.js', 'courier.css'].map(name => 'ink/' + name),
   ...['ferry-pier', 'ferry-pier-print', 'ferry-signal', 'ferry-deck', 'beacon-night', 'beacon-boats',
     'camera-cover', 'camera-window', 'camera-harbour', 'panel-press', 'panel-type', 'panel-window', 'panel-drying',
-    'workshop-lines', 'workshop-letters'].map(name => 'ink/art/' + name + '.webp'),
+    'workshop-lines', 'workshop-letters', 'folio-apology', 'folio-paint-room'].map(name => 'ink/art/' + name + '.webp'),
+  'ink/apology-script.js',
+  ...['apology', 'paint-room'].flatMap(name => ['.js', '-rules.js', '.css'].map(suffix => 'ink/' + name + suffix)),
+  'assets/folio-paint-room.svg',
+  ...['room', 'desk', 'window'].map(name => 'assets/folio-letter-' + name + '.webp'),
   'ink/art/courier/manifest.json',
   ...['route', 'departure', 'crossing', 'letter', 'arrival', 'shelter',
     'print-departure', 'print-crossing', 'print-letter', 'print-arrival', 'print-shelter']

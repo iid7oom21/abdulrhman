@@ -3,6 +3,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -90,7 +91,8 @@ def stand_harbour_watch(page, route):
     sim('order-slow').tap()
     sim('pace-60').tap()
     sim('run').tap()
-    page.wait_for_function("Number(document.querySelector('[data-sim=radar]').dataset.time || 0) >= 7", timeout=30000)
+    # The radar publishes elapsed minutes to two decimal places. Give the second order in [7, 11).
+    expect(sim('radar')).to_have_attribute('data-time', re.compile(r'^(?:[7-9]|10)\.\d{2}$'), timeout=30000)
     sim('run').tap()
     minute = float(sim('radar').get_attribute('data-time'))
     assert minute < 11, minute

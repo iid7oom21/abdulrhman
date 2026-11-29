@@ -555,6 +555,16 @@ test('Late Night and the film preview share explicit files across Render and Pag
       'print-departure', 'print-crossing', 'print-letter', 'print-arrival', 'print-shelter']
       .map(id => ['raven/late-night/ink/art/courier/' + id + '.webp', 'image/webp']),
     ['raven/late-night/ink/art/ferry-pier.webp', 'image/webp'],
+    ['raven/late-night/ink/apology-script.js', 'text/javascript'],
+    ...['apology','paint-room'].flatMap(name => [
+      ['raven/late-night/ink-' + name + '.html', 'text/html'],
+      ['raven/late-night/ink/' + name + '.js', 'text/javascript'],
+      ['raven/late-night/ink/' + name + '-rules.js', 'text/javascript'],
+      ['raven/late-night/ink/' + name + '.css', 'text/css'],
+      ['raven/late-night/ink/art/folio-' + name + '.webp', 'image/webp'],
+    ]),
+    ['raven/late-night/assets/folio-paint-room.svg', 'image/svg+xml'],
+    ...['room', 'desk', 'window'].map(name => ['raven/late-night/assets/folio-letter-' + name + '.webp', 'image/webp']),
     ['raven/late-night/ink-lines.html', 'text/html'], ['raven/late-night/ink-letters.html', 'text/html'],
     ['raven/late-night/harbour-watch.html', 'text/html'], ['raven/late-night/sims/vts.js', 'text/javascript'],
     ['raven/late-night/sims/vts-rules.js', 'text/javascript'], ['raven/late-night/thumbs/harbour-watch.webp', 'image/webp'],

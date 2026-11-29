@@ -3,6 +3,8 @@ import argparse
 from contextlib import contextmanager
 import base64
 import json
+import re
+import subprocess
 import os
 from pathlib import Path
 import shutil
@@ -14,6 +16,7 @@ from playwright.sync_api import expect, sync_playwright
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--home', default='https://iid7oom21.github.io/abdulrhman/raven/')
+parser.add_argument('--verify-commit', help='also verify the served folio sources against this local Git object')
 parser.add_argument('--output', type=Path, default=Path(os.getenv('RUNNER_TEMP', '/tmp')) / 'ink-nights')
 args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=True)
@@ -52,10 +55,104 @@ def failure_evidence():
         raise
 
 
+def verify_folio_files(request):
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        # The earlier Pages check has already read the release pin and verified the public site.
+        receipt = Path(os.environ['RUNNER_TEMP']) / 'after-show-pages' / 'result.json'
+        commit = json.loads(receipt.read_text())['pages_commit']
+    else:
+        commit = args.verify_commit
+    if not commit:
+        return None
+    if not re.fullmatch(r'[a-f0-9]{40}', commit):
+        raise ValueError('Expected a full Pages commit')
+    files = ['ink/apology-script.js', 'assets/folio-paint-room.svg']
+    files.extend(f'assets/folio-letter-{view}.webp' for view in ('room', 'desk', 'window'))
+    for game in ('apology', 'paint-room'):
+        files.extend((f'ink-{game}.html', f'ink/art/folio-{game}.webp'))
+        files.extend(f'ink/{game}{suffix}' for suffix in ('.js', '-rules.js', '.css'))
+    root = Path(__file__).resolve().parents[2]
+    for name in files:
+        expected = subprocess.check_output(['git', 'show', f'{commit}:raven/late-night/{name}'], cwd=root)
+        response = request.get(f'{args.home}late-night/{name}?verify={commit}', timeout=10000)
+        assert response.ok and response.body() == expected, f'{name} differs from Pages commit {commit}'
+    return {'commit': commit, 'verified_files': files}
+
+
+def download_project(button, name):
+    with page.expect_download() as downloading:
+        button.tap()
+    file = args.output / name
+    downloading.value.save_as(file)
+    return json.loads(file.read_bytes())
+
+
+def open_saved_piece(notebook, activity):
+    page.goto(notebook)
+    edit = page.locator(f'a[href*="ink-{activity}.html?piece="]')
+    expect(edit).to_have_count(1)
+    edit.tap()
+
+
+def direct_letter(route, notebook):
+    page.goto(route)
+    play = page.locator('#apology-play')
+    ending = page.locator('#apology-result')
+    play.tap()
+    expect(ending).to_have_attribute('data-ending', 'wrong-unseen')
+    for control in ('tray', 'reader', 'target'):
+        page.locator('#apology-' + control).select_option('hala')
+    play.tap()
+    expect(ending).to_have_attribute('data-ending', 'reached')
+    page.locator('#apology-save').tap()
+    project = download_project(page.locator('#apology-download'), 'letter.json')
+    assert project['format'] == 'raven-late-night-work' and project['version'] == 1
+    assert project['activity'] == 'ink-apology' and project['type'] == 'apology-page' and project['kind'] == 'story'
+    assert project['data']['order'] == ['place', 'read', 'relay', 'apology']
+    choices = project['data']['choices']
+    assert all(choices[name] == 'hala' for name in ('intended', 'reader', 'tray', 'target'))
+    open_saved_piece(notebook, 'apology')
+    for control in ('tray', 'reader', 'target'):
+        expect(page.locator('#apology-' + control)).to_have_value('hala')
+    play.tap()
+    expect(ending).to_have_attribute('data-ending', 'reached')
+    panels = ending.locator('[data-story-panel] img')
+    expect(panels).to_have_count(4)
+    for frame in panels.all():
+        frame.evaluate('img => img.decode()')
+    page.screenshot(path=args.output / 'letter-reopened.png')
+    return {'endings': ['wrong-unseen', 'reached'], 'format': project['format'], 'reopened': True}
+
+
+def paint_route(route, notebook):
+    page.goto(route)
+    cells = [12, 6, 7, 8, 2, 3, 4, 5]
+    for index in cells:
+        page.locator(f'button[data-paint-cell="{index}"]').tap()
+    page.locator('button[data-paint-mode="route"]').tap()
+    for index in cells:
+        page.locator(f'button[data-paint-cell="{index}"]').tap()
+    result = page.locator('[data-paint-result]')
+    expect(result).to_have_attribute('data-kind', 'complete')
+    page.locator('[data-paint="save"]').tap()
+    project = download_project(page.locator('[data-paint="download"]'), 'paint-route.json')
+    assert project['format'] == 'raven-late-night-work' and project['data']['version'] == 1
+    assert project['activity'] == 'ink-paint-room' and project['type'] == 'paint-room-plan' and project['kind'] == 'plan'
+    assert project['data']['path'] == [18, *cells]
+    open_saved_piece(notebook, 'paint-room')
+    expect(result).to_have_attribute('data-kind', 'complete')
+    expect(page.locator('[data-paint-room]')).to_have_attribute('data-position', '5')
+    page.screenshot(path=args.output / 'paint-reopened.png')
+    return {'path': project['data']['path'], 'reopened': True}
+
+
 with sync_playwright() as pw, failure_evidence():
     browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
     ctx = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                               locale='ar', reduced_motion='reduce', accept_downloads=True)
+    stage = 'verify the story and paint release'
+    folio_release = verify_folio_files(ctx.request)
+    stage = 'open the programme'
     page = ctx.new_page()
     page.on('response', lambda response: collect_event(response.url, response.status) if response.status >= 400 else None)
     page.on('requestfailed', lambda request: collect_event(request.url, request.failure))
@@ -64,7 +161,7 @@ with sync_playwright() as pw, failure_evidence():
     page.locator('#archive-night-hub').tap()
     page.locator('[data-ink-program]').tap()
     cards = page.locator('[data-ink-route]')
-    approved = {'cut', 'ferry', 'page', 'camera', 'beacon', 'courier', 'lines', 'letters'}
+    approved = {'cut', 'ferry', 'page', 'camera', 'beacon', 'courier', 'lines', 'letters', 'paint-room', 'apology'}
     expect(cards).to_have_count(len(approved))
     routes = {a.get_attribute('data-ink-route'): a.get_attribute('href') for a in cards.all()}
     assert set(routes) == approved, sorted(routes)
@@ -214,6 +311,11 @@ with sync_playwright() as pw, failure_evidence():
     assert panel_order() == order
     page.screenshot(path=args.output / 'courier-reopened.png')
 
+    stage = 'direct the letter, change its ending and reopen the saved take'
+    letter = direct_letter(routes['apology'], notebook)
+    stage = 'paint a route, finish it and reopen its saved work'
+    painting = paint_route(routes['paint-room'], notebook)
+
     stage = 'select the three print-shop panels'
     page.goto(routes['page'])
     for panel in ('window', 'type', 'press'):
@@ -240,7 +342,7 @@ with sync_playwright() as pw, failure_evidence():
     assert decoded == [880, 984]
     sheet.scroll_into_view_if_needed()
     page.screenshot(path=args.output / 'page-on-phone.png')
-    proof = {'home': args.home, 'activities': sorted(routes), 'cut_seconds': 6, 'ferry_view': 'shore',
+    proof = {'folio_release': folio_release, 'letter': letter, 'paint_room': painting, 'home': args.home, 'activities': sorted(routes), 'cut_seconds': 6, 'ferry_view': 'shore',
              'speed_lines': 'twos with a smear frame inside the 18-drawing budget',
              'speech_bubbles': 'reading order and tails accepted',
              'workshop_notebook_reopened': ['ink-lines', 'ink-letters'],
@@ -250,7 +352,12 @@ with sync_playwright() as pw, failure_evidence():
              'export_px': [880, 984], 'manga_direction_after_language_switch': 'rtl'}
     (args.output / 'journey.json').write_text(json.dumps(proof, indent=2))
     print(json.dumps(proof))
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        print(f"::notice title=Ink Nights on Pages::{len(routes)} activities played; "
+              f"letter endings {', '.join(letter['endings'])}; paint route {painting['path']}; "
+              "reopened both saved works and parsed their downloaded JSON.", flush=True)
     if 'GITHUB_STEP_SUMMARY' in os.environ:
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-            summary.write('Played eight Ink Nights activities at 390px, reopened both workshops and the courier manga, downloaded the rain frame and exported the chosen 880 × 984 manga page.\n')
+            summary.write(f"Played {len(routes)} Ink Nights activities at 390px, directed and reopened a second letter ending, completed and reopened a painted route,"
+                          ' reopened both workshops and the courier manga, downloaded the rain frame and exported the chosen 880 × 984 manga page.\n')
     browser.close()
