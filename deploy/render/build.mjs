@@ -5,8 +5,8 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES} from '../../server/ai-dialogue/src/site-mount.js';
 
-export const SITE_COMMIT = 'd6bb8780e80cf7fad0bccaa9cc872c90fa99a433';
-export const PUBLIC_RELEASE = '2026-11-29-cinema-programme-1';
+export const SITE_COMMIT = '72aff91f3ba86a3b869b3fd5efc66a3da85c1620';
+export const PUBLIC_RELEASE = '2026-11-29-midnight-programme-1';
 export const EXPORT_MARKER = '.raven-render-export.json';
 // Render builds from a shallow, single-branch checkout and removes its Git
 // remote, so a missing pinned commit is fetched from here by its SHA.
