@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-raven-locale="ar">
 <head>
 <meta charset="utf-8">
-<script src="../../site-bridge.js?v=media-handoff-1"></script>
+<script src="../../site-bridge.js?v=case-read-intent-1" data-deferred-dialog="task-message-preview"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0a08">
 <title>RAVEN — الاسم المحذوف</title>
@@ -167,22 +167,6 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       <blockquote id="task-message-quote"><span data-visual-lang="ar">أبي فيها اسم الليلة.</span><span data-visual-lang="en">I want a name in it tonight.</span></blockquote>
       <p class="opening-first-task"><span data-visual-lang="ar">أنت مرمّم سجلات. في هذه المعاينة، اختر سطرًا من مراسلتك مع فيكتور لتقارنه بالورقة.</span><span data-visual-lang="en">You restore records. In this preview, choose a line from your conversation with Victor to compare with the paper.</span></p>
       <a href="#t-assign" id="task-message-preview" class="opening-main-action"><span data-visual-lang="ar">اقرأ المراسلة</span><span data-visual-lang="en">Read the messages</span></a>
-      <script>
-        {
-          // Keep the normal link to the readable thread while the enhanced reader loads.
-          const readLink = document.getElementById('task-message-preview');
-          const untilReady = new AbortController();
-          const options = {capture: true, signal: untilReady.signal};
-          document.addEventListener('click', event => {
-            readLink.toggleAttribute('data-read-requested', readLink.contains(event.target) &&
-              event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey);
-          }, options);
-          document.addEventListener('keydown', event => {
-            if (event.key === 'Escape') readLink.removeAttribute('data-read-requested');
-          }, options);
-          document.addEventListener('DOMContentLoaded', () => untilReady.abort(), {once: true});
-        }
-      </script>
     </div>
     <picture class="opening-desk-art" aria-hidden="true">
       <source media="(max-width: 600px)" srcset="../assets/visual-20261119/case-entry-mobile.webp" width="720" height="900">

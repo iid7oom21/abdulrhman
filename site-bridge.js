@@ -1,5 +1,22 @@
 // Same-origin content pages delegate navigation and sound to their persistent host.
 (() => {
+  // An opted-in link still leads to readable HTML while its enhanced dialog loads.
+  const dialogLinkId = document.currentScript?.dataset.deferredDialog;
+  if (dialogLinkId) {
+    const untilReady = new AbortController();
+    const options = {capture: true, signal: untilReady.signal};
+    document.addEventListener('click', event => {
+      const link = document.getElementById(dialogLinkId);
+      if (!link || link.hasAttribute('aria-haspopup')) return;
+      link.toggleAttribute('data-read-requested', link.contains(event.target) &&
+        event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey);
+    }, options);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') document.getElementById(dialogLinkId)?.removeAttribute('data-read-requested');
+    }, options);
+    document.addEventListener('DOMContentLoaded', () => untilReady.abort(), {once: true});
+  }
+
   let host;
   try {
     if (window.parent === window || window.parent.location.origin !== location.origin) return;
