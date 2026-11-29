@@ -12,6 +12,9 @@
   const API = '/api/case/';
   const TEXT = {
     ar: {
+      findMaterial:'ابحث في موادي المكتسبة',materialKind:'نوع المادة',clearFilter:'أزل التصفية',allKinds:'كل الأنواع',
+      kindDocument:'وثيقة',kindTestimony:'إفادة',kindRecording:'تسجيل',kindMap:'خريطة',kindNote:'مذكرة',kindLetter:'مراسلة بحسب عنوانها',
+      noMatch:'لا توجد مادة مكتسبة تطابق بحثك.',matches:'المواد المطابقة',linkMaterial:'اربط مادتين واكتب تفسيرك',
       skip:'انتقل إلى القضية',title:'القضية',back:'العودة إلى صفحة القضية',language:'لغة العرض',workbench:'غرفة التحقيق — معاينة أدوات',
       actions:'ماذا تريد أن تفعل؟',review:'راجع اختيارك',materials:'المواد التي وصلت إليك',comparison:'مقارنة المواد',firstMaterial:'المادة الأولى',secondMaterial:'المادة الثانية',
       compareSource:'للمقارنة',compareFirst:'ضع في الخانة الأولى',compareSecond:'ضع في الخانة الثانية',replaceFirst:'استبدل المادة الأولى',replaceSecond:'استبدل المادة الثانية',viewFirst:'اعرض في الخانة الأولى',viewSecond:'اعرض في الخانة الثانية',comparisonReturn:'العودة إلى موضع القراءة',comparisonScope:'اختيار المواد هنا للقراءة فقط؛ لا يشاركها مع أحد.',comparisonPlaced:'حُدّث عرض المقارنة.',
@@ -55,6 +58,9 @@
       names:{noah:'نوح',elena:'إيلينا',claire:'كلير',jonas:'يوناس',mateo:'ماتيو',matteo:'ماتيو',victor:'فيكتور',assessment_review:'الجهة التي أصدرت التقييم',incident_followup:'الجهة المتابعة لواقعة المكتبة'}
     },
     en: {
+      findMaterial:'Search my earned materials',materialKind:'Material type',clearFilter:'Clear filters',allKinds:'All types',
+      kindDocument:'Document',kindTestimony:'Testimony',kindRecording:'Recording',kindMap:'Map',kindNote:'Note',kindLetter:'Correspondence by title',
+      noMatch:'No earned material matches your search.',matches:'Matching materials',linkMaterial:'Connect two materials and write your interpretation',
       skip:'Skip to the case',title:'The case',back:'Return to the case page',language:'Display language',workbench:'Investigation room — tools preview',
       actions:'What would you like to do?',review:'Review your choice',materials:'Materials you have received',comparison:'Compare materials',firstMaterial:'First material',secondMaterial:'Second material',
       compareSource:'Compare',compareFirst:'Use as first material',compareSecond:'Use as second material',replaceFirst:'Replace first material',replaceSecond:'Replace second material',viewFirst:'View as first material',viewSecond:'View as second material',comparisonReturn:'Return to reading',comparisonScope:'These selections are for reading only; they do not share materials with anyone.',comparisonPlaced:'Comparison view updated.',
@@ -110,6 +116,9 @@
   let usedArtwork = new Set(), artworkSequence = 0;
   const bundleSelections = new Map();
   const openMaterials = new Set();
+  const materialIndex = new Map();
+  const kindLabels = {document:'kindDocument',testimony:'kindTestimony',recording:'kindRecording',map:'kindMap',note:'kindNote',letter:'kindLetter'};
+  const letterWords = new Set(['رسالة','الرسالة','رسائل','الرسائل','مراسلة','المراسلة','مراسلات','المراسلات','برقية','البرقية','letter','letters','message','messages','correspondence','telegram','email','postcard'].map(searchText));
   const readingPlaceKey = investigationLab ? 'raven_lab_last_read_v1' : 'raven_case_last_read_v1';
   let lastReadMaterial = null;
   const comparisonOrigins = new Map();
@@ -143,6 +152,8 @@
   const announce = text => { $('announcement').textContent = text; };
   const focus = id => {
     const node = $(id);if (!node) return;
+    // A notebook or comparison link must also work when its source is filtered out.
+    if (node.closest('details.material[hidden]')) clearMaterialFilters();
     if (node instanceof HTMLDetailsElement) node.open = true;
     for (let parent = node.parentElement; parent; parent = parent.parentElement) if (parent instanceof HTMLDetailsElement) parent.open = true;
     node.focus({preventScroll:true});
@@ -511,6 +522,7 @@
       if (checkpointSaved) clearAcknowledgedPending(value);
     }
     if (!state || state.caseId !== value.caseId || state.contentVersion !== value.contentVersion || readingSessionTag(state) !== readingSessionTag(value)) {
+      if ($('material-filters')) {$('material-search').value = '';$('material-type').value = '';}
       comparisonOrigins.clear();lastComparisonSlot = null;
       restoreReadingPlace(value);
     }
@@ -919,23 +931,67 @@
     });
     parent.append(form);
   }
+  function searchText(value) {
+    return value.normalize('NFKD').replace(/[\p{M}ـ]/gu,'').replace(/ى/g,'ي').replace(/ة/g,'ه')
+      .toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  }
+  function readingText(value) {
+    return typeof value === 'string' ? value : [value?.ar,value?.en].filter(Boolean).join(' ');
+  }
+  function applyMaterialFilters() {
+    const query = $('material-search').value;
+    const words = searchText(query).split(' ').filter(Boolean),kind = $('material-type').value;
+    let count = 0;
+    for (const item of materialIndex.values()) {
+      const matchesType = !kind || kind === item.type || (kind === 'letter' && item.letter);
+      item.row.hidden = !(matchesType && words.every(word => item.text.includes(word)));
+      if (!item.row.hidden) count++;
+    }
+    $('material-clear').hidden = !query && !kind;
+    $('material-matches').textContent = count ? tr('matches') + ': ' + count.toLocaleString(lang) : tr('noMatch');
+  }
+  function clearMaterialFilters() {
+    $('material-search').value = '';$('material-type').value = '';applyMaterialFilters();
+  }
+  function refreshMaterialFilters() {
+    if (!$('material-filters')) return;
+    const available = new Set();
+    for (const item of materialIndex.values()) {
+      available.add(item.type);
+      if (item.letter) available.add('letter');
+    }
+    const field = $('material-type'),previous = field.value;
+    field.replaceChildren(new Option(tr('allKinds'),''));
+    for (const [key,label] of Object.entries(kindLabels)) if (available.has(key)) field.add(new Option(tr(label),key));
+    field.value = available.has(previous) ? previous : '';
+    $('material-filters').hidden = !materialIndex.size;
+    $('notebook-search-link').hidden = !materialIndex.size;
+    $('notebook-board-link').hidden = materialIndex.size < 2 || !readingSessionTag(state);
+    if (!investigationLab) $('notebook-board-link').href = '../../investigation-lab/' + (lang === 'en' ? '?lang=en' : '') + '#lab-link-form';
+    applyMaterialFilters();
+  }
   function renderMaterials() {
     const list = $('materials-list');
     for (const previous of list.querySelectorAll('details[data-material-id]')) {
       if (previous.open) openMaterials.add(previous.dataset.materialId);else openMaterials.delete(previous.dataset.materialId);
     }
     list.replaceChildren();
+    materialIndex.clear();
     if (!state.materials.length) list.append(element('p',tr('emptyMaterials'),'muted'));
     for (const material of state.materials) {
       const row = element('details',undefined,'material');row.id = domId('material',material.id);row.tabIndex = -1;row.dataset.materialId = material.id;
       row.open = openMaterials.has(material.id) || newlyEarned.has(material.id);
+      const title = readingText(material.title);
+      materialIndex.set(material.id,{row,type:material.type,
+        letter:searchText(title).split(' ').some(word => letterWords.has(word)),
+        text:searchText([title,readingText(material.source),readingText(material.body)].join(' '))});
       const summary = element('summary',localized(material.title));summary.id = domId('material-summary',material.id);row.append(summary);
       summary.addEventListener('click',() => {if (!row.open) rememberMaterial(material.id);});
       row.addEventListener('toggle',() => {if (row.isConnected) {if (row.open) openMaterials.add(material.id);else openMaterials.delete(material.id);}});
       const picture = artwork(material);if (picture) row.append(picture);
       row.append(element('p',localized(material.body),'material-text'),element('p',tr('source') + ': ' + (localized(material.source) || tr('noSource')),'muted'),comparisonTools(material.id));list.append(row);
     }
-    newlyEarned.clear();
+    newlyEarned.clear();refreshMaterialFilters();
     for (const id of ['compare-a','compare-b']) {
       const select = $(id),previous = select.value;select.replaceChildren(new Option(tr('chooseMaterial'),''));
       for (const material of state.materials) select.append(new Option(optionLabel(localized(material.title)),material.id));
@@ -1168,6 +1224,10 @@
   for (const id of ['compare-a','compare-b']) $(id).addEventListener('change',renderComparison);
   $('comparison-return')?.addEventListener('click',() => returnToComparisonSource());
   $('state-refresh').addEventListener('click',refresh);$('case-export').addEventListener('click',exportCase);
+  $('material-search')?.addEventListener('input',applyMaterialFilters);
+  $('material-type')?.addEventListener('change',applyMaterialFilters);
+  $('material-clear')?.addEventListener('click',() => {clearMaterialFilters();focus('material-search');});
+  $('notebook-search-link')?.addEventListener('click',event => {event.preventDefault();focus('material-search');});
   $('notes-download').addEventListener('click',() => {if (state) download({caseId:state.caseId,contentVersion:state.contentVersion,scope:'private-case-notes',notes:state.notes},'raven-private-case-notes.json');});
   window.addEventListener('storage',event => {
     if (!browserMode() || (event.key !== null && event.key !== checkpointKey()) || !state) return;

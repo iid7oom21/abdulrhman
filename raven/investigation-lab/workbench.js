@@ -10,6 +10,7 @@
   let view = null, locale = document.documentElement.lang === 'en' ? 'en' : 'ar', scope = '', key = null;
   let links = [], observedRaw = null, saveStatus = 'memory', locked = false, hintIndex = 0, activeMaterial = null;
   let opener = null, pulseTimer = null;
+  let focusBoardOnEntry = location.hash === '#lab-link-form';
   const t = k => WORDS[locale][k] || k;
   const localized = x => typeof x === 'string' ? x : x?.[locale] || x?.ar || x?.en || '';
   const text = (tag,value,className) => {const n=document.createElement(tag);n.textContent=value;if(className)n.className=className;return n;};
@@ -70,7 +71,16 @@
       remove.addEventListener('click',()=>{if(locked)return;links=links.filter(x=>x.id!==link.id);saveBoard();renderLinks();$('lab-link-add').focus({preventScroll:true});});
       header.append(remove);item.append(header);
       const a=material(link.a),b=material(link.b);
-      if (a&&b) {const pair=text('div','','lab-link-sources');pair.append(text('span',localized(a.title)),text('span','↔'),text('span',localized(b.title)));item.append(pair,text('p',link.note));}
+      if (a&&b) {
+        const pair=text('div','','lab-link-sources');
+        for (const [side,source] of [['a',a],['b',b]]) {
+          if (side==='b') pair.append(text('span','↔'));
+          const open=text('button',localized(source.title));open.type='button';
+          open.id='lab-source-'+link.id+'-'+side;
+          open.addEventListener('click',()=>openInspector(source.id,open));pair.append(open);
+        }
+        item.append(pair,text('p',link.note));
+      }
       else item.append(text('p',t('missing'),'muted'));
       $('lab-links').append(item);
     });
@@ -78,7 +88,7 @@
     for (const id of ['lab-link-a','lab-link-b','lab-link-kind','lab-link-note','lab-board-export']) $(id).disabled=!view?.sessionId;
     $('lab-board-reload').hidden=!key || !locked;
     setStatus();
-    if(focused?.startsWith('lab-remove-')) {
+    if(focused?.startsWith('lab-remove-') || focused?.startsWith('lab-source-')) {
       const replacement=$(focused),recovery=$('lab-board-reload');
       if(replacement && !replacement.disabled) replacement.focus({preventScroll:true});
       else if(locked && !recovery.hidden) recovery.focus({preventScroll:true});
@@ -124,6 +134,10 @@
       if ($('lab-inspector').open) $('lab-inspector').close();
     }
     $('lab-workbench').hidden=false;renderText();
+    if (focusBoardOnEntry && view.sessionId) {
+      focusBoardOnEntry=false;
+      $('lab-link-a').focus();
+    }
   }
   $('lab-link-form').addEventListener('submit',event=>{
     event.preventDefault();if(!view?.sessionId||locked)return;
@@ -144,12 +158,13 @@
   $('lab-board-export').addEventListener('click',()=>{
     if(!view?.sessionId)return;const blob=new Blob([JSON.stringify({...boardObject(),scope:'private-player-hypotheses-not-evidence'},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='raven-private-board.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  $('lab-inspect-open').addEventListener('click',()=>{
-    const id=$('lab-inspect-select').value;if(!material(id)){setStatus('inspectChoose');return;}
-    activeMaterial=id;opener=document.activeElement;renderInspector();$('lab-inspector').showModal();$('lab-inspector-close').focus();
-  });
+  function openInspector(id,origin) {
+    if(!material(id)){setStatus('inspectChoose');return;}
+    activeMaterial=id;opener=origin;renderInspector();$('lab-inspector').showModal();$('lab-inspector-close').focus();
+  }
+  $('lab-inspect-open').addEventListener('click',()=>openInspector($('lab-inspect-select').value,$('lab-inspect-open')));
   $('lab-inspector-close').addEventListener('click',()=>$('lab-inspector').close());
-  $('lab-inspector').addEventListener('close',()=>{opener?.focus({preventScroll:true});});
+  $('lab-inspector').addEventListener('close',()=>{$(opener?.id)?.focus({preventScroll:true});});
   $('lab-inspector').addEventListener('keydown',event=>{
     // A native modal inside an iframe can otherwise tab into the host's music
     // controls. Keep the reading dialog's keyboard loop inside this document.

@@ -65,7 +65,7 @@ test('review workbench: earned sources, private board, scope, storage and access
    await page.fill('#lab-link-note','Unsaved question');await page.click('#language-en');assert.equal(await page.locator('#lab-link-note').inputValue(),'Unsaved question');
    assert.match(await page.locator('#lab-board-status').innerText(),/saved in this browser/);assert.match(await page.locator('#case-link').getAttribute('href'),/deleted-name\/play\/\?lang=en/);
    await page.reload();await page.locator('#lab-workbench:not([hidden])').waitFor();assert.equal(await page.locator('.lab-link').count(),1);assert.equal(api.state.revision,revision);assert.deepEqual(api.state.receipts,[]);
-   await page.click('.lab-link button');assert.equal(await page.locator('.lab-link').count(),0);
+   await page.click('.lab-link-header button');assert.equal(await page.locator('.lab-link').count(),0);
   }));
   await t.test('same source cannot create a connection',()=>check({},async({page})=>{await page.selectOption('#lab-link-a','letter');await page.selectOption('#lab-link-b','letter');await page.fill('#lab-link-note','Question');await page.click('#lab-link-add');assert.equal(await page.locator('.lab-link').count(),0);assert.match(await page.locator('#lab-board-status').innerText(),/مختلفين/);}));
   await t.test('failed or silent storage writes retain the in-page board and never claim saving',()=>check({init:()=>{Storage.prototype.setItem=function(){};}},async({page})=>{await add(page);assert.equal(await page.locator('.lab-link').count(),1);assert.match(await page.locator('#lab-board-status').innerText(),/تعذر تأكيد الحفظ/);assert.equal(await page.evaluate(key=>localStorage.getItem(key),boardKey()),null);}));
@@ -187,13 +187,13 @@ test('review workbench: earned sources, private board, scope, storage and access
   await t.test('another tab preserves the board and moves only a lost remove-button focus to recovery',()=>check({},async({page,context,base,api})=>{
    await add(page,'FIRST_PRIVATE_CONNECTION');
    const second=await context.newPage();await second.goto(base+'/raven/investigation-lab/content.html');await second.locator('#lab-workbench:not([hidden])').waitFor();
-   await second.locator('.lab-link button').focus();
+   await second.locator('.lab-link-header button').focus();
    await add(page,'SECOND_PRIVATE_CONNECTION');await second.locator('#lab-link-add:disabled').waitFor();
    assert.match(await second.locator('#lab-board-status').innerText(),/تبويب آخر/);
    assert.equal(await second.locator('#lab-board-reload').evaluate(el=>document.activeElement===el),true,'disabled replacement control hands focus to the visible recovery action');
    assert.equal(await second.locator('.lab-link').count(),1,'a remote update does not remove or silently replace the current reading');
    await second.keyboard.press('Enter');assert.equal(await second.locator('.lab-link').count(),2);assert.equal(await second.locator('#lab-link-add').isDisabled(),false);
-   assert.equal(await second.locator('.lab-link button').first().evaluate(el=>document.activeElement===el),true,'keyboard recovery moves from the now-hidden button to a usable connection control');
+   assert.equal(await second.locator('.lab-link-header button').first().evaluate(el=>document.activeElement===el),true,'keyboard recovery moves from the now-hidden button to a usable connection control');
    await second.fill('#lab-link-note','UNSAVED_PRIVATE_QUESTION');
    await add(page,'THIRD_PRIVATE_CONNECTION');await second.locator('#lab-link-add:disabled').waitFor();
    assert.equal(await second.locator('#lab-link-note').evaluate(el=>document.activeElement===el),true,'conflict must not steal focus from another intact control');

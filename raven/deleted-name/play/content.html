@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#0b0a08">
   <meta name="robots" content="noindex">
   <title>RAVEN — القضية</title>
-  <link rel="stylesheet" href="./style.css?v=midnight-programme-1">
+  <link rel="stylesheet" href="./style.css?v=case-notebook-1">
   <link rel="stylesheet" href="./play-visual.css?v=midnight-programme-1">
   <link rel="stylesheet" href="./belief-review.css?v=1">
   <script src="../../../site-bridge.js?v=watching-1" defer></script>
-  <script src="./app.js?v=case-play-12" defer></script>
+  <script src="./app.js?v=case-play-13" defer></script>
   <script src="./belief-review.js?v=2" defer></script>
 <link rel="stylesheet" href="../player-feedback.css?v=1">
 <script src="../player-feedback.js?v=1" defer></script>
@@ -66,6 +66,12 @@
             </article>
           </div>
         </details>
+        <div id="material-filters" class="material-filters" hidden>
+          <div><label for="material-search" data-ui="findMaterial">ابحث في موادي المكتسبة</label><input id="material-search" type="search" dir="auto" maxlength="120" autocomplete="off"></div>
+          <div><label for="material-type" data-ui="materialKind">نوع المادة</label><select id="material-type"></select></div>
+          <button id="material-clear" type="button" data-ui="clearFilter" hidden>أزل التصفية</button>
+          <p id="material-matches" class="muted" role="status"></p>
+        </div>
         <div id="materials-list" class="material-list"></div>
         <details id="comparison"><summary data-ui="comparison">مقارنة المواد</summary>
           <p class="muted" data-ui="comparisonScope">اختيار المواد هنا للقراءة فقط؛ لا يشاركها مع أحد.</p>
@@ -76,7 +82,11 @@
       </section>
       <details id="notebook" class="panel"><summary data-ui="notebook">دفتر خاص</summary>
         <p class="muted" data-ui="notebookScope">ملاحظات خاصة بجلسة القضية على الخادم. لا تصل إلى الشخصيات تلقائيًا. النص الذي لم تؤكده يبقى في هذه الصفحة فقط.</p>
-        <div class="buttons"><button type="button" id="notebook-read-material" hidden></button></div>
+        <div class="buttons">
+          <button type="button" id="notebook-read-material" hidden></button>
+          <a id="notebook-search-link" href="#material-search" data-ui="findMaterial" hidden>ابحث في موادي المكتسبة</a>
+          <a id="notebook-board-link" href="../../investigation-lab/#lab-link-form" data-ui="linkMaterial" hidden>اربط مادتين واكتب تفسيرك</a>
+        </div>
         <div id="notebook-actions"></div>
         <div class="buttons"><button type="button" id="notes-download" data-ui="notesDownload">تنزيل ملاحظاتي</button></div>
         <p data-ui="notesDownloadScope" class="muted">التنزيل يشمل الملاحظات المؤكدة فقط، ولا يشمل نصًا ما زلت تكتبه.</p>
