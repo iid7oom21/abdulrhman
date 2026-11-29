@@ -15,7 +15,8 @@
 .room03-angles{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
 .room03-view-controls button,.room03-view-retry,.room03-view-controls select{min-height:44px;font:inherit;color:#eee5d8;padding:.36rem .65rem;background:#202c33;border:1px solid #566469;border-radius:2px}
 .room03-angles button[aria-pressed="true"]{border-color:#efbc89;background:#eac49e;color:#1a232a}
-.room03-quality{display:flex;align-items:center;gap:.4rem}
+.room03-quality{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;min-inline-size:0;max-inline-size:100%}
+.room03-quality select{min-inline-size:0;max-inline-size:100%}
 .room03-image-status{padding:.4rem .8rem;margin:0;line-height:1.55}
 .room03-view-retry{margin:.3rem .6rem}
 @media(max-width:390px){.room03-view-controls button,.room03-view-controls select{padding-inline:.4rem}.room03-hotspot span{font-size:.8rem}}

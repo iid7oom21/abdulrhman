@@ -9,7 +9,9 @@ body{background:#111410;color:var(--r03-paper)}
 .night-bench button.primary{background:#e7c499;border-color:#e7c499;color:#241b13}
 .r03-intro{padding:clamp(1rem,4vw,2.8rem);background:linear-gradient(125deg,#29261d,#20231d 65%,#141914);border:1px solid var(--r03-line)}
 .r03-intro h2,.r03-sheet h2{margin:0 0 .65rem;line-height:1.35}
-.r03-intro>p,.r03-sheet>p{max-width:62ch}
+.r03-entry-choice>p,.r03-sheet>p{max-width:62ch}
+.r03-intro{display:grid;align-items:start;gap:1rem}
+@media(min-width:54rem){.r03-intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.25rem,3vw,2.5rem)}}
 .r03-actions,.r03-inventory,.r03-statusbar,.r03-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem}
 .r03-actions{margin-block:.6rem}
 .r03-statusbar{justify-content:space-between;padding:.5rem 0 .8rem}

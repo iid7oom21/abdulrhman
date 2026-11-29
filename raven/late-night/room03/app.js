@@ -181,12 +181,14 @@ mount({id:'ink-room03',title,intro:['سينما المرفأ · غرفة هرو�
   }
   function entry(parent){
     const card=element('section',null,'r03-intro');
-    introModule?.mountIntro(card,{t,lang:ui.lang});
-    card.append(heading(t('بعد آخر عرض','After the last screening')));
-    paragraphs(card,t('أغلق باب غرفة العرض في سينما المرفأ. على المنضدة تذاكر المناوبة، وجهاز العرض صامت. افحص المكان واعثر على مفتاح الخروج.','The projection-room door has closed at the harbour cinema. Shift tickets lie on the desk and the projector is silent. Inspect the room and find the exit key.'),
+    const choice=element('div',null,'r03-entry-choice');
+    choice.append(heading(t('بعد آخر عرض','After the last screening')));
+    paragraphs(choice,t('أغلق باب غرفة العرض في سينما المرفأ. على المنضدة تذاكر المناوبة، وجهاز العرض صامت. افحص المكان واعثر على مفتاح الخروج.','The projection-room door has closed at the harbour cinema. Shift tickets lie on the desk and the projector is silent. Inspect the room and find the exit key.'),
       t('في التدريب خذ وقتك. في التحدي تبدأ الثلاثون دقيقة عند الضغط، وتستمر إذا غادرت الغرفة.','Training is untimed. The thirty-minute challenge starts when you press its button and keeps time while you are away.'));
-    card.append(row(control('training',t('ادخل التدريب','Enter training'),()=>send({type:'start',mode:'training'}),'primary'),
+    choice.append(row(control('training',t('ادخل التدريب','Enter training'),()=>send({type:'start',mode:'training'}),'primary'),
       control('timed',t('ابدأ تحدي ٣٠ دقيقة','Start 30-minute challenge'),()=>send({type:'start',mode:'timed'}))));
+    card.append(choice);
+    introModule?.mountIntro(card,{t,lang:ui.lang});
     parent.append(card);
   }
   function archivePanel(){
