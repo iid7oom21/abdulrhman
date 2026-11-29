@@ -58,6 +58,8 @@ button[aria-pressed="true"], button.primary {
 }
 .ink-listing-copy { min-width: 0; padding-block: .75rem .25rem; }
 .ink-listing h2 { font-size: clamp(1.2rem, 2.8vw, 2.15rem); line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+.ink-listing-copy p { margin: .45rem 0 .25rem; }
+.ink-listing-copy small { display: block; color: var(--gold); }
 .ink-entry-action { display: inline-block; margin-top: .25rem; font-size: 1rem; color: var(--gold); }
 .ink-entry-action::after { content: "←" / ""; padding-inline-start: .55em; }
 html[dir="ltr"] .ink-entry-action::after { content: "→" / ""; }

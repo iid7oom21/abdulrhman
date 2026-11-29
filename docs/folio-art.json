@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "scope": "Two Ink Nights activities in the fictional coastal cinema. Narrative cards and player writing are supplied by the application, outside the artwork.",
+  "rights": "Original artwork made for the RAVEN project and local editions created by its players. No stock or third-party reference image was imported. No separate public redistribution license is declared.",
+  "sources": {
+    "contact-sheet": {
+      "tool": "OpenAI ImageGen",
+      "source": "Single original triptych generated from text for this scene, then cropped and encoded locally with Pillow.",
+      "masterWidth": 1024,
+      "masterHeight": 1536,
+      "coordinateRule": "Crop bounds in pixels from top left: left, top, right (exclusive), bottom (exclusive).",
+      "seed": null
+    },
+    "vector-drawing": {
+      "tool": "Authored SVG paths, gradients and patterns",
+      "source": "Original 900 × 600 orthographic drawing composed to match the real six-by-four game board.",
+      "seed": null
+    },
+    "covers": {
+      "tool": "Pillow (WebP) and Inkscape (SVG rendering)",
+      "source": "Local cover derivatives of the identified game artwork. Crop focus is a fractional (horizontal, vertical) pair."
+    }
+  },
+  "assets": [
+    {
+      "id": "folio-letter-room",
+      "path": "raven/late-night/assets/folio-letter-room.webp",
+      "type": "illustration",
+      "width": 960,
+      "height": 476,
+      "bytes": 81828,
+      "sha256": "d2f75fd22867aa1b402f1b6977636130058116428bff5254097554737a182124",
+      "language": "zxx",
+      "source": "contact-sheet",
+      "usedBy": [
+        "raven/late-night/ink-apology.html"
+      ],
+      "alt": {
+        "ar": "شخص بمعطف داكن عند منضدة خشبية. في الطرف الآخر من الغرفة شخص ثانٍ إلى جوار كاميرا على حامل.",
+        "en": "A figure in a dark coat stands at a wooden counter. Across the room, a second person stands beside a camera on a tripod."
+      },
+      "crop": [
+        2,
+        3,
+        1022,
+        509
+      ]
+    },
+    {
+      "id": "folio-letter-desk",
+      "path": "raven/late-night/assets/folio-letter-desk.webp",
+      "type": "illustration",
+      "width": 960,
+      "height": 476,
+      "bytes": 59022,
+      "sha256": "15e2e22d6a0fc58cd7d3125f070a2cc16339754ac98d1c82391d17d23f46b569",
+      "language": "zxx",
+      "source": "contact-sheet",
+      "usedBy": [
+        "raven/late-night/ink-apology.html"
+      ],
+      "alt": {
+        "ar": "حصاة تثبّت رسالة مطوية. يد تستقر بجوارها على الخشب.",
+        "en": "A pebble weighs down a folded letter. A hand rests beside it on the wooden counter."
+      },
+      "crop": [
+        2,
+        515,
+        1022,
+        1021
+      ]
+    },
+    {
+      "id": "folio-letter-window",
+      "path": "raven/late-night/assets/folio-letter-window.webp",
+      "type": "illustration",
+      "width": 960,
+      "height": 476,
+      "bytes": 81358,
+      "sha256": "5bb54f81bef9850ea30096baa99025a62c53fa76f16f6e9b2d71153a1ce85d9a",
+      "language": "zxx",
+      "source": "contact-sheet",
+      "usedBy": [
+        "raven/late-night/ink-apology.html"
+      ],
+      "alt": {
+        "ar": "نافذة مفتوحة على المرفأ عند الغسق، وضوء مصباح ينعكس على حافة المنضدة.",
+        "en": "An open window overlooks the harbour at dusk. Lamplight skims the edge of the empty counter."
+      },
+      "crop": [
+        2,
+        1027,
+        1022,
+        1533
+      ]
+    },
+    {
+      "id": "folio-paint-plate",
+      "path": "raven/late-night/assets/folio-paint-room.svg",
+      "type": "interactive floor plan",
+      "width": 900,
+      "height": 600,
+      "bytes": 11935,
+      "sha256": "4358df0bc64ee2946484357f93f7de8fb7c5fcadedbe92dd7886db8ee4ee0407",
+      "language": "zxx",
+      "source": "vector-drawing",
+      "usedBy": [
+        "raven/late-night/ink-paint-room.html"
+      ],
+      "alt": {
+        "ar": "من الأعلى تبدو غرفة المحترف بأرض خشبية. بين بساط المدخل وباب حجرة الإضاءة رفّ قوالب وعربة مصباح وكرسي وطاولة رسم.",
+        "en": "An overhead view of a wooden workroom. A stencil rack, lamp trolley, stool and drawing table stand between the entrance mat and the light booth door."
+      },
+      "grid": {
+        "columns": 6,
+        "rows": 4,
+        "cellSize": 150,
+        "entry": 18,
+        "exit": 5,
+        "obstacles": {
+          "rack": [
+            0,
+            1
+          ],
+          "trolley": [
+            10
+          ],
+          "stool": [
+            13
+          ],
+          "table": [
+            15,
+            21
+          ]
+        }
+      }
+    },
+    {
+      "id": "folio-apology-cover",
+      "path": "raven/late-night/ink/art/folio-apology.webp",
+      "type": "catalogue cover",
+      "width": 520,
+      "height": 293,
+      "bytes": 32860,
+      "sha256": "6651ee01602a0095c8a52fce161a49454504dd1e5f2f8b599bd5067969ae80f9",
+      "language": "zxx",
+      "source": "folio-letter-room",
+      "usedBy": [
+        "raven/late-night/ink/programme.js",
+        "raven/late-night/evening.js"
+      ],
+      "alt": {
+        "ar": "شخص بمعطف داكن في يسار الكادر، ورسالة مطوية في ضوء المصباح على المنضدة.",
+        "en": "A figure in a dark coat on the left, with a folded letter on the lamplit counter."
+      },
+      "cropFocus": [
+        0.44,
+        0.48
+      ]
+    },
+    {
+      "id": "folio-paint-cover",
+      "path": "raven/late-night/ink/art/folio-paint-room.webp",
+      "type": "catalogue cover",
+      "width": 520,
+      "height": 293,
+      "bytes": 12630,
+      "sha256": "00ba074255659364694e0249e9ce3bd3c33b40dc629e91e5bb3cd59ae8fec72a",
+      "language": "zxx",
+      "source": "folio-paint-plate",
+      "usedBy": [
+        "raven/late-night/ink/programme.js",
+        "raven/late-night/evening.js"
+      ],
+      "alt": {
+        "ar": "تفصيل من مخطط المحترف يُظهر الكرسي وعربة المصباح وطاولة الرسم.",
+        "en": "A detail of the workroom plan showing the stool, lamp trolley and drawing table."
+      },
+      "cropFocus": [
+        0.48,
+        0.45
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[data-room="ink-apology"] {
+  --apology-paper: #e9e2d2;
+  --apology-ink: #232728;
+  --apology-edge: #535a58;
+}
+[data-room="ink-apology"] .night-heading { max-width: 78ch; }
+.apology-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.12fr); gap: clamp(1rem, 4vw, 3rem); align-items: start; }
+.apology-contact { border-block-end: 1px solid var(--apology-edge); }
+.apology-still { background: #242d2d; overflow: hidden; position: relative; }
+.apology-still img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 476; object-fit: cover; }
+.apology-still-fallback { padding: .7rem 1rem; border: 1px solid var(--apology-edge); }
+.apology-prompt { padding: .9rem 0 1.1rem; }
+.apology-prompt h2, .apology-editor h2, .apology-reading h2, .apology-files h2 { margin: 0 0 .5rem; font-size: clamp(1.22rem, 2.5vw, 1.8rem); }
+.apology-prompt p { margin: 0 0 .85rem; color: var(--muted); max-width: 40ch; }
+.apology-panels, .apology-spread { padding: 0; margin: 0; list-style: none; }
+.apology-panels { margin-block-end: .9rem; }
+.apology-edit-panel { border-block-start: 1px solid var(--apology-edge); padding: .65rem 0 .85rem; }
+.apology-panel-head { display: flex; gap: .6rem; align-items: center; justify-content: space-between; }
+.apology-panel-head h3 { margin: 0; font-size: 1.03rem; }
+.apology-moves { display: flex; gap: .3rem; }
+.apology-moves button { min-width: 44px; padding: 0 .4rem; font-size: 1.18rem; }
+.apology-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .55rem 1rem; }
+.apology-first-actions label, .apology-fields label, .apology-pick label { display: block; margin: .2rem 0 .3rem; color: var(--muted); font-size: .92rem; }
+.apology-fields select, .apology-first-actions select { width: 100%; }
+.apology-first-actions {display:flex; flex-wrap:wrap; align-items:end; gap:.5rem .7rem;}
+.apology-first-actions > div {flex: 1; min-width: 7rem;}
+.apology-reading { margin-block: 2rem .8rem; }
+.apology-spread { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; background: #151a19; border: .45rem solid #151a19; }
+.apology-spread li { background: var(--apology-paper); color: var(--apology-ink); }
+.apology-spread figure { margin: 0; }
+.apology-spread figcaption { padding: .6rem .85rem 1rem; }
+.apology-spread h3 { font-size: 1rem; margin: 0 0 .3rem; }
+.apology-spread figcaption p { margin: 0; }
+.apology-spread .apology-still-fallback { color: var(--paper); }
+.apology-outcome { margin-top: 1.2rem; }
+.apology-outcome h3, .apology-memory h4 { margin: 0; }
+.apology-outcome > p { margin: .3rem 0 .9rem; }
+.apology-memory { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: 1rem; }
+.apology-memory article { padding: .65rem 0; border-top: 1px solid var(--apology-edge); }
+.apology-memory ul { padding-inline-start: 1.2rem; }
+.apology-memory p, .apology-memory ul { margin: .35rem 0; }
+.apology-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem 1rem; margin-block: .7rem; }
+.apology-files { border-block-start: 1px solid var(--apology-edge); padding-block: 1.1rem .5rem; }
+.apology-pick, .apology-pick input { max-width: 100%; min-width: 0; }
+.apology-status:empty { margin: 0; }
+#apology-result:focus-visible, #apology-editor-heading:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (max-width:680px) {
+  .apology-layout,.apology-spread { grid-template-columns: minmax(0,1fr); }
+  .apology-layout { gap: 1rem; }
+  .apology-prompt { padding: .65rem 0 .8rem; }
+  .apology-prompt p { max-width: none; margin-bottom: .4rem; font-size: .92rem; }
+}

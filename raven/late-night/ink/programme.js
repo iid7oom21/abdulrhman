@@ -20,7 +20,13 @@ mount({
       image.addEventListener('error', () => { image.hidden = true; }, {once:true});
       image.src = './ink/art/' + item.cover + '.webp';
       const copy = element('div', null, 'ink-listing-copy');
-      copy.append(element('h2', t(...item.title)), element('span', t(...item.action), 'ink-entry-action'));
+      copy.append(element('h2', t(...item.title)));
+      if (item.description) {
+        const duration = new Intl.NumberFormat(t('ar','en')).format(item.minutes);
+        const estimate = t(item.minutes === 2 ? 'قرابة دقيقتين' : 'نحو '+duration+' دقائق', 'About '+duration+' minutes');
+        copy.append(element('p', t(...item.description)), element('small', estimate));
+      }
+      copy.append(element('span', t(...item.action), 'ink-entry-action'));
       card.append(image, copy);
       programme.append(card);
     }

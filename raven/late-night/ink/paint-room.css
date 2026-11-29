@@ -1,0 +1,33 @@
+.paint-workspace { display:grid; gap:1.1rem; align-items:start; }
+.paint-desk,.paint-console { min-width:0; }
+.paint-desk { margin:0; }
+.paint-map {
+  background:#f3eedf; position:relative; width:100%; aspect-ratio:3/2; min-height:176px;
+  border:1px solid #b19a75; box-shadow:0 6px 25px #0005;
+}
+.paint-map canvas,.paint-cells { display:block; position:absolute; inset:0; width:100%; height:100%; }
+.paint-cells { display:grid; grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));direction:ltr; }
+.paint-cells[data-mode=brush] { touch-action:none; }
+.paint-cells .paint-cell {
+  border:1px solid #423d3224; border-radius:0; padding:2px; margin:0; min-width:0; min-height:0;
+  background:transparent; color:#302e29; font:600 .78rem/1.1 system-ui,sans-serif; text-align:left;
+  display:flex; align-items:flex-start; justify-content:flex-start;
+}
+.paint-cell span { border-radius:2px; background:#fcf9ebd1; color:#353831; padding:1px 3px; }
+.paint-cell[data-painted=true] span { color:#e7dcc0; background:#172821b5; }
+.paint-cells .paint-cell:focus-visible { position:relative; outline:3px solid #9b4935; outline-offset:-3px; z-index:1; }
+.paint-cells .paint-cell[aria-current=step] { box-shadow:inset 0 0 0 3px #bb6722; }
+.paint-cell[data-fallback=prop] { background:#a09a89; }
+.paint-cell[data-fallback=floor] { background:#d7c99e; }
+.paint-desk figcaption,.paint-status { margin:.6rem 0; }
+.paint-heading { margin:.25rem 0 .5rem; }
+.paint-row { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-block:.45rem .85rem; }
+.paint-row button,.paint-file { min-height:44px; }
+.paint-row [aria-pressed=true] { background:#ecd4ac; color:#172423; border-color:#ecd4ac; }
+.paint-metric { font-variant-numeric:tabular-nums; color:#e7ce9e; }
+.paint-status { padding:.6rem .8rem; border-inline-start:3px solid #bfa278; background:#27312f; }
+.paint-guide summary { cursor:pointer; padding:.6rem 0;min-height:44px; }
+.paint-guide ul { padding-inline-start:1.45rem; }
+.paint-file { display:grid; gap:.35rem; grid-template-columns:minmax(0,1fr); }
+.paint-file input { width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
+@media(min-width:830px){.paint-workspace { grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:2rem; }}

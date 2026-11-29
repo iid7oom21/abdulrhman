@@ -29,6 +29,7 @@ exportsFor('late-night','my-notebook',['JSON','saved image']);
 exportsFor('late-night','nightshift-paper harbour-watch',['PNG']);
 exportsFor('ink','ink-camera ink-page',['PNG']);
 exportsFor('ink','ink-courier',['PNG','JSON']);
+exportsFor('ink','ink-apology ink-paint-room',['JSON']);
 
 const workshopGames=group('edit','continuity','budget','daily','duo','custom','blocking','wayfinding');
 const workshopTools=group('free','brief','titles','subtitles','description','split-screen','film-ink','grade','leitmotif');
@@ -98,9 +99,9 @@ function lateNight(){
   return [...games,...extra].map(item=>({...item,links:bridges[item.id.split(':')[1]]||[]}));
 }
 function ink(){
-  return items.map(({page,title:[ar,en],cover})=>{
-    if(!inkMeta[page])throw Error('Review type and duration for '+page);
-    const [type,minutes]=inkMeta[page];
+  return items.map(({page,title:[ar,en],cover,type:catalogType,minutes:catalogMinutes})=>{
+    const [type,minutes]=inkMeta[page] || [catalogType,catalogMinutes];
+    if(!type || !minutes)throw Error('Review type and duration for '+page);
     return row('ink',page,{ar,en},type,minutes,'single-round editorial estimate','raven/late-night/'+page+'.html','raven/late-night/ink/art/'+cover+'.webp');
   });
 }

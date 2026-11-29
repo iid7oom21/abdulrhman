@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600" role="img" aria-labelledby="name description">
+  <title id="name">Backstage at the coastal cinema</title>
+  <desc id="description">Overhead ink study of a wooden workroom, with an entrance mat at bottom left and a light booth doorway at top right.</desc>
+  <defs>
+    <linearGradient id="boards" x1="0" x2="1" y1=".28" y2=".8" gradientUnits="objectBoundingBox">
+      <stop stop-color="#816c50"/><stop offset=".42" stop-color="#ad926b"/><stop offset="1" stop-color="#665c50"/>
+    </linearGradient>
+    <radialGradient id="skylight" cx=".77" cy="0" r=".92" gradientUnits="objectBoundingBox">
+      <stop stop-color="#9ad3cc" stop-opacity=".74"/><stop offset=".29" stop-color="#a5c0ac" stop-opacity=".16"/>
+      <stop offset=".7" stop-color="#193d43" stop-opacity=".04"/><stop offset="1" stop-color="#152e34" stop-opacity=".36"/>
+    </radialGradient>
+    <linearGradient id="lampBeam" x1=".03" y1=".01" x2=".97" y2=".96">
+      <stop stop-color="#fff1b2" stop-opacity=".53"/><stop offset="1" stop-color="#d5a774" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cabinet" x2=".08" y2="1"><stop stop-color="#81593d"/><stop offset=".44" stop-color="#47332b"/><stop offset=".5" stop-color="#725038"/><stop offset="1" stop-color="#3c302c"/></linearGradient>
+    <linearGradient id="steel" x2=".8" y2="1"><stop stop-color="#e0c799"/><stop offset=".21" stop-color="#b0b6a0"/><stop offset=".48" stop-color="#586a62"/><stop offset=".8" stop-color="#8b947e"/><stop offset="1" stop-color="#263f44"/></linearGradient>
+    <linearGradient id="paper" x2=".8" y2="1"><stop stop-color="#f5e5b8"/><stop offset=".55" stop-color="#d7bc91"/><stop offset="1" stop-color="#a88561"/></linearGradient>
+    <linearGradient id="leather" x2=".65" y2="1"><stop stop-color="#c9875a"/><stop offset=".4" stop-color="#a06143"/><stop offset="1" stop-color="#633d35"/></linearGradient>
+    <radialGradient id="lens"><stop stop-color="#ffe7a1"/><stop offset=".63" stop-color="#ecae66"/><stop offset=".82" stop-color="#996e47"/><stop offset="1" stop-color="#414e47"/></radialGradient>
+    <pattern id="planks" patternUnits="userSpaceOnUse" width="390" height="60">
+      <path d="M0 .75H390M0 30.5H390M123 1v29m183 1v29" fill="none" stroke="#493e36" stroke-width="1.35" opacity=".64"/>
+      <path d="M0 2h390M0 32h390M125 1v29m183 1v29" stroke="#ecce95" stroke-width=".8" opacity=".55"/>
+      <g fill="none" stroke="#5e4c40" stroke-linecap="round" opacity=".4">
+        <path d="M3 17q38-4 67-1t41-1m42 5q44-7 83-3t82-1l47 1M3 53q76-8 125-4t80-2m22-6q22-2 57 0m49 11 48-2"/>
+        <path d="M63 6c15 2 23 2 33 0m87 1c20-2 43 1 51 1M88 42q25-4 48-1m-77-2 18-2m182 14q28 3 54-2"/>
+        <path d="M213 23q7-4 15-1-6 3-15 1m-178 31q10-3 14 0-7 1-14 0"/>
+      </g>
+      <g fill="#4c483e" opacity=".6"><circle cx="118" cy="5" r="1"/><circle cx="118" cy="25" r="1"/><circle cx="311" cy="35" r=".9"/><circle cx="311" cy="54" r=".9"/></g>
+    </pattern>
+    <pattern id="hemp" patternUnits="userSpaceOnUse" width="5" height="5"><rect width="5" height="5" fill="#525c55"/><path d="M0 1h5M1 0v5" stroke="#a0997f" stroke-width=".7"/></pattern>
+    <pattern id="screen" patternUnits="userSpaceOnUse" width="5" height="5"><path d="m0 0 5 5m-5 0 5-5" stroke="#d3cda9" stroke-width=".6" opacity=".5"/></pattern>
+    <g id="filmCan" stroke="#28373a" stroke-linejoin="round">
+      <circle cx="2" cy="4" r="26" fill="#281f22" stroke="none" opacity=".38"/>
+      <circle r="26" fill="url(#steel)" stroke-width="2.4"/><circle r="22" fill="none" stroke="#d2cab0" stroke-width="1.35"/>
+      <circle r="17" fill="#52665f" stroke-width="1.2"/>
+      <g fill="#a9ad93" stroke="none">
+        <path d="M-4-5q-9-6-2-10 7-1 8 9z"/><path d="M4-3q6-9 10-3 2 7-8 9z"/>
+        <path d="M5 5q9 6 2 10-7 2-9-8z"/><path d="M-4 3q-6 9-10 3-1-7 8-9z"/>
+      </g>
+      <circle r="3" fill="#252e30" stroke="#c2b991" stroke-width="1"/>
+    </g>
+  </defs>
+  <rect width="900" height="600" fill="url(#boards)"/>
+  <rect width="900" height="600" fill="url(#planks)"/>
+  <rect width="900" height="600" fill="url(#skylight)"/>
+  <!-- Long panes of dusk from the high window; the highlighted floor stays clear. -->
+  <g fill="#b3cbbc" opacity=".16">
+    <path d="M409 0h62l-56 161-99 54z"/><path d="M486 0h65l-37 112-78 39z"/><path d="M564 0h62l-24 68-75 36z"/>
+  </g>
+  <g fill="none" stroke="#e0cd9f" stroke-width="1" opacity=".38">
+    <path d="m311 228 7-4m8-1 25-10m-192 16 13-7m-35 153 17-8m553 137 20-7m88-92-18 6m-603 71 10 2m165-276 7-2m403-50 18-6"/>
+  </g>
+  <!-- Sills hug the perimeter; the gap at top right is the light booth. -->
+  <path d="M2 599V2h765m128 0h3v596H4" fill="none" stroke="#263633" stroke-width="9"/>
+  <path d="M8 595V7h756m126-1h2v589" fill="none" stroke="#b4ad8a" stroke-width="2"/>
+  <g id="door-light-booth">
+    <path d="m763 0-16 53 128-9L888 0" fill="#c1d3b8" opacity=".32"/>
+    <path d="M762 2h130v10l-132 4z" fill="url(#steel)" stroke="#384b47" stroke-width="2"/>
+    <path d="M774 6h103" stroke="#e7e1bb" stroke-width="2"/>
+    <path d="m877 13 6 84 8-1-4-85z" fill="url(#cabinet)" stroke="#313633" stroke-width="2"/>
+    <path d="m884 87-5-68" stroke="#bca67a" stroke-width="2"/>
+    <path d="m878 73-5 1 2 9 4-1" fill="#b88d53" stroke="#504632" stroke-width="1.5"/>
+  </g>
+  <!-- Cells 0–1. Stencil plates, two film tins and a carry bag share the low rack. -->
+  <g id="film-rack">
+    <path d="m13 27 274-2 12 99-14 19H26z" fill="#24302e" opacity=".4"/>
+    <rect x="10" y="14" width="277" height="113" rx="3" fill="url(#cabinet)" stroke="#2c302e" stroke-width="3"/>
+    <rect x="19" y="22" width="258" height="92" rx="1" fill="#445048" stroke="#b4996f" stroke-width="2"/>
+    <path d="M20 24h256v13H20z" fill="#283a38"/>
+    <rect x="24" y="30" width="137" height="75" rx="3" fill="#38433d" stroke="#79694f" stroke-width="2"/>
+    <use href="#filmCan" transform="translate(57 62) rotate(-13) scale(1.02)"/>
+    <use href="#filmCan" transform="translate(111 73) rotate(26) scale(.92)"/>
+    <path d="m158 48 19-7 22 10v40l-10 8-27-6z" fill="#bbb396" stroke="#303b37" stroke-width="2"/>
+    <g stroke="#6a6a5b" stroke-width="2"><path d="m164 50 1 42m6-43 2 45m5-44 1 46m5-41 2 40m5-39 1 34"/></g>
+    <g transform="rotate(-9 181 78)">
+      <rect x="163" y="58" width="31" height="41" rx="1" fill="#d7c59a" stroke="#5d5c50" stroke-width="1.6"/>
+      <path d="m168 73 6-11 5 11z" fill="#50635a"/><rect x="181" y="67" width="8" height="8" fill="#50635a"/>
+      <circle cx="173" cy="85" r="5" fill="#50635a"/><path d="m183 82 6 7-8-1z" fill="#50635a"/>
+    </g>
+    <path d="m201 45 11-9 38 4 14 12 1 40-8 7-55-2-6-10z" fill="url(#leather)" stroke="#342d2b" stroke-width="2.5"/>
+    <path d="m207 49 48 2-2 22-37 2-11-9z" fill="#ba7954" stroke="#663f36" stroke-width="2"/>
+    <path d="m215 38 4-11 19 1 7 13" fill="none" stroke="#4c3930" stroke-width="5"/>
+    <path d="m225 57 7 1-1 17-7-1z" fill="#e2c393" stroke="#715844"/>
+    <path d="M16 111h267v13H16z" fill="#70533b" stroke="#36342d" stroke-width="2"/>
+    <path d="M18 113h261" stroke="#c0a57c" stroke-width="2"/>
+    <g fill="#342c26"><circle cx="28" cy="119" r="2"/><circle cx="271" cy="119" r="2"/></g>
+  </g>
+  <!-- Cell 10. Theatre Fresnel on its squat wheeled trolley. -->
+  <g id="lamp-trolley" transform="translate(674 227) rotate(-16)">
+    <path d="M-28 14 19-3 118 159 38 190z" fill="url(#lampBeam)"/>
+    <path d="m-38-42 83 4 11 79-53 20-47-19z" fill="#283634" opacity=".33"/>
+    <g fill="#243333"><rect x="-39" y="-48" width="13" height="24" rx="4"/><rect x="27" y="-48" width="13" height="24" rx="4"/><rect x="-39" y="26" width="13" height="22" rx="4"/><rect x="27" y="26" width="13" height="22" rx="4"/></g>
+    <rect x="-38" y="-38" width="76" height="78" rx="6" fill="url(#steel)" stroke="#293738" stroke-width="3"/>
+    <rect x="-31" y="-32" width="62" height="63" rx="4" fill="#52655c" stroke="#a3a88c" stroke-width="2"/>
+    <path d="M-27-15v21q27 24 54-1v-25" stroke="#2b3938" stroke-width="7" fill="none"/>
+    <rect x="-23" y="-32" width="46" height="51" rx="6" fill="#344a48" stroke="#233132" stroke-width="2"/>
+    <g stroke="#859387" stroke-width="2"><path d="M-18-24h35m-36 6h36m-36 6h36m-36 6h36m-36 6h36"/></g>
+    <path d="m-28 12-6 17 15-4h38l17 7-7-20z" fill="#283b3c" stroke="#baa879" stroke-width="1.6"/>
+    <ellipse cy="19" rx="23" ry="8" fill="url(#lens)" stroke="#a3a280" stroke-width="2"/>
+    <path d="M-16 19q15 3 32 0" fill="none" stroke="#ffe7ad" stroke-width="2"/>
+    <circle cx="-31" cy="-4" r="4" fill="#bda772"/><circle cx="31" cy="-4" r="4" fill="#bda772"/>
+  </g>
+  <!-- Cell 13. Three-footed round stool seen directly from above. -->
+  <g id="stool" transform="translate(220 373) rotate(10)">
+    <ellipse cx="9" cy="13" rx="48" ry="42" fill="#28352f" opacity=".3"/>
+    <g stroke="#423b30" stroke-width="9" stroke-linecap="round"><path d="m-21 20-15 26m60-32 16 22M-10-20l-8-28"/></g>
+    <g stroke="#c4a773" stroke-width="2"><path d="m-29 36-5 9m68-14 5 6M-15-39l-3-10"/></g>
+    <circle cy="2" r="39" fill="#584737" stroke="#41352e" stroke-width="2.5"/>
+    <circle cy="-2" r="37" fill="url(#leather)" stroke="#593d33" stroke-width="2.5"/>
+    <circle cy="-2" r="32" fill="none" stroke="#d3a075" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <path d="M-29-14q18-25 44-13m2 37q-9 13-23 13m-9-5 7 1" fill="none" stroke="#d69d71" stroke-width="2" opacity=".8"/>
+    <g fill="#dcba8c"><circle cx="-29" cy="-3" r="1.8"/><circle cx="28" cy="5" r="1.8"/><circle cx="-3" cy="-29" r="1.8"/></g>
+  </g>
+  <!-- Cells 15 and 21. A single long, oak cutting table. -->
+  <g id="drawing-table">
+    <path d="m477 316 109 7 11 249-17 14-111-7z" fill="#29332d" opacity=".39"/>
+    <rect x="464" y="311" width="122" height="260" rx="4" fill="#573e30" stroke="#3a3731" stroke-width="3"/>
+    <rect x="469" y="316" width="112" height="247" rx="2" fill="url(#cabinet)" stroke="#ac8961" stroke-width="2"/>
+    <g fill="none" stroke="#be9366" opacity=".48"><path d="M474 334q6 68 2 109t2 104m99-208q-7 41-4 78t1 107m-18-158q-4 62 0 126"/></g>
+    <g transform="rotate(4 522 405)">
+      <path d="M483 341h81v128l-76 1z" fill="#393d33" opacity=".6"/>
+      <path d="m482 337 77 1 1 123-8 7h-70z" fill="url(#paper)" stroke="#7a684f" stroke-width="1.5"/>
+      <path d="m551 468 1-9 8 2" fill="#ead7ab" stroke="#947e5f"/>
+      <path d="m493 416 22-49 31 50z" fill="#887b64" stroke="#776a54" stroke-width="2"/>
+      <path d="m509 406 8-17 13 18z" fill="#d5c39a"/>
+      <path d="m499 433 45-4m-37 10 25-1" stroke="#857963" stroke-width="1.5"/>
+      <path d="m514 337 0-6q6-6 13 0v8" fill="none" stroke="#a6af99" stroke-width="3"/>
+      <path d="M507 336h27l-3 11h-20z" fill="#68736a" stroke="#3a4741" stroke-width="1.5"/>
+    </g>
+    <path d="m482 547 24-59 6 3-24 59z" fill="#d2aa72" stroke="#6b583f" stroke-width="1.3"/>
+    <path d="m506 488 6-10 0 13z" fill="#dad0ab"/><path d="m510 481 3-4-1 6z" fill="#353b34"/>
+    <path d="m539 546 21-69 8 3-21 68z" fill="#b9b49d" stroke="#64695c" stroke-width="1.4"/>
+    <g fill="none" stroke="#394c47" stroke-width="1.2"><path d="m557 485 5 2m-7 4 4 1m-6 4 4 1m-6 5 4 1m-6 5 4 1m-6 5 4 1m-6 5 4 1"/></g>
+    <path d="M466 557h119v11H466z" fill="#73533c" stroke="#46392d" stroke-width="1.7"/>
+  </g>
+  <!-- Cell 18 is a walkable threshold with a woven mat. -->
+  <g id="entrance-mat">
+    <path d="m15 486 107-6 6 92-105 4z" fill="#3b3a32" opacity=".46"/>
+    <path d="m11 482 109-5 5 91-111 4z" fill="url(#hemp)" stroke="#394b45" stroke-width="2"/>
+    <path d="m17 488 96-5 4 80-98 4z" fill="none" stroke="#c0a987" stroke-width="2"/>
+    <g stroke="#c8b394" stroke-width="1.2" stroke-linecap="round"><path d="m17 573-1 4m5-4 1 3m4-4v5m6-4 1 3m4-4 1 4m5-4v3m6-3v3m5-4 1 4m5-4 1 3m5-4v4m6-4 1 3m5-4 1 4m5-4v4m6-5 1 4m5-4 1 4m5-4 1 2m5-3 1 3m4-4 1 3"/></g>
+    <path d="M0 488h6v70H0z" fill="#dbc69a"/>
+  </g>
+</svg>

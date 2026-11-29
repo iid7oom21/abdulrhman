@@ -4,6 +4,18 @@ export const items = [
     action: ['ركّب اللقطات', 'Cut the sequence']
   },
   {
+    page: 'ink-apology', cover: 'folio-apology', title: ['اعتذار وصل للشخص الخطأ', 'A Misdelivered Apology'],
+    action: ['رتّب لوحات الرسالة', 'Arrange the letter’s four panels'],
+    description: ['اختر من يقرأ الرسالة ومن يسمع الاعتذار.', 'Choose who reads the letter and who hears the apology.'],
+    minutes: 4, type: 'story'
+  },
+  {
+    page: 'ink-paint-room', cover: 'folio-paint-room', title: ['الغرفة التي تظهر بالطلاء', 'The Room Beneath the Paint'],
+    action: ['اكشف طريقك بالطلاء', 'Paint a route through the room'],
+    description: ['اكشف أرضية الغرفة وأغراضها، ثم اختَر طريقك إلى الباب.', 'Uncover the floor and furniture, then trace a path to the door.'],
+    minutes: 2, type: 'game'
+  },
+  {
     page: 'ink-camera', cover: 'camera-cover', title: ['كاميرا الطبقات', 'Multiplane camera'],
     action: ['حرّك الكاميرا', 'Move the camera']
   },
