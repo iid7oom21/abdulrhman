@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 
-export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-BoK576Ek.js', 'studio/assets/index-kZAJXaI_.css'];
+export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-DDSwcdNq.js', 'studio/assets/index-CueOxSS_.css'];
 
 export const AFTER_SHOW_FILES = [
   'index.html', 'content.html', 'app.js', 'state.js', 'style.css',
@@ -159,6 +159,7 @@ export const SITE_FILES = [
   // Runtime files used by the pinned homepage and its linked studio, not the source/download bundle.
   'studio/index.html', ...STUDIO_ENTRY_ASSETS,
   // Previous releases, for cached clients.
+  'studio/assets/index-BoK576Ek.js', 'studio/assets/index-kZAJXaI_.css',
   'studio/assets/index-WOHAaYmS.js', 'studio/assets/index-B8hYmrFe.css',
   'studio/assets/index-C7tRTuJ0.js', 'studio/assets/index-DI-to4yn.css', 'studio/assets/index-B9yDZDSb.js',
   'studio/visual-lab/assets/ibm-plex-arabic.woff2', 'studio/visual-lab/assets/cinzel.woff2',

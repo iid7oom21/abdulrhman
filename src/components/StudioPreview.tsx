@@ -96,6 +96,11 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
       tabIndex={-1}
     >
       <div className="studio-monitor">
+        <div className="studio-slate">
+          <span>{isRaven ? (isAr ? RAVEN_SCENES[activeScene].title : RAVEN_SCENES[activeScene].titleEn)
+            : (isAr ? "معاينة المسودة" : "Draft preview")}</span>
+          <bdi dir="ltr">{project.aspectRatio} · {project.duration}s · {project.camera.fps} FPS</bdi>
+        </div>
         <div
           className={`relative flex justify-center bg-black ${project.aspectRatio === "9:16" ? "h-[min(65svh,620px)]" : "aspect-video"}`}
         >
@@ -126,13 +131,6 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
               className="h-full w-full object-contain"
             />
           )}
-          <span
-            className="pointer-events-none absolute start-3 top-3 rounded bg-black/70 px-2 py-1 text-[10px] text-zinc-200"
-            dir="ltr"
-          >
-            {project.aspectRatio} · {project.duration}s · {project.camera.fps}{" "}
-            FPS
-          </span>
         </div>
         <div className="studio-caption space-y-3">
           <div className="flex items-start justify-between gap-3">
@@ -247,7 +245,7 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
                 key={scene.id}
                 onClick={() => seek(scene.seek)}
                 aria-pressed={activeScene === index}
-                className={`group overflow-hidden rounded-xl border text-start transition-colors ${activeScene === index ? "border-amber-300/70 bg-amber-200/10" : "border-zinc-800 bg-zinc-900/40 hover:border-amber-200/40"}`}
+                className="overflow-hidden text-start transition-colors"
               >
                 <div className="relative aspect-video">
                   <img
@@ -262,6 +260,12 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
                     00:{String(Math.floor(scene.seek)).padStart(2, "0")}
                   </span>
                 </div>
+                <progress
+                  className="studio-scene-track"
+                  aria-hidden="true"
+                  value={Math.max(0, Math.min(currentTime, RAVEN_SCENES[index + 1]?.start ?? project.duration) - scene.start)}
+                  max={(RAVEN_SCENES[index + 1]?.start ?? project.duration) - scene.start}
+                />
                 <div className="px-2 py-3 text-xs leading-relaxed text-zinc-200">
                   {isAr ? scene.title : scene.titleEn}
                 </div>
