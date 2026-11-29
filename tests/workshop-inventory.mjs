@@ -15,11 +15,27 @@ test('the adapters follow the actual bilingual indexes and all legacy entry butt
   const html=await readFile(new URL('../raven/after-show-25/index.html',import.meta.url),'utf8');
   assert.deepEqual(keys('after-show-25'),[...html.matchAll(/href="\.\/([\w-]+)\.html"/g)].map(m=>m[1]).sort());
   const legacy=rows.find(row=>row.id==='after-show-25:01-last-send');
-  assert.deepEqual(legacy.languages,['ar']);assert.equal(legacy.state,'legacy-interactive');
+  assert.deepEqual(legacy.languages,['ar','en']);assert.equal(legacy.title.en,'Last Transmission');assert.equal(legacy.state,'legacy-interactive');
   assert.deepEqual(legacy.links,['raven/after-show-25/02-shift.html']);
   assert.deepEqual(rows.find(row=>row.id==='ink:ink-page').exports,['PNG']);
+  const title=rows.find(row=>row.id==='after-show:titles');
+  assert.deepEqual(title.exports,[]);assert.equal(title.saveFailureExport,'JSON');
+  assert.deepEqual(rows.find(row=>row.id==='after-show:free').exports,['JSON']);
   assert.equal(rows.find(row=>row.id==='after-show:edit').estimatedMinutes,catalog.edit[6]);
-  assert.match(rows.find(row=>row.id==='ink:ink-page').durationSource,/estimate/);
+  assert.equal(rows.find(row=>row.id==='ink:ink-page').durationSource,'single-round editorial estimate');
+  for(const key of ['ink-apology','ink-paint-room']){
+    const row=rows.find(entry=>entry.id==='ink:'+key),original=items.find(entry=>entry.page===key);
+    assert.equal(row.estimatedMinutes,original.minutes);
+    assert.equal(row.type,original.type);
+    assert.equal(row.durationSource,'late-night/ink/catalog.js estimate');
+  }
+  assert.ok(rows.filter(row=>row.catalog==='after-show-25').every(row=>row.title.en && row.entryModule==='raven/after-show-25/games.js' && row.pageModules.includes('raven/after-show-25/programme.js')));
+  for(const id of Object.keys(catalog).filter(id=>catalog[id][8]==='reports')){
+    const row=rows.find(entry=>entry.id==='after-show:'+id);
+    assert.equal(row.entryModule,'raven/after-show/reports/'+id+'.js');
+    assert.equal(row.type,'game');
+  }
+  assert.deepEqual(result.redirects,rows.filter(row=>row.state==='redirect').map(row=>({from:row.id,to:row.redirect})));
   assert.ok(rows.every(row=>/^[a-f\d]{12}$/.test(row.version)));
   assert.ok(result.overlaps.some(x=>[x.left,x.right].includes(legacy.id)&&[x.left,x.right].includes('after-show:edit')));
   assert.deepEqual(await inventory(),result);
@@ -31,6 +47,12 @@ test('duplicate identities, missing files and invalid or external references fai
     [[{...row,art:'raven/missing-workshop-poster.webp'}],/Broken reference/],
     [[{...row,related:['ink:missing']}],/Missing related/],
     [[{...row,links:['https:\/\/example.invalid\/absent']}],/Outside site/],
-    [[{...row,type:'proposal'}],/Invalid metadata/]
+    [[{...row,type:'proposal'}],/Invalid metadata/],
+    [[{...row,entryModule:'raven/nonexistent-module.js'}],/Broken reference/],
+    [[{...row,pageModules:['raven/nonexistent-page-module.js']}],/Broken reference/],
+    [[{...row,links:['raven/after-show/?activity=unlisted']}],/Unknown activity/],
+    [[{...row,links:['raven/#unlisted-anchor']}],/Missing home anchor/],
+    [[{...row,links:['raven/after-show-25']}],/Not a file/],
+    [[{...row,catalog:'after-show',id:'after-show:edit',path:'raven/late-night/?activity=edit'}],/does not open its activity/]
   ]) await assert.rejects(()=>validateInventory(items),why);
 });

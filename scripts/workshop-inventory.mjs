@@ -1,8 +1,8 @@
 // Read the published four indexes only. No crawling, executing HTML, or loading
 // a visitor's saved work. Run from either checkout using the script on gh-pages.
-import {readFile,access} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {dirname,resolve} from 'node:path';
+import {dirname,resolve,relative,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {catalog} from '../raven/after-show/workshops.js';
 import {activities,extras} from '../raven/late-night/catalog.js';
@@ -10,6 +10,7 @@ import {items} from '../raven/late-night/ink/catalog.js';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const read=name=>readFile(resolve(root,name),'utf8');
+const siteBase=new URL('https://inventory.invalid/abdulrhman/');
 const digest=text=>createHash('sha256').update(text).digest('hex').slice(0,12);
 const plain=html=>html.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').trim();
 const group=(...keys)=>new Set(keys);
@@ -20,7 +21,7 @@ const ids=(space,keys)=>keys.split(' ').map(key=>space+':'+key);
 const optionalSound=group(...ids('after-show','leitmotif sound festival'),...ids('late-night','echo-last-seat city-radio sound-museum nightshift-seat'));
 const formats=new Map();
 function exportsFor(space,keys,formatsForRoute) {for(const key of ids(space,keys))formats.set(key,formatsForRoute);}
-exportsFor('after-show','free duo custom titles',['JSON']);
+exportsFor('after-show','free duo custom',['JSON']);
 exportsFor('after-show','card',['PNG']);
 exportsFor('late-night','echo-last-seat darkroom-minute weightless-cam tide-harbor fabric-wind dome-sky three-evening weekend',['PNG']);
 exportsFor('late-night','memory-lift seven-windows curtain-party sound-museum',['JSON']);
@@ -62,24 +63,39 @@ function row(space,key,title,type,minutes,source,path,art=null) {
     state:space==='after-show-25'?'legacy-interactive':'listed',related:[],links:[]};
 }
 function afterShow() {
-  return Object.entries(catalog).map(([key,[ar,en,,,,,minutes,image]])=>{
+  return Object.entries(catalog).map(([key,[ar,en,,,,,minutes,image,module]])=>{
     const type=workshopGames.has(key)?'game':workshopTools.has(key)?'tool':key==='card'?'card':
       ['festival','branch-film'].includes(key)?'story':'simulation';
-    return row('after-show',key,{ar,en},type,minutes,'workshops.js','raven/after-show/?activity='+key,'raven/after-show/assets/'+image+'.webp');
+    const entry=row('after-show',key,{ar,en},type,minutes,'after-show/workshops.js estimate','raven/after-show/?activity='+key,'raven/after-show/assets/'+image+'.webp');
+    entry.entryModule='raven/after-show/'+(module==='reports'?'reports/'+key:module)+'.js';
+    if(key==='titles')entry.saveFailureExport='JSON';
+    return entry;
   });
 }
 async function legacy() {
   const index=await read('raven/after-show-25/index.html'),rows=[];
   // Cards were <a class="card"><b>title</b>…; since 341d4e0 they are <a class="game-card"><strong><span>title</span>….
   const cards=index.matchAll(/<a\b[^>]*class=["'](?:game-)?card["'][^>]*href=["']\.\/([\w-]+)\.html["'][^>]*>\s*(?:<b>([^<]+)<\/b>|<strong>\s*(?:<span\b[^>]*>)?([^<]+))[\s\S]*?<\/a>/g);
-  for(const [,key,oldLabel,newLabel] of cards) {
+  for(const card of cards) {
+    const [,key,oldLabel,newLabel]=card;
     const label=oldLabel??newLabel;
     const position=Number(key.slice(0,2))-1,path='raven/after-show-25/'+key+'.html';
-    const item=row('after-show-25',key,{ar:plain(label).replace(/^\d+\.\s*/,'')},legacyTypes[position],position===0?2:1,'single-round editorial estimate',path);
+    const title={ar:plain(label).replace(/^\d+\.\s*/,'')};
+    const source=await read(path);
+    // Read the activity title and controls, so an English navbar alone doesn't certify a translation.
+    const activityHeading=source.match(/<h1\b[^>]*>\s*<span\b[^>]*data-en="([^"]+)"[^>]*>([^<]+)<\/span>/);
+    const cardEnglish=plain(card[0].match(/<strong>\s*<span\b[^>]*data-en="([^"]+)"/)?.[1]||'');
+    if(cardEnglish){
+      if(!activityHeading || plain(activityHeading[1])!==cardEnglish || plain(activityHeading[2])!==title.ar ||
+         !/<fieldset\b[^>]*class="workbench"[^>]*>[\s\S]*?data-en="[^"]+"[\s\S]*?<\/fieldset>/.test(source))
+        throw Error('Missing bilingual activity content: '+path);
+      title.en=cardEnglish;
+    }
+    const item=row('after-show-25',key,title,legacyTypes[position],position===0?2:1,'single-round editorial estimate',path);
+    if(cardEnglish)item.entryModule='raven/after-show-25/games.js';
     if(legacyMatch[key])item.related.push('after-show:'+legacyMatch[key]);
     if(key==='13-board')item.related.push('late-night:idea-to-studio');
     if(key==='25-picker')item.related.push('late-night:festival-chair');
-    const source=await read(path);
     const order=source.match(/var ORDER\s*=\s*\[([^\]]+)\]/)?.[1];
     if(order){
       const sequence=[...order.matchAll(/'([\w-]+)'/g)].map(match=>match[1]);
@@ -99,23 +115,40 @@ async function legacy() {
 }
 function lateNight(){
   const games=activities.map(([key,ar,en,minutes,section])=>row('late-night',key,{ar,en},
-    ['game','simulation',key==='puzzle-owner'?'game':'tool','story'][section],minutes,'late-night/catalog.js',
+    ['game','simulation',key==='puzzle-owner'?'game':'tool','story'][section],minutes,'late-night/catalog.js estimate',
     'raven/late-night/'+key+'.html','raven/late-night/thumbs/'+key+'.webp'));
   const extra=extras.map(([key,ar,en])=>row('late-night',key,{ar,en},nightExtraTypes[key],null,'variable / unlisted','raven/late-night/'+key+'.html'));
   return [...games,...extra].map(item=>({...item,links:bridges[item.id.split(':')[1]]||[]}));
 }
 function ink(){
   return items.map(({page,title:[ar,en],cover,type:catalogType,minutes:catalogMinutes})=>{
-    const [type,minutes]=inkMeta[page] || [catalogType,catalogMinutes];
+    const type=catalogType??inkMeta[page]?.[0];
+    const minutes=catalogMinutes??inkMeta[page]?.[1];
     if(!type || !minutes)throw Error('Review type and duration for '+page);
-    return row('ink',page,{ar,en},type,minutes,'single-round editorial estimate','raven/late-night/'+page+'.html','raven/late-night/ink/art/'+cover+'.webp');
+    return row('ink',page,{ar,en},type,minutes,catalogMinutes===undefined?'single-round editorial estimate':'late-night/ink/catalog.js estimate','raven/late-night/'+page+'.html','raven/late-night/ink/art/'+cover+'.webp');
   });
 }
 function localFile(reference){
-  const base=new URL('https://inventory.invalid/abdulrhman/'),url=new URL(reference,base);
-  if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))throw Error('Outside site: '+reference);
-  const name=decodeURIComponent(url.pathname.slice(base.pathname.length));
-  return name+(name.endsWith('/')?'index.html':'');
+  const url=new URL(reference,siteBase);
+  if(url.origin!==siteBase.origin||!url.pathname.startsWith(siteBase.pathname))throw Error('Outside site: '+reference);
+  const name=decodeURIComponent(url.pathname.slice(siteBase.pathname.length));
+  const file=name+(name.endsWith('/')?'index.html':'');
+  const inside=relative(root,resolve(root,file));
+  if(inside==='..'||inside.startsWith('..'+sep))throw Error('Outside site: '+reference);
+  return file;
+}
+async function checkReference(reference){
+  const file=localFile(reference);
+  if(!(await stat(resolve(root,file))).isFile())throw Error('Not a file');
+  const url=new URL(reference,siteBase);
+  if(file==='raven/after-show/index.html' && url.searchParams.has('activity') &&
+    !Object.hasOwn(catalog,url.searchParams.get('activity')))throw Error('Unknown activity');
+  // The public home shell keeps navigation and plays content.html in its frame.
+  if(file==='raven/index.html' && url.hash){
+    const anchor=decodeURIComponent(url.hash.slice(1));
+    const content=await read('raven/content.html');
+    if(!content.includes('id="'+anchor+'"') && !content.includes("id='"+anchor+"'"))throw Error('Missing home anchor');
+  }
 }
 function duplicates(entries,field){
   const by=new Map();
@@ -128,18 +161,22 @@ function titleKey(name){
 export async function validateInventory(rows) {
   for(const field of ['id','path'])for(const [value] of duplicates(rows,field))throw Error('Duplicate '+field+': '+value);
   const known=new Set(rows.map(row=>row.id));
+  const checks=new Map();
+  const checked=ref=>{
+    if(!checks.has(ref))checks.set(ref,checkReference(ref));
+    return checks.get(ref);
+  };
   await Promise.all(rows.map(async item=>{
     const languages=Object.keys(item.title);
     if(!catalogs.has(item.catalog)||!types.has(item.type)||!item.id.startsWith(item.catalog+':')||!states.has(item.state)||!['optional','silent'].includes(item.sound)||
-      !Array.isArray(item.exports)||!languages.includes('ar')||languages.some(lang=>!['ar','en'].includes(lang)||!item.title[lang].trim())||
+      !Array.isArray(item.exports)||(item.saveFailureExport!==undefined&&item.saveFailureExport!=='JSON')||!languages.includes('ar')||languages.some(lang=>!['ar','en'].includes(lang)||!item.title[lang].trim())||
       item.languages.join()!==languages.join()||!item.durationSource||!(item.estimatedMinutes===null||Number.isFinite(item.estimatedMinutes)&&item.estimatedMinutes>0))
       throw Error('Invalid metadata: '+item.id);
-    if(item.catalog==='after-show'&&new URL(item.path,'https://inventory.invalid').searchParams.get('activity')!==item.id.slice(item.catalog.length+1))
+    if(item.catalog==='after-show'&&item.path!=='raven/after-show/?activity='+item.id.slice(item.catalog.length+1))
       throw Error('After the Show route does not open its activity: '+item.id);
     for(const other of item.related)if(!known.has(other))throw Error('Missing related activity: '+other);
-    for(const ref of [item.path,item.art,...item.links].filter(Boolean)){
-      const file=localFile(ref);
-      try{await access(resolve(root,file));}catch{throw Error('Broken reference for '+item.id+': '+ref);}
+    for(const ref of [item.path,item.art,item.entryModule,...(item.pageModules||[]),...item.links].filter(Boolean)){
+      try{await checked(ref);}catch(error){throw Error('Broken reference for '+item.id+': '+ref+' ('+error.message+')');}
     }
   }));
 }
@@ -150,12 +187,18 @@ export async function inventory() {
   const source=name=>{if(!files.has(name))files.set(name,read(name));return files.get(name);};
   await Promise.all(entries.map(async item=>{
     const html=await source(localFile(item.path));
+    item.pageModules=[];
+    for(const [tag] of html.matchAll(/<script\b[^>]*>/gi)){
+      if(!/\btype=["']module["']/i.test(tag))continue;
+      const src=tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];
+      if(src)item.pageModules.push(localFile(new URL(src,new URL(item.path,siteBase)).href));
+    }
     // Catch static redirects in the listed entries; never run the target page to discover one.
     const redirect=html.match(/<meta\b[^>]*http-equiv=["']refresh["'][^>]*content=["'][^"']*?url=([^"']+)["']/i)||
       html.match(/\blocation\.replace\(\s*['"]([^'"]+)['"]\s*\)/);
     if(redirect) {
-      const target=new URL(redirect[1],new URL(item.path,'https://inventory.invalid/abdulrhman/'));
-      if(target.origin!=='https://inventory.invalid'||!target.pathname.startsWith('/abdulrhman/'))throw Error('External redirect in '+item.id);
+      const target=new URL(redirect[1],new URL(item.path,siteBase));
+      if(target.origin!==siteBase.origin||!target.pathname.startsWith(siteBase.pathname))throw Error('External redirect in '+item.id);
       item.state='redirect';item.redirect=target.pathname.slice('/abdulrhman/'.length)+target.search+target.hash;item.links.push(item.redirect);
     }
     item.version=digest(JSON.stringify(item)); // Indexed metadata version, independent of a visitor’s save.
@@ -167,13 +210,17 @@ export async function inventory() {
     const related=left.related.includes(right.id)||right.related.includes(left.id);
     if(sameTitle||related)overlaps.push({left:left.id,right:right.id,reason:sameTitle?'matching title':'related mechanic'});
   }
-  return {schemaVersion:1,release:JSON.parse(await read('raven/release.json')).release,entries,overlaps};
+  const redirects=entries.filter(item=>item.state==='redirect').map(item=>({from:item.id,to:item.redirect}));
+  return {schemaVersion:2,release:JSON.parse(await read('raven/release.json')).release,entries,overlaps,redirects};
 }
-function markdown({entries,overlaps}){
-  const lines=['# جرد تجارب RAVEN','','يقرأ الجرد فهارس «بعد العرض» ومسار الصفحات المستقلة و«آخر الليل» و«ليالي الحبر» من نسخة الموقع. يحتفظ كل مدخل بمعرّفه ومساره. يبيّن الجدول الثاني أين تشترك صفحتان في الاسم أو فكرة اللعب.','','من نسخة `gh-pages`، اطبع الجرد الكامل في صيغة JSON بالأمر `node scripts/workshop-inventory.mjs`. يتضمن عناوين اللغات، والصورة عند توافرها، والصوت، والروابط، ومعرّف مراجعة بيانات كل مدخل وإصدار الموقع. لإعادة إنتاج هذه الصفحة استخدم `node scripts/workshop-inventory.mjs --markdown`. يفحص الأمر `node --test tests/workshop-inventory.mjs` المصادر والروابط.','','الدقائق في الفهرسين الرئيسيين مأخوذة من تقدير المدة في المصدر. أما مدة زيارة ورش الحبر والصفحات المستقلة فتقدير تحريري لجولة واحدة ولم تُقَس مع زوار. الشرطة تعني أن المدة متغيرة أو غير محددة. صيغ الملفات تخص التنزيل من الصفحة نفسها. تُسجّل الموسيقى العامة خارج وصف صوت النشاط.','','| التجربة | المعرّف | مسار الدخول | النوع | الحالة | دقائق | مصدر المدة | اللغة | التنزيل |','| --- | --- | --- | --- | --- | ---: | --- | --- | --- |'];
-  for(const r of entries)lines.push('| '+[r.title.ar,r.id,'`'+r.path+'`',r.type,r.state,r.estimatedMinutes??'—',r.durationSource,r.languages.join(', '),r.exports.join(', ')||'—'].join(' | ')+' |');
+function markdown({entries,overlaps,redirects}){
+  const lines=['# جرد تجارب RAVEN','','يقرأ الجرد فهارس «بعد العرض» ومسار الصفحات المستقلة و«آخر الليل» و«ليالي الحبر» من نسخة الموقع. يحتفظ كل مدخل بمعرّفه ومساره. يبيّن الجدول الثاني أين تشترك صفحتان في الاسم أو فكرة اللعب.','','من نسخة `gh-pages`، اطبع الجرد الكامل في صيغة JSON بالأمر `node scripts/workshop-inventory.mjs`. يتضمن عناوين اللغات، والصورة عند توافرها، والصوت، والروابط، ومعرّف مراجعة بيانات كل مدخل وإصدار الموقع. لإعادة إنتاج هذه الصفحة استخدم `node scripts/workshop-inventory.mjs --markdown`. يفحص الأمر `node --test tests/workshop-inventory.mjs` المصادر والروابط.','','يشير مصدر المدة إلى تقدير الفهرس إن توفر، وإلى تقدير تحريري حين يُضاف للجرد. الحالة listed تعني أن الفهرس يعرض المدخل. تبقى نتيجة اللعب والنشر العام تحققين منفصلين. الشرطة تعني أن المدة متغيرة أو غير محددة. صيغ الملفات تخص التصدير المباشر المعرّف من الصفحة. تذكر خانة التنزيل البدل المعروف عند فشل الحفظ صراحة. قد يتيح غلاف آخر الليل تنزيل نسخة استرداد مستقلة عند تعذر الحفظ. تُسجّل الموسيقى العامة خارج وصف صوت النشاط.','','| التجربة | المعرّف | مسار الدخول | النوع | الحالة | دقائق | مصدر المدة | اللغة | التنزيل |','| --- | --- | --- | --- | --- | ---: | --- | --- | --- |'];
+  for(const r of entries)lines.push('| '+[r.title.ar,r.id,'`'+r.path+'`',r.type,r.state,r.estimatedMinutes??'—',r.durationSource,r.languages.join(', '),[...r.exports,...(r.saveFailureExport?[r.saveFailureExport+' عند فشل الحفظ']:[])].join(', ')||'—'].join(' | ')+' |');
   lines.push('','## تشابه الاسم أو النشاط','','| المدخل | المدخل الآخر | أساس المقارنة |','| --- | --- | --- |');
   for(const c of overlaps)lines.push('| '+[c.left,c.right,c.reason].join(' | ')+' |');
+  lines.push('','## التحويلات','');
+  for(const redirect of redirects)lines.push('- '+redirect.from+' → '+redirect.to);
+  if(!redirects.length)lines.push('لا توجد تحويلات ثابتة بين مداخل الفهارس الأربعة في هذه النسخة.');
   return lines.join('\n')+'\n';
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
