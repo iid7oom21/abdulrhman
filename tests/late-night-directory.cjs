@@ -224,8 +224,10 @@ test('Late Night public directory, both languages, real paths, recovery and navi
     assert.deepEqual(await visibleInk(),['ink-apology','ink-ferry']);
     await page.locator('button[data-collection="games"]').click();
     assert.deepEqual(await visibleInk(),['ink-paint-room','ink-beacon','ink-courier']);
+    await page.locator('button[data-collection="workshops"]').click();
+    assert.ok((await visibleInk()).includes('ink-alley'));
     await page.locator('button[data-collection="all"]').click();
-    assert.equal(await page.locator('.ink-listing:visible').count(),10);
+    assert.equal(await page.locator('.ink-listing:visible').count(),11);
     assert.equal(new URL(page.url()).searchParams.has('collection'),false);
     await inspect(page,'ar','ink-collections');
   });

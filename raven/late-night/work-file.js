@@ -1,6 +1,7 @@
 import {validPiece as validSeatEnding} from './nightshift/seat-rules.js';
 import {checkedSelection} from './ink/print-panels.js';
 import {validApologyPage} from './ink/apology-rules.js';
+import {validAlleyPlan} from './ink/alley-rules.js';
 import {validPaintPlan} from './ink/paint-room-rules.js';
 // A portable work carries editable settings. Each activity chooses its own bundled artwork.
 import {validateCourierManga, MANGA_FORMAT} from './ink/courier-rules.js';
@@ -47,6 +48,7 @@ function seatEnding(s){
 }
 const types=new Map([
   ['ink-apology',{kind:'story',type:'apology-page',check:data=>validApologyPage(data) ? structuredClone(data) : null}],
+  ['ink-alley',{kind:'plan',type:'alley-plan',check:data=>validAlleyPlan(data) ? structuredClone(data) : null}],
   ['ink-paint-room',{kind:'plan',type:'paint-room-plan',check:data=>validPaintPlan(data) ? structuredClone(data) : null}],
   ['nightshift-seat',{kind:'scene',type:'seat-ending',check:seatEnding}],
   ['ink-courier',{kind:'manga',type:MANGA_FORMAT,check:manga}],

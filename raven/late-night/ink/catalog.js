@@ -7,13 +7,19 @@ export const items = [
     page: 'ink-apology', collection: 'stories', cover: 'folio-apology', title: ['اعتذار وصل للشخص الخطأ', 'A Misdelivered Apology'],
     action: ['رتّب لوحات الرسالة', 'Arrange the letter’s four panels'],
     description: ['اختر من يقرأ الرسالة ومن يسمع الاعتذار.', 'Choose who reads the letter and who hears the apology.'],
-    minutes: 4, type: 'story'
+    minutes: 4, type: 'story', status: 'lab', schemaVersion: 1
   },
   {
     page: 'ink-paint-room', collection: 'games', cover: 'folio-paint-room', title: ['الغرفة التي تظهر بالطلاء', 'The Room Beneath the Paint'],
     action: ['اكشف طريقك بالطلاء', 'Paint a route through the room'],
     description: ['اكشف أرضية الغرفة وأغراضها، ثم اختَر طريقك إلى الباب.', 'Uncover the floor and furniture, then trace a path to the door.'],
-    minutes: 2, type: 'game'
+    minutes: 2, type: 'game', status: 'lab', schemaVersion: 1
+  },
+  {
+    page: 'ink-alley', collection: 'workshops', cover: 'alley-cover', title: ['ابنِ زقاقًا ينشئ تفاصيله', 'Build a Coastal Alley'],
+    action: ['ابنِ أول بيت', 'Build the first house'],
+    description: ['ضع بيوتًا قرب السينما، وراقب أين تتصل الشرفات وأين يبقى ممرّ البحر مفتوحًا.', 'Place houses near the cinema. See where balconies connect and whether the passage to the sea stays open.'],
+    minutes: 5, type: 'tool', status: 'lab', schemaVersion: 1
   },
   {
     page: 'ink-camera', collection: 'workshops', cover: 'camera-cover', title: ['كاميرا الطبقات', 'Multiplane camera'],

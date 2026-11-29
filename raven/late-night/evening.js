@@ -15,7 +15,7 @@ function workURL(ui,p) {
 // Other evening entries do not need the import validators or camera replay engine.
 let workFiles;
 const formats=id==='my-notebook'?import('./work-file.js').catch(()=>null):null;
-const kindNames={scene:['مشهد','Scene'],manga:['مانغا','Manga'],frame:['كادر','Frame'],replay:['إعادة','Replay'],story:['قصة','Story'],plan:['مخطط غرفة','Room plan']};
+const kindNames={scene:['مشهد','Scene'],manga:['مانغا','Manga'],frame:['كادر','Frame'],replay:['إعادة','Replay'],story:['قصة','Story'],plan:['مخطط','Plan']};
 function portfolio(ui) {
   const {root,t}=ui;
   const picker=el('input'),importStatus=el('p'),confirm=el('div',null,'night-row');

@@ -23,7 +23,8 @@ test('the adapters follow the actual bilingual indexes and all legacy entry butt
   assert.deepEqual(rows.find(row=>row.id==='after-show:free').exports,['JSON']);
   assert.equal(rows.find(row=>row.id==='after-show:edit').estimatedMinutes,catalog.edit[6]);
   assert.equal(rows.find(row=>row.id==='ink:ink-page').durationSource,'single-round editorial estimate');
-  for(const key of ['ink-apology','ink-paint-room']){
+  assert.deepEqual(rows.find(row=>row.id==='ink:ink-alley').exports,['PNG','JSON']);
+  for(const key of ['ink-apology','ink-paint-room','ink-alley']){
     const row=rows.find(entry=>entry.id==='ink:'+key),original=items.find(entry=>entry.page===key);
     assert.equal(row.estimatedMinutes,original.minutes);
     assert.equal(row.type,original.type);
