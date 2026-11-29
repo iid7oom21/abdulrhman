@@ -1,6 +1,7 @@
+import { FilmCaptions } from './FilmCaptions';
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Play, Volume2, VolumeX } from "lucide-react";
-import { isRavenFilm, RAVEN_PROJECTS, RAVEN_SCENES } from "../data/ravenAssets";
+import { hasStudioRainAudio, isRavenFilm, RAVEN_PROJECTS, RAVEN_SCENES } from "../data/ravenAssets";
 import type { VideoProject } from "../types";
 
 export interface PreviewCue {
@@ -167,6 +168,9 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
           </span>}
         </div>
         <div className="studio-caption space-y-3">
+          {project.videoUrl && hasStudioRainAudio(project) && (
+            <FilmCaptions videoRef={videoRef} source={project.videoUrl} language={isAr ? 'ar' : 'en'} time={error || waitingFor ? -1 : currentTime} />
+          )}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="studio-film-title">{title}</h2>

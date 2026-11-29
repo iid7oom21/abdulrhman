@@ -121,6 +121,13 @@ export const RAVEN_PROJECTS: VideoProject[] = ["landscape", "portrait"].map(
 export const isRavenFilm = (project: VideoProject) =>
   RAVEN_PROJECTS.some((film) => film.id === project.id);
 
+// Only these two reviewed files share the Visual Study 01 rain soundtrack.
+export function hasStudioRainAudio(project: VideoProject) {
+  if (project.id !== 'raven-landscape' && project.id !== 'raven-portrait') return false;
+  const filmPath = new URL(`${ROOT}/media/${project.id}.mp4`, document.baseURI).pathname;
+  return project.videoUrl === filmPath;
+}
+
 export function projectStoryboard(lang: 'ar' | 'en'): StoryboardScene[] {
   return RAVEN_SCENES.slice(0, 3).map((scene, index) => ({
     id: `opening-${scene.id}`,

@@ -25,6 +25,26 @@ describe('Studio player, library and portable session settings', () => {
     expect(event.defaultPrevented).toBe(false); expect(play).toHaveBeenCalledTimes(1);
   });
 
+  it('offers rain captions only for the two reviewed Studio files', () => {
+    const [landscape, portrait] = RAVEN_PROJECTS;
+    const preview = (project: typeof landscape) => (
+      <StudioPreview project={project} isAr={false} cue={null} onSelectProject={vi.fn()} />
+    );
+    const { rerender } = render(preview(landscape));
+    expect(screen.getByLabelText('Sound captions')).toHaveValue('en');
+    rerender(preview(portrait));
+    expect(screen.getByLabelText('Sound captions')).toHaveValue('en');
+    for (const project of [
+      { ...portrait, id: 'future-film' },
+      { ...landscape, videoUrl: '/other-film.mp4' },
+      { ...landscape, videoUrl: portrait.videoUrl },
+      { ...landscape, videoUrl: undefined },
+    ]) {
+      rerender(preview(project));
+      expect(screen.queryByLabelText('Sound captions')).toBeNull();
+    }
+  });
+
   it('intersects lighting, setting and framing; reports clipboard denial and copies the visible Arabic text when allowed', async () => {
     const writeText = vi.fn().mockRejectedValueOnce(new Error('clipboard unavailable')).mockResolvedValueOnce(undefined);
     const descriptor = Object.getOwnPropertyDescriptor(navigator,'clipboard');
