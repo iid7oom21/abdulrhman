@@ -201,7 +201,7 @@ function resetControls(id) {
 const cssLoads=new Map();
 function sheet(name) {
   if(cssLoads.has(name))return cssLoads.get(name);
-  const el=node('link');el.rel='stylesheet';el.href='./'+name+'.css';
+  const el=node('link');el.rel='stylesheet';el.href='./'+name+'.css'+(name==='edit'?'?v=midnight-programme-1':'');
   const ready=new Promise((ok,fail)=>{
     el.onload=ok;el.onerror=()=>{el.remove();cssLoads.delete(name);fail(new Error('stylesheet'));};
   });cssLoads.set(name,ready);document.head.append(el);return ready;

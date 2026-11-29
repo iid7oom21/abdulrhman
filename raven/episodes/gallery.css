@@ -1,8 +1,8 @@
 @font-face{font-family:"IBM Plex Sans Arabic";src:url("../terminal-preview/assets/ibm-plex-arabic.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
 @font-face{font-family:Cinzel;src:url("../terminal-preview/assets/cinzel.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-:root{--ep-paper:#f3ecdd;--ep-muted:#acc0b2;--ep-gold:#dab985;--ep-rule:#38423f;--ep-side:clamp(1rem,5vw,5.5rem)}
-body[data-screening-gallery]{margin:0;background:#101413;color:var(--ep-paper);line-height:1.5}
-.ep-mast{background:#101413;border-block-end:1px solid #343832}
+:root{--ep-paper:#f3ede4;--ep-muted:#b8c5d4;--ep-gold:#efb487;--ep-rule:#38465a;--ep-side:clamp(1rem,5vw,5.5rem)}
+body[data-screening-gallery]{margin:0;background:#0c111b;color:var(--ep-paper);line-height:1.5}
+.ep-mast{background:#0c111b;border-block-end:1px solid var(--ep-rule)}
 .ep-mast-inner,.ep-programme,.ep-footer{width:min(100%,1440px);margin-inline:auto;padding-inline:var(--ep-side)}
 .ep-mast-inner{min-height:60px;display:flex;flex-wrap:wrap;align-items:center;gap:clamp(.75rem,2.3vw,2.2rem)}
 .ep-wordmark{direction:ltr;display:flex;align-items:center;min-height:44px;font:400 1.5rem/1 Cinzel,Georgia,serif;letter-spacing:.16em}
@@ -10,17 +10,45 @@ body[data-screening-gallery]{margin:0;background:#101413;color:var(--ep-paper);l
 .ep-language{margin-inline-start:auto;display:flex;align-items:center;gap:.4rem}
 .ep-language a{display:grid;place-items:center;min-width:42px;min-height:44px;font-size:.86rem;color:var(--ep-muted)}
 .ep-language a[aria-current]{color:var(--ep-paper);text-decoration:underline;text-underline-offset:.38em;text-decoration-color:var(--ep-gold)}
-.ep-hero{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:flex-end;width:min(100%,1440px);min-height:clamp(285px,34vw,445px);padding:0;margin-inline:auto;background:#1c2526}
-.ep-hero-image,.ep-hero::after{position:absolute;inset:0;z-index:-1}
-.ep-hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.ep-hero::after{content:"";background:linear-gradient(0deg,rgba(5,8,9,.92),transparent 73%),linear-gradient(270deg,#070b0de0,transparent 77%)}
-html[dir=ltr] .ep-hero::after{background:linear-gradient(0deg,rgba(5,8,9,.92),transparent 75%),linear-gradient(90deg,#090d10e0,transparent 77%)}
-.ep-hero-copy{padding:clamp(1.4rem,4.4vw,4.15rem) var(--ep-side);min-width:0;max-width:min(100%,52rem);color:white}
-.ep-genre{margin:0 0 .34rem;color:#e8d0a9;font-size:clamp(.94rem,1.4vw,1.16rem);line-height:1.45}
-.ep-hero h1{width:fit-content;max-width:100%;overflow-wrap:anywhere;margin:0;text-align:start;color:#f7f1e3;font:400 clamp(3.9rem,9.2vw,8.75rem)/1.05 Cinzel,Georgia,serif;letter-spacing:-.06em}
+.ep-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
+  width: min(calc(100% - 2 * var(--ep-side)), 1280px);
+  margin: clamp(14px, 2.5vw, 36px) auto 0;
+  padding: 0;
+  background: #161e30;
+  border: 1px solid var(--ep-rule);
+}
+.ep-hero-image {
+  display: block;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 100%;
+  overflow: hidden;
+  background: #0a1019;
+}
+.ep-hero-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+.ep-hero-copy {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  align-self: center;
+  padding: clamp(30px, 4.5vw, 78px) clamp(18px, 3.3vw, 52px);
+}
+.ep-genre{margin:0 0 .34rem;color:var(--ep-gold);font-size:clamp(.94rem,1.4vw,1.16rem);line-height:1.45}
+.ep-hero h1{width:fit-content;max-width:100%;overflow-wrap:anywhere;margin:0;text-align:start;color:var(--ep-paper);font:400 clamp(2.8rem,5.9vw,6rem)/1.1 Cinzel,Georgia,serif;letter-spacing:-.06em}
 .ep-hero h1 span{margin-inline-start:.045em;color:var(--ep-gold)}
 .ep-intro{margin:.6rem 0 1.15rem;font-size:clamp(1rem,1.6vw,1.22rem);color:var(--ep-paper);line-height:1.7}
-.ep-play{display:inline-flex;max-width:100%;overflow-wrap:anywhere;align-items:center;gap:.7rem;min-height:46px;padding:.55rem 1.2rem;border:1px solid #e9d6b4;border-radius:2px;color:#171917;background:var(--ep-gold);font-size:1rem;font-weight:600;line-height:1.45}
+.ep-play{display:inline-flex;max-width:100%;overflow-wrap:anywhere;align-items:center;gap:.7rem;min-height:46px;padding:.55rem 1.2rem;border:1px solid var(--ep-gold);border-radius:2px;color:#17121b;background:var(--ep-gold);font-size:1rem;font-weight:600;line-height:1.45}
 .ep-play i{display:block;width:0;height:0;border-block:5px solid transparent;border-left:8px solid currentColor}
 .ep-play:hover{background:#f3dfbc}
 .ep-programme{padding-block:clamp(1.4rem,3.4vw,3.6rem) 1.2rem}
@@ -39,7 +67,7 @@ html[lang=en] .ep-section-title h2,html[lang=en] .ep-entry h3{font-family:Georgi
 .ep-entry-copy{min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:.75rem;margin-top:.65rem;min-height:42px}
 .ep-number{font:400 1.05rem/1 Cinzel,Georgia,serif;color:var(--ep-gold);font-variant-numeric:lining-nums tabular-nums}
 .ep-entry h3{flex:1;min-width:0;margin:0;color:var(--ep-paper);font-size:clamp(1.2rem,2.05vw,1.7rem);line-height:1.45}
-.ep-open{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid #676659;border-radius:50%}
+.ep-open{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid #65758a;border-radius:50%}
 .ep-open::after{content:"";width:0;height:0;border-block:4px solid transparent;border-left:6px solid var(--ep-paper);margin-left:2px}
 .ep-entry:hover .ep-open,.ep-entry:focus-visible .ep-open{background:#ded3b9;border-color:var(--ep-gold)}
 .ep-entry:hover .ep-open::after,.ep-entry:focus-visible .ep-open::after{border-left-color:#15201a}
@@ -52,13 +80,15 @@ html[lang=en] .ep-section-title h2,html[lang=en] .ep-entry h3{font-family:Georgi
 .ep-item button[data-film-later][aria-pressed=true]{color:#e1c98c}
 .ep-item .rvnEpisodeResumeControls .rvnEpisodeProgress{margin:.3rem 0 .1rem}
 .ep-footer{padding-block:.3rem 1.4rem;text-align:end;font-size:.9rem}
-body[data-screening-gallery] :focus-visible{outline:2px solid #f4ce85;outline-offset:3px}
+body[data-screening-gallery] :focus-visible{outline:2px solid #ffca9c;outline-offset:3px}
 @media(max-width:700px){
   .ep-mast-inner{min-height:54px}
-  .ep-hero{min-height:290px}
-  .ep-hero-image img{object-position:center 32%}
-  .ep-hero::after,html[dir=ltr] .ep-hero::after{background:linear-gradient(0deg,#0a0e0f 0%,#0a0e0fed 17%,#0a0e0fb0 45%,#0a0e0f00 78%)}
-  .ep-hero-copy{padding-block:1.25rem}
+  .ep-hero { grid-template-columns: minmax(0,1fr); }
+  .ep-hero-image { grid-column: 1; grid-row: 1; aspect-ratio: 2.85; }
+  .ep-hero-image img { object-position: 50% 36%; }
+  .ep-hero-copy { grid-row: 2; padding: 16px clamp(16px,5vw,30px) 20px; }
+  .ep-genre { display: flex; align-items: center; gap: .6rem; }
+  .ep-genre::before { content: ""; width: 22px; height: 1px; background: currentColor; }
   .ep-intro{margin:.25rem 0 .75rem}
   .ep-programme{padding-block-start:1.45rem}
   .ep-section-title{margin:0;padding-block-end:.4rem;border-block-end:1px solid var(--ep-rule)}
@@ -66,7 +96,7 @@ body[data-screening-gallery] :focus-visible{outline:2px solid #f4ce85;outline-of
   .ep-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.3rem .8rem;padding:.8rem 0}
   .ep-entry{display:flex;align-items:center;gap:.8rem;min-height:66px}
   .ep-frame{position:relative;flex:none;width:clamp(66px,22vw,112px);aspect-ratio:1.18}
-  .ep-frame::after{content:"";position:absolute;inset-inline-end:5px;inset-block-end:5px;width:20px;height:20px;border:1px solid #9a9c92;border-radius:50%;background:#101413df}
+  .ep-frame::after{content:"";position:absolute;inset-inline-end:5px;inset-block-end:5px;width:20px;height:20px;border:1px solid #9a9c92;border-radius:50%;background:#0c111bdf}
   .ep-frame::before{content:"";position:absolute;z-index:1;inset-inline-end:11px;inset-block-end:11px;border-block:4px solid transparent;border-left:6px solid #fff}
   .ep-entry-copy{display:block;min-height:0;margin:0}
   .ep-entry h3{font-size:1.18rem;line-height:1.45}
@@ -79,7 +109,6 @@ body[data-screening-gallery] :focus-visible{outline:2px solid #f4ce85;outline-of
 }
 @media(max-width:350px){
   .ep-mast-inner{gap:.6rem}
-  .ep-hero{min-height:260px}
   .ep-item{column-gap:.4rem}
 }
 /* A phone in landscape has the width of a tablet but only a few lines of
@@ -111,7 +140,7 @@ body[data-screening-gallery] :focus-visible{outline:2px solid #f4ce85;outline-of
 [data-screening-gallery] .rvnTheaterDialog {
   --rvn-gold: var(--ep-gold);
   --rvn-line: var(--ep-rule);
-  background: #101413;
+  background: #0c111b;
   color: var(--ep-paper);
 }
 [data-screening-gallery] .rvnTheaterTitle { padding-block-end: .5rem; }
@@ -119,7 +148,7 @@ body[data-screening-gallery] :focus-visible{outline:2px solid #f4ce85;outline-of
 [data-screening-gallery] .rvnEpisodeTabs button[aria-pressed="true"] {
   border-color: var(--ep-gold);
   background: var(--ep-gold);
-  color: #101413;
+  color: #0c111b;
 }
 [data-screening-gallery] .rvnFileInfo {
   margin-block: 1rem 0;
@@ -127,11 +156,22 @@ body[data-screening-gallery] :focus-visible{outline:2px solid #f4ce85;outline-of
   border-block-start: 1px solid var(--ep-rule);
 }
 [data-screening-gallery] .rvnTheaterBar button,
-[data-screening-gallery] .rvnAfterCredits { background: #1a2220; }
+[data-screening-gallery] .rvnAfterCredits { background: #161e30; }
 [data-screening-gallery] .rvnTheaterBar button:not(:disabled):hover { border-color: var(--ep-gold); }
 
 /* Container em units follow the reader's text size as well as the viewport. */
-.ep-programme { container-type: inline-size; }
+#films.ep-programme { background: #0c111b; container-type: inline-size; }
+@media (min-width: 701px) {
+  /* Keep the cropped lettering at the very bottom of the source out of the still. */
+  .ep-hero-image img { height: 104%; }
+  .ep-section-title { padding-block-end: .8rem; border-bottom: 1px solid var(--ep-rule); }
+  .ep-item { border-block-end: 0; }
+  .ep-item .rvnEpisodeResumeControls { padding-inline-start: .1rem; }
+  .ep-frame { aspect-ratio: 1.85; }
+}
+[data-screening-gallery] .rvnScreen { border-block: 1px solid var(--ep-rule); }
+[data-screening-gallery] .ep-hero h1 span { color: var(--ep-gold); }
+
 @container (max-width: 15em) {
   .ep-item { grid-template-columns: minmax(0, 1fr); }
   .ep-item .rvnEpisodeResumeControls { grid-row: auto; grid-column: 1; }

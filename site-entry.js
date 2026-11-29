@@ -24,36 +24,40 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       </div>
     </header>
     <div class="archive-spread">
-      <div class="archive-screen">
-        <div class="archive-entry-media">
-          <img class="archive-entry-art" alt="" width="910" height="512">
-          <video class="archive-intro" playsinline muted preload="metadata" aria-label="مقدمة رايفن"></video>
-          <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
+      <div class="archive-featured">
+        <div class="archive-screen">
+          <div class="archive-entry-media">
+            <img class="archive-entry-art" alt="" width="910" height="512">
+            <video class="archive-intro" playsinline muted preload="metadata" aria-label="مقدمة رايفن"></video>
+            <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
+          </div>
         </div>
+        <nav class="archive-story-shortcuts">
+          <a id="archive-episodes">حلقات RAVEN 17</a>
+          <a id="archive-case">الاسم المحذوف</a>
+        </nav>
       </div>
       <div class="archive-entry-content">
         <div class="archive-feature">
           <p id="archive-entry-copy">سينما وألعاب وورش</p>
           <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
         </div>
-        <nav class="archive-story-shortcuts">
-          <a id="archive-episodes">حلقات RAVEN 17</a>
-          <a id="archive-case">الاسم المحذوف</a>
+        <nav class="archive-play">
+          <a id="archive-play-edit">العب آخر إرسال</a>
         </nav>
         <nav class="archive-time-shortcuts">
           <a id="archive-night-short">عندي دقيقتين</a>
           <a id="archive-night-evening">أبي أمسية كاملة</a>
         </nav>
-        <nav class="archive-night-shortcuts">
-          <a id="archive-play-edit">العب آخر إرسال</a>
-          <a id="archive-after-show">بعد العرض</a>
-          <a id="archive-night-hub">آخر الليل</a>
-          <a id="archive-ink">ليالي الحبر</a>
-          <a id="archive-studio">الاستوديو</a>
-          <a id="archive-behind">خلف الكادر</a>
-        </nav>
         <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
       </div>
+      <nav class="archive-night-shortcuts">
+        <a id="archive-after-show">بعد العرض</a>
+        <a id="archive-night-hub">آخر الليل</a>
+        <a id="archive-ink">ليالي الحبر</a>
+        <a id="archive-studio">الاستوديو</a>
+        <a id="archive-behind">خلف الكادر</a>
+      </nav>
     </div>`;
   const video = dialog.querySelector('.archive-intro');
   const soundButton = dialog.querySelector('#archive-sound');
@@ -95,6 +99,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     dialog.querySelector('#archive-entry-title').textContent = en ? 'Where to tonight?' : 'أين تبدأ الليلة؟';
     dialog.querySelector('#archive-entry-copy').textContent = en ? 'Cinema, games and workshops' : 'سينما وألعاب وورش';
     dialog.querySelector('.archive-story-shortcuts').setAttribute('aria-label',en?'Episodes and case':'الحلقات والقضية');
+    dialog.querySelector('.archive-play').setAttribute('aria-label',en?'Play':'العب');
     dialog.querySelector('.archive-night-shortcuts').setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
     dialog.querySelector('.archive-time-shortcuts').setAttribute('aria-label',en?'Choose by time':'اختر بحسب وقتك');
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';
