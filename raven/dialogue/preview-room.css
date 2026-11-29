@@ -1,10 +1,10 @@
 /* Shared presentation for the independent RAVEN dialogue previews. */
 .rvnInterviewRoom {
   --room-ink: #202a26;
-  --room-paper: #f3ecdd;
+  --room-paper: #f3ede4;
   --room-copper: #bd8861;
   --room-line: rgba(108, 75, 48, .2);
-  background: #101413;
+  background: #0c111b;
   color: #eee9df;
   min-height: 100vh;
 }
@@ -46,35 +46,35 @@
   overflow: hidden;
   border: 1px solid rgba(224, 199, 164, .23);
   border-radius: 4px;
-  border-color: #38423f;
+  border-color: #38465a;
 }
-.rvnInterviewRoom .rvnRoomStage { min-width: 0; background: #1a2521; padding-bottom: 14px; }
+.rvnInterviewRoom .rvnRoomStage { min-width: 0; background: #161e30; padding-bottom: 14px; }
 .rvnInterviewRoom .rvnRoomPortrait { position: relative; height: 292px; overflow: hidden; background: #182523; }
 .rvnInterviewRoom .rvnRoomPortrait::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #152d2c 0, rgba(21, 45, 44, .04) 45%);
+  background: linear-gradient(0deg, #161e30 0, rgba(21, 45, 44, .04) 45%);
   pointer-events: none;
 }
 .rvnInterviewRoom .rvnRoomPortrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
-.rvnInterviewRoom .rvnRoomMonogram { display: grid; place-items: center; height: 100%; color: #cba980; font: 5rem "Cinzel", Georgia, serif; }
+.rvnInterviewRoom .rvnRoomMonogram { display: grid; place-items: center; height: 100%; color: #efb487; font: 5rem "Cinzel", Georgia, serif; }
 .rvnInterviewRoom .rvnRoomIdentity { position: relative; padding: 0 26px; margin-top: -19px; }
 .rvnInterviewRoom .rvnRoomIdentity h2 { margin: 0; color: #f4ebdb; font-size: 2rem; font-weight: 500; line-height: 1.5; }
 .rvnInterviewRoom .rvnRoomSelector { padding: 12px 26px 0; }
-.rvnInterviewRoom .rvnRoomSelector label { font-size: .78rem; color: #c6d0c8; margin: 0 0 5px; }
-.rvnInterviewRoom .rvnRoomSelector select { width: 100%; background: #102321; color: #f3eee3; border-color: #4b635a; border-radius: 6px; }
+.rvnInterviewRoom .rvnRoomSelector label { font-size: .78rem; color: #c4cfdd; margin: 0 0 5px; }
+.rvnInterviewRoom .rvnRoomSelector select { width: 100%; background: #101827; color: #f3eee3; border-color: #546277; border-radius: 6px; }
 .rvnInterviewRoom details.rvnRoomContext { margin: 12px 26px 0; padding: 0; border: 0; background: transparent; }
-.rvnInterviewRoom .rvnRoomContext summary { color: #d9bf9e; font-size: .78rem; display: list-item; align-content: center; }
-.rvnInterviewRoom .rvnRoomContext p { color: #d0d7cf; font-size: .8rem; line-height: 1.9; margin: 4px 0 12px; }
-.rvnInterviewRoom #runtime-description { margin: 10px 26px; font-size: .8rem; line-height: 1.8; color: #d0d7cf; }
+.rvnInterviewRoom .rvnRoomContext summary { color: #efb487; font-size: .78rem; display: list-item; align-content: center; }
+.rvnInterviewRoom .rvnRoomContext p { color: #c4cfdd; font-size: .8rem; line-height: 1.9; margin: 4px 0 12px; }
+.rvnInterviewRoom #runtime-description { margin: 10px 26px; font-size: .8rem; line-height: 1.8; color: #c4cfdd; }
 .rvnInterviewRoom .rvnRoomDesk { min-width: 0; background: var(--room-paper); color: var(--room-ink); }
 .rvnInterviewRoom .rvnRoomTranscriptHeader { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 24px 28px 18px; border-bottom: 1px solid var(--room-line); }
 .rvnInterviewRoom .rvnRoomTranscriptHeader .rvnRoomEyebrow { color: #806046; }
 .rvnInterviewRoom .rvnRoomTranscriptHeader h2 { margin: 0; font-size: 1.55rem; font-weight: 500; line-height: 1.5; }
 .rvnInterviewRoom .rvnRoomDesk #dialogue-scope { margin: 0; padding: 12px 28px; border: 0; border-bottom: 1px solid var(--room-line); border-radius: 0; background: #e4e9df; color: #355246; font-size: .8rem; line-height: 1.8; }
 .rvnInterviewRoom .rvnRoomDesk #dialogue-scope strong { color: #355246; }
-.rvnInterviewRoom .rvnRoomDesk button.secondary { color: #39554b; border: 1px solid #c4c5b6; background: transparent; border-radius: 6px; }
+.rvnInterviewRoom .rvnRoomDesk button.secondary { color: #334355; border: 1px solid #c4c5b6; background: transparent; border-radius: 6px; }
 .rvnInterviewRoom .rvnRoomTranscriptHeader #clear { font-size: .75rem; padding: 8px 12px; flex-shrink: 0; }
 .rvnInterviewRoom .rvnRoomTranscript { padding: 0 28px; }
 .rvnInterviewRoom .rvnRoomEmpty { min-height: 10rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 22px 12px; }
@@ -89,12 +89,18 @@
 .rvnInterviewRoom .msg.me .name { color: #e2c8a7; }
 .rvnInterviewRoom .msg.operation { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 4px 0 18px; padding: 0 4px 8px; border: 0; border-bottom: 1px solid var(--room-line); color: #56625a; font-size: .75rem; line-height: 1.7; }
 .rvnInterviewRoom .msg.operation .name { font-size: inherit; margin: 0; color: #56625a; }
-.rvnInterviewRoom .rvnRoomComposer { padding: 18px 28px 0; border-top: 1px solid var(--room-line); }
-.rvnInterviewRoom .rvnRoomComposer label { margin: 0 0 8px; font-size: .78rem; font-weight: 600; color: #455e52; }
+.rvnInterviewRoom .rvnRoomComposer {
+  padding: 16px 28px 18px;
+  border-top: 1px solid #38465a;
+  background: #1a2437;
+}
+.rvnInterviewRoom .rvnRoomComposer label#question-label { color: #e1e6eb; }
+
+.rvnInterviewRoom .rvnRoomComposer label { margin: 0 0 8px; font-size: .78rem; font-weight: 600; color: #4b5668; }
 .rvnInterviewRoom .rvnRoomComposer .row { flex-wrap: nowrap; align-items: stretch; margin-bottom: 0; gap: 10px; }
-.rvnInterviewRoom #input { resize: vertical; min-height: 78px; max-height: 240px; flex: 1; background: #fcf8f0; color: #203e35; border: 1px solid #aaa995; border-radius: 7px; padding: 12px 14px; line-height: 1.7; }
-.rvnInterviewRoom #input::placeholder { color: #687062; opacity: 1; }
-.rvnInterviewRoom #send { min-width: 74px; background: #19483e; border-color: #19483e; color: #f9f1e2; border-radius: 7px; padding-inline: 18px; }
+.rvnInterviewRoom #input { resize: vertical; min-height: 78px; max-height: 240px; flex: 1; background: #101725; color: #f3ede4; border: 1px solid #637289; border-radius: 7px; padding: 12px 14px; line-height: 1.7; }
+.rvnInterviewRoom #input::placeholder { color: #b8c5d4; opacity: 1; }
+.rvnInterviewRoom #send { min-width: 74px; background: #efb487; border-color: #efb487; color: #19141a; border-radius: 7px; padding-inline: 18px; }
 .rvnInterviewRoom .rvnRoomOperations { padding: 12px 28px 22px; }
 .rvnInterviewRoom .rvnRoomOperations .row { margin: 0; gap: 6px; }
 .rvnInterviewRoom .rvnRoomOperations button.secondary { font-size: .75rem; padding: 6px 9px; min-height: 44px; border-color: transparent; text-decoration: underline; text-decoration-color: #afbaaa; text-underline-offset: 4px; }
@@ -103,7 +109,7 @@
 .rvnInterviewRoom .rvnRoomDesk #status.is-error { color: #943e32; font-weight: 600; }
 .rvnInterviewRoom .msg.service-error { border-inline-start-color: #ac5a43; background: #efe0d4; color: #713c2b; }
 .rvnInterviewRoom .msg.knowledge-refusal { border-inline-start-color: #718778; background: #e6e9dd; color: #365244; }
-.rvnInterviewRoom #player-help, .rvnInterviewRoom #materials-panel { background: #1a2220; border-color: #38423f; border-radius: 3px; margin-top: 16px; padding: 14px 22px; }
+.rvnInterviewRoom #player-help, .rvnInterviewRoom #materials-panel { background: #161e30; border-color: #38465a; border-radius: 3px; margin-top: 16px; padding: 14px 22px; }
 .rvnInterviewRoom #player-help summary { display: list-item; align-content: center; color: #d8bd9b; }
 .rvnInterviewRoom #player-help summary h2 { display: inline; margin: 0; color: #e7d0af; font-size: .95rem; font-weight: 500; }
 .rvnInterviewRoom #player-help p, .rvnInterviewRoom #player-help ol { color: #cbd6cd; font-size: .85rem; line-height: 1.9; }
@@ -111,11 +117,12 @@
 .rvnInterviewRoom #player-help .hint { color: #dcc4a5; }
 .rvnInterviewRoom #materials-panel > summary { color: #e7d0af; font-size: .95rem; font-weight: 500; }
 .rvnInterviewRoom #materials-panel > p { font-size: .85rem; color: #cbd6cd; }
-.rvnInterviewRoom #materials-panel input, .rvnInterviewRoom #materials-panel select, .rvnInterviewRoom #materials-panel textarea { background: #0e2322; border-color: #52675d; border-radius: 5px; }
+.rvnInterviewRoom #materials-panel input, .rvnInterviewRoom #materials-panel select, .rvnInterviewRoom #materials-panel textarea { background: #0e2322; border-color: #536278; border-radius: 5px; }
 .rvnInterviewRoom #materials-panel button { border-radius: 5px; }
-.rvnInterviewRoom footer { max-width: 1136px; margin-inline: auto; border-color: #344842; padding: 20px 32px 36px; color: #aebdb2; text-align: start; line-height: 1.9; }
+.rvnInterviewRoom footer { max-width: 1136px; margin-inline: auto; border-color: #38465a; padding: 20px 32px 36px; color: #b8c5d4; text-align: start; line-height: 1.9; }
 .rvnInterviewRoom :focus-visible { outline: 3px solid #d6a879; outline-offset: 4px; }
-.rvnInterviewRoom .rvnRoomDesk :focus-visible { outline-color: #9c5935; }
+.rvnInterviewRoom .rvnRoomDesk :focus-visible { outline-color: #98532f; }
+.rvnInterviewRoom .rvnRoomComposer :focus-visible { outline-color: #ffd4ad; }
 .rvnInterviewRoom button:not(:disabled):hover { filter: brightness(1.08); }
 .rvnInterviewRoom .rvnRoomDesk button:not(:disabled):hover { filter: none; box-shadow: inset 0 0 0 1px currentColor; }
 @media (min-width: 1600px) {
@@ -155,7 +162,7 @@
   .rvnInterviewRoom .msg { padding: 10px 12px; font-size: .85rem; }
   .rvnInterviewRoom .msg.me { margin-inline-start: 5%; }
   .rvnInterviewRoom .msg.them { margin-inline-end: 0; }
-  .rvnInterviewRoom .rvnRoomComposer { padding: 14px 18px 0; }
+  .rvnInterviewRoom .rvnRoomComposer { padding: 12px 18px 16px; }
   .rvnInterviewRoom #input { min-height: 78px; font-size: 16px; padding: 10px; }
   .rvnInterviewRoom #send { min-width: 58px; padding: 10px; font-size: .85rem; }
   .rvnInterviewRoom .rvnRoomOperations { padding: 10px 14px 16px; }
@@ -185,13 +192,13 @@
 .rvnInterviewRoom .rvnRoomHeader { gap: .8rem; }
 .rvnInterviewRoom .rvnRoomReturn { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .rvnInterviewRoom .rvnRoomReturn:hover { text-decoration: underline; text-underline-offset: .25em; }
-.rvnInterviewRoom .badge { border-color: #57685e; color: #cfddcf; background: transparent; }
+.rvnInterviewRoom .badge { border-color: #526075; color: #d1dbea; background: transparent; }
 .rvnInterviewRoom .rvnRoomContext summary { font-size: .875rem; }
 .rvnInterviewRoom .rvnRoomTranscriptHeader { align-items: baseline; }
 .rvnInterviewRoom #new-question {
   min-height: 44px;
-  border-color: #30483d;
-  background: #30483d;
+  border-color: #283751;
+  background: #283751;
   color: #fff9ed;
 }
 .rvnInterviewRoom #clear { border-color: transparent; text-decoration: underline; text-underline-offset: .2em; }

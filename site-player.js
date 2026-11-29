@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=cinema-programme-1';
-import { createEntryGate } from './site-entry.js?v=cinema-programme-1';
+import { createEntryGate } from './site-entry.js?v=midnight-programme-1';
 
 const root = new URL('./', import.meta.url);
 // History navigation changes the document base even though the shell stays mounted.

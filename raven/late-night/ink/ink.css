@@ -1,16 +1,16 @@
 :root {
-  --night: #111713;
-  --paper: #f3ecdd;
-  --gold: #dab985;
-  --muted: #acc0b2;
-  --edge: #38423f;
-  --ink-sheet: #e9e3ce;
-  --ink-type: #182323;
+  --night: #0c111b;
+  --paper: #f3ede4;
+  --gold: #efb487;
+  --muted: #b8c5d4;
+  --edge: #38465a;
+  --ink-sheet: #f3ede4;
+  --ink-type: #101724;
 }
 body {
   background: var(--night);
 }
-.night-mast { background: #101413; }
+.night-mast { background: var(--night); }
 #night-app { padding-block-start: clamp(1.5rem, 4vw, 3rem); }
 .night-heading { margin-block-end: 1.25rem; }
 .night-heading h1 { font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.2; }
@@ -18,12 +18,12 @@ body {
 html[lang="en"] :is(.night-heading h1,.ink-listing h2) { font-family: Georgia, serif; font-weight: 400; }
 button, select, textarea, input:not([type="range"]):not([type="checkbox"]) {
   border-radius: 2px;
-  border-color: #637171;
-  background: #253031;
+  border-color: #71839b;
+  background: #161e30;
 }
 button[aria-pressed="true"], button.primary {
   background: var(--gold);
-  color: #23201b;
+  color: #0c111b;
   border-color: var(--gold);
 }
 .night-bench :is(button, label, output, figcaption, p) { overflow-wrap: anywhere; }
@@ -40,7 +40,7 @@ button[aria-pressed="true"], button.primary {
   border-block:1px solid var(--edge);margin-block-end:clamp(1rem,2vw,1.6rem);
 }
 .ink-filters button {background:transparent;border:0;border-block-end:2px solid transparent;border-radius:0;min-width:44px;color:var(--muted);padding:.4rem .65rem}
-.ink-filters button[aria-pressed=true] {border-block-end-color:var(--gold);color:var(--paper);background:#25312b}
+.ink-filters button[aria-pressed=true] {border-block-end-color:var(--gold);color:var(--paper);background:#233049}
 .ink-count {margin-inline-start:auto;color:var(--muted);font-size:.85rem}
 .ink-programme {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(1rem,3vw,3rem)}
 .night-bench .ink-listing {
@@ -48,7 +48,7 @@ button[aria-pressed="true"], button.primary {
   gap:clamp(.75rem,1.8vw,1.35rem);padding-block:1rem;
   border-block-start:1px solid var(--edge);text-decoration:none;color:var(--paper);
 }
-.ink-listing img {display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#28332d}
+.ink-listing img {display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#1e2940}
 .ink-listing-copy {min-width:0}
 .ink-listing h2 {font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.25;margin:0;overflow-wrap:anywhere}
 .ink-listing-copy p {margin:.4rem 0 .2rem;color:var(--muted);font-size:.95rem}
@@ -84,7 +84,7 @@ html[dir=ltr] .ink-entry-action::after {content:"→" / ""}
   margin: 1.25rem 0;
   padding: clamp(.45rem, 1.4vw, .9rem);
   border: 1px solid var(--edge);
-  background: #0e1415;
+  background: #101724;
 }
 .ink-stage > :is(img,canvas,video) { display: block; width: 100%; max-width: 900px; height: auto; object-fit: contain; }
 .ink-stage > canvas[data-page="sheet"] { max-width: 540px; }
@@ -162,4 +162,24 @@ button.ink-card[aria-pressed="true"] { color: var(--ink-type); background: var(-
     gap: .5rem;
   }
   [data-room="ink-cut"] .night-bench:has(.ink-strip) .ink-stage figcaption { padding: 0; }
+}
+
+/* Keep the featured sequence in a viewing frame; the rest read as a print index. */
+.ink-programme[data-all] .ink-listing:first-child {
+  background:var(--surface);color:var(--paper);border-block:1px solid var(--edge);
+}
+.ink-programme[data-all] .ink-listing:first-child .ink-entry-action {
+  background:var(--gold);color:#0c111b;padding:.45rem .85rem;line-height:1.55;
+  text-decoration:none;min-height:44px;display:inline-block;max-width:100%;overflow-wrap:anywhere;
+}
+.ink-programme[data-all] .ink-listing:first-child img {height:100%;aspect-ratio:16/9}
+@media(min-width:860px) {
+  [data-room="ink-studio"] .night-heading {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;gap:2rem}
+  [data-room="ink-studio"] .night-intro {max-width:32ch;justify-self:end;padding-inline-start:1.2rem;border-inline-start:1px solid var(--edge)}
+  .ink-programme[data-all] .ink-listing:first-child {grid-template-columns:minmax(0,1.5fr) minmax(0,.85fr)}
+}
+@media(max-width:650px) {
+  .ink-programme[data-all] .ink-listing:first-child {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:0}
+  .ink-programme[data-all] .ink-listing:first-child .ink-listing-copy {align-self:center}
+  .ink-programme .ink-listing:first-child:has(img[hidden]) {grid-template-columns:1fr}
 }

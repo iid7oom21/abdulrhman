@@ -14,15 +14,15 @@
   font-display: swap;
 }
 body.opening-visual {
-  --ink: #101413;
-  --alt: #141b19;
-  --panel: #1a2220;
-  --line: #38423f;
-  --gold: #dab985;
-  --gold-hi: #edd2a5;
-  --text: #f3ecdd;
-  --soft: #d0d5cb;
-  --muted: #acc0b2;
+  --ink: #0c111b;
+  --alt: #101725;
+  --panel: #161e30;
+  --line: #38465a;
+  --gold: #efb487;
+  --gold-hi: #f6c8a5;
+  --text: #f3ede4;
+  --soft: #cfd7e1;
+  --muted: #b8c5d4;
   --paper: #e7ddca;
   --paper-ink: #28231c;
   --paper-muted: #625748;
@@ -109,7 +109,10 @@ body.opening-visual :is(#assignment-stage,#arrival-stage) .dnVisual img { displa
 body.opening-visual .thread,
 body.opening-visual .hook-log { gap: 14px; }
 body.opening-visual .msg { padding: 15px 20px; max-width: min(100%,640px); border-radius: 3px; }
-body.opening-visual .msg.you { background: var(--alt); }
+body.opening-visual .msg.you { background: var(--alt); border-inline-start: 2px solid var(--muted); }
+body.opening-visual .msg:not(.you) { border-inline-start: 2px solid var(--gold); }
+body.opening-visual .journey-message-tools button { text-align: start; }
+
 body.opening-visual .msg p { margin-top: 5px; }
 body.opening-visual .who { font-size: 14px; font-weight: 600; color: var(--gold-hi); }
 
@@ -312,33 +315,41 @@ body.opening-visual .case-mast-title span {
   color: var(--muted);
 }
 body.opening-visual .opening-task-first {
-  --case-shade: to left;
-  position: relative;
-  isolation: isolate;
-  margin-block: clamp(14px, 2vw, 26px) 0;
-  padding: clamp(32px, 6vw, 80px) clamp(20px, 4.5vw, 65px);
-  background: var(--panel);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .83fr);
+  margin-block: clamp(14px, 2vw, 28px) 0;
   border: 1px solid var(--line);
+  background: var(--panel);
 }
-html[dir="ltr"] body.opening-visual .opening-task-first { --case-shade: to right; }
-body.opening-visual .opening-task-first::before {
-  content: "";
+body.opening-visual .opening-invitation {
+  padding: clamp(28px, 5vw, 70px) clamp(18px, 4vw, 62px);
+  align-self: center;
+  min-width: 0;
+}
+body.opening-visual .opening-desk-art {
+  display: block;
+  min-width: 0;
+  min-height: 100%;
+  position: relative;
+  background: var(--alt);
+}
+body.opening-visual .opening-desk-art img {
   position: absolute;
-  z-index: -1;
   inset: 0;
-  background: linear-gradient(var(--case-shade), #101413f5 6%, #101413d9 48%, #10141329 100%),
-    url("../assets/visual-20261119/case-entry.webp") center / cover;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
 }
 body.opening-visual .opening-task-first .opening-chip {
   margin: 0;
-  color: #e3c99f;
+  color: var(--gold);
   font-size: .95rem;
 }
-@media (max-width: 600px) {
-  body.opening-visual .opening-task-first::before {
-    background: linear-gradient(0deg, #101413ee 0%, #101413b8 55%, #10141385 100%),
-      url("../assets/visual-20261119/case-entry-mobile.webp") center / cover;
-  }
+@media(max-width: 600px) {
+  body.opening-visual .opening-task-first { grid-template-columns: minmax(0, 1fr); }
+  body.opening-visual .opening-invitation { grid-row: 2; padding: 18px 20px 22px; }
+  body.opening-visual .opening-desk-art { grid-row: 1; aspect-ratio: 3.25; }
 }
 body.opening-visual #task-message-quote { margin: 10px 0 20px; max-width: 24ch; font-size: clamp(29px,4.5vw,54px); line-height: 1.45; color: var(--text); }
 body.opening-visual #task-message-preview { min-height: 48px; font: inherit; cursor: pointer; }
