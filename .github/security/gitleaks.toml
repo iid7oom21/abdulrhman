@@ -1,0 +1,12 @@
+title = "RAVEN credentials"
+[extend]
+useDefault = true
+
+# Public browser storage identifiers used by the weekend activity and its tests.
+# Match only the complete extracted string, across the history of these keys.
+[allowlist]
+regexTarget = "secret"
+regexes = [
+  '''^raven\.late-night\.v1\.piece\.$''',
+  '''^raven\.late-night\.weekend\.v1$'''
+]

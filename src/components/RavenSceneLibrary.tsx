@@ -1,5 +1,14 @@
+import { useState } from "react";
+import { CopyButton } from "./CopyButton";
 import { Search, Image as ImageIcon } from "lucide-react";
 import { RAVEN_SCENES, type RavenScene } from "../data/ravenAssets";
+
+const filters = [
+  { key: 'lighting', label: ['الإضاءة','Lighting'], options: [['mixed','إضاءة مختلطة','Mixed light'], ['warm','دافئة','Warm'], ['cool','باردة','Cool']] },
+  { key: 'setting', label: ['المكان','Setting'], options: [['interior','داخلي','Interior'], ['exterior','خارجي','Exterior']] },
+  { key: 'framing', label: ['الكادر','Framing'], options: [['wide','واسع','Wide'], ['close','قريب','Close-up']] },
+] as const;
+const allScenes = { lighting: '', setting: '', framing: '' };
 
 interface Props {
   isAr: boolean;
@@ -14,8 +23,10 @@ export function RavenSceneLibrary({
   onSearch,
   onUseScene,
 }: Props) {
+  const [selected, setSelected] = useState(allScenes);
   const query = search.trim().toLocaleLowerCase();
   const scenes = RAVEN_SCENES.filter((scene) =>
+    filters.every(({key}) => !selected[key] || scene[key] === selected[key]) &&
     [scene.title, scene.titleEn, scene.description, scene.prompt, ...scene.tags]
       .join(" ")
       .toLocaleLowerCase()
@@ -51,6 +62,15 @@ export function RavenSceneLibrary({
           />
         </label>
       </div>
+      <div className="studio-library-filters">
+        {filters.map(({key,label,options}) => <div key={key}>
+          <label htmlFor={"library-" + key}>{label[isAr ? 0 : 1]}</label>
+          <select id={"library-" + key} value={selected[key]} onChange={event => setSelected({...selected, [key]: event.target.value})}>
+            <option value="">{isAr ? 'الكل' : 'All'}</option>
+            {options.map(([value,ar,en]) => <option key={value} value={value}>{isAr ? ar : en}</option>)}
+          </select>
+        </div>)}
+      </div>
       <div className="grid gap-6 sm:grid-cols-2">
         {scenes.map((scene) => (
           <article
@@ -64,6 +84,7 @@ export function RavenSceneLibrary({
               height="810"
               className="aspect-video w-full object-cover"
               loading="lazy"
+              decoding="async"
             />
             <div className="space-y-3 p-5">
               <h3 className="text-lg text-white">
@@ -72,6 +93,14 @@ export function RavenSceneLibrary({
               <p className="text-sm leading-relaxed text-zinc-400">
                 {isAr ? scene.description : scene.prompt}
               </p>
+              <p className="text-xs text-zinc-300">
+                {isAr ? 'اللقطة في الفيلم' : 'Film shot'} · <bdi>6.75 {isAr ? 'ث' : 's'}</bdi>
+                {' · '}<bdi>16:9 / 9:16</bdi>{' · '}
+                {RAVEN_SCENES.indexOf(scene) % 2 === 0
+                  ? (isAr ? 'تقريب هادئ' : 'Slow push in')
+                  : (isAr ? 'ابتعاد هادئ' : 'Slow pull back')}
+              </p>
+              <div className="studio-library-actions">
               <button
                 type="button"
                 onClick={() => onUseScene(scene)}
@@ -79,6 +108,9 @@ export function RavenSceneLibrary({
               >
                 {isAr ? "استخدام اللقطة في المشروع" : "Use scene in project"}
               </button>
+              <CopyButton text={isAr ? scene.description : scene.prompt} isAr={isAr} label={isAr ? 'نسخ وصف اللقطة' : 'Copy shot description'} />
+              <a href={scene.original}>{isAr ? 'فتح الصورة الأصلية' : 'Open original image'}</a>
+              </div>
             </div>
           </article>
         ))}
@@ -93,7 +125,7 @@ export function RavenSceneLibrary({
           </p>
           <button
             type="button"
-            onClick={() => onSearch("")}
+            onClick={() => { onSearch(""); setSelected(allScenes); }}
             className="mt-4 min-h-11 px-4 text-amber-200"
           >
             {isAr ? "عرض جميع المشاهد" : "Show all scenes"}
