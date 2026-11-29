@@ -43,3 +43,23 @@ node deploy/render/stage-studio.mjs --pages /absolute/path/to/pages-worktree
 ```
 
 تعرض الأداة أسماء الحزمتين المنقولتين. راجع فرق `studio/`، ثم بعد دمج فرع الموقع طابق `STUDIO_ENTRY_ASSETS` مع هذين الاسمين وثبّت معرّف الدمج الفعلي عند تجهيز Render. يرفض البناء المثبّت نسخة موقع داخل `studio/raven/` أو فهرسًا يشير إلى حزمة تاريخية أخرى.
+
+## فحص جودة المصدر
+
+من جذر فرع الخادم والاستوديو، ثبّت التبعيات بأمر `npm ci` على Node 24. يشغّل `npm run lint` مدقق TypeScript للمشروع مع `strict: true`. لتشغيل فحوص الجودة الإضافية التي يستخدمها CI، استخدم `npm run quality`.
+
+| الأمر | النطاق |
+| --- | --- |
+| `npm run lint:code` | قواعد ESLint الموصى بها لكل ملفات TypeScript وTSX تحت `src`، وإعدادات الاختبار والبناء المسماة في الأمر، وعدة وحدات خادم تشمل محرّك القضية وتدقيق نقاط الحفظ وتركيب الموقع والاستجواب. |
+| `npm run lint:strict` | يضيف `noUncheckedIndexedAccess` و`exactOptionalPropertyTypes` و`noUnusedLocals` و`noUnusedParameters` إلى وحدتي حفظ اللوحات والمسودات المحدّدتين في `tsconfig.quality.json` وتبعياتهما. |
+| `npm run format:check` | يتحقق من تنسيق إعدادات الجودة ومدخل الاستوديو ووحدة حفظ مسودته وإعداد Vitest. |
+
+عند تعديل ملف خارج هذه المجموعة، يمكن فحصه باسمه. يفحص الأمران الأولان المثال الآتي. يكتب الأمر الثالث التنسيق في الملف المحدد.
+
+```sh
+npm run lint:files -- src/components/Header.tsx
+npm exec -- prettier --check src/components/Header.tsx
+npm run format:files -- src/components/Header.tsx
+```
+
+يتسع النطاق تدريجيًا بإضافة الملفات إلى أوامر الفحص بعد معالجة ملاحظاتها. أثناء الإعداد، وجد الفحص الموسّع ٩ ملاحظات ESLint في ٦ ملفات خارج المجموعة، منها خروج من كتلة `finally` واستخدامات غير مستعملة. خالف ٤٤ من ٤٧ ملف مصدر فُحصت تنسيق Prettier المحدد. يُراجع تعديل التنسيق مستقلًا عن تغيير سلوك التطبيق.

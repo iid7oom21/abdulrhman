@@ -7,6 +7,12 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "tsc -b && vite build",
     "lint": "tsc --noEmit",
+    "lint:code": "eslint --max-warnings=0 src eslint.config.mjs vite.config.ts vitest.setup.ts deploy/render/start.mjs server/ai-dialogue/src/case-engine.js server/ai-dialogue/src/case-checkpoint.js server/ai-dialogue/src/site-mount.js \"server/ai-dialogue/src/interrogation-*.js\"",
+    "lint:strict": "tsc --project tsconfig.quality.json",
+    "lint:files": "eslint --max-warnings=0",
+    "format:check": "prettier --check .prettierrc.json eslint.config.mjs tsconfig.quality.json src/main.tsx src/utils/studioDraftStorage.ts vitest.setup.ts",
+    "format:files": "prettier --write",
+    "quality": "npm run lint:code && npm run lint:strict && npm run format:check",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "start": "npm start --prefix server/ai-dialogue",
     "test": "npm test --prefix server/ai-dialogue",
@@ -23,6 +29,7 @@
     "tailwind-merge": "^3.0.2"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@tailwindcss/vite": "^4.0.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
@@ -34,9 +41,13 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "@vitest/coverage-v8": "^5.1.0",
+    "eslint": "10.16.0",
+    "globals": "17.14.0",
     "jsdom": "^31.0.0",
+    "prettier": "3.10.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.2",
+    "typescript-eslint": "8.74.0",
     "vite": "^6.1.0",
     "vitest": "^5.1.0"
   }
