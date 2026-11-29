@@ -312,6 +312,10 @@
       event.preventDefault();
       openCard('message', messagePreview);
     });
+    if (messagePreview.hasAttribute('data-read-requested')) {
+      messagePreview.removeAttribute('data-read-requested');
+      openCard('message', messagePreview);
+    }
   }
   document.querySelector('[data-journey-paper]')?.addEventListener('click', () => {
     // This is the same explicit opening action. Returning never restarts a scene.
