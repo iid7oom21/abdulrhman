@@ -60,10 +60,18 @@ test('steer the real sky, replay its own samples, export, reopen in the portfoli
         await expect(work).toHaveAttribute('data-stars-state','complete');
         await expect(work).toHaveAttribute('data-stars-fuel','6');
         await expect(p.locator('[data-stars-result]')).toBeFocused();
-        await choose(b('replay'));await expect(work).toHaveAttribute('data-stars-shown','2',{timeout:4000});
+        // Hold each sampled frame while checking both its position and its fuel.
+        await p.clock.install({time:new Date('2026-10-01T12:00:00Z')});
+        await p.clock.pauseAt(new Date('2026-10-01T12:05:00Z'));
+        await b('replay').focus();
+        await p.keyboard.press('Enter');
+        await p.clock.runFor(1024);
+        await expect(work).toHaveAttribute('data-stars-shown','2');
         await expect(work).toHaveAttribute('data-stars-fuel','20');
-        await expect(work).toHaveAttribute('data-stars-shown','9',{timeout:6500});
+        await p.clock.runFor(3600);
+        await expect(work).toHaveAttribute('data-stars-shown','9');
         await expect(work).toHaveAttribute('data-stars-fuel','6');
+        await p.clock.resume();
         await choose(b('edit'));
         const files=p.locator('details').filter({has:b('name')});
         await choose(files.locator('summary'));await b('name').fill('رصيف النجوم');await b('name').press('Tab');
