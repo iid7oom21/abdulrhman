@@ -1,11 +1,11 @@
-import type { VideoProject } from "../types";
+import type { StoryboardScene, VideoProject } from "../types";
 
 const ROOT = `${import.meta.env.BASE_URL}visual-lab`;
 
 // The integrated archive is a sibling of the studio at either mount path.
 // Standalone studio previews keep their public archive link.
 export const RAVEN_HOME_URL = /\/studio\/(?:index\.html)?$/.test(window.location.pathname)
-  ? '../raven/index.html'
+  ? new URL('../raven/index.html', window.location.href).pathname
   : 'https://iid7oom21.github.io/abdulrhman/raven/';
 
 export interface RavenScene {
@@ -102,7 +102,7 @@ export const RAVEN_PROJECTS: VideoProject[] = ["landscape", "portrait"].map(
       label: scene.title,
       source: "generated",
     })),
-    videoUrl: `${ROOT}/media/raven-${layout}.mp4`,
+    videoUrl: new URL(`${ROOT}/media/raven-${layout}.mp4`, document.baseURI).pathname,
     thumbnailUrl: `${ROOT}/media/poster-${layout}.webp`,
     status: "completed",
     progress: 100,
@@ -113,3 +113,16 @@ export const RAVEN_PROJECTS: VideoProject[] = ["landscape", "portrait"].map(
 
 export const isRavenFilm = (project: VideoProject) =>
   RAVEN_PROJECTS.some((film) => film.id === project.id);
+
+export function projectStoryboard(lang: 'ar' | 'en'): StoryboardScene[] {
+  return RAVEN_SCENES.slice(0, 3).map((scene, index) => ({
+    id: `opening-${scene.id}`,
+    sceneNumber: index + 1,
+    title: lang === 'ar' ? scene.title : scene.titleEn,
+    prompt: lang === 'ar' ? scene.description : scene.prompt,
+    duration: 6,
+    camera: 'dolly-zoom',
+    thumbnail: scene.preview,
+    transition: 'dissolve',
+  }));
+}

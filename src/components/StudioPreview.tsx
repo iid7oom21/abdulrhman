@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Film, Play, Volume2, VolumeX } from "lucide-react";
+import { Play, Volume2, VolumeX } from "lucide-react";
 import { isRavenFilm, RAVEN_PROJECTS, RAVEN_SCENES } from "../data/ravenAssets";
 import type { VideoProject } from "../types";
 
@@ -79,7 +79,12 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
       pending.current = null;
       video.currentTime = Math.min(intent.time, video.duration);
       setCurrentTime(video.currentTime);
-      if (intent.resume) void video.play().catch(() => setPlayBlocked(true));
+      if (intent.resume) {
+        void video.play().catch(error => {
+          // A pause or another format selection can interrupt this play request.
+          if (error.name !== 'AbortError' && video === videoRef.current) setPlayBlocked(true);
+        });
+      }
     }
   };
 
@@ -88,48 +93,9 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
       className="space-y-4"
       aria-label={isAr ? "مشغّل المشروع" : "Project player"}
       id="project-preview"
+      tabIndex={-1}
     >
-      <div className="overflow-hidden rounded-2xl border border-amber-200/15 bg-zinc-900/60">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 p-4">
-          <div className="flex items-center gap-2 text-sm font-medium text-amber-200">
-            <Film className="h-4 w-4" />
-            <span>
-              {isRaven
-                ? isAr
-                  ? "فيلم RAVEN"
-                  : "RAVEN film"
-                : isAr
-                  ? "معاينة المشروع"
-                  : "Project preview"}
-            </span>
-          </div>
-          {isRaven && (
-            <div
-              className="flex gap-1 rounded-lg bg-zinc-950 p-1"
-              role="group"
-              aria-label={isAr ? "نسخة الفيلم" : "Film format"}
-            >
-              {RAVEN_PROJECTS.map((film) => (
-                <button
-                  type="button"
-                  key={film.id}
-                  aria-pressed={project.id === film.id}
-                  onClick={() => switchFormat(film)}
-                  className={`min-h-10 rounded-md px-3 text-xs transition-colors ${project.id === film.id ? "bg-amber-200 text-zinc-950" : "text-zinc-300 hover:bg-zinc-800"}`}
-                >
-                  {film.aspectRatio === "16:9"
-                    ? isAr
-                      ? "أفقي"
-                      : "Landscape"
-                    : isAr
-                      ? "عمودي"
-                      : "Portrait"}{" "}
-                  <span dir="ltr">{film.aspectRatio}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+      <div className="studio-monitor">
         <div
           className={`relative flex justify-center bg-black ${project.aspectRatio === "9:16" ? "h-[min(65svh,620px)]" : "aspect-video"}`}
         >
@@ -146,6 +112,7 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
               aria-label={title}
               className="h-full w-full object-contain"
               onLoadedMetadata={onMetadata}
+              onPlaying={() => setPlayBlocked(false)}
               onTimeUpdate={(event) =>
                 setCurrentTime(event.currentTarget.currentTime)
               }
@@ -167,10 +134,10 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
             FPS
           </span>
         </div>
-        <div className="space-y-3 p-4">
+        <div className="studio-caption space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="font-semibold text-white">{title}</h2>
+              <h2 className="studio-film-title">{title}</h2>
               <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                 {isRaven
                   ? isAr
@@ -179,7 +146,7 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
                   : project.promptText}
               </p>
             </div>
-            <button
+            {project.videoUrl && <button
               type="button"
               onClick={() => setMuted((value) => !value)}
               aria-pressed={!muted}
@@ -199,7 +166,35 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
               ) : (
                 <Volume2 className="h-4 w-4" />
               )}
-            </button>
+            </button>}
+          </div>
+          <div className="studio-transport">
+            {isRaven && (
+              <div
+                className="studio-formats"
+                role="group"
+                aria-label={isAr ? "نسخة الفيلم" : "Film format"}
+              >
+                {RAVEN_PROJECTS.map((film) => (
+                  <button
+                    type="button"
+                    key={film.id}
+                    aria-pressed={project.id === film.id}
+                    onClick={() => switchFormat(film)}
+                  >
+                    {film.aspectRatio === "16:9"
+                      ? isAr
+                        ? "أفقي"
+                        : "Landscape"
+                      : isAr
+                        ? "عمودي"
+                        : "Portrait"}{" "}
+                    <span dir="ltr">{film.aspectRatio}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <a href="#shot-settings" className="studio-edit-link">{isAr ? 'عدّل اللقطة' : 'Edit shot'}</a>
           </div>
           {error && (
             <div
@@ -245,7 +240,7 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
                 : "Select a frame to jump to its scene"}
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="studio-contact-sheet">
             {RAVEN_SCENES.map((scene, index) => (
               <button
                 type="button"
@@ -257,10 +252,10 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
                 <div className="relative aspect-video">
                   <img
                     src={scene.preview}
-                    alt={isAr ? scene.title : scene.titleEn}
+                    alt=""
                     width="1440"
                     height="810"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover" decoding="async"
                   />
                   <span className="absolute bottom-1 start-1 flex items-center gap-1 rounded bg-black/70 px-1.5 py-1 font-mono text-[9px] text-white">
                     <Play className="h-2.5 w-2.5" />

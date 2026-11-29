@@ -5,7 +5,6 @@ import { Header } from './Header';
 const setCurrentTab = vi.fn();
 const setActiveModel = vi.fn();
 const setLang = vi.fn();
-const onOpenCode = vi.fn();
 
 const props = {
   currentTab: 'studio' as const,
@@ -14,7 +13,6 @@ const props = {
   setActiveModel,
   lang: 'en' as const,
   setLang,
-  onOpenCode,
 };
 
 beforeEach(() => {
@@ -53,13 +51,15 @@ describe('Header', () => {
     fireEvent.click(screen.getByText('Scene library'));
     expect(setCurrentTab).toHaveBeenCalledWith('pexafy');
 
-    fireEvent.click(screen.getByText('API Playground'));
+    fireEvent.click(screen.getByText('Settings'));
+    fireEvent.click(screen.getByRole('button', { name: 'API Playground' }));
     expect(setCurrentTab).toHaveBeenCalledWith('code');
   });
 
   it('reports the chosen model', () => {
     render(<Header {...props} />);
 
+    fireEvent.click(screen.getByText('Settings'));
     const select = screen.getByRole('combobox');
     expect(select).toHaveValue('raven');
 
@@ -81,7 +81,11 @@ describe('Header', () => {
   it('opens the request snippet', () => {
     render(<Header {...props} />);
 
+    const settings = screen.getByText('Settings').closest('summary')!;
+    fireEvent.click(settings);
     fireEvent.click(screen.getByTitle('View API Request Snippet'));
-    expect(onOpenCode).toHaveBeenCalledTimes(1);
+    expect(settings).toHaveFocus();
+    expect(settings.closest('details')).not.toHaveAttribute('open');
+    expect(setCurrentTab).toHaveBeenCalledWith('code');
   });
 });

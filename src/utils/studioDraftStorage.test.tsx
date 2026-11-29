@@ -118,6 +118,7 @@ describe('App control panel localStorage autosave', () => {
     const cameraSelect = screen.getByLabelText(/حركة الكاميرا/) as HTMLSelectElement;
     const durationSelect = screen.getByLabelText(/المدة/) as HTMLSelectElement;
     const speedSlider = screen.getByLabelText(/سرعة الحركة/) as HTMLInputElement;
+    fireEvent.click(screen.getByText('الإعدادات'));
     const modelSelect = screen
       .getAllByRole('combobox')
       .find((el) => (el as HTMLSelectElement).value === 'raven') as HTMLSelectElement;
