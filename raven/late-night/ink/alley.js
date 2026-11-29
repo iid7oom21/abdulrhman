@@ -29,7 +29,7 @@ mount({id:activity, title,
         else if (fromPiece) message='missing';
       }
     }
-    let alive = true, importRequest = 0;
+    let alive = true, importRequest = 0, renameStart = null;
     const numeric = new Intl.NumberFormat(ui.lang==='ar'?'ar-u-nu-arab':'en');
     const n = value => numeric.format(value);
     const address = cell => t('الخانة ','Plot ')+n(cell+1);
@@ -76,11 +76,15 @@ mount({id:activity, title,
       if(confirmedPiece) ui.clearSavedNotice(confirmedPiece);
       confirmedPiece='';
     }
-    function change(next, nextMessage) {
-      if(next===session) return;
+    function applyEdit(next, nextMessage) {
+      if(next===session) return false;
       importRequest++;session=next;message=nextMessage;resetNotice();
       if(!detached&&!repairDraft)ui.save(session.plan);
-      refresh();
+      return true;
+    }
+    function change(next, nextMessage) {
+      renameStart=null;
+      if(applyEdit(next,nextMessage))refresh();
     }
     const heights=group(t('ارتفاع البيت','House height'),
       [[1,'طابق واحد','One storey'],[2,'طابقان','Two storeys']],
@@ -116,11 +120,22 @@ mount({id:activity, title,
     const label=el('label',t('اسم الزقاق','Alley name'));label.htmlFor=name.id;
     name.value=session.plan.name;
     function updateName(){
-      const next=configure(session,{name:name.value});
-      if(next!==session)change(next,'');
-      else name.value=session.plan.name;
+      if(name.value===session.plan.name)return;
+      // Preserve one undo point across a focused typing session. The input
+      // keeps its native caret, selection, spaces and composition as it edits.
+      const start=renameStart || session;
+      const next=configure(start,{name:name.value});
+      if(next.plan.name!==name.value || !applyEdit(next,''))return;
+      renameStart=start;
+      back.disabled=!session.history.length;keep.disabled=!session.plan.cells.some(Boolean);
+      live.textContent='';live.hidden=true;
     }
+    name.addEventListener('input',updateName);
     name.addEventListener('change',updateName);
+    name.addEventListener('blur',()=>{
+      renameStart=null;
+      if(name.value!==session.plan.name)name.value=session.plan.name;
+    });
     const named=el('div',null,'alley-name');named.append(label,name);
     function cleanFrame(width) {
       const image=el('canvas');image.width=width;image.height=width*9/16;
@@ -167,13 +182,13 @@ mount({id:activity, title,
         if(data.activity!==activity||!validAlleyPlan(data.data))throw Error('activity');
         if(!alive||token!==importRequest)return;
         const previous=configure(session,{name:name.value});
-        session=openPlan(previous,data.data);detached=true;resetNotice();name.value=session.plan.name;
+        renameStart=null;session=openPlan(previous,data.data);detached=true;resetNotice();name.value=session.plan.name;
         message='opened';
       }catch{if(alive&&token===importRequest)message='invalid';}
       if(alive&&token===importRequest){file.value='';refresh();}
     });
     const reset=command('reset',t('ابدأ زقاقًا جديدًا','Start a new alley'),()=>{
-      importRequest++;session=createSession();selected=6;height=2;name.value='';message='fresh';resetNotice();
+      importRequest++;renameStart=null;session=createSession();selected=6;height=2;name.value='';message='fresh';resetNotice();
       if(!detached){if(repairDraft)repairDraft=!ui.replaceDraft(session.plan);else ui.save(session.plan);}
       completedEvent=false;refresh();cells[selected].focus();
     });

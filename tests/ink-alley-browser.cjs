@@ -142,3 +142,46 @@ test('storage denied, drawing unavailable, or failed entry script still offer a 
   await page.locator('[data-alley=build]').waitFor();
   await ctx.close();
 });
+
+test('an alley name survives reload before blur, undoes as one edit, and stays isolated in an imported or saved plan',async t=>{
+  const home=await localSite(t), browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
+  t.after(()=>browser.close());
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'ar',reducedMotion:'reduce'});
+  try{
+    const page=await context.newPage(), url=home+'ink-alley.html?lang=ar';
+    const key='raven.late-night.v1.draft.ink-alley';
+    const name=page.locator('#alley-name'),button=id=>page.locator('[data-alley="'+id+'"]');
+    const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).value,key);
+    await page.goto(url);await button('build').tap();
+    await name.focus();
+    for(const part of ['زقاق',' ','نور',' ','الميناء'])await page.keyboard.insertText(part);
+    assert.equal(await name.evaluate(el=>document.activeElement===el),true);
+    assert.equal((await saved()).name,'زقاق نور الميناء');
+    await page.reload();await name.waitFor();assert.equal(await name.inputValue(),'زقاق نور الميناء');
+    // A single edit may contain multiple input events and intentional spacing.
+    await name.fill('');for(const part of ['بحر',' ',' ','الفجر',' '])await page.keyboard.insertText(part);
+    assert.equal((await saved()).name,'بحر  الفجر ');
+    await name.evaluate(el=>el.setSelectionRange(3,3));
+    await page.keyboard.insertText('نا');
+    assert.equal((await saved()).name,'بحرنا  الفجر ');
+    assert.equal(await name.evaluate(el=>el.selectionStart),5);
+    await button('undo').tap();assert.equal(await name.inputValue(),'زقاق نور الميناء');
+    assert.equal((await saved()).cells[6],2);assert.equal(await button('undo').isDisabled(),true);
+    await button('save').tap();
+    const exported=await downloaded(page,()=>button('json').tap());
+    const pieceKey=await page.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('raven.late-night.v1.piece.')));
+    const originalPiece=await page.evaluate(k=>localStorage.getItem(k),pieceKey);
+    await name.fill('اسم المسودة المستقلة');
+    const regular=await saved();
+    await button('import').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:exported});
+    await page.waitForFunction(()=>document.getElementById('alley-name').value==='زقاق نور الميناء');
+    await name.fill('اسم النسخة المستوردة');assert.deepEqual(await saved(),regular);
+    const fileData=await downloaded(page,()=>button('json').tap());
+    assert.equal(JSON.parse(fileData).data.name,'اسم النسخة المستوردة');
+    const id=JSON.parse(originalPiece).value.id;
+    await page.goto(url+'&piece='+encodeURIComponent(id));await name.waitFor();
+    assert.equal(await name.inputValue(),'زقاق نور الميناء');await name.fill('تعديل قطعة الدفتر');
+    assert.deepEqual(await saved(),regular);assert.equal(await page.evaluate(k=>localStorage.getItem(k),pieceKey),originalPiece);
+    await page.goto(url);await name.waitFor();assert.equal(await name.inputValue(),'اسم المسودة المستقلة');
+  }finally{await context.close();}
+});
