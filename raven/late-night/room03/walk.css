@@ -1,0 +1,7 @@
+.r03-walk {margin-block:1rem;color:var(--r03-paper,#eee8d6)}
+.r03-walk-canvas {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#283334;touch-action:none;border:1px solid #8a7659;border-radius:4px}
+.r03-walk-canvas:focus-visible {outline:3px solid #f8cb8b;outline-offset:2px}
+.r03-walk-pad,.r03-walk-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-block:.65rem}
+.r03-walk-pad button,.r03-walk-actions button {min-height:44px}
+.r03-walk-actions label {display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
+.r03-walk-help {font-size:.94em}

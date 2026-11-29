@@ -1,0 +1,42 @@
+.r03i-inspection{max-width:38rem;margin:.75rem 0 1rem;min-width:0}
+.r03i-frame,.r03i-mat{position:relative;overflow:hidden;isolation:isolate;border:1px solid #665a47;background:#272924;border-radius:.2rem}
+.r03i-frame{aspect-ratio:40/27}
+.r03i-crop{position:absolute;inset:0;overflow:hidden;transform:scale(1) rotate(var(--r03i-angle,0deg))}
+.r03i-frame[data-close=true] .r03i-crop{transform:scale(1.68) rotate(var(--r03i-angle,0deg))}
+.r03i-contact{display:block;position:absolute;width:400%!important;height:200%!important;max-width:none!important;max-height:none;object-fit:fill;margin:0;left:0;top:0}
+.r03i-frame:is([data-subject=cabinet],[data-subject=panel]) img{left:-100%}
+.r03i-frame:is([data-subject=drawer],[data-subject=box]) img{left:-200%}
+.r03i-frame:is([data-subject=wall],[data-subject=door]) img{left:-300%}
+.r03i-frame:is([data-subject=projector],[data-subject=panel],[data-subject=box],[data-subject=door]) img{top:-100%}
+.r03i-frame[data-failed=true]{aspect-ratio:auto}
+.r03i-description{margin:1rem;line-height:1.6;color:#f6efdf}
+.r03i-frame [hidden]{display:none}
+.r03i-crop[data-quarter="1"],.r03i-mat .r03i-thumb[data-quarter="1"]{--r03i-angle:90deg}
+.r03i-crop[data-quarter="2"],.r03i-mat .r03i-thumb[data-quarter="2"]{--r03i-angle:180deg}
+.r03i-crop[data-quarter="3"],.r03i-mat .r03i-thumb[data-quarter="3"]{--r03i-angle:270deg}
+.r03i-crop[data-quarter="1"],.r03i-crop[data-quarter="3"]{scale:1.5}
+.r03i-mat{display:grid;place-items:center;min-height:7.8rem;--r03i-size:4.2rem;--r03i-scale:1;background:repeating-linear-gradient(110deg,#292b28 0 3px,#252823 3px 6px)}
+.r03i-mat[data-close=true]{--r03i-scale:1.45}
+.r03i-thumb,.r03i-film{direction:ltr;box-sizing:border-box;flex:none;vertical-align:middle}
+.r03i-thumb{position:relative;display:inline-grid;width:var(--r03i-size,1.6rem);height:var(--r03i-size,1.6rem);place-items:center}
+.r03i-thumb[data-item] .r03i-silhouette{position:relative;box-sizing:border-box;display:block}
+.r03i-mat .r03i-thumb{transform:scale(var(--r03i-scale)) rotate(var(--r03i-angle,0deg))}
+.r03i-thumb[data-item$="-key"] .r03i-silhouette{width:86%;height:12%;background:#d6ab6c}
+.r03i-thumb[data-item$="-key"] .r03i-silhouette:before{content:"";position:absolute;left:-5%;bottom:-105%;width:38%;height:340%;box-sizing:border-box;border:calc(var(--r03i-size,1.6rem)*.07) solid #e4bd82;border-radius:50%;background:#39362e}
+.r03i-thumb[data-item$="-key"] .r03i-silhouette:after{content:"";width:14%;height:170%;position:absolute;right:0;top:68%;background:#d6ab6c}
+.r03i-thumb[data-item=exit-key] .r03i-silhouette:before{border-radius:15%}
+.r03i-thumb[data-item=exit-key] .r03i-silhouette:after{box-shadow:calc(var(--r03i-size,1.6rem)*-.19) 0 #d6ab6c}
+.r03i-thumb[data-item=projector-part] .r03i-silhouette{width:66%;height:66%;border:calc(var(--r03i-size,1.6rem)*.09) double #d1c6b1;border-radius:50%;box-shadow:inset 0 0 0 .07em #707770}
+.r03i-thumb[data-item=projector-part] .r03i-silhouette:after{position:absolute;content:"";top:35%;left:100%;height:32%;width:32%;background:#c9b291}
+.r03i-thumb[data-item=manual] .r03i-silhouette{width:64%;height:85%;border-radius:.08em .14em .14em .08em;border-left:calc(var(--r03i-size,1.6rem)*.11) solid #735940;background:repeating-linear-gradient(0deg,#d8c49f 0 10%,#b8a27d 11% 12%);box-shadow:.11em .12em #817056}
+.r03i-film{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4%;padding:10%;width:88%;height:88%;background:#9caea3;border:1px solid #d2d6bb;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%,0 16%)}
+.r03i-film[data-quarter="1"]{clip-path:polygon(0 0,84% 0,100% 16%,100% 100%,0 100%)}
+.r03i-film[data-quarter="2"]{clip-path:polygon(0 0,100% 0,100% 84%,84% 100%,0 100%)}
+.r03i-film[data-quarter="3"]{clip-path:polygon(0 0,100% 0,100% 100%,16% 100%,0 84%)}
+.r03i-hole{display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;font:600 .68rem/1 system-ui;color:#ebdfc7;background:#383b33;border:1px solid #756c54}
+.r03i-thumb .r03i-hole{font-size:0}
+.r03i-mat>.r03i-film{width:4.85rem;height:4.85rem;padding:.47rem;transform:scale(var(--r03i-scale))}
+.r03i-mat[data-reverse=true]>.r03i-film{transform:scale(calc(-1 * var(--r03i-scale)),var(--r03i-scale));background:#78877d}
+.r03i-detail{max-width:27rem;margin:.6rem 0}
+.r03i-caption{line-height:1.55;margin:.45rem 0;color:#e7decf}
+.r03i-flip{min-height:44px}

@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "language": "Interface text lives in the bilingual DOM. The in-world room number is 03.",
+  "rights": "Original geometry, drawings, materials, compositions and sound design created for RAVEN. No third-party photographs, models, music or reference characters were downloaded. No separate public redistribution licence is declared.",
+  "temporaryAssets": [],
+  "assets": [
+    {
+      "id": "room03-archive",
+      "path": "raven/late-night/room03/art/archive.webp",
+      "bytes": 143512,
+      "sha256": "2070c14b3192d9d6cdabc5827edb260a9adeec97916324a291b180e86c6de229",
+      "classification": "scenic",
+      "source": "Rendered original Blender geometry, Cycles 32 samples, encoded locally with Pillow.",
+      "usedBy": [
+        "room03/view.js",
+        "room03/intro.js"
+      ],
+      "fallback": "The procedural still and named inspection buttons remain active.",
+      "recipe": "tools/room03/render_plates.py",
+      "pixels": [
+        1120,
+        630
+      ]
+    },
+    {
+      "id": "room03-archive-open",
+      "path": "raven/late-night/room03/art/archive-open.webp",
+      "bytes": 142888,
+      "sha256": "167fcd06318d6d939639264d399db344949bcaa7173c249f6db750b52dfdd096",
+      "classification": "scenic",
+      "source": "Rendered original Blender geometry, Cycles 32 samples, encoded locally with Pillow.",
+      "usedBy": [
+        "room03/view.js"
+      ],
+      "fallback": "The procedural still and named inspection buttons remain active.",
+      "recipe": "tools/room03/render_plates.py",
+      "pixels": [
+        1120,
+        630
+      ]
+    },
+    {
+      "id": "room03-projection",
+      "path": "raven/late-night/room03/art/projection.webp",
+      "bytes": 133160,
+      "sha256": "97c51ea1b87a15f751664222f15fea450d197352887b85d51e2f59302f2a496e",
+      "classification": "scenic",
+      "source": "Rendered original Blender geometry, Cycles 32 samples, encoded locally with Pillow.",
+      "usedBy": [
+        "room03/view.js"
+      ],
+      "fallback": "The procedural still and named inspection buttons remain active.",
+      "recipe": "tools/room03/render_plates.py",
+      "pixels": [
+        1120,
+        630
+      ]
+    },
+    {
+      "id": "room03-projection-on",
+      "path": "raven/late-night/room03/art/projection-on.webp",
+      "bytes": 124282,
+      "sha256": "b96d157f2e4c44cecd4061a3f910e457bf6fef01d00c922ce767aba5df7b8bc8",
+      "classification": "scenic",
+      "source": "Rendered original Blender geometry, Cycles 32 samples, encoded locally with Pillow.",
+      "usedBy": [
+        "room03/view.js"
+      ],
+      "fallback": "The procedural still and named inspection buttons remain active.",
+      "recipe": "tools/room03/render_plates.py",
+      "pixels": [
+        1120,
+        630
+      ]
+    },
+    {
+      "id": "room03-exit",
+      "path": "raven/late-night/room03/art/exit.webp",
+      "bytes": 130028,
+      "sha256": "f02e5087f36cb939151c5f054fa2546df163c8b72aa6edaef81a205977b46b64",
+      "classification": "scenic",
+      "source": "Rendered original Blender geometry, Cycles 32 samples, encoded locally with Pillow.",
+      "usedBy": [
+        "room03/view.js",
+        "room03/intro.js"
+      ],
+      "fallback": "The procedural still and named inspection buttons remain active.",
+      "recipe": "tools/room03/render_plates.py",
+      "pixels": [
+        1120,
+        630
+      ]
+    },
+    {
+      "id": "room03-exit-open",
+      "path": "raven/late-night/room03/art/exit-open.webp",
+      "bytes": 128652,
+      "sha256": "aa5de146fbbf8cf3b63674b1c889bb0d0665cd131d0f0e64a3c7a413bbc1b41c",
+      "classification": "scenic",
+      "source": "Rendered original Blender geometry, Cycles 32 samples, encoded locally with Pillow.",
+      "usedBy": [
+        "room03/view.js",
+        "room03/intro.js",
+        "room03/app.js"
+      ],
+      "fallback": "The procedural still and named inspection buttons remain active.",
+      "recipe": "tools/room03/render_plates.py",
+      "pixels": [
+        1120,
+        630
+      ]
+    },
+    {
+      "id": "room03-mosaic",
+      "path": "raven/late-night/room03/art/mosaic.webp",
+      "bytes": 55216,
+      "sha256": "367111640b96a8f69d54fe8b6be7d7b6e2faf0995348369ea283730e69a71761",
+      "classification": "puzzle artwork",
+      "source": "Original illustrated lighthouse print drawn locally with Pillow.",
+      "usedBy": [
+        "room03/mosaic.css",
+        "room03/panels.js"
+      ],
+      "fallback": "All eight positions and the target can also be read as ordered numbers.",
+      "recipe": "tools/room03/engrave_mosaic.py",
+      "pixels": [
+        720,
+        720
+      ]
+    },
+    {
+      "id": "room03-closeups",
+      "path": "raven/late-night/room03/art/details.webp",
+      "bytes": 81210,
+      "sha256": "bdd73bdb26836f301b66c1e2b29739d8f40e2e24842a270270cbc50bf2d213eb",
+      "classification": "scenic",
+      "source": "Eight close-up cameras from the original Blender booth, 4 columns × 2 rows.",
+      "usedBy": [
+        "room03/inspection.js"
+      ],
+      "fallback": "Live captions, item diagrams and puzzle controls.",
+      "recipe": "tools/room03/render_details.py",
+      "tilePixels": [
+        400,
+        270
+      ],
+      "pixels": [
+        1600,
+        540
+      ]
+    },
+    {
+      "id": "room03-walk-mesh",
+      "path": "raven/late-night/room03/art/booth.bin",
+      "bytes": 742236,
+      "sha256": "155e1af81e3c1f0107ae08b20c6e50f7bf61f09692f9523637578a4524327f63",
+      "classification": "optional real-time model",
+      "source": "Quantised triangles built from the same original Blender model. Metres, Z up, with local lighting and moving drawer, screen and door.",
+      "usedBy": [
+        "room03/walk.js"
+      ],
+      "fallback": "Named standing points and the complete object list.",
+      "recipe": "tools/room03/export_walk.py",
+      "vertices": 53016,
+      "designDimensionsMetres": [
+        5.66,
+        4.78,
+        3.35
+      ]
+    },
+    {
+      "id": "room03-cover",
+      "path": "raven/late-night/ink/art/room03-cover.webp",
+      "bytes": 32922,
+      "sha256": "081a7fb0ac9387d54027ad555d74c9515319715ed084738b2e6b10d44107c6c4",
+      "classification": "scenic",
+      "source": "Capture of the archive view in the playable local build. Resampled to its catalogue size.",
+      "usedBy": [
+        "ink/programme.js",
+        "evening.js"
+      ],
+      "fallback": "Bilingual catalogue title, description and entry link.",
+      "pixels": [
+        672,
+        378
+      ]
+    },
+    {
+      "id": "room03-foley",
+      "path": "raven/late-night/room03/foley.js",
+      "bytes": 4138,
+      "sha256": "e0887d1191cbc6526db5410b2338b09cb55d46b692c2b6f698aebddc8a8dfe60",
+      "classification": "procedural",
+      "source": "Local Web Audio envelopes for rain, wood, paper, locks, tiles and the projector.",
+      "usedBy": [
+        "room03/app.js"
+      ],
+      "fallback": "Every interaction has a visible result.",
+      "dimensions": "Rendered or synthesised at runtime"
+    },
+    {
+      "id": "room03-drawn-views",
+      "path": "raven/late-night/room03/view-art.js",
+      "bytes": 9054,
+      "sha256": "ea315a7774f1a8b81cb9af765aecc34a949baeb7a02de932b0f1e5362a49ea88",
+      "classification": "procedural",
+      "source": "Original procedural Canvas depiction of the three standing points.",
+      "usedBy": [
+        "room03/view.js"
+      ],
+      "fallback": "Named inspection buttons and descriptions.",
+      "dimensions": "Rendered or synthesised at runtime"
+    }
+  ]
+}

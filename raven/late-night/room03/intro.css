@@ -1,0 +1,6 @@
+.r03-opening figure {margin:0}
+.r03-opening img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.4rem;background:#242f32}
+.r03-opening figcaption {margin-block:.7rem;line-height:1.65}
+.r03-opening-controls {display:flex;gap:.6rem;flex-wrap:wrap}
+.r03-opening-controls button {min-height:44px}
+.r03-opening-controls[hidden],.r03-opening img[hidden],.r03-opening figure[hidden] {display:none}
