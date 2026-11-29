@@ -70,8 +70,10 @@ function afterShow() {
 }
 async function legacy() {
   const index=await read('raven/after-show-25/index.html'),rows=[];
-  const cards=index.matchAll(/<a\b[^>]*class=["']card["'][^>]*href=["']\.\/([\w-]+)\.html["'][^>]*>\s*<b>([^<]+)<\/b>[\s\S]*?<\/a>/g);
-  for(const [,key,label] of cards) {
+  // Cards were <a class="card"><b>title</b>…; since 341d4e0 they are <a class="game-card"><strong><span>title</span>….
+  const cards=index.matchAll(/<a\b[^>]*class=["'](?:game-)?card["'][^>]*href=["']\.\/([\w-]+)\.html["'][^>]*>\s*(?:<b>([^<]+)<\/b>|<strong>\s*(?:<span\b[^>]*>)?([^<]+))[\s\S]*?<\/a>/g);
+  for(const [,key,oldLabel,newLabel] of cards) {
+    const label=oldLabel??newLabel;
     const position=Number(key.slice(0,2))-1,path='raven/after-show-25/'+key+'.html';
     const item=row('after-show-25',key,{ar:plain(label).replace(/^\d+\.\s*/,'')},legacyTypes[position],position===0?2:1,'single-round editorial estimate',path);
     if(legacyMatch[key])item.related.push('after-show:'+legacyMatch[key]);
@@ -84,10 +86,14 @@ async function legacy() {
       const current=sequence.indexOf(key);
       if(current<0)throw Error('Missing from own navigation: '+path);
       item.links.push('raven/after-show-25/'+sequence[(current+1)%sequence.length]+'.html');
+    } else {
+      // Since 341d4e0 each page links its next activity from <nav class="game-actions">.
+      const next=source.match(/<nav\b[^>]*class=["']game-actions["'][^>]*>[\s\S]*?<a\b[^>]*href=["']\.\/([\w-]+)\.html["']/)?.[1];
+      if(next)item.links.push('raven/after-show-25/'+next+'.html');
     }
     rows.push(item);
   }
-  const allCards=[...index.matchAll(/<a\b[^>]*class=["']card["']/g)].length;
+  const allCards=[...index.matchAll(/<a\b[^>]*class=["'](?:game-)?card["']/g)].length;
   if(!allCards||rows.length!==allCards)throw Error('Unrecognised legacy card: inspect after-show-25/index.html');
   return rows;
 }
