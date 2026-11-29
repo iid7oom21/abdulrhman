@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 from shutil import which
+from time import monotonic, sleep
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -18,6 +19,17 @@ if args.output:
     args.output.mkdir(parents=True, exist_ok=True)
 
 
+def wait_for_video(page, predicate, arg=None):
+    # Poll from the test driver. The deployed Studio CSP disallows evaluating
+    # condition strings inside the document, including animation-frame polls.
+    deadline = monotonic() + 10
+    while monotonic() < deadline:
+        if page.evaluate(predicate, arg):
+            return
+        sleep(0.05)
+    raise AssertionError(f"Studio video condition did not become true: {predicate}")
+
+
 def seek(page, second):
     page.locator("video").evaluate("""(video, time) => new Promise(resolve => {
         video.addEventListener('seeked', resolve, {once: true}); video.currentTime = time;
@@ -25,7 +37,7 @@ def seek(page, second):
 
 
 def check_active(page, language, expected):
-    page.wait_for_function("""([language, text]) => {
+    wait_for_video(page, """([language, text]) => {
         const tracks = Array.from(document.querySelector('video').textTracks);
         const showing = tracks.filter(track => track.mode === 'showing');
         return tracks.length === 2 && showing.length === 1 &&
@@ -37,7 +49,7 @@ def verify_track(page, language):
     select = page.locator(".studio-captions select")
     select.select_option(language)
     expect(select).to_have_value(language)
-    page.wait_for_function("""lang => Array.from(document.querySelector('video').textTracks)
+    wait_for_video(page, """lang => Array.from(document.querySelector('video').textTracks)
         .some(track => track.language === lang && track.mode === 'showing')""", arg=language)
     actual = page.locator("video").evaluate("""(video, lang) => Array.from(
         Array.from(video.textTracks).find(track => track.language === lang).cues,
@@ -56,7 +68,7 @@ def native_journey(browser, width):
     video = page.locator("video")
     select = page.get_by_label("وصف الصوت")
     expect(select).to_have_value("ar")
-    page.wait_for_function("document.querySelector('video').readyState >= 2")
+    wait_for_video(page, "document.querySelector('video').readyState >= 2")
     assert video.evaluate("v => v.duration === 24 && v.muted && v.paused")
     entries = page.locator('script[type="module"][src], link[rel="stylesheet"][href]').evaluate_all(
         "els => els.map(el => new URL(el.src || el.href).pathname)"
@@ -68,12 +80,12 @@ def native_journey(browser, width):
     player = page.locator("#project-preview")
     player.focus()
     player.press("Space")
-    page.wait_for_function("document.querySelector('video').currentTime > 10.3")
+    wait_for_video(page, "document.querySelector('video').currentTime > 10.3")
     player.press("Space")
     assert video.evaluate("v => v.paused")
     before = video.evaluate("v => v.currentTime")
     page.get_by_role("group", name="نسخة الفيلم").get_by_role("button", name="عمودي").click()
-    page.wait_for_function("""() => {
+    wait_for_video(page, """() => {
         const v = document.querySelector('video');
         return v.currentSrc.endsWith('raven-portrait.mp4') && v.readyState >= 2 && !v.seeking;
     }""")
@@ -96,7 +108,7 @@ def native_journey(browser, width):
     page.get_by_role("group", name="Film format").get_by_role("button", name="Landscape").click()
     page.get_by_role("button", name="عربي", exact=True).click()
     expect(page.get_by_label("وصف الصوت")).to_have_value("off")
-    page.wait_for_function("""() => {
+    wait_for_video(page, """() => {
         const v = document.querySelector('video');
         return v.currentSrc.endsWith('raven-landscape.mp4') && v.readyState >= 2 &&
             v.textTracks.length === 2 && Array.from(v.textTracks).every(t => t.mode === 'disabled');
@@ -110,7 +122,7 @@ def fallback_journey(browser):
     page = browser.new_page(viewport={"width": 320, "height": 720}, has_touch=True)
     page.add_init_script("Object.defineProperty(window, 'VTTCue', {value: undefined})")
     page.goto(args.studio)
-    page.wait_for_function("document.querySelector('video')?.readyState >= 2")
+    wait_for_video(page, "document.querySelector('video')?.readyState >= 2")
     select = page.get_by_label("وصف الصوت")
     caption = page.locator(".studio-captions p")
     seek(page, 12)

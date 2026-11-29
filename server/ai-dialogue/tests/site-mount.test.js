@@ -140,6 +140,37 @@ test('investigation lab audio shell and exact content page are public without ex
   assert.equal((await fetch(s.root+'/api/case/state')).status,401,'reading the shell never starts a case');
 });
 
+test('project-prefixed investigation links resolve only to listed resources and retain their policies', async t => {
+  const f = fixture(t);
+  const lab = '/raven/investigation-lab/';
+  const resources = {
+    'index.html': '<!doctype html><iframe src="content.html"></iframe>',
+    'content.html': '<link rel="stylesheet" href="style.css"><script src="workbench.js"></script>',
+    'workbench.js': 'void 0;',
+    'style.css': 'main { display: block; }',
+  };
+  for (const [name, body] of Object.entries(resources)) f.write(lab.slice(1) + name, body);
+  const s = await start(t, {siteRoot:f.root});
+  for (const suffix of ['', ...Object.keys(resources)]) {
+    const direct = await fetch(s.root + lab + suffix);
+    const path = '/abdulrhman' + lab + suffix + '?lang=en';
+    const redirect = await fetch(s.root + path, {redirect:'manual'});
+    assert.equal(redirect.status, 308);
+    assert.equal(redirect.headers.get('location'), lab + suffix + '?lang=en');
+    const prefixed = await fetch(s.root + path);
+    assert.equal(prefixed.status, 200);
+    assert.equal(direct.status, 200);
+    assert.equal(prefixed.headers.get('content-security-policy'), direct.headers.get('content-security-policy'));
+    assert.equal(prefixed.headers.get('content-type'), direct.headers.get('content-type'));
+    assert.equal(await prefixed.text(), await direct.text());
+  }
+  for (const base of [lab, '/abdulrhman' + lab]) {
+    const missing = await fetch(s.root + base + 'unlisted.js', {redirect:'manual'});
+    assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get('location'), null);
+  }
+});
+
 test('retired poster stays inaccessible in stale exports while legacy landing and shared media remain available', async t => {
   const f = fixture(t);
   const retiredPoster = 'raven/terminal-preview/assets/zarqa-poster.jpg';
