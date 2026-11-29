@@ -30,7 +30,7 @@ exportsFor('late-night','my-notebook',['JSON','saved image']);
 exportsFor('late-night','nightshift-paper harbour-watch',['PNG']);
 exportsFor('ink','ink-camera ink-page',['PNG']);
 exportsFor('ink','ink-courier ink-alley',['PNG','JSON']);
-exportsFor('ink','ink-apology ink-paint-room',['JSON']);
+exportsFor('ink','ink-apology ink-paint-room ink-room03',['JSON']);
 
 const workshopGames=group('edit','continuity','budget','daily','duo','custom','blocking','wayfinding');
 const workshopTools=group('free','brief','titles','subtitles','description','split-screen','film-ink','grade','leitmotif');
@@ -121,9 +121,14 @@ function lateNight(){
   return [...games,...extra].map(item=>({...item,links:bridges[item.id.split(':')[1]]||[]}));
 }
 function ink(){
-  return items.map(({page,title:[ar,en],cover,type:catalogType,minutes:catalogMinutes})=>{
+  return items.map(({page,title:[ar,en],cover,type:catalogType,minutes:catalogMinutes,challengeMinutes})=>{
     const type=catalogType??inkMeta[page]?.[0];
     const minutes=catalogMinutes??inkMeta[page]?.[1];
+    if(challengeMinutes) {
+      const entry=row('ink',page,{ar,en},type,null,'challenge time limit; average solution time unmeasured','raven/late-night/'+page+'.html','raven/late-night/ink/art/'+cover+'.webp');
+      entry.challengeMinutes=challengeMinutes;
+      return entry;
+    }
     if(!type || !minutes)throw Error('Review type and duration for '+page);
     return row('ink',page,{ar,en},type,minutes,catalogMinutes===undefined?'single-round editorial estimate':'late-night/ink/catalog.js estimate','raven/late-night/'+page+'.html','raven/late-night/ink/art/'+cover+'.webp');
   });

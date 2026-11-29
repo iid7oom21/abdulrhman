@@ -15,7 +15,7 @@ function workURL(ui,p) {
 // Other evening entries do not need the import validators or camera replay engine.
 let workFiles;
 const formats=id==='my-notebook'?import('./work-file.js').catch(()=>null):null;
-const kindNames={scene:['مشهد','Scene'],manga:['مانغا','Manga'],frame:['كادر','Frame'],replay:['إعادة','Replay'],story:['قصة','Story'],plan:['مخطط','Plan']};
+const kindNames={report:['نتيجة الجولة','Game result'],scene:['مشهد','Scene'],manga:['مانغا','Manga'],frame:['كادر','Frame'],replay:['إعادة','Replay'],story:['قصة','Story'],plan:['مخطط','Plan']};
 function portfolio(ui) {
   const {root,t}=ui;
   const picker=el('input'),importStatus=el('p'),confirm=el('div',null,'night-row');
@@ -62,7 +62,7 @@ function portfolio(ui) {
       const portable=workFiles?.portableWork(p),kind=workFiles?.workKind(p);
       const info=el('p',[kind?t(...kindNames[kind]):null,!Number.isNaN(date.valueOf())?date.toLocaleDateString(ui.lang):null,'JSON'].filter(Boolean).join(' · '));
       const row=el('div',null,'night-row'),target=workURL(ui,p);
-      if(target)row.append(link(t('افتح للتعديل','Open to edit'),target));
+      if(target)row.append(link(kind==='report'?t('راجع نتيجة الجولة','View game result'):t('افتح للتعديل','Open to edit'),target));
       if(['ink-page','ink-courier','director-sentence'].includes(p.activity) && target)
         row.append(link(t('عاين لوحة اللقطات','Preview storyboard'),ui.url('idea-to-studio.html?piece='+encodeURIComponent(p.id))));
       row.append(action(t('تنزيل JSON','Download JSON'),()=>download(p.activity+'.json',portable||p)));

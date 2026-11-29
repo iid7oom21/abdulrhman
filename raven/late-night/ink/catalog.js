@@ -1,5 +1,11 @@
 export const items = [
   {
+    page: 'ink-room03', collection: 'games', cover: 'room03-cover', title: ['آخر عرض — الغرفة 03', 'Last Screening — Room 03'],
+    action: ['ادخل غرفة العرض', 'Enter the projection booth'],
+    description: ['استكشف أرشيف السينما الساحلية، وأعد تشغيل جهاز العرض لتفتح باب الخروج.', 'Explore the coastal cinema archive and bring the projector back to life to find your way out.'],
+    challengeMinutes: 30, type: 'game', status: 'lab', schemaVersion: 1
+  },
+  {
     page: 'ink-cut', collection: 'workshops', cover: 'ferry-signal', title: ['القطع الأخير', 'The Final Cut'],
     action: ['ركّب اللقطات', 'Cut the sequence']
   },

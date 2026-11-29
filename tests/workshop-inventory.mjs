@@ -18,6 +18,8 @@ test('the adapters follow the actual bilingual indexes and all legacy entry butt
   assert.deepEqual(legacy.languages,['ar','en']);assert.equal(legacy.title.en,'Last Transmission');assert.equal(legacy.state,'legacy-interactive');
   assert.deepEqual(legacy.links,['raven/after-show-25/02-shift.html']);
   assert.deepEqual(rows.find(row=>row.id==='ink:ink-page').exports,['PNG']);
+  const escape=rows.find(row=>row.id==='ink:ink-room03');
+  assert.equal(escape.challengeMinutes,30);assert.equal(escape.estimatedMinutes,null);
   const title=rows.find(row=>row.id==='after-show:titles');
   assert.deepEqual(title.exports,[]);assert.equal(title.saveFailureExport,'JSON');
   assert.deepEqual(rows.find(row=>row.id==='after-show:free').exports,['JSON']);

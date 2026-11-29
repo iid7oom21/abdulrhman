@@ -25,7 +25,7 @@ const activities = {
   cut:'[data-cut-action=add-pier]', camera:'[data-camera=travel]', ferry:'[data-viewpoint=shore]',
   page:'[data-page=pick-window]', beacon:'[data-beacon=step]', courier:'[data-cell="15"]',
   lines:'[data-scene=smear]', letters:'[data-scene=line-0]',
-  alley:'[data-alley=build]', apology:'#apology-play', 'paint-room':'[data-paint-cell="12"]'
+  room03:'[data-r03=training]', alley:'[data-alley=build]', apology:'#apology-play', 'paint-room':'[data-paint-cell="12"]'
 };
 
 async function site(t) {
