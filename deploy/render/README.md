@@ -60,6 +60,17 @@ Set `RAVEN_CASE_CONTENT_SHA256` to the SHA-256 of the **decoded JSON bytes**. If
 
 `raven/release.json` is tracked in `gh-pages`. A maintainer edits it when the public interface or inventory changes. The build reads and validates it. Multiple visual revisions can therefore have the same `release` value. The exact file revision comes from `SITE_COMMIT` on `main`.
 
+After a Pages change merges, fetch the branch and read both release values from its exact tree. Use the reviewed full SHA for `SITE_COMMIT` and the value in `raven/release.json` for `PUBLIC_RELEASE` in a separate server PR.
+
+```sh
+git fetch origin gh-pages
+pages_merge=$(git rev-parse 'origin/gh-pages^{commit}')
+git show -s --format='%H %s' "$pages_merge"
+git show "$pages_merge:raven/release.json"
+```
+
+The build scans the public roots for forbidden paths, then archives individual files from the mount list, static entry points and licence notices. Startup checks the extracted file list again. For a local rollback, check out the previous reviewed pair in a separate worktree, rebuild there and run the same browser journeys before switching a service.
+
 From the server checkout, set `pages_dir` to the local frontend checkout. These commands show pending edits and compare its revision with the server pin. The subshell exits with status 1 if the two commits differ.
 
 ```sh

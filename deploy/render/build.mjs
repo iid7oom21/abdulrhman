@@ -3,17 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES} from '../../server/ai-dialogue/src/site-mount.js';
+import {SITE_FILES} from '../../server/ai-dialogue/src/site-mount.js';
 
-export const SITE_COMMIT = '72aff91f3ba86a3b869b3fd5efc66a3da85c1620';
+export const SITE_COMMIT = 'e000449710a2647021c6dbcbd756834d8804a37c';
 export const PUBLIC_RELEASE = '2026-11-29-midnight-programme-1';
 export const EXPORT_MARKER = '.raven-render-export.json';
 // Render builds from a shallow, single-branch checkout and removes its Git
 // remote, so a missing pinned commit is fetched from here by its SHA.
 export const PUBLIC_REPOSITORY = 'https://github.com/iid7oom21/abdulrhman.git';
 const FORMAT = 'raven-render-site-v1';
-const reviewedWings = new Set([...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES, ...EPISODE_GALLERY_FILES]);
-const withinReviewedWing = name => name.startsWith('raven/after-show-25/') || name.startsWith('raven/late-night/') || name.startsWith('raven/raven-17-preview/') || name.startsWith('raven/episodes/');
 const MODULE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TRACKS = Array.from({length:13}, (_, index) => `${String(index + 1).padStart(2,'0')}.mp3`);
 const EPISODES = ['part-1','part-2','part-3'];
@@ -25,6 +23,14 @@ export const PUBLIC_ROOTS = ['assets','fourth-signature','raven','studio','404.h
 // The export ships exactly the files the dialogue server mounts, so a content release cannot
 // drift between the runtime mount, the Render export and the Pages check.
 export const CORE_FILES = [...SITE_FILES];
+// Ancillary files for the standalone static copy and font licence notices.
+// The HTTP server continues to use SITE_FILES for its own routes.
+const staticFiles = [
+  'index.html', '404.html', 'robots.txt', 'sitemap.xml', 'studio/release.json',
+  'raven/deleted-name.html', 'raven/dialogue/index.html', 'raven/dialogue/local-api.js',
+  'raven/terminal-preview/assets/OFL-Cinzel.txt', 'raven/terminal-preview/assets/OFL-IBM-Plex.txt',
+];
+const exportFiles = new Set([...CORE_FILES, ...staticFiles]);
 export class RenderBuildError extends Error {
   constructor(code, recoveryDirectory) { super(code); this.code = code; if (recoveryDirectory) this.recoveryDirectory = recoveryDirectory; }
 }
@@ -51,6 +57,15 @@ export function validatePublicExport(root, {files=fs, release=PUBLIC_RELEASE} = 
   try {
     const rootInfo=files.lstatSync(root);
     check(rootInfo.isDirectory() && !rootInfo.isSymbolicLink() && files.realpathSync(root)===path.resolve(root),'unsafe_export');
+    const directories = [''];
+    for (const directory of directories) {
+      for (const entry of files.readdirSync(path.join(root, directory), {withFileTypes: true})) {
+        const name = path.posix.join(directory, entry.name);
+        if (entry.isDirectory()) directories.push(name);
+        else check(entry.isFile() && (exportFiles.has(name) || name === EXPORT_MARKER),
+          'unapproved_export_file');
+      }
+    }
     const metadata=JSON.parse(files.readFileSync(ordinaryFile(files,root,'raven/release.json'),'utf8'));
     check(plain(metadata) && sameList(Object.keys(metadata),[
       'release','interfaceVersion','caseApiVersion','publicMode','storyIncludedInPublicBundle',
@@ -93,11 +108,14 @@ function validateTree(bytes) {
     seen.add(name);
   }
   check(seen.size>0 && seen.size<=20000,'unsafe_git_tree');
-  const roots=[...new Set([...seen].map(name=>name.split('/')[0]))].sort();
-  // Old Pages prototypes and future work can coexist in these directories. Ship only the
-  // wing files reviewed by the same production mount that serves the export.
-  const excluded=[...seen].filter(name=>withinReviewedWing(name) && !reviewedWings.has(name));
-  return [...roots,...excluded.map(name=>':(exclude,literal)'+name)];
+  const trackFiles = [...seen].filter(name => /^assets\/audio\/raven\/[^/]+\.mp3$/i.test(name));
+  check(sameList(trackFiles, TRACKS.map(track => 'assets/audio/raven/' + track)), 'music_inventory_mismatch');
+  const episodeDirs = new Set([...seen].map(name =>
+    /^raven\/terminal-preview\/raven-17\/(part-\d+)\//.exec(name)?.[1]).filter(Boolean));
+  check(sameList(episodeDirs, EPISODES), 'episode_inventory_mismatch');
+  // Pass only complete literal blob paths to Git. A new neighbour must never
+  // enter an archive simply because it shares a directory with a public file.
+  return [...seen].filter(name => exportFiles.has(name)).map(name => ':(literal)' + name);
 }
 function ownedExport(files, directory) {
   const info=exists(files,directory);

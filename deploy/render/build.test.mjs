@@ -36,6 +36,10 @@ function fixture(t) {
   write(repo,'raven/late-night/nightshift/art/draft.webp','UNRELEASED_STILL');
   write(repo,'raven/late-night/nightshift/unreleased-preview.js','UNRELEASED_STORY');
   write(repo,'raven/episodes/edit-proposal.html','UNLISTED_GALLERY_PAGE');
+  for (const name of ['raven/after-show/rehearsal.js', 'raven/notes-for-review.txt',
+    'assets/drawing-draft.webp', 'studio/unused.zip', 'fourth-signature/review.md'])
+    write(repo,name,'UNAPPROVED_FIXTURE');
+  write(repo,'raven/terminal-preview/assets/OFL-Cinzel.txt','FONT LICENCE FIXTURE');
   return {repo,sha:commit(repo)};
 }
 function previousExport(repo) {
@@ -71,11 +75,22 @@ test('export comes from the exact Git tree, ignores dirty source/untracked secre
       'manga/manga.css', 'ink/art/workshop-lines.webp', 'ink/art/workshop-letters.webp'].map(name => 'raven/late-night/' + name)])
     assert.equal(fs.readFileSync(path.join(old,name),'utf8'),'PUBLIC_FILE');
   assert.equal(fs.existsSync(path.join(old,'original.txt')),false);
+  for (const name of ['raven/after-show/rehearsal.js', 'raven/notes-for-review.txt',
+    'assets/drawing-draft.webp', 'studio/unused.zip', 'fourth-signature/review.md'])
+    assert.equal(fs.existsSync(path.join(old,name)),false,name);
+  assert.equal(fs.readFileSync(path.join(old,'raven/terminal-preview/assets/OFL-Cinzel.txt'),'utf8'),'FONT LICENCE FIXTURE');
   assert.equal(validatePublicExport(old).musicTracks,13);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(old,EXPORT_MARKER))),{format:'raven-render-site-v1',commit:f.sha,release:PUBLIC_RELEASE});
   assert.equal(calls.filter(call=>call.program==='git' && call.args[1]==='archive').length,1);
   assert.equal(calls.some(call=>call.program==='sh'||call.program==='bash'),false);
   assert.equal(fs.readdirSync(f.repo).some(name=>name.startsWith('.render-build-')),false);
+});
+
+test('startup validation rejects an unlisted file added after extraction', t => {
+  const {repo, sha} = fixture(t);
+  const {directory} = buildSite({repo, commit:sha});
+  write(directory,'raven/after-show/draft.txt','UNAPPROVED_FIXTURE');
+  assert.throws(() => validatePublicExport(directory), fails('unapproved_export_file'));
 });
 
 test('missing pinned commit fetches that exact SHA only, never a floating gh-pages fallback',t=>{
@@ -163,6 +178,7 @@ test('a partial Late Night export cannot pass with its lobby alone',t=>{
       'nightshift-mirrors.html','thumbs/nightshift-mirrors.webp','nightshift/mirrors.js','nightshift/mirrors.css','nightshift/mirror-rules.js',
       'nightshift/seat-script.js','nightshift/seat-rules.js','nightshift/art/seat-passage.ogg','nightshift/art/salma-booth.webp',
       'ink/print-panels.js'].map(file => 'raven/late-night/' + file),
+    ...['cut', 'ferry', 'page', 'camera', 'beacon', 'courier', 'lines', 'letters'].map(id => `raven/late-night/ink-${id}.html`),
     'raven/late-night/thumbs/weightless-cam.webp','raven/raven-17-preview/home.js']){
     assert.ok(CORE_FILES.includes(name),name);
     const file=path.join(publicRoot,name);

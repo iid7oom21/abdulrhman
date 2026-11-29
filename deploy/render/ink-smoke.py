@@ -10,21 +10,38 @@ from pathlib import Path
 import shutil
 import struct
 import traceback
-from urllib.parse import urlsplit
-
-from playwright.sync_api import expect, sync_playwright
+from urllib.parse import urljoin, urlsplit
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--home', default='https://iid7oom21.github.io/abdulrhman/raven/')
 parser.add_argument('--verify-commit', help='also verify the served folio sources against this local Git object')
 parser.add_argument('--output', type=Path, default=Path(os.getenv('RUNNER_TEMP', '/tmp')) / 'ink-nights')
-args = parser.parse_args()
-args.output.mkdir(parents=True, exist_ok=True)
 
 stage = 'open the programme'
 page = None
 browser_events = []
-origin = urlsplit(args.home).netloc
+APPROVED_ROOMS = frozenset(('cut', 'ferry', 'page', 'camera', 'beacon', 'courier',
+                            'lines', 'letters', 'paint-room', 'apology'))
+
+
+def approved_routes(cards, programme_url):
+    routes = {}
+    for activity, href in cards:
+        if activity not in APPROVED_ROOMS:
+            raise ValueError(f'Unapproved Ink Nights activity: {activity!r}')
+        if activity in routes:
+            raise ValueError(f'Duplicate Ink Nights activity: {activity}')
+        expected = urlsplit(urljoin(programme_url, f'ink-{activity}.html'))
+        if not href:
+            raise ValueError(f'Missing page link for {activity}')
+        destination = urljoin(programme_url, href)
+        if urlsplit(destination)._replace(query='', fragment='') != expected:
+            raise ValueError(f'Wrong page for {activity}: {destination}')
+        routes[activity] = destination
+    missing = APPROVED_ROOMS.difference(routes)
+    if missing:
+        raise ValueError(f'Missing Ink Nights activities: {sorted(missing)}')
+    return routes
 
 
 def collect_event(url, result):
@@ -66,16 +83,19 @@ def verify_folio_files(request):
         return None
     if not re.fullmatch(r'[a-f0-9]{40}', commit):
         raise ValueError('Expected a full Pages commit')
-    files = ['ink/apology-script.js', 'assets/folio-paint-room.svg']
+    files = ['ink/catalog.js', 'ink/programme.js', 'ink/apology-script.js', 'assets/folio-paint-room.svg']
+    files.extend(f'ink-{name}.html' for name in sorted(APPROVED_ROOMS))
     files.extend(f'assets/folio-letter-{view}.webp' for view in ('room', 'desk', 'window'))
     for game in ('apology', 'paint-room'):
-        files.extend((f'ink-{game}.html', f'ink/art/folio-{game}.webp'))
+        files.append(f'ink/art/folio-{game}.webp')
         files.extend(f'ink/{game}{suffix}' for suffix in ('.js', '-rules.js', '.css'))
     root = Path(__file__).resolve().parents[2]
     for name in files:
         expected = subprocess.check_output(['git', 'show', f'{commit}:raven/late-night/{name}'], cwd=root)
         response = request.get(f'{args.home}late-night/{name}?verify={commit}', timeout=10000)
-        assert response.ok and response.body() == expected, f'{name} differs from Pages commit {commit}'
+        if not response.ok or response.body() != expected:
+            raise ValueError(f'{name} differs from Pages commit {commit} (HTTP {response.status})')
+        response.dispose()
     return {'commit': commit, 'verified_files': files}
 
 
@@ -146,7 +166,8 @@ def paint_route(route, notebook):
     return {'path': project['data']['path'], 'reopened': True}
 
 
-with sync_playwright() as pw, failure_evidence():
+def exercise(pw):
+    global page, stage
     browser = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
     ctx = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                               locale='ar', reduced_motion='reduce', accept_downloads=True)
@@ -161,10 +182,9 @@ with sync_playwright() as pw, failure_evidence():
     page.locator('#archive-night-hub').tap()
     page.locator('[data-ink-program]').tap()
     cards = page.locator('[data-ink-route]')
-    approved = {'cut', 'ferry', 'page', 'camera', 'beacon', 'courier', 'lines', 'letters', 'paint-room', 'apology'}
-    expect(cards).to_have_count(len(approved))
-    routes = {a.get_attribute('data-ink-route'): a.get_attribute('href') for a in cards.all()}
-    assert set(routes) == approved, sorted(routes)
+    expect(cards.first).to_be_visible()
+    routes = approved_routes([(card.get_attribute('data-ink-route'), card.get_attribute('href'))
+                              for card in cards.all()], page.url)
     for card in cards.all():
         photo = card.locator('img')
         photo.scroll_into_view_if_needed()
@@ -361,3 +381,12 @@ with sync_playwright() as pw, failure_evidence():
             summary.write(f"Played {len(routes)} Ink Nights activities at 390px, directed and reopened a second letter ending, completed and reopened a painted route,"
                           ' reopened both workshops and the courier manga, downloaded the rain frame and exported the chosen 880 × 984 manga page.\n')
     browser.close()
+
+
+if __name__ == '__main__':
+    from playwright.sync_api import expect, sync_playwright
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    origin = urlsplit(args.home).netloc
+    with sync_playwright() as playwright, failure_evidence():
+        exercise(playwright)
