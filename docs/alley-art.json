@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "asset": "raven/late-night/ink/art/alley-cover.webp",
+      "dimensions": [
+        672,
+        378
+      ],
+      "bytes": 26770,
+      "sha256": "a9505cea5c4427f0444b397837a7eabd86fe93b77cabb18f3cc39f8d3c871dfd",
+      "source": "Original project Canvas illustration rendered by alley-art.js from the editable hand-placed plan in cover-source.json. Captured via the in-game PNG download; local Lanczos resize and WebP encoding. No third-party models, fonts, photos or providers in this drawing.",
+      "sourceDimensions": [
+        960,
+        540
+      ],
+      "use": "Ink Nights catalogue preview",
+      "alt": {
+        "ar": "بيوت ساحلية وجسر علوي بين بيتين",
+        "en": "Coastal houses linked by an upper bridge"
+      },
+      "locations": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          18,
+          1
+        ]
+      ],
+      "camera": "quay",
+      "mode": "free",
+      "id": "alley-cover",
+      "rights": "Original project artwork for RAVEN. No third-party models or photographs. No separate redistribution license is declared.",
+      "fallback": "The bilingual introduction and entry link remain available if this preview fails."
+    },
+    {
+      "id": "alley-player-view",
+      "path": "raven/late-night/ink/alley-art.js",
+      "source": "Original Canvas 2D illustration generated from the editable plan and its computed neighbourhood.",
+      "rights": "Original project artwork for RAVEN. No third-party models or photographs. No separate redistribution license is declared.",
+      "dimensions": [
+        960,
+        540
+      ],
+      "bytes": 8527,
+      "use": "In-game editable preview, saved thumbnail and PNG export.",
+      "fallback": "Button-operated plot map and text descriptions of paths and connections."
+    }
+  ]
+}

@@ -25,8 +25,8 @@ export function paint(plan,cell) {
   return {...plan,painted:[...plan.painted,cell]};
 }
 export function step(plan,cell) {
-  if (!validCell(cell) || !adjacent(plan.path.at(-1),cell)) return {kind:'distant',plan};
   if (complete(plan)) return {kind:'finished',plan};
+  if (!validCell(cell) || !adjacent(plan.path.at(-1),cell)) return {kind:'distant',plan};
   if (!plan.painted.includes(cell)) return {kind:'unseen',plan};
   const obstacle = obstacleAt(cell);
   if (obstacle) return {kind:'blocked',prop:obstacle.id,plan};
@@ -52,4 +52,16 @@ export function validPaintPlan(plan) {
     || !cellSequence(plan.painted) || !cellSequence(plan.path)) return false;
   return plan.path.every((cell,index) => plan.painted.includes(cell) && !obstacleAt(cell)
     && (!index || (plan.path[index-1]!==EXIT && adjacent(plan.path[index-1],cell))));
+}
+
+
+// Portfolio files remain version-1 plans. Only a browser draft also remembers
+// the selected tool; existing drafts used the portable plan directly.
+export function restorePaintDraft(value) {
+  if (validPaintPlan(value)) return {plan:value, mode:value.path.length>1?'route':'brush'};
+  if (exactKeys(value,['version','plan','mode']) && value.version===2 &&
+    ['brush','route'].includes(value.mode) && validPaintPlan(value.plan)) {
+    return {plan:value.plan,mode:value.mode};
+  }
+  return null;
 }

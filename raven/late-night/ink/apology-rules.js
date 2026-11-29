@@ -76,3 +76,36 @@ export function playApology(data) {
   else ending = addressee.knows ? 'wrong-known' : 'wrong-unread';
   return {events, knowledge, ending};
 }
+
+// At shift change the onlooker writes only what they learned during these panels.
+export function witnessTake(page) {
+  const run = playApology(page);
+  const person = other(page.choices.target);
+  const memory = run.knowledge[person];
+  let followup = 'ask-at-desk';
+  if (memory.saw) {
+    if (!memory.knows) followup = 'file-hearing';
+    else followup = memory.knows.intended === memory.saw.target ? 'file-agreement' : 'request-review';
+  } else if (memory.knows) followup = 'file-name';
+  return {run, person, followup};
+}
+export function otherWitnessCut(page) {
+  if (!validApologyPage(page)) throw new TypeError('Unsupported apology page');
+  const copy = structuredClone(page);
+  copy.choices.witness = page.choices.witness === 'both' ? 'alone' : 'both';
+  return copy;
+}
+export function briefMet(id, run) {
+  switch (id) {
+    case 'reunite': return run.ending === 'reached';
+    case 'overhear': {
+      const told = run.events.find(e => e.kind === 'told' && e.to === e.intended);
+      return Boolean(run.ending === 'wrong-known' && told && told.step < run.knowledge[told.to].saw.step);
+    }
+    case 'closed-pass': {
+      const pass = run.events.find(e => e.kind === 'passed');
+      return Boolean(pass && run.events.some(e => e.kind === 'read' && e.reader === pass.to && e.step > pass.step));
+    }
+    default: return false;
+  }
+}

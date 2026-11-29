@@ -50,3 +50,23 @@
   .apology-prompt { padding: .65rem 0 .8rem; }
   .apology-prompt p { max-width: none; margin-bottom: .4rem; font-size: .92rem; }
 }
+.apology-brief {border-block-start:1px solid var(--apology-edge);padding:.55rem 0 .9rem}
+.apology-brief summary {cursor:pointer;padding:.35rem 0}
+.apology-brief label {display:block;margin-block:.65rem .25rem}
+.apology-brief p {margin:.4rem 0;line-height:1.6}
+.apology-comparison {border-block-start:1px solid var(--apology-edge);margin-block:1.3rem;padding-block:1.1rem;min-width:0}
+.apology-comparison > h3, .apology-takes h4 {margin:0}
+.apology-takes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1px;background:var(--apology-edge);border:1px solid var(--apology-edge);margin-block:.85rem}
+.apology-takes article {background:#171c21;padding:.85rem;min-width:0}
+.apology-takes article p {line-height:1.6;margin:.45rem 0 .8rem}
+.apology-replay {margin-block:1rem}
+.apology-replay figure {margin:0;max-width:42rem;background:var(--apology-paper);color:var(--apology-ink)}
+.apology-replay figcaption {padding:.65rem .85rem;line-height:1.6}
+.apology-replay[hidden] {display:none}
+.apology-brief select, .apology-comparison button {max-width:100%;white-space:normal}
+.apology-comparison:focus-visible, .apology-replay:focus-visible {outline:2px solid var(--gold);outline-offset:4px}
+
+.apology-takes .apology-still {margin:-.85rem -.85rem .75rem}
+.apology-takes .apology-still img {aspect-ratio:2.55;object-position:center 44%}
+
+.apology-pick p {max-width:48ch;margin:.3rem 0 .55rem;color:var(--muted);line-height:1.6}

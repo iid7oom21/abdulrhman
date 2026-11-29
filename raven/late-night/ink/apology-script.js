@@ -38,9 +38,9 @@ export const witnessOptions = {
 };
 
 export const artDescriptions = {
-  desk: ['سطح العمل والورقة المطويّة في معمل الصور.', 'The worktop and folded paper in the print room.'],
-  window: ['نافذة المعمل المطلة على المرفأ ليلًا.', 'The print-room window overlooks the harbour at night.'],
-  room: ['معمل الصور في السينما الساحلية.', 'The coastal cinema’s print room.'],
+  room: ["شخص بمعطف داكن عند منضدة خشبية. في الطرف الآخر من الغرفة شخص ثانٍ إلى جوار كاميرا على حامل.", "A figure in a dark coat stands at a wooden counter. Across the room, a second person stands beside a camera on a tripod."],
+  desk: ["حصاة تثبّت رسالة مطوية. يد تستقر بجوارها على الخشب.", "A pebble weighs down a folded letter. A hand rests beside it on the wooden counter."],
+  window: ["نافذة مفتوحة على المرفأ عند الغسق، وضوء مصباح ينعكس على حافة المنضدة.", "An open window overlooks the harbour at dusk. Lamplight skims the edge of the empty counter."],
 };
 
 export function eventText(e, t) {
@@ -94,5 +94,37 @@ export function endingText(ending, intended, target, t) {
     case 'wrong-unread':
       return t(addressee + (intended === 'hala' ? ' شهدت ' : ' شهد ') + 'اعتذارك إلى ' + addressed + (intended === 'hala' ? ' من غير أن تعرف أن الرسالة باسمها.' : ' من غير أن يعرف أن الرسالة باسمه.'),
         addressee + ' witnessed you apologise to ' + addressed + ' without learning whose name was inside.');
+  }
+}
+
+export const briefs = {
+  reunite: ['ليعرف صاحب الاسم أن الاعتذار له، ويسمعه منك مباشرة.', 'Let the intended recipient learn the name and hear you apologise to them in person.'],
+  overhear: ['ليسمع صاحب الرسالة اسمَه من زميله، ثم يشهد الاعتذار الموجّه إلى غيره.', 'Let the intended recipient learn the name from their colleague and witness an apology addressed to someone else.'],
+  'closed-pass': ['مرّر الظرف مغلقًا، ثم اجعل من تسلّمه يقرأه بيده.', 'Pass the envelope closed, then let its new holder open and read it.'],
+};
+
+export function handoverText(take, t, number) {
+  const {run, person, followup} = take;
+  const {knows, saw} = run.knowledge[person];
+  const who = t(...names[person]);
+  const named = knows && t(...names[knows.intended]);
+  const addressed = saw && t(...names[saw.target]);
+  const reference = step => t('اللوحة ', 'panel ') + number(step);
+  switch (followup) {
+    case 'request-review':
+      return t('في سجل الوردية يرد الاسمان. عُرف اسم '+named+' في '+reference(knows.step)+'، وذهب الاعتذار إلى '+addressed+' في '+reference(saw.step)+'. '+(person==='hala'?'تطلب ':'يطلب ')+who+' مراجعة التسليم.',
+        who+' requests a check at handover. The letter named '+named+' ('+reference(knows.step)+') and the spoken apology went to '+addressed+' ('+reference(saw.step)+').');
+    case 'file-agreement':
+      return t((person==='hala'?'تدوّن ':'يدوّن ')+who+' أن الاسم والكلام التقيا عند '+named+'. الاسم من '+reference(knows.step)+'، والكلام من '+reference(saw.step)+'.',
+        who+' records that the name in the letter ('+reference(knows.step)+') matched the person addressed, '+named+' ('+reference(saw.step)+').');
+    case 'file-name':
+      return t('في سجل '+who+' اسم واحد من '+reference(knows.step)+'، وهو '+named+'. تبقى خانة مَن سمع الاعتذار فارغة.',
+        who+' files the name '+named+' from '+reference(knows.step)+' and leaves the spoken recipient blank.');
+    case 'file-hearing':
+      return t('في سجل '+who+' وصف لما جرى في '+reference(saw.step)+'. وُجّه الكلام إلى '+addressed+'، وتبقى خانة الاسم داخل الرسالة فارغة.',
+        who+' records hearing the apology to '+addressed+' in '+reference(saw.step)+' and leaves the name in the letter blank.');
+    default:
+      return t('تُترك الخانتان فارغتين في سجل '+who+'، مع سؤال للوردية التالية عن الاسم ومن سمع الكلام.',
+        'Without the written name or a witnessed apology, '+who+' leaves both entries blank and asks the next shift to check.');
   }
 }

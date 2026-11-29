@@ -98,3 +98,46 @@ test('Arabic empty-tray captions agree with the reader independent of who holds 
   assert.match(eventText({kind:'empty-tray',reader:'nadim',holder:'hala'}, ar), /نديم يفتح درجه/);
   assert.match(eventText({kind:'empty-tray',reader:'hala',holder:'nadim'}, ar), /هالة تفتح درجها/);
 });
+
+test('changing witness attendance affects the handover through the witness’s own memory only', async () => {
+  const {newApologyPage, people, witnessTake, otherWitnessCut} = await rules;
+  const observed = new Set();
+  for (const target of people) for (const intended of people) for (const relay of ['keep','aloud']) {
+    const page = newApologyPage();
+    Object.assign(page.choices,{target,intended,relay,tray:target,reader:target});
+    const original = structuredClone(page);
+    const absent = witnessTake(page), alternate = otherWitnessCut(page), present = witnessTake(alternate);
+    assert.deepEqual(page,original);assert.deepEqual(otherWitnessCut(alternate),original);
+    assert.deepEqual(present.run.events.slice(0,3),absent.run.events.slice(0,3));
+    assert.equal(present.run.events[3].target,absent.run.events[3].target);
+    assert.deepEqual(present.run.knowledge[target],absent.run.knowledge[target]);
+    const other = present.person;
+    assert.notEqual(other,target);
+    assert.deepEqual(present.run.knowledge[other].knows,absent.run.knowledge[other].knows);
+    assert.deepEqual(present.run.knowledge[other].read,absent.run.knowledge[other].read);
+    assert.equal(absent.run.knowledge[other].saw,null);
+    assert.deepEqual(present.run.knowledge[other].saw,{step:4,target});
+    assert.equal(absent.followup,relay==='aloud'?'file-name':'ask-at-desk');
+    assert.equal(present.followup,relay==='aloud'?(intended===target?'file-agreement':'request-review'):'file-hearing');
+    observed.add(absent.followup);observed.add(present.followup);
+  }
+  assert.equal(observed.size,5);
+});
+
+test('all three briefs have multiple authored solutions, including who learned first and when', async () => {
+  const {newApologyPage, playApology, briefMet, people, panelIds}=await rules;
+  const solutions={reunite:0,overhear:0,'closed-pass':0};
+  const permutations = xs => xs.length ? xs.flatMap((x,i)=>permutations(xs.filter((_,j)=>i!==j)).map(rest=>[x,...rest])) : [[]];
+  for (const order of permutations(panelIds)) for(const intended of people) for(const target of people) for(const tray of people) for(const reader of people) for(const relay of ['keep','pass','aloud']) for(const witness of ['alone','both']){
+    const page={version:1,order,choices:{intended,tray,reader,relay,target,witness}};
+    const run=playApology(page);
+    for(const id of Object.keys(solutions))if(briefMet(id,run))solutions[id]++;
+  }
+  for(const count of Object.values(solutions))assert.ok(count>1);
+  const page=newApologyPage();Object.assign(page.choices,{witness:'both',relay:'aloud'});
+  assert.equal(briefMet('overhear',playApology(page)),true);
+  page.order=['place','read','apology','relay'];
+  assert.equal(briefMet('overhear',playApology(page)),false);
+  const legacy=JSON.parse(JSON.stringify(page));
+  assert.deepEqual(playApology(legacy),playApology(page));
+});
