@@ -37,6 +37,9 @@ jobs:
       - name: Check TypeScript
         run: npm run lint
 
+      - name: Check ESLint, strict Studio modules and Prettier baseline
+        run: npm run quality
+
       - name: Build and verify the Studio at its published relative base
         run: |
           npm run build -- --base=./
