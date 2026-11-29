@@ -7,7 +7,7 @@ import http from 'node:http';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {createPreviewServer} from '../src/server.js';
-import {AFTER_SHOW_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES} from '../src/site-mount.js';
+import {AFTER_SHOW_FILES, AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES, STUDIO_ENTRY_ASSETS} from '../src/site-mount.js';
 import {CORE_FILES, PUBLIC_ROOTS, PUBLIC_RELEASE, SITE_COMMIT} from '../../../deploy/render/build.mjs';
 import {createOpenAIReply} from '../src/provider.js';
 import {_reset} from '../src/dialogue.js';
@@ -509,9 +509,10 @@ test('After Show opens from the studio and serves only approved game assets', as
   }
 });
 
-test('Late Night and the film preview share explicit files across Render and Pages-style routes', async t => {
+test('the independent programme, Late Night and the film preview share explicit files across Render and Pages-style routes', async t => {
   const f = fixture(t);
-  for (const file of [...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES]) f.write(file, file);
+  for (const file of [...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES]) f.write(file, file);
+  f.write('raven/after-show-25/work-in-progress.html', 'UNRELEASED');
   f.write('raven/late-night/games/notes.js', 'UNRELEASED');
   f.write('raven/late-night/thumbs/private.webp', 'UNRELEASED');
   f.write('raven/late-night/assets/photo/private.webp', 'UNRELEASED');
@@ -522,7 +523,7 @@ test('Late Night and the film preview share explicit files across Render and Pag
   f.write('raven/late-night/ink/art/courier/prompts.json', 'UNRELEASED');
   f.write('raven/raven-17-preview/notes.html', 'UNRELEASED');
   const s = await start(t, {siteRoot:f.root});
-  for (const section of ['late-night', 'raven-17-preview']) {
+  for (const section of ['after-show-25', 'late-night', 'raven-17-preview']) {
     for (const suffix of ['', '/']) {
       const response = await fetch(s.root + '/abdulrhman/raven/' + section + suffix + '?lang=en', {redirect:'manual'});
       assert.equal(response.status, 308);
@@ -530,6 +531,7 @@ test('Late Night and the film preview share explicit files across Render and Pag
     }
   }
   const files = [
+    ...AFTER_SHOW_25_FILES.map(name => [name, name.endsWith('.html') ? 'text/html' : name.endsWith('.css') ? 'text/css' : 'text/javascript']),
     ['raven/late-night/station-shadow.html', 'text/html'], ['raven/late-night/three-evening.html', 'text/html'],
     ['raven/late-night/coast-map.html', 'text/html'], ['raven/late-night/screening-room.html', 'text/html'],
     ['raven/late-night/games/station.js', 'text/javascript'], ['raven/late-night/night-shell.js', 'text/javascript'],
@@ -591,7 +593,7 @@ test('Late Night and the film preview share explicit files across Render and Pag
     }
   }
   for (const prefix of ['', '/abdulrhman']) {
-    for (const file of ['raven/late-night/games/notes.js', 'raven/late-night/thumbs/private.webp', 'raven/late-night/assets/photo/private.webp',
+    for (const file of ['raven/after-show-25/work-in-progress.html', 'raven/late-night/games/notes.js', 'raven/late-night/thumbs/private.webp', 'raven/late-night/assets/photo/private.webp',
       'raven/late-night/nightshift/art/draft.webp', 'raven/late-night/nightshift/unreleased-preview.js',
       'raven/late-night/ink/art/contact-sheet.png', 'raven/late-night/manga/notes.js', 'raven/late-night/ink/art/courier/prompts.json', 'raven/raven-17-preview/notes.html']) {
       const unknown = await fetch(s.root + prefix + '/' + file,{redirect:'manual'});
@@ -642,7 +644,7 @@ test('the mount, the export allowlist and the Pages pin read one public inventor
       assert.fail(`${file} is mounted outside the published roots`);
     }
   }
-  for (const [wing, files] of Object.entries({AFTER_SHOW_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES})) {
+  for (const [wing, files] of Object.entries({AFTER_SHOW_FILES, AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES})) {
     for (const file of files) assert.ok(SITE_FILES.includes(file), `${file} is exported by ${wing} but not mounted`);
   }
   let printed;
@@ -664,6 +666,10 @@ test('the mount, the export allowlist and the Pages pin read one public inventor
   const tree = new Set(execFileSync('git', ['ls-tree', '-r', '--name-only', SITE_COMMIT], {cwd: repo, encoding: 'utf8'}).split('\n').filter(Boolean));
   assert.deepEqual(SITE_FILES.filter(file => !tree.has(file)), [],
     'The pinned commit must contain every file the mount serves');
+  const studio = execFileSync('git', ['show', `${SITE_COMMIT}:studio/index.html`], {cwd: repo, encoding: 'utf8'});
+  const entryAssets = [...studio.matchAll(/\b(?:src|href)=["']\.\/(assets\/[^"']+)["']/g)].map(([, file]) => 'studio/' + file);
+  assert.deepEqual(entryAssets.sort(), [...STUDIO_ENTRY_ASSETS].sort(),
+    'The Studio document and both public mounts must agree on the current JS and CSS');
   const release = JSON.parse(execFileSync('git', ['cat-file', 'blob', `${SITE_COMMIT}:raven/release.json`], {cwd: repo, encoding: 'utf8'}));
   assert.equal(release.release, PUBLIC_RELEASE, 'raven/release.json must carry the pinned release name');
 });

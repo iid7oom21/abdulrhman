@@ -3,17 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES} from '../../server/ai-dialogue/src/site-mount.js';
+import {AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES} from '../../server/ai-dialogue/src/site-mount.js';
 
-export const SITE_COMMIT = 'ebb30b2924710299a8f3e56c9b345c576b7422f2';
-export const PUBLIC_RELEASE = '2026-11-29-ink-story-paint-1';
+export const SITE_COMMIT = 'd6bb8780e80cf7fad0bccaa9cc872c90fa99a433';
+export const PUBLIC_RELEASE = '2026-11-29-cinema-programme-1';
 export const EXPORT_MARKER = '.raven-render-export.json';
 // Render builds from a shallow, single-branch checkout and removes its Git
 // remote, so a missing pinned commit is fetched from here by its SHA.
 export const PUBLIC_REPOSITORY = 'https://github.com/iid7oom21/abdulrhman.git';
 const FORMAT = 'raven-render-site-v1';
-const reviewedWings = new Set([...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES, ...EPISODE_GALLERY_FILES]);
-const withinReviewedWing = name => name.startsWith('raven/late-night/') || name.startsWith('raven/raven-17-preview/') || name.startsWith('raven/episodes/');
+const reviewedWings = new Set([...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES, ...EPISODE_GALLERY_FILES]);
+const withinReviewedWing = name => name.startsWith('raven/after-show-25/') || name.startsWith('raven/late-night/') || name.startsWith('raven/raven-17-preview/') || name.startsWith('raven/episodes/');
 const MODULE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TRACKS = Array.from({length:13}, (_, index) => `${String(index + 1).padStart(2,'0')}.mp3`);
 const EPISODES = ['part-1','part-2','part-3'];

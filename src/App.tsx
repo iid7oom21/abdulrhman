@@ -9,10 +9,8 @@ import {
   Trash2,
   Copy,
   Check,
-  ExternalLink,
   Layers,
   Wand2,
-  Eye,
   RotateCcw,
   FileDown,
   FileJson,
@@ -22,7 +20,7 @@ import { Header } from './components/Header';
 import {readMontageQuery, montageScenes, localizeMontageScenes, returnToEdit} from './data/afterShowMontage';
 import { StudioPreview, type PreviewCue } from './components/StudioPreview';
 import { RavenSceneLibrary } from './components/RavenSceneLibrary';
-import { RAVEN_HOME_URL, RAVEN_PROJECTS, RAVEN_SCENES, type RavenScene } from './data/ravenAssets';
+import { projectStoryboard, RAVEN_PROJECTS, RAVEN_SCENES, type RavenScene } from './data/ravenAssets';
 import {
   clearStudioDraft,
   isSameDraft,
@@ -34,9 +32,6 @@ import {
   downloadStoryboardJson,
   downloadStoryboardPdf,
 } from './utils/storyboardExport';
-import {
-  INITIAL_STORYBOARD,
-} from './data/mockData';
 import {
   AspectRatio,
   CameraMotion,
@@ -92,7 +87,7 @@ export const App: React.FC = () => {
 
   const lastPersistedDraftRef = useRef<StudioSettingsDraft>(initialDraftState.draft);
 
-  const [storyboard, setStoryboard] = useState<StoryboardScene[]>(namedBoard?.board.scenes ?? INITIAL_STORYBOARD);
+  const [storyboard, setStoryboard] = useState<StoryboardScene[]>(() => namedBoard?.board.scenes ?? projectStoryboard(lang));
   const [newSceneTitle, setNewSceneTitle] = useState('');
   const [newScenePrompt, setNewScenePrompt] = useState('');
 
@@ -104,7 +99,15 @@ export const App: React.FC = () => {
 
   const isAr = lang === 'ar';
   const [previewCue, setPreviewCue] = useState<PreviewCue | null>(null);
+  const previewFocusRequested = useRef(false);
   const [draftThumbnail, setDraftThumbnail] = useState(RAVEN_SCENES[0].preview);
+
+  useEffect(() => {
+    if (currentTab === 'studio' && previewFocusRequested.current) {
+      previewFocusRequested.current = false;
+      document.getElementById('project-preview')?.focus();
+    }
+  }, [currentTab, selectedProject, previewCue]);
 
   const currentDraft: StudioSettingsDraft = {
     promptText,
@@ -188,11 +191,13 @@ export const App: React.FC = () => {
       createdAt: new Date().toISOString(),
       musicMood: 'Cinematic Noir',
     };
+    previewFocusRequested.current = true;
     setProjects([newProj, ...projects]);
     setSelectedProject(newProj);
   };
 
   const handleUseRavenScene = (scene: RavenScene) => {
+    previewFocusRequested.current = true;
     selectProject(RAVEN_PROJECTS.find(film => film.aspectRatio === selectedProject.aspectRatio) || RAVEN_PROJECTS[0]);
     setPromptText(scene.prompt);
     setDraftThumbnail(scene.preview);
@@ -203,6 +208,13 @@ export const App: React.FC = () => {
   function applyStudioLanguage(next: 'ar' | 'en') {
     if (montage && montage !== 'invalid' && montageAccepted && next !== lang) {
       setStoryboard(current => localizeMontageScenes(current, montage, lang, next));
+    }
+    if (!montageAccepted && !namedBoard && next !== lang) {
+      const samples = projectStoryboard(next);
+      setStoryboard(current => current.map(scene => {
+        const sample = samples.find(item => item.id === scene.id);
+        return sample ? { ...scene, title: sample.title, prompt: sample.prompt } : scene;
+      }));
     }
     setLang(next);
   }
@@ -305,41 +317,7 @@ console.log(result);`;
   };
 
   return (
-    <div dir={isAr ? 'rtl' : 'ltr'} className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
-      {/* Top RAVEN Archive Quick Banner */}
-      <div className="bg-gradient-to-r from-zinc-900 via-indigo-950/60 to-zinc-900 border-b border-amber-500/20 px-4 py-2 text-xs">
-        <div className="max-w-7xl mx-auto flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="flex min-w-0 items-center gap-2 text-amber-300/90">
-            <span className="w-2 h-2 shrink-0 rounded-full bg-amber-400 animate-pulse" />
-            <span className="font-semibold">
-              {isAr
-                ? 'مشاهد RAVEN وفيلمه داخل المشروع. يمكنك إضافة مسودات مؤقتة للجلسة من إعدادات اللقطة.'
-                : 'RAVEN scenes and film are integrated here. Shot settings can be added as temporary session drafts.'}
-            </span>
-          </div>
-          <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => { setCurrentTab('studio'); selectProject(RAVEN_PROJECTS[0]); }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-zinc-950 hover:bg-amber-300 font-medium transition-colors"
-            >
-              <Camera className="w-3.5 h-3.5" />
-              <span>{isAr ? 'مشاهد RAVEN والفيلم' : 'RAVEN scenes & film'}</span>
-            </button>
-            <a
-              href={`${RAVEN_HOME_URL}${isAr ? '' : '?lang=en'}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-medium transition-colors"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>{isAr ? 'دخول أرشيف RAVEN' : 'Open RAVEN Archive'}</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </div>
-        </div>
-      </div>
-
+    <div dir={isAr ? 'rtl' : 'ltr'} className="studio-app">
       <Header
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
@@ -347,14 +325,19 @@ console.log(result);`;
         setActiveModel={setActiveModel}
         lang={lang}
         setLang={applyStudioLanguage}
-        onOpenCode={() => setCurrentTab('code')}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-8 py-6">
+      <main id="studio-main" tabIndex={-1} className="studio-width studio-workspace">
         {currentTab === 'studio' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="studio-project">
+            {/* Integrated project film and scene navigation. */}
+            <div className="studio-viewer">
+              <StudioPreview project={selectedProject} isAr={isAr} cue={previewCue} onSelectProject={selectProject} />
+
+            </div>
             {/* Prompt & Controls Panel */}
-            <div className="order-2 self-start lg:col-span-4 space-y-5 bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-5">
+            <section aria-labelledby="shot-settings-title" id="shot-settings" className="studio-inspector space-y-5" tabIndex={-1}>
+              <h2 id="shot-settings-title">{isAr ? 'إعدادات اللقطة' : 'Shot settings'}</h2>
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <label htmlFor="studio-prompt" className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -452,11 +435,12 @@ console.log(result);`;
                   <span className="block text-xs text-zinc-400 mb-1.5">
                     {isAr ? 'أبعاد الفيديو (Aspect Ratio)' : 'Aspect Ratio'}
                   </span>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {ASPECT_RATIOS.map((ratio) => (
                       <button
                         key={ratio}
                         type="button"
+                        aria-pressed={aspectRatio === ratio}
                         onClick={() => setAspectRatio(ratio)}
                         className={`flex-1 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
                           aspectRatio === ratio
@@ -492,29 +476,30 @@ console.log(result);`;
 
               <button
                 type="button"
+                disabled={!promptText.trim()}
                 onClick={handleAddDraft}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 transition-all cursor-pointer"
+                className="w-full py-3 rounded-xl studio-primary font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>{isAr ? 'إضافة مسودة للجلسة' : 'Add session draft'}</span>
               </button>
-            </div>
-
-            {/* Integrated project film and scene navigation. */}
-            <div className="order-1 lg:col-span-8 space-y-6">
-              <StudioPreview project={selectedProject} isAr={isAr} cue={previewCue} onSelectProject={selectProject} />
-
+            </section>
               {/* Project History Grid */}
-              <div>
+              <section className="studio-projects">
                 <h3 className="text-sm font-semibold text-zinc-300 mb-3">
                   {isAr ? 'أفلام المشروع ومسوداته' : 'Project films and drafts'}
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="studio-takes">
                   {projects.map((proj) => (
                     <button
                       key={proj.id}
                       type="button"
-                      onClick={() => { setPreviewCue(null); selectProject(proj); }}
+                      onClick={() => {
+                        setPreviewCue(null);
+                        selectProject(proj);
+                        document.getElementById('project-preview')?.focus();
+                      }}
+                      aria-pressed={selectedProject.id === proj.id}
                       className={`text-start rounded-xl overflow-hidden border transition-all cursor-pointer ${
                         selectedProject.id === proj.id
                           ? 'border-indigo-500 bg-zinc-900 ring-1 ring-indigo-500/40'
@@ -542,8 +527,7 @@ console.log(result);`;
                     </button>
                   ))}
                 </div>
-              </div>
-            </div>
+              </section>
           </div>
         )}
 
@@ -658,7 +642,7 @@ console.log(result);`;
                   </button>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2 pt-4 border-t border-zinc-800/70">
+              <div className="studio-board-add">
                 <input
                   type="text"
                   value={newSceneTitle}
@@ -686,7 +670,7 @@ console.log(result);`;
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="studio-board-grid">
               {storyboard.map((scene) => (
                 <div
                   key={scene.id}
@@ -751,7 +735,7 @@ console.log(result);`;
 
         {currentTab === 'code' && (
           <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold text-white">
                   {isAr ? 'كود الربط البرمجي (API Playground)' : 'Runway / Studio API Snippet'}

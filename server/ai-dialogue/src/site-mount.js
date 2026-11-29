@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 
-export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-WOHAaYmS.js', 'studio/assets/index-B8hYmrFe.css'];
+export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-BoK576Ek.js', 'studio/assets/index-kZAJXaI_.css'];
 
 export const AFTER_SHOW_FILES = [
   'index.html', 'content.html', 'app.js', 'state.js', 'style.css',
@@ -23,6 +23,15 @@ export const AFTER_SHOW_FILES = [
   'assets/preview-grade.webp', 'assets/preview-camera.webp',
   'assets/preview-budget.webp', 'assets/preview-continuity.webp', 'assets/preview-archive.webp',
 ].map(name => 'raven/after-show/' + name);
+
+export const AFTER_SHOW_25_FILES = [
+  'index.html', 'programme.js', 'programme.css', 'games.js',
+  ...['01-last-send', '02-shift', '03-light', '04-foley', '05-archive', '06-continuity',
+    '07-budget', '08-duo', '09-daily', '10-night', '11-brief', '12-tweak', '13-board',
+    '14-subs', '15-sound', '16-fast-cut', '17-memory', '18-rhythm', '19-shadow',
+    '20-fx-time', '21-sort', '22-rehearsal', '23-map', '24-curtain', '25-picker']
+    .map(id => id + '.html'),
+].map(name => 'raven/after-show-25/' + name);
 
 const nightActivities = [
   'station-shadow', 'reel-run', 'last-minute-auction', 'lost-and-found', 'dome-sky', 'echo-two',
@@ -83,7 +92,7 @@ export const EPISODE_GALLERY_FILES = ['index.html', 'content.html', 'gallery.js'
 // The Render export and the Pages check read this list too, so one edit adds a file to the mount,
 // the export and the checks together.
 export const SITE_FILES = [
-  ...AFTER_SHOW_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES, ...EPISODE_GALLERY_FILES,
+  ...AFTER_SHOW_FILES, ...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES, ...EPISODE_GALLERY_FILES,
   // Local visual-review assets. No private content or new API surface.
   'raven/assets/raven-visual-home.css',
   'raven/assets/raven-visual-home.js',
@@ -149,8 +158,10 @@ export const SITE_FILES = [
     ['mp4', 'webp'].map(extension => `raven/assets/atmosphere-v1/${name}.${extension}`)),
   // Runtime files used by the pinned homepage and its linked studio, not the source/download bundle.
   'studio/index.html', ...STUDIO_ENTRY_ASSETS,
-  'studio/assets/index-C7tRTuJ0.js', 'studio/assets/index-DI-to4yn.css', 'studio/assets/index-B9yDZDSb.js', // previous releases, for cached clients
-  'studio/visual-lab/assets/ibm-plex-arabic.woff2',
+  // Previous releases, for cached clients.
+  'studio/assets/index-WOHAaYmS.js', 'studio/assets/index-B8hYmrFe.css',
+  'studio/assets/index-C7tRTuJ0.js', 'studio/assets/index-DI-to4yn.css', 'studio/assets/index-B9yDZDSb.js',
+  'studio/visual-lab/assets/ibm-plex-arabic.woff2', 'studio/visual-lab/assets/cinzel.woff2',
   ...['01-manor', '02-archive', '03-desk', '04-corridor'].flatMap(name =>
     ['webp', 'png'].map(extension => `studio/visual-lab/assets/${name}.${extension}`)),
   ...['landscape', 'portrait'].flatMap(format => [
@@ -182,7 +193,7 @@ for (const file of SITE_FILES) if (file.endsWith('/index.html')) routes.set('/' 
 for (const [route, file] of [...routes]) if (route.startsWith('/studio/')) routes.set('/abdulrhman' + route, file);
 // Pages links may arrive under the repository prefix. Redirect once to the Render route
 // so native links and imports resolve against the same base as a direct visit.
-const pagesSections = ['/raven/after-show', '/raven/late-night', '/raven/raven-17-preview', '/raven/episodes'];
+const pagesSections = ['/raven/after-show', '/raven/after-show-25', '/raven/late-night', '/raven/raven-17-preview', '/raven/episodes'];
 const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8',
   '.css':'text/css; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.png':'image/png',
   '.woff2':'font/woff2', '.ttf':'font/ttf', '.mp3':'audio/mpeg', '.wav':'audio/wav', '.ogg':'audio/ogg', '.mp4':'video/mp4'};
@@ -196,11 +207,11 @@ export function siteRequestPath(target) {
   return pathname;
 }
 
-// These two surfaces ship external scripts and local artwork only.
+// These surfaces ship external scripts and local artwork only.
 const localPagePolicy = "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; " +
   "font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; " +
   "frame-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'";
-const localPages = new Set([...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES].filter(name => name.endsWith('.html')));
+const localPages = new Set([...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES].filter(name => name.endsWith('.html')));
 const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 export function siteContentSecurityPolicy(html) {
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(m => hash(m[1]));

@@ -56,13 +56,13 @@
   </style>
   <style id="room-standalone-styles">
     /* Standalone baseline; replaced by the shared room stylesheet in the full site. */
-    body.rvnInterviewRoom { --bg:#081315; --card:#122023; --gold:#d8bc84; --text:#eee7dc; --muted:#b4c2bf; }
+    body.rvnInterviewRoom { --bg:#101413; --card:#1a2220; --gold:#dab985; --text:#f3ecdd; --muted:#acc0b2; line-height:1.65; }
     .rvnRoomMain { max-width:1180px; }
-    .rvnRoomHeader { max-width:1440px; margin-inline:auto; }
+    .rvnRoomHeader { max-width:1180px; margin-inline:auto; border-color:#38423f; }
     .rvnRoomEyebrow { display:block; font-size:.75rem; letter-spacing:.08em; margin-bottom:6px; color:var(--muted); }
     .rvnRoomLayout { display:grid; grid-template-columns:minmax(210px, .8fr) minmax(0, 1.6fr); gap:24px; }
     .rvnRoomStage, .rvnRoomDesk { min-width:0; }
-    .rvnRoomStage { padding:20px; background:var(--card); border:1px solid #364647; border-radius:12px; }
+    .rvnRoomStage { padding:20px; background:var(--card); border:1px solid #38423f; border-radius:3px; }
     .rvnRoomPortrait { position:relative; height:240px; overflow:hidden; background:#17292c; border-radius:8px; display:grid; place-items:center; }
     .rvnRoomPortrait img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
     .rvnRoomMonogram { font:5rem Georgia,serif; color:var(--gold); }
@@ -70,9 +70,10 @@
     .rvnRoomSelector select { width:100%; }
     .rvnRoomContext { font-size:.875rem; }
     #runtime-description { line-height:1.6; font-size:.875rem; color:var(--muted); }
-    .rvnRoomTranscriptHeader { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .rvnRoomTranscriptHeader { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
+    .rvnTalkTools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
     .rvnRoomTranscriptHeader h2 { font-size:1.2rem; }
-    .rvnRoomTranscript { background:#e9e3d5; color:#172729; border-radius:12px; }
+    .rvnRoomTranscript { background:#e9e3d5; color:#172729; border-radius:3px; }
     #log { background:transparent; }
     #log:empty { display:none; }
     #log .msg { background:#d3ddda; color:#13292c; }
@@ -81,7 +82,7 @@
     #log .service-error { border-color:#9d2843; background:#f5dde1; }
     #log .knowledge-refusal { border-color:#86672b; background:#eee4cc; }
     #log .operation { font-size:.8rem; border-radius:0; border-top:1px solid #aeb7b1; background:transparent; }
-    .rvnRoomEmpty { min-height:210px; display:grid; align-content:center; padding:24px; line-height:1.7; }
+    .rvnRoomEmpty { min-height:8rem; display:grid; align-content:center; padding:24px; line-height:1.7; }
     .rvnRoomEmpty h3, .rvnRoomEmpty p { margin:4px 0; }
     .rvnRoomComposer { padding-top:12px; }
     .rvnRoomComposer .row { align-items:stretch; }
@@ -97,7 +98,7 @@
   </header>
   <main class="rvnRoomMain">
     <section class="rvnRoomLayout" aria-label="معاينة حوار الشخصية">
-      <aside class="rvnRoomStage">
+      <aside class="rvnRoomStage" aria-labelledby="character-name">
         <div class="rvnRoomPortrait" aria-hidden="true">
           <span id="portrait-fallback" class="rvnRoomMonogram">R</span>
           <img id="character-portrait" alt="" hidden />
@@ -113,7 +114,13 @@
         <p id="runtime-description" role="status">جارٍ قراءة إعدادات الخادم…</p>
       </aside>
       <section class="rvnRoomDesk" aria-labelledby="record-title">
-        <div class="rvnRoomTranscriptHeader"><h2 id="record-title">سجل الحوار</h2><button id="clear" class="secondary">مسح العرض</button></div>
+        <div class="rvnRoomTranscriptHeader">
+          <h2 id="record-title">سجل الحوار</h2>
+          <div class="rvnTalkTools">
+            <button type="button" id="new-question">اكتب سؤالًا جديدًا</button>
+            <button type="button" id="clear" class="secondary">مسح العرض</button>
+          </div>
+        </div>
         <div id="dialogue-scope" class="scope-box" aria-live="polite">نطاق عرض المواد للشخصية المختارة: جارٍ التحقق…</div>
         <div class="rvnRoomTranscript">
           <div id="dialogue-empty" class="rvnRoomEmpty"><h3 id="empty-title">ابدأ بسؤال محدد</h3><p id="empty-description">لا توجد رسائل في العرض الحالي. اسأل عن مادة وصلت إلى الشخصية.</p></div>
@@ -482,6 +489,7 @@
       send();
     };
     document.getElementById('history').onclick = loadHistory;
+    document.getElementById('new-question').addEventListener('click', () => input.focus());
     document.getElementById('clear').onclick = () => { states[characterEl.value].hidden = true; render(); };
     document.getElementById('character-portrait').addEventListener('error', event => {
       event.currentTarget.hidden = true;
