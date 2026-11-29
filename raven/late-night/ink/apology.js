@@ -4,6 +4,11 @@ import {newApologyPage, validApologyPage, witnessTake, otherWitnessCut, briefMet
 import {artDescriptions, briefs, endingText, eventText, handoverText, intro, names, panels, relayOptions, title, witnessOptions} from './apology-script.js';
 
 const activity = 'ink-apology';
+const duo = new URLSearchParams(location.search).get('mode') === 'author-reader';
+let sharedRound;
+if (duo) {
+  try { sharedRound = await import('./author-reader.js'); } catch { /* The mode can be retried below. */ }
+}
 const type = 'apology-page';
 const artFiles = {desk: 'folio-letter-desk.webp', window: 'folio-letter-window.webp', room: 'folio-letter-room.webp'};
 let page, played = false, draftProblem = false, importedTitle = '';
@@ -49,8 +54,16 @@ function photograph(source, ui) {
   return frame;
 }
 
-mount({id: activity, title, intro, render(ui) {
+mount({id: activity, title: duo ? ['مؤلف وقارئ في دورين','Author and reader'] : title,
+  intro: duo ? ['حكاية من أربع لوحات لشخصين على جوال واحد.','A four-panel story for two people sharing a device.'] : intro, render(ui) {
   const {t} = ui;
+  if (duo) {
+    if (sharedRound) return sharedRound.renderAuthorReader(ui,{artFor,photograph});
+    ui.root.append(element('p',t('تعذّر تحميل جولة المؤلف والقارئ.','The author and reader round could not load.')),
+      action(t('أعد تحميل الجولة','Reload this round'),()=>location.reload()),
+      link(t('ارجع إلى اللعب الفردي','Return to solo play'),ui.url('ink-apology.html')));
+    return;
+  }
   if (!page) {
     let failedRead = false;
     const noteFailure = event => {if (event.detail?.reason === 'read') failedRead = true;};
@@ -97,6 +110,7 @@ mount({id: activity, title, intro, render(ui) {
   const firstActions = element('div', null, 'apology-first-actions');
   firstActions.append(openingChoice, play);
   card.append(firstActions);
+  card.append(link(t('مؤلف وقارئ في دورين','Author and reader'), ui.url('ink-apology.html?mode=author-reader')));
   const assignment = element('details', null, 'apology-brief');
   assignment.append(element('summary', t('جرّب تكليفًا', 'Try a story brief')));
   const briefLabel = element('label', t('تكليف القراءة', 'Reading brief'));

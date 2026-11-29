@@ -70,3 +70,16 @@
 .apology-takes .apology-still img {aspect-ratio:2.55;object-position:center 44%}
 
 .apology-pick p {max-width:48ch;margin:.3rem 0 .55rem;color:var(--muted);line-height:1.6}
+.duo-room {max-width:64rem;margin-block-end:1.4rem}
+.duo-room > h2 {margin-block:0 .65rem}
+.duo-room > h2:focus-visible {outline:2px solid var(--gold);outline-offset:4px}
+.duo-room > p,.duo-room .duo-field {max-width:52ch}
+.duo-room button,.duo-room select,.duo-room textarea {max-inline-size:100%;min-inline-size:0}
+.duo-field {display:grid;gap:.4rem;margin-block:1rem}
+.duo-field label,.duo-room .apology-fields label {color:var(--muted)}
+.duo-field textarea {width:100%;font:inherit;padding:.65rem;background:var(--apology-paper);color:var(--apology-ink)}
+.duo-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem 2rem;border-block:1px solid var(--apology-edge);margin-block:1rem}
+.duo-pair article {min-width:0;overflow-wrap:anywhere}
+.duo-room > details {margin-block:1rem}
+.duo-room > button + button {margin-inline-start:.5rem}
+.duo-room .apology-panel-head {flex-wrap:wrap}
