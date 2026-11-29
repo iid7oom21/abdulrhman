@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;
+  background: #11151a;
+  color: #eee9df;
+  font: 1rem/1.65 system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+}
+
+header, main {
+  max-width: 47rem;
+  margin: auto;
+  padding: 1.25rem clamp(1rem, 4vw, 2rem);
+}
+
+header, nav, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid #46515d;
+}
+
+header > a {
+  font: 1.3rem Georgia, serif;
+  text-decoration: none;
+}
+
+main { padding-block: clamp(1.5rem, 8vh, 5rem); }
+
+h1 {
+  font-size: clamp(1.9rem, 6vw, 3.5rem);
+  line-height: 1.3;
+}
+
+dl { margin-block: 1.8rem; }
+
+dl div {
+  padding: .85rem 0;
+  border-bottom: 1px solid #46515d;
+}
+
+dt, #time { color: #c4c9d0; }
+
+dd {
+  margin: 0;
+  font-size: 1.16rem;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #ebc4a0;
+  text-underline-offset: .25em;
+}
+
+button, a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+button {
+  font: inherit;
+  padding: .35rem 1.2rem;
+  color: #171d21;
+  background: #e9c49d;
+  border: 0;
+  border-radius: .25rem;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #f2ca95;
+  outline-offset: 4px;
+}
+
+button:disabled { opacity: .65; }
+nav a[aria-current] { font-weight: bold; }

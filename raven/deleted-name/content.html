@@ -150,7 +150,9 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
 .place-thumbnail img{height:100%;width:100%;object-fit:cover}
 .place-thumbnail[data-panel="table"] img{position:absolute;inset-inline-start:0;top:-200%;height:300%;object-fit:fill}
 </style>
-<link rel="stylesheet" href="opening-visual.css?v=midnight-programme-1">
+<link rel="stylesheet" href="opening-visual.css?v=case-first-read-1">
+<link rel="stylesheet" href="./player-feedback.css?v=1">
+<script src="./player-feedback.js?v=1" defer></script>
 </head>
 <body class="opening-visual">
 <a class="skip" href="#main" data-k="skip">تخطَّ إلى المحتوى</a>
@@ -163,7 +165,8 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
     <div class="opening-invitation">
       <p class="opening-chip" id="task-message-label"><span data-visual-lang="ar">فيكتور · من المحادثة السابقة</span><span data-visual-lang="en">Victor · from the earlier conversation</span></p>
       <blockquote id="task-message-quote"><span data-visual-lang="ar">أبي فيها اسم الليلة.</span><span data-visual-lang="en">I want a name in it tonight.</span></blockquote>
-      <a href="#t-assign" id="task-message-preview" class="opening-main-action"><span data-visual-lang="ar">افتح المعاينة</span><span data-visual-lang="en">Open the preview</span></a>
+      <p class="opening-first-task"><span data-visual-lang="ar">أنت مرمّم سجلات. في هذه المعاينة، اختر سطرًا من مراسلتك مع فيكتور لتقارنه بالورقة.</span><span data-visual-lang="en">You restore records. In this preview, choose a line from your conversation with Victor to compare with the paper.</span></p>
+      <a href="#t-assign" id="task-message-preview" class="opening-main-action"><span data-visual-lang="ar">اقرأ المراسلة</span><span data-visual-lang="en">Read the messages</span></a>
     </div>
     <picture class="opening-desk-art" aria-hidden="true">
       <source media="(max-width: 600px)" srcset="../assets/visual-20261119/case-entry-mobile.webp" width="720" height="900">
@@ -290,7 +293,9 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       <figure><div class="raven-scene-art" aria-hidden="true" style="--raven-scene-top:-200%"><img src="./assets/scenes/case-tools-v1.webp" width="1024" height="1536" alt="" loading="lazy" decoding="async"></div><figcaption data-k="studyNotebook">دفتر الملاحظات</figcaption></figure>
     </div>
   </details></div></section>
+<div class="wrap"><details id="player-feedback" hidden></details></div>
 </main>
+<p class="wrap"><a href="../status.html?lang=ar" data-visual-lang="ar" target="_blank" rel="noopener">حالة الموقع والقضية</a><a href="../status.html?lang=en" data-visual-lang="en" target="_blank" rel="noopener">Site and case status</a></p>
 <footer class="wrap" data-k="footer">RAVEN · عبدالرحمن العتيبي</footer>
 <script>
 // Static copy only. Language swaps go through textContent; nothing is parsed as HTML.
@@ -745,9 +750,9 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
 
 </script>
 <script src="reading-tools.js?v=7"></script>
-<script src="case-entry.js?v=1"></script>
+<script src="case-entry.js?v=case-first-read-1"></script>
 <script src="opening-artwork.js?v=2" async></script>
-<script src="opening-visual.js?v=return-tools-1" defer></script>
+<script src="opening-visual.js?v=case-first-read-1" defer></script>
 <script src="reading-continuity.js?v=return-tools-1" defer></script>
 </body>
 </html>

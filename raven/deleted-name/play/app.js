@@ -30,6 +30,7 @@
       browserCorruptTitle:'تعذّرت قراءة التقدم المحفوظ',browserCorruptBody:'أُبقي السجل المحفوظ دون تغيير. أعد المحاولة بعد التحقق من الاتصال؛ لن تبدأ الصفحة قضية جديدة فوقه.',
       browserRestoreTitle:'تعذّرت استعادة القضية المحفوظة',browserRestoreBody:'لم يقبل الخادم السجل المحفوظ أو تعذّر الاتصال به. بقي السجل في هذا المتصفح دون تغيير. أعد المحاولة؛ لم نبدأ قضية جديدة.',
       browserPendingOther:'هذا الإجراء مرتبط بجلسة أخرى أو لا يمكن التأكد من جلسته. احتفظ بسجله؛ لن نرسله إلى الجلسة الحالية.',
+      browserNotebookUnconfirmed:'تعذّر تأكيد حفظ نسخة الدفتر المعروضة في هذا المتصفح. يمكنك تنزيل الملاحظات الظاهرة قبل المغادرة. يظل النص الذي تكتبه في هذه الصفحة فقط.',
       browserNotebookScope:'ملاحظات خاصة بهذه القضية؛ تُحفظ مع تقدمك في هذا المتصفح ولا تصل إلى الشخصيات تلقائيًا. النص الذي لم تؤكده يبقى في هذه الصفحة فقط.',
       storagePaused:'توقفت تغييرات القضية بسبب تعذّر تأكيد الحفظ',storageUnconfirmed:'الحالة المعروضة للقراءة فقط. لم يؤكد الخادم حفظ آخر إجراء؛ احتفظ بمعرّف العملية وتحقق من الحالة بعد استعادة التخزين.',saveUnconfirmed:'الحفظ غير مؤكد؛ الحالة للقراءة فقط حتى يستعيد الخادم التخزين.',chooseRange:'اختر نطاقًا مكتسبًا لمراجعة ما أظهره',
       pendingTitle:'نتيجة الإجراء لم تُحسم بعد',pendingBody:'قد يكون الخادم نفّذ اختيارك. إعادة المحاولة التالية تستخدم العملية نفسها ولا تنشئ اختيارًا جديدًا.',retryOperation:'تابع العملية نفسها',pendingBusy:'جارٍ تنفيذ اختيارك…',
@@ -72,6 +73,7 @@
       browserCorruptTitle:'Saved progress could not be read',browserCorruptBody:'The saved record was left unchanged. Retry after checking the connection; this page will not start a new case over it.',
       browserRestoreTitle:'The saved case could not be restored',browserRestoreBody:'The server could not accept the saved record, or the connection failed. The record remains unchanged in this browser. Retry; a new case was not started.',
       browserPendingOther:'This operation belongs to another session, or its session cannot be confirmed. Keep its record; it will not be sent to the current session.',
+      browserNotebookUnconfirmed:'This browser could not confirm saving the displayed notebook. You can download its entries before leaving. Text you are still typing stays on this page only.',
       browserNotebookScope:'Notes are private to this case and saved with progress in this browser. They do not reach characters automatically. Unconfirmed text stays on this page only.',
       storagePaused:'Case changes paused because saving could not be confirmed',storageUnconfirmed:'The displayed state is read-only. The server has not confirmed saving the last action; retain its operation reference and check again after storage is restored.',saveUnconfirmed:'Saving is unconfirmed; this state is read-only until server storage recovers.',chooseRange:'Choose an earned range to review what it showed',
       pendingTitle:'The action’s outcome is not confirmed',pendingBody:'The server may have carried out your choice. The next retry uses the same operation rather than creating a new choice.',retryOperation:'Check the same operation',pendingBusy:'Carrying out your choice…',
@@ -108,6 +110,8 @@
   let usedArtwork = new Set(), artworkSequence = 0;
   const bundleSelections = new Map();
   const openMaterials = new Set();
+  const readingPlaceKey = investigationLab ? 'raven_lab_last_read_v1' : 'raven_case_last_read_v1';
+  let lastReadMaterial = null;
   const comparisonOrigins = new Map();
   let lastComparisonSlot = null, comparisonControlSequence = 0;
   const openShares = new Set(),captureAnchors = new Map();
@@ -226,7 +230,7 @@
   function sourceLink(id, title) {
     const material = materialById(id);if (!material) return element('span',String(id));
     const link = element('a',localized(title || material.title));link.href = '#' + domId('material',id);
-    link.addEventListener('click',event => {event.preventDefault();focus(domId('material',id));});
+    link.addEventListener('click',event => {event.preventDefault();rememberMaterial(id);focus(domId('material',id));});
     const reference = element('div',undefined,'source-reference');reference.append(link,comparisonTools(id));return reference;
   }
   function comparisonTools(id) {
@@ -506,8 +510,9 @@
       if (saveError) checkpointFailure(saveError);
       if (checkpointSaved) clearAcknowledgedPending(value);
     }
-    if (state && (state.caseId !== value.caseId || state.contentVersion !== value.contentVersion || readingSessionTag(state) !== readingSessionTag(value))) {
+    if (!state || state.caseId !== value.caseId || state.contentVersion !== value.contentVersion || readingSessionTag(state) !== readingSessionTag(value)) {
       comparisonOrigins.clear();lastComparisonSlot = null;
+      restoreReadingPlace(value);
     }
     newlyEarned = new Set(state ? value.materials.filter(material => !state.materials.some(previous => previous.id === material.id)).map(material => material.id) : []);
     state = {...value,notes:Array.isArray(value.notes) ? value.notes : [],shares:Array.isArray(value.shares) ? value.shares : [],receipts:Array.isArray(value.receipts) ? value.receipts : [],captures:value.captures && typeof value.captures === 'object' ? value.captures : {}};
@@ -578,7 +583,11 @@
         if (!validProjection(result)) throw new ApiError(503,'case_unavailable');
         if (browserMode()) pendingAcknowledgement = {id:operation.id,revision:result.revision,checkpoint:result.checkpoint,historyTag:result.checkpointInfo?.historyTag,persisted:false};else clearPending();
         drafts.delete(operation.actionId);await receive(result,operation.actionId !== 'case.note',token,lockHeld);
-        if (token === epoch && operation.actionId === 'case.note') {focus(domId('action','case.note'));announce(tr('noteAdded'));}
+        if (token === epoch && operation.actionId === 'case.note') {
+          const unconfirmed = browserLocked() || state.storageUnavailable || state.saveStatus === 'unconfirmed';
+          focus(unconfirmed ? 'connection-title' : domId('action','case.note'));
+          announce(unconfirmed ? $('save-status').textContent : tr('noteAdded'));
+        }
       };
       // Keep the lock through the HTTP action and checkpoint write. Locking
       // only setItem permits delayed responses to overwrite a post-restart fork.
@@ -921,6 +930,7 @@
       const row = element('details',undefined,'material');row.id = domId('material',material.id);row.tabIndex = -1;row.dataset.materialId = material.id;
       row.open = openMaterials.has(material.id) || newlyEarned.has(material.id);
       const summary = element('summary',localized(material.title));summary.id = domId('material-summary',material.id);row.append(summary);
+      summary.addEventListener('click',() => {if (!row.open) rememberMaterial(material.id);});
       row.addEventListener('toggle',() => {if (row.isConnected) {if (row.open) openMaterials.add(material.id);else openMaterials.delete(material.id);}});
       const picture = artwork(material);if (picture) row.append(picture);
       row.append(element('p',localized(material.body),'material-text'),element('p',tr('source') + ': ' + (localized(material.source) || tr('noSource')),'muted'),comparisonTools(material.id));list.append(row);
@@ -947,7 +957,48 @@
     }
     updateComparisonTools();
   }
+  // A reading position is an earned material ID, never a note, title or case checkpoint.
+  function restoreReadingPlace(value) {
+    lastReadMaterial = null;
+    const session = readingSessionTag(value);
+    if (!session) return;
+    try {
+      const raw = localStorage.getItem(readingPlaceKey);
+      if (!raw || raw.length > 4096) return;
+      const mark = JSON.parse(raw);
+      if (mark?.session === session && mark.caseId === value.caseId && mark.version === value.contentVersion &&
+          value.materials.some(material => material.id === mark.id)) lastReadMaterial = mark.id;
+    } catch { /* Reading works with unavailable storage or an old bookmark. */ }
+  }
+  function rememberMaterial(id) {
+    if (!materialById(id)) return;
+    lastReadMaterial = id;
+    const session = readingSessionTag(state);
+    if (session) {
+      try { localStorage.setItem(readingPlaceKey,JSON.stringify({session,caseId:state.caseId,version:state.contentVersion,id})); }
+      catch { /* Keep the bookmark in this page when storage is unavailable. */ }
+    }
+    renderReadingLink();
+  }
+  function renderReadingLink() {
+    const control = $('notebook-read-material');
+    if (!control) return;
+    const last = materialById(lastReadMaterial);
+    const target = last || state.materials[0];
+    control.hidden = !target;
+    if (!target) {control.textContent = '';control.onclick = null;return;}
+    const label = lang === 'en'
+      ? (last ? 'Reopen the last material you read' : 'Read your first material')
+      : (last ? 'ارجع إلى آخر مادة قرأتها' : 'اقرأ أول مادة وصلتك');
+    control.textContent = label + ' · ' + localized(target.title);
+    control.onclick = () => {
+      rememberMaterial(target.id);
+      const row = $(domId('material',target.id));
+      if (row) {row.open = true;focus(domId('material-summary',target.id));}
+    };
+  }
   function renderNotes() {
+    renderReadingLink();
     const list = $('notes-list');list.replaceChildren();
     for (const note of state.notes) {const item = element('li');item.append(element('p',String(note.text || '')),sourceLink(note.sourceId));list.append(item);}
     if (!state.notes.length) list.append(element('li',tr('noNotes'),'muted'));
@@ -1060,7 +1111,10 @@
     const focusedArtwork = document.activeElement?.matches('.case-art-retry,.case-art figcaption') ? document.activeElement.id : null;
     usedArtwork = new Set();
     document.documentElement.lang = lang;document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';document.title = 'RAVEN — ' + tr('title');
-    for (const node of document.querySelectorAll('[data-ui]')) node.textContent = tr(browserMode() && node.dataset.ui === 'notebookScope' ? 'browserNotebookScope' : node.dataset.ui);
+    for (const node of document.querySelectorAll('[data-ui]')) node.textContent = tr(node.dataset.ui);
+    if (browserMode()) {
+      document.querySelector('[data-ui="notebookScope"]').textContent = tr(checkpointIssue ? 'browserNotebookUnconfirmed' : 'browserNotebookScope');
+    }
     $('language-controls').setAttribute('aria-label',tr('language'));
     for (const language of ['ar','en']) $('language-' + language).setAttribute('aria-pressed',String(lang === language));
     $('home-link').href = '../../' + (lang === 'en' ? '?lang=en' : '');$('case-link').href = '../' + (lang === 'en' ? '?lang=en' : '');

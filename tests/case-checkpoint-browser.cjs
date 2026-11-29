@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
@@ -32,10 +33,10 @@ const pending = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(k
 const idle = page => page.waitForFunction(() => document.body.getAttribute('aria-busy') === 'false');
 const ready = async page => {await idle(page);await textIncludes(page, '#save-status', 'Progress is saved in this browser.');};
 
-async function harness(createPreviewServer, fixturePack) {
+async function harness(createPreviewServer, fixturePack, serviceOptions = {}) {
   const api = {requests:[],dropAction:false,holdState:false,heldState:null,invalidCheckpoint:false,invalidActionCheckpoint:false,server:null,port:0};
   api.start = async (key = SECRET) => {
-    api.server = createPreviewServer({siteRoot:ROOT,casePack:fixturePack(api.version),caseCheckpointKey:key,generate:() => {throw new Error('Written case cannot call a provider');}});
+    api.server = createPreviewServer({siteRoot:ROOT,casePack:fixturePack(api.version),caseCheckpointKey:key,...serviceOptions,generate:() => {throw new Error('Written case cannot call a provider');}});
     const original = api.server.listeners('request')[0];
     api.server.removeListener('request', original);
     api.server.on('request', (req,res) => {
@@ -142,6 +143,29 @@ test('browser-held progress with the real case HTTP service', {timeout:120000,sk
     await page.locator('#language-en').click();await page.evaluate(() => window.fixtureQuota = false);
     await page.locator('#checkpoint-retry').click();await ready(page);
     assert.equal(await pending(page),null);assert.equal((await saved(page)).checkpointInfo.revision,1);assert.equal(api.actions().length,1,'retry-save must not resend the action');
+  }));
+
+  await t.test('a notebook entry acknowledged by the server does not announce a successful browser save after quota failure', () => check(async (page,api) => {
+    await read(page);await ready(page);
+    await reviewFixtureNote(page);
+    const previous = await rawSave(page);
+    await page.evaluate(() => window.fixtureQuota = true);
+    await page.locator('#review-confirm').click();
+    await textIncludes(page,'#connection-title','could not be saved');
+    await textIncludes(page,'#notes-list',NOTE);
+    await textIncludes(page,'[data-ui="notebookScope"]','could not confirm');
+    await textIncludes(page,'#announcement','not saved');
+    assert.equal(await rawSave(page),previous);
+    const download = page.waitForEvent('download');
+    await page.locator('#notes-download').click();
+    const reading = JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
+    assert.deepEqual(reading.notes.map(n => [n.sourceId,n.text]),[['card',NOTE]]);
+    await page.locator('#language-ar').click();
+    await textIncludes(page,'[data-ui="notebookScope"]','تعذّر تأكيد');
+    await page.evaluate(() => window.fixtureQuota = false);
+    await page.locator('#checkpoint-retry').click();
+    await textIncludes(page,'#save-status','حُفظ تقدمك');
+    assert.equal(api.actions().length,2,'retrying the local save must not submit a duplicate note');
   }));
 
   await t.test('a delayed state read holds the case lock through saving, then newer progress pauses that tab', () => check(async (page,api,context) => {
@@ -375,4 +399,84 @@ test('browser-held progress with the real case HTTP service', {timeout:120000,sk
     await page.reload();await textIncludes(page,'#connection-title','could not be saved');
     assert.equal(await rawSave(page),previous);assert.equal(await page.locator('form[data-action-id="read"] button').isDisabled(),true);assert.equal(api.actions().length,0);
   }));
+});
+
+const NOTE = 'A private observation about the first training card.';
+async function reviewFixtureNote(view) {
+  if (await view.locator('#notebook').getAttribute('open') === null) await view.locator('#notebook > summary').click();
+  const form = view.locator('form[data-action-id="case.note"]');
+  await form.locator('textarea').fill(NOTE);
+  await form.locator('select').selectOption('card');
+  await form.locator('button[type="submit"]').click();
+  await view.locator('#review-confirm').waitFor();
+}
+
+// Close the browser process, preserving only its actual on-disk profile. The
+// HTTP service is independently restarted. Nothing injects cookies or saved state.
+test('earned evidence, a confirmed note and the player’s scene survive reload and browser relaunch', {timeout:90000,skip:!fs.existsSync(ENTRY) && 'Set RAVEN_CASE_SERVICE_ROOT to the case service source'}, async t => {
+  const {createPreviewServer} = await import(pathToFileURL(ENTRY).href);
+  const {fixturePack} = await import(pathToFileURL(path.join(SERVICE,'tests/fixtures/case.js')).href);
+  for (const mode of ['disk-file','browser-checkpoint']) await t.test(mode,async () => {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(),'raven-case-return-'));
+    const serviceOptions = mode === 'disk-file' ? {caseCheckpointKey:null,caseStoragePath:path.join(temp,'case.json')} : {};
+    const api = await harness(createPreviewServer,fixturePack,serviceOptions);
+    const profile = path.join(temp,'same-browser');
+    let context, tab, view;
+    const launch = async name => {
+      context = await chromium.launchPersistentContext(name,{headless:true,executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox'],viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
+      tab = context.pages()[0];tab.setDefaultTimeout(7000);
+      await tab.goto(api.origin + '/abdulrhman/raven/deleted-name/play/?lang=en');
+      view = tab.frameLocator('#site-content');
+    };
+    async function readRecord() {
+      const download = tab.waitForEvent('download');
+      await view.locator('#case-export').click();
+      const record = JSON.parse(fs.readFileSync(await (await download).path(),'utf8'));
+      assert.doesNotMatch(JSON.stringify(record),/raven1\.|checkpointInfo|sessionTag/);
+      return {scene:record.scene.id,revision:record.revision,materials:record.materials.map(m => m.id),notes:record.notes};
+    }
+    try {
+      await launch(profile);
+      await view.locator('#case-start').click();
+      await view.locator('form[data-action-id="read"] button').click();
+      const card = view.locator('#materials-list details').first();
+      if (await card.getAttribute('open') === null) await card.locator(':scope > summary').click();
+      assert.equal(await card.locator('.material-text').innerText(),'PUBLIC_CARD_BODY');
+      await reviewFixtureNote(view);
+      await view.locator('#review-confirm').click();
+      await view.locator('#notes-list p').filter({hasText:NOTE}).waitFor();
+      await view.locator('form[data-action-id="finish"] button').click();
+      const checkState = async () => {
+        await view.locator('#scene-title').filter({hasText:'Fixture end'}).waitFor();
+        assert.equal(await tab.locator('#site-soundtrack').evaluate(audio => audio.paused),true,'the case remains playable with sound off');
+        assert.equal(await view.locator('form[data-action-id="read"]').count(),0);
+        assert.match(await view.locator('#materials-list').textContent(),/Card A/);
+        assert.match(await view.locator('#notes-list').textContent(),new RegExp(NOTE));
+        assert.match(await view.locator('#save-status').innerText(),mode==='disk-file'?/saved on the experience server/:/saved in this browser/);
+        return readRecord();
+      };
+      const before = await checkState();
+      assert.equal(before.revision,3);assert.equal(before.scene,'end');assert.deepEqual(before.materials,['card']);
+      assert.equal(before.notes.length,1);assert.equal(before.notes[0].sourceId,'card');assert.equal(before.notes[0].text,NOTE);
+      await tab.reload();assert.deepEqual(await checkState(),before);
+      await context.close();context=null;
+      await api.restart();await launch(profile);assert.deepEqual(await checkState(),before);
+      if (process.env.RAVEN_RETENTION_EVIDENCE) {
+        await view.locator('#notebook > summary').click();
+        await view.locator('#notes-list p').scrollIntoViewIfNeeded();
+        await tab.screenshot({path:path.join(process.env.RAVEN_RETENTION_EVIDENCE,'reopened-'+mode+'-390.png')});
+      }
+      await context.close();context=null;
+      await launch(path.join(temp,'new-browser'));
+      await view.locator('#case-start').waitFor();
+      assert.equal(await view.locator('#case-app').isVisible(),false,'a different browser has not earned this state');
+      assert.doesNotMatch(await view.locator('body').innerText(),new RegExp(NOTE));
+      assert.equal(api.starts().length,1);assert.equal(api.actions().length,3);
+      assert.equal(api.restores().length,mode==='browser-checkpoint'?1:0);
+    } finally {
+      if (context) await context.close();
+      await api.close();
+      fs.rmSync(temp,{recursive:true,force:true});
+    }
+  });
 });

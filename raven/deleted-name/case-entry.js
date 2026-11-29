@@ -84,9 +84,14 @@
       link.rel = 'noopener';
       link.textContent = english() ? 'Open the case on its server' : 'افتح القضية على خادمها';
       box.append(title, note, link);
+    } else if (availability.unconfirmed) {
+      title.textContent = english() ? 'Could not check the case server' : 'تعذّر التحقق من خادم القضية';
+      note.textContent = english()
+        ? 'Your opening choice is still here. Retry the connection to check whether you can continue.'
+        : 'اختيارك في الافتتاح ما زال هنا. أعد التحقق لمعرفة إن كانت المتابعة متاحة.';
+      box.append(title, note);
     } else {
-      // A server answered but is not offering the case, or this is the case
-      // server itself and it could not be reached: say so instead of going blank.
+      // The case is disabled or unavailable on this host.
       title.textContent = english() ? 'The written case is not available right now' : 'القضية المكتوبة غير متاحة الآن';
       note.textContent = english()
         ? 'The opening ends here. The case server is not offering the written case at the moment. Please try again later.'
@@ -126,8 +131,12 @@
           // truthy strings or treating a responding server as a static host.
           availability = config && typeof config === 'object' && !Array.isArray(config) && typeof config.enabled === 'boolean'
             ? {enabled:config.enabled} : {enabled:false};
-        } else availability = {enabled:false, noServer:true};
-      } catch { availability = {enabled:false, noServer:true}; }
+        } else {
+          const type = response.headers.get('content-type') || '';
+          const staticPage = (response.status === 404 && !type.includes('json')) || (response.ok && type.includes('text/html'));
+          availability = staticPage ? {enabled:false, noServer:true} : {enabled:false, unconfirmed:true};
+        }
+      } catch { availability = {enabled:false, unconfirmed:true}; }
       finally { clearTimeout(timer); pending = null; render(); }
     })();
     render();

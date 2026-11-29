@@ -30,8 +30,8 @@ function fixture(mode = 'enabled') {
     if (url.pathname.startsWith('/api/')) {
       requests.push({ method: req.method, pathname: url.pathname });
       if (url.pathname === '/api/case/config') {
-        if (mode === 'unavailable') {
-          res.writeHead(503, { 'Content-Type': 'application/json' });
+        if (mode === 'unavailable' || mode === 'api-missing') {
+          res.writeHead(mode === 'unavailable' ? 503 : 404, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify({error:'temporarily_unavailable'}));
         }
         if (mode === 'missing' || mode === 'html') {
@@ -234,12 +234,17 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
     {mode:'broken-json', language:'ar'},
     {mode:'string-disabled', language:'en'},
     {mode:'unavailable', language:'en'},
+    {mode:'api-missing', language:'en'},
   ]) {
     await t.test(options.language + ': manual retry recovers from ' + options.mode + ' without replaying or transferring the opening', async () => check(options, async ({api, page, frame}) => {
       await finish({api, frame}, 'precise', 'both');
       await frame.locator('#case-continuation h3').waitFor();
       const before = await frame.locator('#hook').evaluate(el => ({phase:el.dataset.phase,choice:el.dataset.choice,share:el.dataset.share,layers:el.dataset.layers}));
       const retry = frame.locator('#case-retry-availability');
+      if (['unavailable','api-missing'].includes(options.mode)) {
+        assert.equal(await frame.locator('#case-server-link').count(), 0, 'an API error does not identify a static host');
+        assert.equal(await frame.locator('#case-continuation h3').innerText(), 'Could not check the case server');
+      }
       assert.equal(await retry.count(), 1, 'failed availability offers an explicit retry without restarting the opening');
       assert.equal(await retry.innerText(), options.language === 'en' ? 'Try again' : 'أعد المحاولة');
       assert.ok((await retry.boundingBox()).height >= 44, 'the retry retains the opening controls’ mobile target size');

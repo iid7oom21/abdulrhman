@@ -142,6 +142,14 @@
         transcript.append(row);
       });
       body.append(transcript,make('p',english() ? 'An earlier conversation. Your reply in it has already happened.' : 'محادثة سابقة. ردّك المكتوب فيها حدث بالفعل.','opening-chip'));
+      // Readers returning to a pinned line keep the paper as their return point.
+      if (hook.dataset.phase === 'start' && !returnedTo?.hasAttribute('data-open-pinned')) {
+        const proceed = make('button', english() ? 'Continue to the gate' : 'تابع إلى البوابة', 'opening-main-action');
+        proceed.type = 'button';
+        proceed.id = 'message-to-gate';
+        proceed.addEventListener('click', () => dialog.close('gate'));
+        body.append(proceed);
+      }
       syncPinControls();
       if (focusedPin) body.querySelector('[data-pin-message="'+focusedPin+'"]')?.focus({preventScroll:true});
     } else if (activeCard === 'paper') {
@@ -168,6 +176,7 @@
   function openCard(id, trigger) {
     activeCard = id;returnedTo = trigger;savedPosition = {x:scrollX,y:scrollY,anchorTop:trigger.getBoundingClientRect().top,readingRevision};
     if (!renderCard()) return;
+    dialog.returnValue = '';
     if (!dialog.open) dialog.showModal();
     title.focus({preventScroll:true});
   }
@@ -190,6 +199,12 @@
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
   }});
   dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'gate') {
+      // Follow the same public link as the assignment, including its history and place marker.
+      activeCard = null;
+      document.querySelector('#assignment-stage a[href="#t-arrive"]').click();
+      return;
+    }
     const target = returnedTo?.isConnected ? returnedTo : returnedTo?.hasAttribute('data-open-pinned')
       ? hook.querySelector('[data-open-pinned], [data-visual-source]')
       : document.querySelector('[data-visual-open="'+activeCard+'"]');

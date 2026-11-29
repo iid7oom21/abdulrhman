@@ -51,7 +51,8 @@ test('message, gate, comparison and response remain usable with images, media an
   const server = http.createServer((req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); return res.end(); }
     let pathname; try { pathname = decodeURIComponent(new URL(req.url, 'http://fixture').pathname); } catch { res.writeHead(400); return res.end(); }
-    if (pathname.startsWith('/api/')) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"local_static_preview"}'); }
+    // GitHub Pages returns an HTML not-found page for server-only routes.
+    if (pathname.startsWith('/api/')) { res.writeHead(404, { 'Content-Type': 'text/html' }); return res.end('<!doctype html><title>Page not found</title>'); }
     if (!pathname.startsWith(projectPrefix)) { res.writeHead(404); return res.end(); }
     pathname = '/' + pathname.slice(projectPrefix.length);
     if (pathname.endsWith('/')) pathname += 'index.html';
@@ -140,7 +141,13 @@ test('message, gate, comparison and response remain usable with images, media an
         assert.equal(await frame.locator('#opening-card-dialog').evaluate(node => node.contains(document.activeElement)), true, 'reverse Tab does not enter the background');
       }
       await closeCard(); assert.equal(await messageButton.evaluate(node => document.activeElement === node), true); assert.ok(Math.abs(await frame.evaluate(() => scrollY) - messageY) <= 2);
-      await activate(frame.locator('#assignment-stage .journey-actions a[href="#t-arrive"]'));
+      assert.equal((await messageButton.innerText()).trim(), language === 'ar' ? 'اقرأ المراسلة' : 'Read the messages');
+      await activate(messageButton);
+      await activate(frame.locator('[data-pin-message="m2"]'));
+      await activate(frame.locator('#message-to-gate'));
+      assert.equal(await frame.locator('#opening-card-dialog').isVisible(), false);
+      assert.equal(await frame.locator('#t-arrive').evaluate(node => node === document.activeElement), true);
+      assert.deepEqual(await state(frame), initial, 'taking a reading reference to the gate changes no story choices');
       await activate(places.locator('summary'));
       assert.equal(await places.locator('[data-place="gate"]').count(), 1);
       assert.equal(await places.locator('[data-place="table"]').count(), 0);
@@ -154,6 +161,7 @@ test('message, gate, comparison and response remain usable with images, media an
       await activate(frame.locator('[data-journey-paper]')); assert.equal((await state(frame)).phase, 'invite');
       await activate(frame.locator('#arrival-stage a[href="#t-assign"]')); await activate(frame.locator('[data-journey-paper]')); assert.equal((await state(frame)).phase, 'invite', 'returning to the scene must not advance it twice');
       await activate(frame.locator('[data-hook-action="enter"]')); assert.equal((await state(frame)).phase, 'compare');
+      assert.equal(await frame.locator('#paper-pinned-message blockquote').textContent(), sourceMessages[1].text);
       const placeState = await state(frame);
       assert.equal(await places.locator('[data-place="table"] strong').innerText(), language === 'ar' ? 'طاولة الصالة' : 'The hall table');
       await activate(places.locator('[data-place="table"]'));
@@ -235,7 +243,7 @@ test('message, gate, comparison and response remain usable with images, media an
       await activate(frame.locator('[data-hook-action="record"]')); assert.equal((await state(frame)).phase, 'done');
       const handoff = frame.locator('#case-server-link');
       await handoff.waitFor();
-      assert.equal(await frame.locator('#case-continue-link').count(), 0, 'an unavailable local case backend offers only the explicit cross-origin handoff');
+      assert.equal(await frame.locator('#case-continue-link').count(), 0, 'a static host offers only the explicit cross-origin handoff');
       assert.equal(await handoff.innerText(), language === 'ar' ? 'افتح القضية على خادمها' : 'Open the case on its server');
       const sound = await page.locator('#site-soundtrack').evaluate(audio => ({ paused: audio.paused, time: audio.currentTime })); assert.deepEqual(sound, { paused: true, time: 0 });
       assert.equal(await page.locator('audio').count(), 1); assert.equal(await page.locator('#music-track-picker option').count(), 13);

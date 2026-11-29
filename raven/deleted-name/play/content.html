@@ -10,8 +10,10 @@
   <link rel="stylesheet" href="./play-visual.css?v=midnight-programme-1">
   <link rel="stylesheet" href="./belief-review.css?v=1">
   <script src="../../../site-bridge.js?v=watching-1" defer></script>
-  <script src="./app.js?v=case-play-10" defer></script>
+  <script src="./app.js?v=case-play-12" defer></script>
   <script src="./belief-review.js?v=2" defer></script>
+<link rel="stylesheet" href="../player-feedback.css?v=1">
+<script src="../player-feedback.js?v=1" defer></script>
 </head>
 <body class="raven-play-visual">
   <a class="skip" href="#main" data-ui="skip">انتقل إلى القضية</a>
@@ -74,6 +76,7 @@
       </section>
       <details id="notebook" class="panel"><summary data-ui="notebook">دفتر خاص</summary>
         <p class="muted" data-ui="notebookScope">ملاحظات خاصة بجلسة القضية على الخادم. لا تصل إلى الشخصيات تلقائيًا. النص الذي لم تؤكده يبقى في هذه الصفحة فقط.</p>
+        <div class="buttons"><button type="button" id="notebook-read-material" hidden></button></div>
         <div id="notebook-actions"></div>
         <div class="buttons"><button type="button" id="notes-download" data-ui="notesDownload">تنزيل ملاحظاتي</button></div>
         <p data-ui="notesDownloadScope" class="muted">التنزيل يشمل الملاحظات المؤكدة فقط، ولا يشمل نصًا ما زلت تكتبه.</p>
@@ -86,7 +89,9 @@
       <div class="buttons page-tools"><button type="button" id="state-refresh" data-ui="refresh">تحديث حالة القضية</button><button type="button" id="case-export" data-ui="export">تنزيل سجل القضية</button><a id="workbench-link" href="../../investigation-lab/" data-ui="workbench">غرفة التحقيق — معاينة أدوات</a></div>
     </div>
     <p id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+<p class="wrap"><a href="../../status.html?lang=ar" data-visual-lang="ar" target="_blank" rel="noopener">حالة الموقع والقضية</a><a href="../../status.html?lang=en" data-visual-lang="en" target="_blank" rel="noopener">Site and case status</a></p>
     <noscript><p>يلزم تشغيل JavaScript للاتصال بخادم القضية. الافتتاح المكتوب متاح في صفحة القضية.</p></noscript>
-  </main>
+  <details id="player-feedback" hidden></details>
+</main>
 </body>
 </html>
