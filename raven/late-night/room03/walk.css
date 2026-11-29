@@ -5,3 +5,6 @@
 .r03-walk-pad button,.r03-walk-actions button {min-height:44px}
 .r03-walk-actions label {display:inline-flex;align-items:center;gap:.4rem;min-height:44px}
 .r03-walk-help {font-size:.94em}
+.r03-walk-pad,.r03-walk-actions,.r03-walk-actions label {min-inline-size:0;max-inline-size:100%}
+.r03-walk-actions label {flex-wrap:wrap}
+.r03-walk-actions select,.r03-walk-actions span,.r03-walk-actions button {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
