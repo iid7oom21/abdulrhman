@@ -81,6 +81,8 @@ test('steer the real sky, replay its own samples, export, reopen in the portfoli
         await expect(work).toHaveAttribute('data-stars-fuel','6');
         await choose(b('restart'));await expect(work).toHaveAttribute('data-stars-fuel','24');
         await b('import').setInputFiles({name:'stars.json',mimeType:'application/json',buffer:json});
+        await expect(b('import-preview')).toContainText('رصيف النجوم');await expect(work).toHaveAttribute('data-stars-fuel','24');
+        await choose(b('import-apply'));await expect(b('copy-note')).toBeVisible();
         await expect(work).toHaveAttribute('data-stars-state','complete');await expect(b('name')).toHaveValue('رصيف النجوم');
         if(output){
           await p.locator('.star-view').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(output,'stars-'+lang+'-'+width+'.png')});
@@ -105,8 +107,10 @@ test('continuous flight follows live steering, a single clock, keyboard fallback
   t.after(()=>ctx.close());const p=await ctx.newPage();
   await p.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('Quota reached','QuotaExceededError');};});
   await p.goto(home+'ink-stars.html?lang=en');const work=p.locator('[data-stars-state]'),key=k=>p.locator('[data-stars="'+k+'"]');
-  await key('step').waitFor();await p.clock.install();
-  await key('pace').selectOption('quick');await key('sail').tap();await p.clock.runFor(900);
+  await key('step').waitFor();
+  await p.clock.install({time:new Date('2026-10-01T10:00:00Z')});
+  await p.clock.pauseAt(new Date('2026-10-01T10:05:00Z'));
+  await key('pace').selectOption('quick');await key('sail').evaluate(el=>el.click());await p.clock.runFor(900);
   await expect(work).toHaveAttribute('data-stars-hits','1');await expect(work).toHaveAttribute('data-stars-shown','2');
   for(let i=0;i<4;i++)await p.locator('[data-night-language]').evaluate(b=>b.click());
   await p.locator('[data-stars-heading=E]').evaluate(b=>b.click());await p.clock.runFor(440);
@@ -155,4 +159,69 @@ test('a blocked module can reload; a text-only sky can fly with enlarged type, r
     const widths=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);
     assert.deepEqual(widths,[320,320]);await session.detach();
   }
+});
+
+test('typing, reviewing two files, switching language and editing a detached copy preserve the active draft',async t=>{
+  const home=await serve(t),browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
+  t.after(()=>browser.close());
+  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,acceptDownloads:true});
+  await p.goto(home+'ink-stars.html?lang=en');const key=id=>p.locator('[data-stars="'+id+'"]'),stage=key('import-preview');
+  const controls=p.locator('details').filter({has:key('name')});
+  const file=packet=>({name:packet.title+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))});
+  const packet=(name,moves)=>({format:'raven-late-night-work',version:1,activity:'ink-stars',type:'star-path',kind:'plan',title:name,data:{version:1,name,pace:'slow',moves}});
+  const a=packet('West moon',['W']),c=packet('Beyond the pier',['NE','NE']);
+  await key('step').tap();await controls.locator('summary').tap();await key('name').fill('Focused draft');
+  await expect(key('name')).toBeFocused();await p.reload();await controls.locator('summary').tap();await expect(key('name')).toHaveValue('Focused draft');
+  await key('import').setInputFiles(file(a));await expect(stage).toContainText('West moon');await expect(key('name')).toHaveValue('Focused draft');
+  await p.locator('[data-night-language]').tap();await expect(stage).toContainText('الوهج المتبقي');await expect(stage).toContainText('West moon');
+  await key('name').fill('My amended draft');await key('import').setInputFiles(file(c));await expect(stage).toContainText('Beyond the pier');
+  await expect(key('name')).toHaveValue('My amended draft');
+  await key('import').setInputFiles(file({...a,data:{...a.data,stars:24}}));await expect(stage).toContainText('الملف السابق');await expect(stage).toContainText('Beyond the pier');
+  await key('import-cancel').tap();await expect(stage).toBeHidden();await expect(key('import')).toBeFocused();
+  await expect(key('name')).toHaveValue('My amended draft');
+  await expect(p.locator('[data-stars-state]')).toHaveAttribute('data-stars-fuel','22');
+  // The browser can finish reading a selected file after a second selection or language change.
+  await p.evaluate(()=>{
+    const native=File.prototype.text;
+    File.prototype.text=async function(){
+      if(this.name==='West moon.json')await new Promise(resolve=>{window.finishFirstFile=resolve;});
+      return native.call(this);
+    };
+  });
+  await key('import').setInputFiles(file(a));await p.waitForFunction(()=>!!window.finishFirstFile);
+  await p.locator('[data-night-language]').tap();await expect(stage).toContainText('Reading the file');
+  await key('import').setInputFiles(file(c));await expect(stage).toContainText('Beyond the pier');
+  await p.evaluate(()=>window.finishFirstFile());await expect(stage).toContainText('Beyond the pier');
+  await key('import-apply').tap();await expect(stage).toBeHidden();await expect(key('copy-note')).toContainText('temporary copy');
+  await expect(key('name')).toHaveValue('Beyond the pier');await expect(p.locator('[data-stars-state]')).toHaveAttribute('data-stars-fuel','20');
+  await key('name').fill('Saved as a separate piece');await key('save').tap();await p.reload();
+  await controls.locator('summary').tap();await expect(key('name')).toHaveValue('My amended draft');
+  await p.goto(home+'my-notebook.html?lang=en');await p.locator('a[href*="ink-stars.html?piece="]').first().tap();
+  await controls.locator('summary').tap();await expect(key('name')).toHaveValue('Saved as a separate piece');
+  await key('name').fill('Temporary edit to saved copy');await expect(key('copy-note')).toContainText('Save a new portfolio piece');
+  await p.reload();await controls.locator('summary').tap();await expect(key('name')).toHaveValue('Saved as a separate piece');
+});
+
+test('a storage denial while typing keeps the current name exportable and the next successful input restores normal autosave',async t=>{
+  const home=await serve(t),browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});t.after(()=>browser.close());
+  const p=await browser.newPage({viewport:{width:320,height:844},hasTouch:true,acceptDownloads:true});
+  await p.addInitScript(()=>{
+    const native=Storage.prototype.setItem;Storage.prototype.setItem=function(...args){if(window.denyDraft||(window.denyPiece&&String(args[0]).includes('piece.')))throw new DOMException('Quota reached','QuotaExceededError');return native.apply(this,args);};
+  });
+  await p.goto(home+'ink-stars.html?lang=en');const key=id=>p.locator('[data-stars="'+id+'"]');
+  const files=p.locator('details').filter({has:key('name')});await files.locator('summary').tap();
+  await p.evaluate(()=>window.denyDraft=true);await key('name').fill('Fog draft');
+  await expect(key('copy-note')).toContainText('could not be saved');await expect(key('json')).toBeEnabled();
+  const downloaded=JSON.parse(await downloadFile(p,()=>key('json').tap()));assert.deepEqual(downloaded.data.moves,[]);assert.equal(downloaded.data.name,'Fog draft');
+  await p.locator('[data-night-language]').tap();await expect(key('name')).toHaveValue('Fog draft');
+  await p.evaluate(()=>window.denyDraft=false);await key('name').fill('نسخة محفوظة');
+  await expect(key('copy-note')).toBeHidden();await expect(key('name')).toBeFocused();
+  await expect(p.locator('.night-notice')).toBeHidden();
+  await p.reload();await files.locator('summary').tap();await expect(key('name')).toHaveValue('نسخة محفوظة');
+  await key('step').tap();await p.evaluate(()=>window.denyPiece=true);await key('save').tap();
+  await expect(p.locator('.night-notice')).toContainText('مساحة الجهاز ممتلئة');
+  await key('name').fill('تعديل المسودة');await expect(key('copy-note')).toBeHidden();
+  await expect(p.locator('.night-notice')).toContainText('مساحة الجهاز ممتلئة');
+  const records=await p.evaluate(async()=>{const store=await import('./night-store.js');return [store.loadDraft('ink-stars').name,store.pieces().length];});
+  assert.deepEqual(records,['تعديل المسودة',0]);
 });

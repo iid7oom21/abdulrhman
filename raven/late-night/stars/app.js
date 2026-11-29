@@ -13,6 +13,8 @@ const compass={
 const keys={ArrowUp:'N',ArrowLeft:'W',ArrowRight:'E',ArrowDown:'S','7':'NW','8':'N','9':'NE','4':'W','6':'E','1':'SW','2':'S','3':'SE'};
 let plan,heading='NE',mode='idle',shown=null,elapsed=0,savedId='',message='',repair=false;
 let detached=new URL(location.href).searchParams.has('piece');
+let stagedCopy=null,readingFile=false,importSequence=0,updatePreview=null,filesOpen=false;
+let draftTemporary=false;
 
 mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طريقًا يمسّ الأضواء الأربعة قبل نفاد الوهج.',
   'Steer a star above the harbour. Make a path through all four lights before its glow runs out.'],render(ui){
@@ -86,7 +88,7 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
   label.append(el('span',t('اسم كوكبتي','My constellation’s name')),name);
   const piece=()=>({activity:id,type,title:plan.name.trim()||t(...title),data:structuredClone(plan)});
   function setName(){if(plan.name!==name.value){plan={...plan,name:name.value};changed();}}
-  name.onchange=setName;
+  name.oninput=()=>{setName();refresh();};
   function frame(width){
     const image=el('canvas');image.width=width;image.height=width*9/16;
     return drawStars(image,course(plan.moves),heading,false)?image:null;
@@ -109,29 +111,71 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
   });
   const importer=el('label',null,'star-import-box'),file=el('input');file.type='file';file.accept='.json,application/json';file.dataset.stars='import';
   importer.append(el('span',t('افتح مسارًا من جهازك','Open a path from your device')),file);
-  let importToken=0;
+  const preview=el('section',null,'star-import-preview');preview.dataset.stars='import-preview';
+  const previewTitle=el('h3',t('معاينة المسار المستورد','Imported path preview'));previewTitle.tabIndex=-1;
+  const summary=el('p');summary.setAttribute('role','status');
+  const previewGuide=el('p',t('تطبيق المسار يفتح نسخة مستقلة هنا. تقدر تكمل مسارك الحالي إذا ألغيت.',
+    'Apply opens a separate copy here. Cancel to keep working on your current path.'));
+  const copyNote=el('p');copyNote.dataset.stars='copy-note';
+  function updateCopyNote(){
+    copyNote.hidden=!detached&&!draftTemporary;
+    copyNote.textContent=detached?t('تعدّل نسخة مؤقتة. احفظها كقطعة جديدة في الدفتر أو نزّل ملفها قبل مغادرة الصفحة.',
+      'You are editing a temporary copy. Save a new portfolio piece or download its file before leaving.'):
+      draftTemporary?t('تعذّر حفظ المسودة على الجهاز. تعديلاتك متاحة هنا ويمكنك تنزيلها.',
+        'The draft could not be saved on this device. Your edits are still here and can be downloaded.'):'';
+  }
+  const apply=button('import-apply',['طبّق المسار','Apply path'],()=>{
+    if(!stagedCopy||readingFile)return;
+    stop();clearNotice();detached=true;draftTemporary=false;shown=null;plan=stagedCopy.data;stagedCopy=null;
+    heading=plan.moves.at(-1)||'NE';name.value=plan.name;pace.value=plan.pace;message='opened';
+    drawPreview();refresh();fileSummary.focus();
+  },'star-primary');
+  const cancel=button('import-cancel',['ألغِ الاستيراد','Cancel import'],()=>{
+    importSequence++;readingFile=false;stagedCopy=null;message='';drawPreview();refresh();file.focus();
+  });
+  const previewActions=el('div',null,'star-file-tools');previewActions.append(apply,cancel);
+  preview.append(previewTitle,summary,previewGuide,previewActions);
+  function drawPreview(focus=false){
+    preview.hidden=!readingFile&&!stagedCopy;apply.disabled=readingFile||!stagedCopy;
+    previewGuide.hidden=!stagedCopy;
+    if(readingFile)summary.textContent=t('تُقرأ بيانات الملف…','Reading the file…');
+    else if(stagedCopy){
+      const copy=stagedCopy.data,last=course(copy.moves).current;
+      const words=new Map([['slow',t('تدريب بطيء','Slow practice')],['normal',t('متوسط','Steady')],['quick',t('سريع','Brisk')]]);
+      const previous=message==='invalid'?t('تعذّرت قراءة آخر ملف اخترته. هذه معاينة الملف السابق. ',
+        'The last file could not be read. This preview is from the previous file. '):'';
+      summary.textContent=previous+[copy.name.trim()||stagedCopy.title,t('عدد الخطوات ','Steps ')+n(copy.moves.length),
+        t('الأضواء ','Lights ')+n(last.hits)+' / '+n(lights.length),t('الوهج المتبقي ','Glow left ')+n(last.fuel),
+        words.get(copy.pace)].join(' · ');
+    }
+    if(!preview.hidden)files.open=true;
+    if(focus&&!preview.hidden)previewTitle.focus();
+  }
   file.onchange=async()=>{
-    const token=++importToken,f=file.files?.[0];if(!f)return;
+    const f=file.files?.[0];if(!f)return;
+    const token=++importSequence;file.value='';readingFile=true;message='';stop();drawPreview();refresh();
     try{
       const {readWork,MAX_FILE_BYTES}=await import('../work-file.js');if(f.size>MAX_FILE_BYTES)throw Error('size');
       const copy=readWork(await f.text());if(copy.activity!==id||!validStarPath(copy.data))throw Error('format');
-      if(!alive||token!==importToken)return;
-      stop();detached=true;clearNotice();shown=null;plan=copy.data;heading=plan.moves.at(-1)||'NE';
-      name.value=plan.name;pace.value=plan.pace;message='opened';
-    }catch{if(alive&&token===importToken)message='invalid';}
-    if(alive&&token===importToken){file.value='';refresh();}
+      if(token!==importSequence)return;
+      stagedCopy=copy;
+    }catch{if(token===importSequence)message='invalid';}
+    if(token===importSequence){readingFile=false;updatePreview?.(true);}
   };
   const fileActions=el('div',null,'star-file-tools');fileActions.append(save,png,json);
-  files.append(fileSummary,label,fileActions,importer);
+  files.open=filesOpen;files.append(fileSummary,copyNote,label,fileActions,importer,preview);
   const reset=button('restart',['ابدأ من الرصيف من جديد','Start again from the quay'],()=>{
-    stop();importToken++;shown=null;plan={...newStarPath(),pace:plan.pace,name:plan.name};heading='NE';changed();refresh();step.focus();
+    stop();importSequence++;readingFile=false;stagedCopy=null;drawPreview();shown=null;plan={...newStarPath(),pace:plan.pace,name:plan.name};heading='NE';changed();refresh();step.focus();
   });
   record.append(live,playback,seekLabel,map,files,reset,link(t('العودة إلى ليالي الحبر','Back to Ink Nights'),ui.url('ink-studio.html'),'star-foot'));
   wrap.append(figure,controls,record);root.append(wrap);
   let alive=true,raf=0,lastStamp=null;
   function clearNotice(){if(savedId)ui.clearSavedNotice(savedId);savedId='';}
   function changed(){clearNotice();message='';
-    if(!detached){if(repair)repair=!ui.replaceDraft(plan);else ui.save(plan);}
+    if(!detached){
+      const stored=repair?ui.replaceDraft(plan):ui.save(plan);
+      draftTemporary=!stored;if(repair&&stored)repair=false;
+    }
   }
   function stop(){if(raf)cancelAnimationFrame(raf);raf=0;mode='idle';elapsed=0;lastStamp=null;}
   function advance(){
@@ -181,7 +225,7 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
     replay.textContent=mode==='replay'?t('أوقف الإعادة','Pause replay'):t('أعد مشاهدة مساري','Replay my path');
     edit.hidden=shown===null;seekLabel.hidden=!count;seek.max=String(count);seek.value=String(shown??count);
     seekValue.value=n(shown??count)+' / '+n(count);
-    save.disabled=png.disabled=json.disabled=!count;png.disabled||=!painted;
+    save.disabled=!count;png.disabled=!count||!painted;json.disabled=!count&&!plan.name.trim();updateCopyNote();
     const outcome={
       complete:t('أضأت الأضواء الأربعة. عدد خطواتك '+n(count)+'، وبقي من الوهج '+n(final.fuel)+'.','You lit all four lights in '+n(count)+' steps with '+n(final.fuel)+' glow left.'),
       edge:t('قادتك الخطوة الأخيرة خارج الخريطة. توقف مسارك عند '+coord(final)+'.','Your last heading led off the chart. Your path stopped at '+coord(final)+'.'),
@@ -198,6 +242,6 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
     live.hidden=!result;
     list.replaceChildren(...lights.map((p,i)=>el('li',coord(p)+' · '+(run.touched.includes(i)?t('مضاء','Lit'):t('بانتظارك','Unlit')))));
   }
-  refresh();if(mode!=='idle'){lastStamp=performance.now();raf=requestAnimationFrame(tick);}
-  return ()=>{alive=false;importToken++;if(raf)cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',onHidden);window.removeEventListener('pagehide',onLeave);};
+  updatePreview=focus=>{drawPreview(focus);refresh();};drawPreview();refresh();if(mode!=='idle'){lastStamp=performance.now();raf=requestAnimationFrame(tick);}
+  return ()=>{alive=false;updatePreview=null;filesOpen=files.open;if(raf)cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',onHidden);window.removeEventListener('pagehide',onLeave);};
 }});
