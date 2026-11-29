@@ -7,6 +7,7 @@ on:
       - server/ai-dialogue/src/site-mount.js
       - deploy/render/build.mjs
       - deploy/render/pages-smoke.py
+      - deploy/render/night_files_journey.py
       - deploy/render/late-night-smoke.py
       - deploy/render/ink-smoke.py
       - deploy/render/screening-room-smoke.py
@@ -36,7 +37,7 @@ jobs:
           git fetch --no-tags --no-recurse-submodules --depth=1 origin "$GITHUB_SHA"
           test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
           mkdir -p deploy/render server/ai-dialogue/src
-          for source in deploy/render/build.mjs server/ai-dialogue/src/site-mount.js deploy/render/pages-smoke.py deploy/render/late-night-smoke.py deploy/render/ink-smoke.py deploy/render/screening-room-smoke.py; do
+          for source in deploy/render/build.mjs server/ai-dialogue/src/site-mount.js deploy/render/pages-smoke.py deploy/render/night_files_journey.py deploy/render/late-night-smoke.py deploy/render/ink-smoke.py deploy/render/screening-room-smoke.py; do
             git show "$GITHUB_SHA:$source" > "$source"
           done
           pin=$(node --input-type=module -e "import('./deploy/render/build.mjs').then(module => process.stdout.write(module.SITE_COMMIT))")
@@ -47,7 +48,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check playwright==1.56.0
-      - name: Play a round on GitHub Pages in Chrome
+      - name: Play Last Transmission and complete the five Night Files on GitHub Pages
         run: python deploy/render/pages-smoke.py
       - name: Open the episode gallery from the published arrival and home
         run: python deploy/render/screening-room-smoke.py

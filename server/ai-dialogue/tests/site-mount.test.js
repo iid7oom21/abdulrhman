@@ -492,6 +492,15 @@ test('After Show opens from the studio and serves only approved game assets', as
   f.write('raven/after-show/edit-rules.js', 'export const round = 1;');
   f.write('raven/after-show/assets/foley-paper.wav', 'RIFF0000WAVEfixture');
   f.write('raven/after-show/assets/staging.webp', 'UNREVIEWED');
+  const reportAssets = [
+    ['/reports.css', 'text/css; charset=utf-8'],
+    ['/reports/camera-0214.js', 'text/javascript; charset=utf-8'],
+    ['/reports/last-call-ar.mp3', 'audio/mpeg'],
+    ['/reports/last-call-en.mp3', 'audio/mpeg'],
+    ['/assets/preview-pressure-room.webp', 'image/webp'],
+  ];
+  for (const [file] of reportAssets) f.write('raven/after-show' + file, 'REVIEWED');
+  f.write('raven/after-show/reports/work-in-progress.js', 'UNREVIEWED');
   const s = await start(t, {siteRoot: f.root});
 
   const redirect = await fetch(s.root + '/abdulrhman' + base + '/?activity=duo&lang=en', {redirect:'manual'});
@@ -500,12 +509,13 @@ test('After Show opens from the studio and serves only approved game assets', as
   for (const prefix of ['', '/abdulrhman']) {
     assert.match(await (await fetch(s.root + prefix + base + '/')).text(), /After Show/);
     for (const [file, mime] of [['/edit-rules.js','text/javascript; charset=utf-8'],
-      ['/assets/hand.webp','image/webp'], ['/assets/foley-paper.wav','audio/wav']]) {
+      ['/assets/hand.webp','image/webp'], ['/assets/foley-paper.wav','audio/wav'], ...reportAssets]) {
       const response = await fetch(s.root + prefix + base + file);
       assert.equal(response.status,200);
       assert.equal(response.headers.get('content-type'),mime);
     }
     assert.equal((await fetch(s.root + prefix + base + '/assets/staging.webp')).status,404);
+    assert.equal((await fetch(s.root + prefix + base + '/reports/work-in-progress.js')).status,404);
   }
 });
 

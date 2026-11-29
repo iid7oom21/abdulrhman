@@ -1,4 +1,4 @@
-"""Play Last Transmission and the title workshop at the public Pages URL. Local check: --local http://127.0.0.1:PORT/abdulrhman/raven/."""
+"""Play Last Transmission, the title workshop and the five Night Files at the public Pages URL. Local check: --local http://127.0.0.1:PORT/abdulrhman/raven/."""
 import argparse
 import hashlib
 import json
@@ -253,6 +253,8 @@ def main():
             "github_run": os.environ.get("GITHUB_RUN_ID"), "chrome": browser.version,
         }
         evidence["workshop"] = play_title_workshop(page, frame, output, home)
+        from night_files_journey import play_night_files
+        evidence["night_files"] = play_night_files(page, home, output)
         (output / "result.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
         if not args.local and os.environ.get("GITHUB_STEP_SUMMARY"):
             write_summary(evidence, os.environ["GITHUB_STEP_SUMMARY"])
