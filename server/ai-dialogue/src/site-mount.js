@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 
-export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-DWG5aLon.js', 'studio/assets/index-2tefUYK8.css'];
+export const STUDIO_ENTRY_ASSETS = ['studio/assets/index-DW1vv0rK.js', 'studio/assets/index-BuZZEOC5.css'];
 const serviceStatusFiles = ['raven/status.html', 'raven/assets/service-status.js', 'raven/assets/service-status.css'];
 
 export const AFTER_SHOW_FILES = [
@@ -166,6 +166,7 @@ export const SITE_FILES = [
   // Runtime files used by the pinned homepage and its linked studio, not the source/download bundle.
   'studio/index.html', ...STUDIO_ENTRY_ASSETS,
   // Previous releases, for cached clients.
+  'studio/assets/index-DWG5aLon.js', 'studio/assets/index-2tefUYK8.css',
   'studio/assets/index-DDSwcdNq.js', 'studio/assets/index-CueOxSS_.css',
   'studio/assets/index-BoK576Ek.js', 'studio/assets/index-kZAJXaI_.css',
   'studio/assets/index-WOHAaYmS.js', 'studio/assets/index-B8hYmrFe.css',
