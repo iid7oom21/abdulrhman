@@ -166,6 +166,9 @@ html[lang="en"] :is(.screenProgramme h2,.screenFeature h3,#dialogue-preview h2,#
 #watch .socialDock { gap:.5rem .85rem; margin-block-start:1.5rem; }
 :where(.ravenNav,#main-content) :where(a,button,summary):focus-visible { outline:2px solid #e6bf82; outline-offset:3px; }
 .screenProgramme a:focus-visible { outline-color:#315b4d; }
+.homeFootNav { display:flex; flex-wrap:wrap; gap:.2rem 1rem; align-items:center; }
+html[dir="rtl"] .homeFootNav { direction:rtl; }
+.homeFootNav a { display:inline-flex; align-items:center; min-height:44px; color:var(--screen-brass); }
 @media(max-width:720px) {
   :root { --home-width:92%; }
   .ravenNavInner { width:92%; }

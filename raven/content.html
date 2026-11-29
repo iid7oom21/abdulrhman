@@ -215,7 +215,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <div class="wrap">
 <div class="sectionHead"><div><h2>خلف الكادر</h2></div><p>الشخصية ثابتة. الحركة مقصودة. والتفاصيل تخدم الحكاية.</p></div>
 <div class="screenProductionFilm">
-<a class="productionAction" data-home-backstage href="#behind-paper-phone" data-rvn-visual="openPaperClip">افتح مقطع «الورق والهاتف»</a>
+<a class="productionAction" href="#atmosphere-paper-detail-title" data-rvn-visual="openPaperClip">افتح مقطع «الورق والهاتف»</a>
 <a data-home-studio data-night-route="../studio/" href="../studio/?lang=ar" data-rvn-visual="openStudio">افتح الاستوديو</a>
 </div>
 <details class="screenProduction"><summary data-rvn-visual="notes">ملاحظات الإنتاج</summary>
@@ -352,7 +352,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 </section>
 </main>
 <footer>
-<div class="wrap foot"><span>© 2026 RAVEN</span><span data-rvn-i18n="footer">قصص سينمائية أصلية</span><a class="rvnFootPrivacy" data-rvn-i18n="privacyLink" href="#ravenPrivacy">إشعار الخصوصية</a></div>
+<div class="wrap foot"><span>© 2026 RAVEN</span><span data-rvn-i18n="footer">قصص سينمائية أصلية</span><nav class="homeFootNav" data-rvn-visual-label="footerNav" aria-label="روابط التذييل">
+<a data-raven-route="./episodes/" data-rvn-visual="episodeList" href="./episodes/?lang=ar">تصفّح الحلقات</a>
+<a data-home-backstage href="#behind-paper-phone" data-rvn-visual="behind">خلف الكادر</a>
+<a class="rvnFootPrivacy" data-rvn-i18n="privacyLink" href="#ravenPrivacy">إشعار الخصوصية</a></nav></div>
 </footer>
 <div aria-hidden="true" class="rvnTerminal" hidden="" id="rvnTerminal"><div aria-label="RAVEN terminal" aria-modal="true" class="rvnTerminalPanel" role="dialog"><button aria-label="إغلاق" id="rvnTerminalClose">×</button><div class="rvnTermTop"><span data-rvn-i18n="terminalTitle">محطة أرشيف RAVEN</span> · <span data-rvn-i18n="terminalOnline">متصل</span></div><div data-rvn-v2="terminalHelp" dir="auto" id="rvnTermOutput">اكتب HELP للمساعدة. استخدم Enter للتنفيذ وEsc للإغلاق.</div><form id="rvnTermForm"><span>&gt;</span><input aria-label="Terminal command" autocomplete="off" dir="ltr" id="rvnTermInput" lang="en" spellcheck="false"/></form></div></div>
 <script defer="" src="./assets/raven-i18n.js?v=screening-room-1"></script>

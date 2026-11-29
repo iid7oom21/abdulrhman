@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const words = {
+    footerNav:['روابط التذييل','Footer navigation'],
     watchNav:['المشاهدة والقضية','Screenings and the case'],
     productionNav:['الإنتاج والتواصل','Production and contact'],
     openStudio:['افتح الاستوديو','Open the Studio'],

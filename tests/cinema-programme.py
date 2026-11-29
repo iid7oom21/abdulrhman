@@ -49,7 +49,7 @@ with sync_playwright() as playwright:
             expect(page.locator("#msg")).to_have_text(previous)
             if lang == "en":
                 assert not re.search(r"[ء-ي]", page.locator("main").inner_text()), link
-            expect(page.locator(".game-actions a")).to_have_attribute("href", re.compile("lang=" + lang))
+            expect(page.locator(".game-actions a[data-route]")).to_have_attribute("href", re.compile("lang=" + lang))
         page.route("**/games.js", lambda route: route.abort())
         page.goto(urljoin(base, "01-last-send.html?lang=" + lang))
         expect(page.locator("#msg")).to_contain_text("تعذّر" if lang == "ar" else "could not load")
