@@ -1,0 +1,21 @@
+/* Shared typography and touch controls of the training reports.
+   The image track, receiver, camera rig and papers have their own lazy-loaded sheets. */
+.report-game {
+  --report-night: #101826;
+  --report-surface: #192538;
+  --report-paper: #f2ede4;
+  --report-muted: #b9c6d7;
+  --report-copper: #efb487;
+  max-width: 72rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.report-game h1 { font-size: clamp(1.65rem, 4vw, 3.25rem); line-height: 1.25; margin-block: 0 .4em; }
+.report-game h2 { line-height: 1.4; }
+.report-game button, .report-game select, .report-game input:not([type="range"]) { min-height: 44px; }
+.report-game input, .report-game select, .report-game img, .report-game canvas, .report-game svg { max-width: 100%; }
+.report-lead { max-width: 68ch; line-height: 1.7; margin-block: 0 1.2rem; }
+.report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; }
+.report-card { min-width: 0; padding: .8rem; border: 1px solid var(--line); }
+.report-action { background: var(--report-copper); border: 1px solid #895731; color: #19151b; }
+.report-result { margin-block-start: 1rem; padding: 1rem; border-inline-start: 3px solid #aa642e; }

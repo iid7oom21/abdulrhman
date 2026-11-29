@@ -1,0 +1,164 @@
+/* Four fixed views of the training town. The trolley is drawn in the image plane. */
+.camera-watch {
+  --cam-black: #0b111a;
+  --cam-panel: #151e2a;
+  --cam-rule: #445264;
+  --cam-ink: #f3ede4;
+  --cam-dim: #b8c5d4;
+  --cam-copper: #efb487;
+  width: min(100%, 68rem);
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--cam-ink);
+}
+.camera-watch [hidden] { display: none !important; }
+.camera-watch .cam-head { margin-block-end: 1rem; }
+.camera-watch .cam-head h1 { margin: 0; color: var(--cam-ink); font-size: clamp(1.65rem, 3.8vw, 3.1rem); line-height: 1.35; }
+.camera-watch .cam-brief { max-width: 56ch; margin: .4rem 0 0; color: var(--cam-dim); line-height: 1.65; }
+.camera-watch .cam-transport,
+.camera-watch .cam-timeline,
+.camera-watch .cam-report-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+}
+.camera-watch .cam-transport {
+  padding: .65rem clamp(.65rem, 2vw, 1.3rem);
+  border: 1px solid var(--cam-rule);
+  border-bottom: 0;
+  background: #1b2636;
+}
+.camera-watch .cam-readout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+  color: var(--cam-dim);
+  font-size: .88rem;
+}
+.camera-watch .cam-clock {
+  color: #f6cba9;
+  font: 500 clamp(1.15rem, 2.6vw, 1.8rem)/1.2 ui-monospace, monospace;
+  letter-spacing: .025em;
+}
+.camera-watch .cam-battery { border-inline-start: 1px solid #586679; padding-inline-start: .7rem; }
+.camera-watch .cam-switches, .camera-watch .cam-steps { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.camera-watch button { font: inherit; }
+.camera-watch .cam-button {
+  min-height: 44px;
+  padding: .35rem .8rem;
+  border: 1px solid var(--cam-rule);
+  border-radius: 2px;
+  background: var(--cam-black);
+  color: var(--cam-ink);
+  line-height: 1.45;
+  cursor: pointer;
+}
+.camera-watch button:disabled { cursor: default; }
+.camera-watch .cam-button:disabled { color: #a8b4c4; background: #202a39; border-color: #414c5c; }
+.camera-watch .cam-button:is([data-camera-action="play"],[data-camera-action="submit"],[data-camera-action="retry"]):not(:disabled) {
+  color: #211a18;
+  background: var(--cam-copper);
+  border-color: var(--cam-copper);
+  font-weight: 600;
+}
+.camera-watch .cam-button[aria-pressed=true] { border-color: var(--cam-copper); }
+.camera-watch :is(button, input, summary, h2):focus-visible { outline: 3px solid #ffcd9e; outline-offset: 2px; }
+.camera-watch .cam-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 10px);
+  padding: clamp(4px, 1vw, 10px);
+  background: #080b11;
+  border: 1px solid var(--cam-rule);
+}
+.camera-watch .cam-feed {
+  display: block;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 0;
+  color: var(--cam-ink);
+  background: var(--cam-panel);
+  cursor: pointer;
+  text-align: start;
+}
+.camera-watch .cam-feed:hover:not(:disabled) { border-color: #8b9bb0; }
+.camera-watch .cam-feed[aria-pressed=true] { border-color: var(--cam-copper); }
+.camera-watch .cam-feed:disabled { opacity: 1; }
+.camera-watch .cam-feed-name {
+  display: flex;
+  align-items: baseline;
+  gap: .45rem;
+  padding: .32rem clamp(.35rem, 1.2vw, .75rem);
+  min-height: 1.9rem;
+  font-size: clamp(.89rem, 1.5vw, 1.03rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.camera-watch .cam-feed[aria-pressed=true] .cam-feed-name::after { content: "✓" / ""; color: var(--cam-copper); margin-inline-start: auto; }
+.camera-watch .cam-number { font: 500 .82em/1.4 ui-monospace, monospace; color: var(--cam-copper); }
+.camera-watch .cam-view {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 2.48;
+  background: #101723;
+  isolation: isolate;
+}
+.camera-watch .cam-view img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.camera-watch .cam-fallback {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: .2rem;
+  background: #192333;
+  color: var(--cam-ink);
+  font-size: .88rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.camera-watch .cam-view[data-camera-scene="platform"] img { object-position: 50% 53%; }
+.camera-watch .cam-trolley { position: absolute; width: 21%; height: 34%; bottom: 12%; left: 20%; filter: drop-shadow(2px 3px 1px #070a0fc9); }
+.camera-watch .cam-view[data-trolley=right] .cam-trolley { left: 62%; }
+.camera-watch .cam-trolley i { display: block; position: absolute; }
+.camera-watch .cam-handle { width: 15%; height: 75%; bottom: 18%; left: 4%; border-left: 2px solid #c7a178; border-top: 2px solid #d5be98; transform: skew(8deg); }
+.camera-watch .cam-mailbag { width: 64%; height: 57%; bottom: 28%; left: 23%; border-radius: 28% 18% 10% 8%; background: linear-gradient(110deg, #a38a68 0 13%, #c5aa82 18% 48%, #705031 51% 56%, #9b7953 60% 100%); }
+.camera-watch .cam-tray { width: 92%; height: 20%; bottom: 18%; left: 5%; border-bottom: 2px solid #54372d; background: #ad6848; }
+.camera-watch .cam-wheels { left: 18%; right: 13%; bottom: 0; height: 23%; }
+.camera-watch .cam-wheels::before, .camera-watch .cam-wheels::after { content: ""; position: absolute; height: 100%; aspect-ratio: 1; border-radius: 50%; background: #202329; border: 1px solid #998d78; }
+.camera-watch .cam-wheels::before { left: 0; }
+.camera-watch .cam-wheels::after { right: 0; }
+.camera-watch .cam-timeline { padding-block: .4rem; }
+.camera-watch .cam-rail { flex: 1 1 7rem; min-width: 0; height: .38rem; accent-color: var(--cam-copper); }
+.camera-watch .cam-steps { width: 100%; }
+.camera-watch .cam-seek { flex: 1 1 8rem; min-width: 0; min-height: 44px; accent-color: var(--cam-copper); }
+.camera-watch :is(.cam-transcript, .cam-inspect) { border-block-start: 1px solid var(--cam-rule); margin: 0; padding: 0; }
+.camera-watch summary { cursor: pointer; padding: .6rem .12rem; min-height: 44px; color: var(--cam-dim); }
+.camera-watch .cam-descriptions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .65rem 1.25rem; padding: 0 0 .9rem; margin: 0; }
+.camera-watch .cam-descriptions dt { font-weight: 600; color: var(--cam-copper); }
+.camera-watch .cam-descriptions dd { margin: .15rem 0 0; }
+.camera-watch .cam-enlarged { width: min(100%, 46rem); margin: .2rem auto .8rem; border: 1px solid var(--cam-rule); }
+.camera-watch .cam-enlarged .cam-view { aspect-ratio: 1.95; }
+.camera-watch .cam-report-area { padding: .7rem 0; border-block-start: 1px solid var(--cam-rule); }
+.camera-watch .cam-selection, .camera-watch .cam-feedback { margin: 0; }
+.camera-watch .cam-feedback:empty { display: none; }
+.camera-watch .cam-feedback { flex-basis: 100%; color: var(--cam-dim); }
+.camera-watch .cam-outcome { padding: 1rem clamp(.85rem, 3vw, 2rem); border-inline-start: 3px solid var(--cam-copper); background: var(--cam-panel); }
+.camera-watch .cam-outcome h2 { margin: 0; }
+.camera-watch .cam-outcome p { margin: .35rem 0; max-width: 60ch; }
+.camera-watch .cam-note { color: var(--cam-dim); }
+.camera-watch .cam-outcome .cam-button { margin-block-start: .45rem; }
+@media(max-width:600px) {
+  .camera-watch .cam-view { aspect-ratio: 1.58; }
+  .camera-watch .cam-transport { display: grid; gap: .45rem; }
+  .camera-watch .cam-descriptions { grid-template-columns: minmax(0, 1fr); }
+  .camera-watch .cam-feed-name { min-height: 0; }
+}

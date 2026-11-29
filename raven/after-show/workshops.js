@@ -34,8 +34,17 @@ export const workshops = Object.fromEntries([
   workshop('filmlab', 'branch-film', 8, 'فيلم له بابان', 'A film with two doors', 'اربط غرف متحف بخيارات ثم شاهد إلى أين تقود نهاياتك.', 'Link museum rooms with choices and play through the endings you built.', 'ارسم التفرعات', 'Build the paths')
 ]);
 
+// Independent training reports at the coastal cinema. Durations are estimates.
+export const nightReports = {
+  'cut-strip': ['الشريط المقطوع', 'The Cut Strip', 'تقول شاهدة إن الستارة ظلّت مغلقة. أي ثلاث لقطات من الثماني تحسم روايتها؟', 'A witness says the curtain stayed shut. Which three of the eight shots settle the question?', 'ركّب الشريط', 'Cut the reel', 2, 'preview-cut-strip', 'reports'],
+  'last-call': ['المكالمة الأخيرة', 'The Last Call', 'اضبط مستقبل غرفة العرض واستخرج الكلمة من مكالمة يغطيها التشويش.', 'Tune the projection booth receiver to recover a word buried in a noisy call.', 'اضبط الإشارة', 'Tune the signal', 3, 'preview-last-call', 'reports'],
+  'camera-0214': ['مراقب الكاميرات – الساعة 02:14', 'Camera Watch – 02:14', 'أربع كاميرات عند المرفأ. راجع التسجيل وحدّد ما تغيّر قبل نفاد البطارية.', 'Four harbour feeds share one battery. Review the recording and identify what moved.', 'افتح شاشات المراقبة', 'Open the feeds', 2, 'preview-camera-0214', 'reports'],
+  'redacted-paper': ['الوثيقة المطموسة', 'The Redacted Memo', 'في هامش مذكرة البروفة كلمات تغيّر معنى القرار. لك ثلاث كشوف تختار مواضعها.', 'Words in the rehearsal memo change what was decided. Choose which three to uncover.', 'افحص المذكرة', 'Inspect the memo', 3, 'preview-redacted-paper', 'reports'],
+  'pressure-room': ['استجواب تحت الضغط', 'Under Pressure', 'قابل منسّقة المسرح واختر السجلّ الذي يسند سؤالك قبل أن تنهي المقابلة.', 'Interview the stage coordinator. Decide which record supports your question before the interview ends.', 'ابدأ المقابلة', 'Begin the interview', 4, 'preview-pressure-room', 'reports']
+};
+
 export const catalog = {
-  ...workshops,
+  ...workshops, ...nightReports,
   edit: ['آخر إرسال','Last Transmission','عرّف بالمكان والفعل والأثر في مونتاج من ثلاث لقطات.','Introduce a place, an action and its trace in three shots.','ركّب اللقطات','Make the cut',3,'hand','edit'],
   projection: ['وردية غرفة العرض','Projection shift','وزّع الفنيين والشاشة قبل الافتتاح.','Schedule the crew and the screen before opening.','شغّل الوردية','Run the shift',4,'preview-projection','sims'],
   light: ['طاولة الضوء','The light table','حرّك الظل وصوّر ملمس الورق.','Move the shadow and photograph the paper.','اضبط الضوء','Set the light',3,'preview-light','sims'],

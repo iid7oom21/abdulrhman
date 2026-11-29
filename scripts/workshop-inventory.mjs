@@ -17,7 +17,7 @@ const types=group('tool','card','game','story','simulation');
 const catalogs=group('after-show','after-show-25','late-night','ink');
 const states=group('listed','legacy-interactive','redirect');
 const ids=(space,keys)=>keys.split(' ').map(key=>space+':'+key);
-const optionalSound=group(...ids('after-show','leitmotif sound festival'),...ids('late-night','echo-last-seat city-radio sound-museum nightshift-seat'));
+const optionalSound=group(...ids('after-show','leitmotif sound festival last-call'),...ids('late-night','echo-last-seat city-radio sound-museum nightshift-seat'));
 const formats=new Map();
 function exportsFor(space,keys,formatsForRoute) {for(const key of ids(space,keys))formats.set(key,formatsForRoute);}
 exportsFor('after-show','free duo custom titles',['JSON']);
@@ -31,7 +31,7 @@ exportsFor('ink','ink-camera ink-page',['PNG']);
 exportsFor('ink','ink-courier',['PNG','JSON']);
 exportsFor('ink','ink-apology ink-paint-room',['JSON']);
 
-const workshopGames=group('edit','continuity','budget','daily','duo','custom','blocking','wayfinding');
+const workshopGames=group('edit','continuity','budget','daily','duo','custom','blocking','wayfinding','cut-strip','last-call','camera-0214','redacted-paper','pressure-room');
 const workshopTools=group('free','brief','titles','subtitles','description','split-screen','film-ink','grade','leitmotif');
 const nightExtraTypes={'time-door':'card','three-evening':'story','my-notebook':'tool','festival-chair':'tool','idea-to-studio':'tool','dialogue-preview':'card','episode-ends':'card','behind-frame':'card',weekend:'game','screening-room':'story'};
 // Minutes here are reviewer estimates of a single visit, never a shot's length.

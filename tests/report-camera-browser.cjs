@@ -1,0 +1,91 @@
+// Run with Node, Playwright and CHROMIUM_PATH pointing to Chromium.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const path = require('node:path');
+const {readFile} = require('node:fs/promises');
+const {chromium, expect} = require('playwright/test');
+
+test('Camera Watch: replay charges, lifecycle, unavailable photo, unwritable storage', async t => {
+  const root = path.resolve(__dirname,'..');
+  const prefix = '/abdulrhman/';
+  const types = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.woff2':'font/woff2'};
+  const server=http.createServer(async(req,res)=>{
+    const pathname=new URL(req.url,'http://localhost').pathname;
+    const file=path.resolve(root,pathname.slice(prefix.length)+(pathname.endsWith('/')?'index.html':''));
+    if (!pathname.startsWith(prefix)||!file.startsWith(root+path.sep)) return res.writeHead(404).end();
+    try {
+      const bytes=await readFile(file);
+      res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'}).end(bytes);
+    } catch {res.writeHead(404).end();}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.address().port+prefix+'raven/after-show/?activity=camera-0214&lang=en';
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:320,height:780},hasTouch:true,reducedMotion:'reduce'});
+  await page.route('https://**',r=>r.abort());
+  await page.clock.install();
+  await page.goto(base);
+  const frame=page.frameLocator('#site-content');
+  const watch=frame.locator('.camera-watch');
+  const action=id=>watch.locator('[data-camera-action="'+id+'"]');
+  await expect(watch.locator('.cam-feed')).toHaveCount(4);
+  await action('play').click();
+  await page.clock.fastForward(6200);
+  await expect(watch.locator('.cam-clock')).toHaveText('02:14:06');
+  await action('rewind').click();
+  await expect(watch.locator('.cam-clock')).toHaveText('02:14:00');
+  await expect(watch.locator('.cam-battery')).toContainText('1 / 2');
+  await action('play').click();
+  await page.clock.fastForward(9600);
+  await action('rewind').click();
+  await expect(watch.locator('.cam-clock')).toHaveText('02:14:01');
+  await expect(action('rewind')).toBeDisabled();
+  await action('play').click();
+  await watch.evaluate(el=>{
+    Object.defineProperty(el.ownerDocument,'hidden',{configurable:true,value:true});
+    el.ownerDocument.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.fastForward(2000);
+  await expect(watch.locator('.cam-clock')).toHaveText('02:14:01');
+  await watch.evaluate(el=>{delete el.ownerDocument.hidden;});
+  await action('play').click();
+  await page.clock.fastForward(3000);
+  await frame.locator('#as-language').click();
+  await expect(frame.locator('html')).toHaveAttribute('lang','ar');
+  const time=await watch.locator('.cam-clock').textContent();
+  await page.clock.fastForward(2500);
+  await expect(watch.locator('.cam-clock')).toHaveText(time);
+  await action('frames').click();
+  const seek=watch.locator('.cam-seek');
+  await seek.focus();await page.keyboard.press('End');
+  await watch.locator('[data-camera-id="hall"]').click();
+  await action('submit').click();
+  await expect(watch.locator('.cam-outcome h2')).toContainText('موقع');
+  await action('retry').click();
+  await expect(action('play')).toBeFocused();
+
+  const restricted=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await restricted.addInitScript(()=>{Storage.prototype.setItem=function(){throw new DOMException('Disabled','QuotaExceededError');};});
+  await restricted.route('https://**',r=>r.abort());
+  await restricted.route('**/station-shadow.webp',r=>r.abort());
+  await restricted.goto(base);
+  const local=restricted.frameLocator('#site-content');
+  const desk=local.locator('.camera-watch');
+  await expect(desk.locator('[data-camera-id="platform"] .cam-fallback')).toBeVisible();
+  await desk.locator('[data-camera-action="frames"]').click();
+  await desk.locator('.cam-transcript summary').click();
+  const rows=desk.locator('.cam-descriptions dd');
+  const before=await rows.allTextContents();
+  await desk.locator('.cam-seek').focus();await restricted.keyboard.press('End');
+  const after=await rows.allTextContents();
+  assert.notEqual(after[0],before[0]);assert.deepEqual(after.slice(1),before.slice(1));
+  await desk.locator('[data-camera-id="platform"]').click();
+  await desk.locator('[data-camera-action="submit"]').click();
+  await expect(desk.locator('.cam-outcome h2')).toHaveText('Trolley spotted');
+  await expect(local.locator('#as-status')).toBeVisible();
+  await restricted.reload();
+  await expect(local.locator('.cam-clock')).toHaveText('02:14:00');
+});

@@ -1,5 +1,5 @@
 import {activityStore} from './state.js';
-import {catalog, rooms, workshops} from './workshops.js';
+import {catalog, rooms, workshops, nightReports} from './workshops.js?v=night-files-1';
 
 const loaders = {
   edit: () => import('./edit.js'), sims: () => import('./sims.js'), events: () => import('./events.js'),
@@ -9,6 +9,21 @@ const loaders = {
   stagecraft: () => import('./stagecraft.js'),
   practical: () => import('./practical.js'),
   filmlab: () => import('./filmlab.js')
+};
+const reportRetries = new Map();
+async function loadReport(id) {
+  const count = reportRetries.get(id) || 0;
+  const path = './reports/' + id + '.js' + (count ? '?retry=' + count : '');
+  try {
+    return await import(path);
+  } catch (error) {
+    reportRetries.set(id, count + 1);
+    throw error;
+  }
+}
+const reportSheets = {
+  'cut-strip': 'cut-strip', 'last-call': 'last-call', 'camera-0214': 'camera-0214',
+  'redacted-paper': 'desk', 'pressure-room': 'desk'
 };
 const root = document.querySelector('#as-view');
 const notice = document.querySelector('#as-status');
@@ -33,6 +48,7 @@ function routeUrl(id, language=lang) {
   else {
     const room = workshops[route]?.[8] || new URLSearchParams(location.search).get('room');
     if (Object.hasOwn(rooms, room)) target.searchParams.set('room',room);
+    if (Object.hasOwn(nightReports,route) || location.hash === '#night-files') target.hash = 'night-files';
   }
   if(id==='titles' && route==='titles'){
     const incoming=new URLSearchParams(location.search);
@@ -149,6 +165,7 @@ function hub() {
   if (typeof last==='string' && Object.hasOwn(catalog,last) && store.saved(last))
     root.append(link(last,t('أكمل · ','Continue · ')+t(...catalog[last].slice(0,2)),'as-continue'));
   const collections = [
+    ['night-files','ملفات الليل','Night Files',Object.keys(nightReports)],
     ['events','فعاليات العرض','Screening events',['daily','festival','duo']],
     ['workbench','على طاولة العمل','On the workbench',['projection','light','sound','archive','continuity','budget','grade','camera']],
     ['cutting','غرفة المونتاج','The cutting room',['edit','free','brief','custom']]
@@ -173,7 +190,15 @@ function hub() {
   for (const [id,ar,en,ids] of collections) {
     const section=node('section',null,'as-section'),grid=node('div',null,'as-grid');
     section.id=id;
-    section.append(node('h2',t(ar,en)),grid);grid.append(...ids.map(tile));root.append(section);
+    section.append(node('h2',t(ar,en)));
+    if (id === 'night-files') {
+      section.append(node('p',t('ملفات تدريب من السينما والمرفأ. كل ملف له سؤال تقدر تحسمه بنفسك.',
+        'Training files from the cinema and harbour. Each one has a question you can settle yourself.')));
+    }
+    section.append(grid);
+    grid.append(...ids.map(tile));
+    if (id === 'night-files') section.append(broadcastDesk());
+    root.append(section);
   }
   const wings = node('nav',null,'as-other-wings');
   wings.setAttribute('aria-label',t('أجنحة أخرى','Other wings'));
@@ -187,6 +212,29 @@ function hub() {
   root.append(wings);
 
 }
+function broadcastDesk() {
+  const desk = node('details', null, 'as-broadcast-desk');
+  const summary = node('summary', t('أدخل رمز البث', 'Enter the broadcast code'));
+  const panel = node('div');
+  desk.append(summary, panel);
+  let loading = false;
+  async function open() {
+    if (!desk.open || loading || panel.dataset.ready) return;
+    loading = true;
+    try {
+      const {default: mount} = await loadReport('broadcast');
+      if (!desk.isConnected) return;
+      panel.replaceChildren();
+      mount(panel, t, store, desk, fn => cleanups.push(fn));
+      panel.dataset.ready = 'true';
+    } catch {
+      if (desk.isConnected) panel.replaceChildren(button(t('أعد فتح طرفية البث','Retry the broadcast desk'), open));
+    } finally { loading = false; }
+  }
+  desk.addEventListener('toggle', open);
+  return desk;
+}
+
 function resetControls(id) {
   sessionControls.replaceChildren();
   if (id==='hub'||id==='card') return;
@@ -230,7 +278,13 @@ async function draw(force=false) {
     const group=catalog[id][8];
     const busy=node('p',t('جارٍ فتح طاولة العمل…','Opening the workbench…'));busy.setAttribute('role','status');root.append(busy);
     try {
-      const [module]=await Promise.all([loaders[group](),sheet(group)]);
+      // The catalogue validates id before dispatch. A report loads only its own game and desk.
+      const isReport = group === 'reports';
+      const [module] = await Promise.all([
+        isReport ? loadReport(id) : loaders[group](),
+        sheet(group),
+        isReport ? sheet('reports/' + reportSheets[id]) : null
+      ]);
       if(renderId!==revision)return;
       root.replaceChildren();
       module.default({
@@ -242,7 +296,7 @@ async function draw(force=false) {
         },
         onCleanup(fn) {cleanups.push(fn);}
       });
-      const siblings = Object.keys(workshops).filter(key => catalog[key][8] === group);
+      const siblings = isReport ? Object.keys(nightReports) : Object.keys(workshops).filter(key => catalog[key][8] === group);
       const nextActivity=siblings.length
         ? siblings[(siblings.indexOf(id) + 1) % siblings.length]
         : {edit:'light',light:'sound',sound:'festival',projection:'budget',festival:'free'}[id] || 'edit';

@@ -18,3 +18,17 @@ preview-projection.webp, preview-light.webp, preview-sound.webp, preview-budget.
 
 Cinema workshops / ورش السينما
 The twenty workshop thumbnails are WebP captures of the corresponding RAVEN workshop running in a browser. The sets, costumes, silhouettes, layered scenery and paper models are original drawings rendered by the workshop code. Musical tones are synthesized on the device. Screenshot and drawing sources are part of this RAVEN release.
+
+ملفات الليل / Night Files — 2026-11-29
+The five 640 × 308 preview-*.webp images for cut-strip, last-call, camera-0214,
+redacted-paper and pressure-room were captured from their RAVEN activity in
+Chromium. The cut preview joins the three actual screened stills. The paper and
+receiver show the working interface. The ticket window, harbour, stage and
+station reuse the existing RAVEN training images from late-night/assets/photo/.
+These workshops are fictional rehearsal material for the coastal cinema.
+
+reports/last-call-ar.mp3 and reports/last-call-en.mp3: original training dialogue
+and interference mixed locally for RAVEN. Speech generated with eSpeak NG
+1.52.0 (Arabic and English voices with a final whispered cue), plus deterministic
+noise seeds 1701 and 1702, encoded to MP3 with FFmpeg. Duration 17 s each,
+mono at 24 kHz. No external voice recording, service or voice data is distributed.

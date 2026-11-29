@@ -24,7 +24,8 @@ button,a {touch-action:manipulation}
 .as-mast {background:var(--dark);color:var(--white);border-block-end:1px solid var(--edge)}
 .as-bar,.as-foot,#as-main {width:min(76rem,calc(100% - clamp(2rem,7vw,7rem)));margin-inline:auto}
 .as-bar,.as-foot,.as-access {display:flex;align-items:center}
-.as-bar {min-height:3.75rem;gap:clamp(.5rem,2vw,1.6rem);direction:ltr}
+.as-bar {flex-wrap:wrap;min-height:3.75rem;gap:clamp(.5rem,2vw,1.6rem);direction:ltr}
+.as-access {flex-wrap:wrap;max-width:100%}
 .as-bar a,.as-foot a {display:inline-flex;align-items:center;min-height:44px}
 .as-bar a {text-decoration:none}
 .wordmark {font:1.38rem/1 RavenTitle,Georgia,serif;letter-spacing:.2em;direction:ltr}
@@ -135,3 +136,18 @@ body:not([data-as-lobby]) {background:var(--dark);color:var(--white)}
 body:not([data-as-lobby]) :is(.as-foot,.as-next) {border-color:var(--edge)}
 body:not([data-as-lobby]) :is(.as-foot a,.as-next a) {color:var(--slate)}
 body:not([data-as-lobby]) #as-session button {background:var(--surface);color:var(--slate);border-color:#73819a}
+
+/* Night Files in the existing programme. Game styles load only on entry. */
+#night-files > p { max-width: 56ch; color:var(--slate); margin-block:.25rem 1rem; }
+.as-broadcast-desk { margin-block-start:1.2rem; border-block:1px solid var(--edge); padding-block:.25rem; }
+.as-broadcast-desk summary { width:fit-content; min-height:44px; padding-block:.55rem; color:var(--copper); cursor:pointer; }
+.as-broadcast-desk form,.broadcast-controls { display:flex; align-items:end; flex-wrap:wrap; gap:.6rem; }
+.as-broadcast-desk form,.as-broadcast-desk [role=status]:not(:empty) { margin-block:.7rem; }
+.as-broadcast-desk label { display:grid; gap:.3rem; }
+.as-broadcast-desk input { color:var(--ink); min-height:44px; max-width:100%; }
+.as-broadcast-desk button { background:var(--copper); color:#19151b; border-color:var(--copper); }
+.as-broadcast-desk figure { max-width:36rem; margin-block:.6rem; background:var(--surface); }
+.as-broadcast-desk img { width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.as-broadcast-desk figcaption,.broadcast-controls { padding:.6rem; }
+.broadcast-controls { align-items:center; }
+.broadcast-controls output { font-variant-numeric:tabular-nums; }
