@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { FilmCaptions } from './FilmCaptions';
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Play, Volume2, VolumeX } from "lucide-react";
-import { isRavenFilm, RAVEN_PROJECTS, RAVEN_SCENES } from "../data/ravenAssets";
+import { hasStudioRainAudio, isRavenFilm, RAVEN_PROJECTS, RAVEN_SCENES } from "../data/ravenAssets";
 import type { VideoProject } from "../types";
 
 export interface PreviewCue {
@@ -24,6 +25,7 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
   const [currentTime, setCurrentTime] = useState(0);
   const [muted, setMuted] = useState(true);
   const [error, setError] = useState(false);
+  const [waitingFor, setWaitingFor] = useState<string | null>(null);
   const [playBlocked, setPlayBlocked] = useState(false);
   const isRaven = isRavenFilm(project);
   const title = !isAr && project.titleEn ? project.titleEn : project.title;
@@ -37,9 +39,9 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
     if (!video || !project.videoUrl) return;
     if (video.readyState >= 1) {
       video.currentTime = Math.max(0, Math.min(time, video.duration));
-      setCurrentTime(time);
+      setCurrentTime(video.currentTime);
     } else {
-      pending.current = { src: project.videoUrl, time, resume: false };
+      pending.current = { src: project.videoUrl, time, resume: pending.current?.resume ?? !video.paused };
       video.load();
     }
   }
@@ -72,6 +74,7 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
   };
 
   const onMetadata = () => {
+    setWaitingFor(null);
     const video = videoRef.current;
     if (!video) return;
     const intent = pending.current;
@@ -88,13 +91,39 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
     }
   };
 
+  function handlePlayerKey(event: KeyboardEvent<HTMLElement>) {
+    // Native media buttons, the seek bar and other controls keep their own keys.
+    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const video = videoRef.current;
+    if (!video) return;
+    if (event.key === ' ') {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (!video.paused) video.pause();
+      else void video.play().catch(reason => {
+        if (reason?.name !== 'AbortError' && video === videoRef.current) setPlayBlocked(true);
+      });
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const time = pending.current?.time ?? video.currentTime;
+      seek(Math.max(0, time + (event.key === 'ArrowRight' ? 5 : -5)));
+    }
+  }
+
   return (
     <section
       className="space-y-4"
       aria-label={isAr ? "مشغّل المشروع" : "Project player"}
       id="project-preview"
-      tabIndex={-1}
+      tabIndex={project.videoUrl ? 0 : -1}
+      onKeyDown={handlePlayerKey}
+      aria-keyshortcuts={project.videoUrl ? "Space ArrowLeft ArrowRight" : undefined}
+      aria-describedby={project.videoUrl ? "player-keys" : undefined}
     >
+      {project.videoUrl && <p id="player-keys" className="studio-player-keys">
+        {isAr ? 'عند تركيز المشغّل، المسافة للتشغيل أو الإيقاف. السهم الأيمن يقدّم خمس ثوانٍ والأيسر يرجعها.'
+          : 'With the player focused, Space plays or pauses. Right moves forward five seconds and Left moves back.'}
+      </p>}
       <div className="studio-monitor">
         <div className="studio-slate">
           <span>{isRaven ? (isAr ? RAVEN_SCENES[activeScene].title : RAVEN_SCENES[activeScene].titleEn)
@@ -116,13 +145,16 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
               muted={muted}
               aria-label={title}
               className="h-full w-full object-contain"
+              onLoadStart={() => setWaitingFor(project.videoUrl!)}
               onLoadedMetadata={onMetadata}
+              onLoadedData={() => setWaitingFor(null)}
+              onCanPlay={() => setWaitingFor(null)}
               onPlaying={() => setPlayBlocked(false)}
               onTimeUpdate={(event) =>
                 setCurrentTime(event.currentTarget.currentTime)
               }
               onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
-              onError={() => setError(true)}
+              onError={() => { setWaitingFor(null); setError(true); }}
             />
           ) : (
             <img
@@ -131,8 +163,14 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
               className="h-full w-full object-contain"
             />
           )}
+          {project.videoUrl && waitingFor === project.videoUrl && !error && <span role="status" className="studio-reel-loading">
+            {isAr ? 'جارٍ تحميل الفيلم…' : 'Loading film…'}
+          </span>}
         </div>
         <div className="studio-caption space-y-3">
+          {project.videoUrl && hasStudioRainAudio(project) && (
+            <FilmCaptions videoRef={videoRef} source={project.videoUrl} language={isAr ? 'ar' : 'en'} time={error || waitingFor ? -1 : currentTime} />
+          )}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="studio-film-title">{title}</h2>
@@ -251,6 +289,7 @@ export function StudioPreview({ project, isAr, cue, onSelectProject }: Props) {
                   <img
                     src={scene.preview}
                     alt=""
+                    loading="lazy"
                     width="1440"
                     height="810"
                     className="h-full w-full object-cover" decoding="async"

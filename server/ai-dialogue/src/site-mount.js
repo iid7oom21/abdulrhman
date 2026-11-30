@@ -194,7 +194,7 @@ for (const file of SITE_FILES) if (file.endsWith('/index.html')) routes.set('/' 
 for (const [route, file] of [...routes]) if (route.startsWith('/studio/')) routes.set('/abdulrhman' + route, file);
 // Pages links may arrive under the repository prefix. Redirect once to the Render route
 // so native links and imports resolve against the same base as a direct visit.
-const pagesSections = ['/raven/after-show', '/raven/after-show-25', '/raven/late-night', '/raven/raven-17-preview', '/raven/episodes'];
+const pagesSections = ['/raven/deleted-name', '/raven/deleted-name/play', '/raven/after-show', '/raven/after-show-25', '/raven/late-night', '/raven/raven-17-preview', '/raven/episodes'];
 const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8',
   '.css':'text/css; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.png':'image/png',
   '.woff2':'font/woff2', '.ttf':'font/ttf', '.mp3':'audio/mpeg', '.wav':'audio/wav', '.ogg':'audio/ogg', '.mp4':'video/mp4'};

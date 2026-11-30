@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {STUDIO_ENTRY_ASSETS} from '../../server/ai-dialogue/src/site-mount.js';
 import {execFileSync} from 'node:child_process';
 import {buildSite,validatePublicExport,CORE_FILES,PUBLIC_RELEASE,EXPORT_MARKER} from './build.mjs';
 
@@ -15,6 +16,8 @@ const fails=code=>error=>error.code===code;
 const write=(root,name,content)=>{const target=path.join(root,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,content);};
 function publicFiles(root) {
   for(const name of CORE_FILES) write(root,name,'PUBLIC_FILE');
+  const [entry,style]=STUDIO_ENTRY_ASSETS.map(name=>name.replace('studio/','./'));
+  write(root,'studio/index.html',`<script type="module" src="${entry}"></script><link rel="stylesheet" href="${style}">`);
   write(root,'raven/release.json',JSON.stringify(metadata));
   const tracks=Array.from({length:13},(_,n)=>`assets/audio/raven/${String(n+1).padStart(2,'0')}.mp3`);
   for(const track of tracks) write(root,track,'AUDIO_FIXTURE');
@@ -133,6 +136,20 @@ test('wrong release, missing files, fourteen tracks, mismatched playlist and mis
     assert.throws(()=>buildSite({repo:f.repo,commit:sha}),error=>['public_release_mismatch','invalid_public_export','music_inventory_mismatch','music_playlist_mismatch','episode_inventory_mismatch'].includes(error.code));
     assertPrevious(target);
   }
+});
+
+test('Studio rejects a nested site and a stale entry even when the old hashed files remain available',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'raven-studio-guard-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  publicFiles(root);
+  write(root,'studio/raven/release.json','{}');
+  assert.throws(()=>validatePublicExport(root),fails('studio_contains_site_copy'));
+  fs.rmSync(path.join(root,'studio/raven'),{recursive:true});
+  const index=path.join(root,'studio/index.html');
+  const active=STUDIO_ENTRY_ASSETS.find(name=>name.endsWith('.js'));
+  const historical=CORE_FILES.find(name=>name.startsWith('studio/assets/') && name.endsWith('.js') && name!==active);
+  fs.writeFileSync(index,fs.readFileSync(index,'utf8').replace(path.basename(active),path.basename(historical)));
+  assert.throws(()=>validatePublicExport(root),fails('studio_entry_mismatch'));
 });
 
 test('an export missing any investigation-lab entrypoint preserves the previous site',t=>{

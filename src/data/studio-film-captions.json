@@ -1,0 +1,20 @@
+[
+  {
+    "start": 0,
+    "end": 1.4,
+    "ar": "[يعلو صوت المطر مع نغمتين منخفضتين]",
+    "en": "[Rain and two low tones fade in]"
+  },
+  {
+    "start": 1.4,
+    "end": 22,
+    "ar": "[يستمر صوت المطر مع طنين منخفض]",
+    "en": "[Steady rain over a low hum]"
+  },
+  {
+    "start": 22,
+    "end": 24,
+    "ar": "[يخفت صوت المطر والطنين حتى الصمت]",
+    "en": "[Rain and hum fade to silence]"
+  }
+]

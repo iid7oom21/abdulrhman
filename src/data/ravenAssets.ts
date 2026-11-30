@@ -19,6 +19,9 @@ export interface RavenScene {
   start: number;
   seek: number;
   tags: string[];
+  lighting: string;
+  setting: string;
+  framing: string;
 }
 
 export const RAVEN_SCENES: RavenScene[] = [
@@ -29,6 +32,7 @@ export const RAVEN_SCENES: RavenScene[] = [
     description: "حجر مبتل، سماء رمادية، ودفء يتسلل من النوافذ.",
     prompt:
       "Rainy blue-hour manor exterior, wet dark stone, ornate iron gate ajar, warm amber light from tall windows, single black raven on the gate, heavy rain streaks, cool charcoal and olive blacks, subtle antique gold reflections on wet surfaces, atmospheric fog, photorealistic cinematic mystery, 35mm film.",
+    lighting: "mixed", setting: "exterior", framing: "wide",
     start: 0,
     seek: 1,
     tags: ["قصر", "مطر", "خارجي", "manor", "rain"],
@@ -40,6 +44,7 @@ export const RAVEN_SCENES: RavenScene[] = [
     description: "خشب داكن وضوء بارد، تتوسطهما بقعة من الكهرمان.",
     prompt:
       "Double-height dark oak archive, tall bookshelves with aged volumes, large walnut reading table, single brass oil lamp casting warm pool of light, tall arched window with rain streaks, cool gray shadows, parchment and brass textures, mysterious silence, cinematic 35mm.",
+    lighting: "mixed", setting: "interior", framing: "wide",
     start: 5.75,
     seek: 6.75,
     tags: ["أرشيف", "مكتبة", "داخلي", "archive", "library"],
@@ -51,6 +56,7 @@ export const RAVEN_SCENES: RavenScene[] = [
     description: "ورق كريمي، شمع داكن، ولمعة نحاس معتّق.",
     prompt:
       "Walnut desk under single brass lamp, blank aged paper, unmarked sealed envelope, brass magnifier, fountain pen, single raven feather, warm amber practical light against deep charcoal shadows, cinematic close-up, no readable text.",
+    lighting: "warm", setting: "interior", framing: "close",
     start: 11.5,
     seek: 12.5,
     tags: ["مكتب", "مصباح", "ورق", "desk", "lamp"],
@@ -62,6 +68,7 @@ export const RAVEN_SCENES: RavenScene[] = [
     description: "تتابع من الأقواس، وظلال طويلة تحيط بخيط من الضوء.",
     prompt:
       "Old stone corridor with worn limestone arches, wooden door slightly ajar emitting warm amber light, rainy windows in background, cool blue-gray tones, subtle fog, antique gold highlights on wet stone, symmetrical framing, photorealistic 35mm mystery.",
+    lighting: "cool", setting: "interior", framing: "wide",
     start: 17.25,
     seek: 18.25,
     tags: ["ممر", "باب", "حجر", "corridor", "door"],
@@ -113,6 +120,13 @@ export const RAVEN_PROJECTS: VideoProject[] = ["landscape", "portrait"].map(
 
 export const isRavenFilm = (project: VideoProject) =>
   RAVEN_PROJECTS.some((film) => film.id === project.id);
+
+// Only these two reviewed files share the Visual Study 01 rain soundtrack.
+export function hasStudioRainAudio(project: VideoProject) {
+  if (project.id !== 'raven-landscape' && project.id !== 'raven-portrait') return false;
+  const filmPath = new URL(`${ROOT}/media/${project.id}.mp4`, document.baseURI).pathname;
+  return project.videoUrl === filmPath;
+}
 
 export function projectStoryboard(lang: 'ar' | 'en'): StoryboardScene[] {
   return RAVEN_SCENES.slice(0, 3).map((scene, index) => ({

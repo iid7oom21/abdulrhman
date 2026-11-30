@@ -157,3 +157,49 @@ code, pre, .font-mono { font-family: ui-monospace, monospace; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+#project-preview { position: relative; }
+.studio-player-keys {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#project-preview:focus-visible > .studio-player-keys {
+  inset-block-start: 2.75rem;
+  inset-inline: .65rem;
+  z-index: 1;
+  width: fit-content;
+  height: auto;
+  clip-path: none;
+  pointer-events: none;
+  padding: .6rem .85rem;
+  color: var(--paper);
+  background: var(--panel);
+  font-size: .85rem;
+}
+.studio-copy button, .studio-library-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .4rem;
+  color: var(--copper);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.studio-copy [role=status]:not(:empty) { display: block; color: var(--paper); font-size: .84rem; }
+.studio-library-actions { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; font-size: .88rem; }
+.studio-library-filters { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; }
+.studio-library-filters > div { display: grid; min-width: 0; gap: .2rem; color: var(--slate); font-size: .86rem; }
+.studio-library-filters select { max-width: 100%; min-height: 44px; padding: .25rem .4rem; color: var(--paper); background: var(--panel); border: 1px solid var(--line); border-radius: .25rem; }
+.studio-file-action, .studio-board-order button { min-height: 44px; color: var(--copper); text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+.studio-board-order { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .86rem; border-block-start: 1px solid var(--line); }
+.studio-board-order button:disabled { color: var(--slate); opacity: .5; cursor: default; text-decoration: none; }
+
+.studio-reel-loading { position: absolute; inset-block-start: .65rem; inset-inline-start: .65rem; max-width: calc(100% - 1.3rem); padding: .25rem .65rem; border-inline-start: 2px solid var(--copper); background: #101724f5; color: var(--paper); font-size: .85rem; pointer-events: none; }
+
+.studio-captions label { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--paper); }
+.studio-captions select { min-height: 44px; max-width: 100%; padding-inline: .55rem; color: var(--paper); background: var(--panel); border: 1px solid var(--line); }
+.studio-captions p { margin: .35rem 0 0; color: var(--paper); }

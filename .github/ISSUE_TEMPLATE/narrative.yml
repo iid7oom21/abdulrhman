@@ -1,0 +1,30 @@
+name: "ملاحظة سردية"
+description: "حدّد موضع الغموض أو تعثر القراءة في المادة العلنية."
+title: "[سرد] "
+body:
+  - type: markdown
+    attributes:
+      value: "سمّ الشاشة والموضع فقط إذا كانت التفاصيل قد تحرق القصة. تبقى المواد الخاصة وسجلات اللعب لدى المالك. تغيير الحقائق السردية يحتاج مراجعة المالك."
+  - type: input
+    id: scene
+    attributes:
+      label: "الشاشة واللغة وموضع القراءة"
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: "ما الذي ظهر للقارئ؟"
+      description: "صِف المشكلة بمثال خالٍ من الحرق، مثل سطر مبتور أو انتقال غير واضح."
+    validations:
+      required: true
+  - type: textarea
+    id: reading
+    attributes:
+      label: "كيف أثّر ذلك في فهم اللحظة؟"
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: "كيف يمكن اختبار التحسين؟"

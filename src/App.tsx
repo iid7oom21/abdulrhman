@@ -7,7 +7,6 @@ import {
   Sliders,
   Plus,
   Trash2,
-  Copy,
   Check,
   Layers,
   Wand2,
@@ -16,6 +15,8 @@ import {
   FileJson,
 } from 'lucide-react';
 import {boardList,loadBoard,saveBoard,boardReturn} from './data/namedBoards';
+import { CopyButton } from './components/CopyButton';
+import { createSessionProject, readSessionDraft, serializeSessionDraft, SESSION_FILE_LIMIT } from './utils/sessionDraftFile';
 import { Header } from './components/Header';
 import {readMontageQuery, montageScenes, localizeMontageScenes, returnToEdit} from './data/afterShowMontage';
 import { StudioPreview, type PreviewCue } from './components/StudioPreview';
@@ -29,6 +30,7 @@ import {
   type StudioSettingsDraft,
 } from './utils/studioDraftStorage';
 import {
+  triggerBlobDownload,
   downloadStoryboardJson,
   downloadStoryboardPdf,
 } from './utils/storyboardExport';
@@ -76,6 +78,9 @@ export const App: React.FC = () => {
   const [lang, setLang] = useState<'en' | 'ar'>(() => new URLSearchParams(window.location.search).get('lang') === 'en' ? 'en' : 'ar');
 
   const [projects, setProjects] = useState<VideoProject[]>(RAVEN_PROJECTS);
+  const [backedUp, setBackedUp] = useState<Set<string>>(() => new Set());
+  const [fileMessage, setFileMessage] = useState<'invalid' | 'size' | 'imported' | 'download' | 'failed' | null>(null);
+  const draftFile = useRef<HTMLInputElement>(null);
   const [selectedProject, setSelectedProject] = useState<VideoProject>(RAVEN_PROJECTS[0]);
   const [promptText, setPromptText] = useState<string>(initialDraftState.draft.promptText);
   const [negativePrompt, setNegativePrompt] = useState<string>(initialDraftState.draft.negativePrompt);
@@ -92,7 +97,6 @@ export const App: React.FC = () => {
   const [newScenePrompt, setNewScenePrompt] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [copiedCode, setCopiedCode] = useState(false);
   const [exportedFormat, setExportedFormat] = useState<'json' | 'pdf' | null>(null);
   const [omittedThumbnails, setOmittedThumbnails] = useState(false);
   const exportTimerRef = useRef<number | null>(null);
@@ -169,32 +173,47 @@ export const App: React.FC = () => {
 
   const handleAddDraft = () => {
     if (!promptText.trim()) return;
-    const newProj: VideoProject = {
-      id: `proj-${Date.now()}`,
-      title: promptText.slice(0, 42) + (promptText.length > 42 ? '...' : ''),
-      promptText,
-      negativePrompt: negativePrompt || undefined,
-      model: activeModel,
-      aspectRatio,
-      duration,
-      camera: {
-        motion: cameraMotion,
-        speed: cameraSpeed,
-        lens: '35mm Street',
-        fps: 24,
-        smoothness: 92,
-      },
-      keyframes: [],
-      thumbnailUrl: draftThumbnail,
-      status: 'idle',
-      progress: 0,
-      createdAt: new Date().toISOString(),
-      musicMood: 'Cinematic Noir',
-    };
+    const newProj = createSessionProject(currentDraft, draftThumbnail);
     previewFocusRequested.current = true;
-    setProjects([newProj, ...projects]);
+    setFileMessage(null);
+    setProjects(current => [newProj, ...current]);
     setSelectedProject(newProj);
   };
+
+  const hasUnexported = projects.some(project => project.status === 'idle' && !backedUp.has(project.id));
+  useEffect(() => {
+    if (!hasUnexported) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasUnexported]);
+
+  async function importSession(file?: File) {
+    if (!file) return;
+    if (file.size > SESSION_FILE_LIMIT) { setFileMessage('size'); return; }
+    try {
+      const incoming = readSessionDraft(await file.text());
+      if (!incoming) { setFileMessage('invalid'); return; }
+      setProjects(current => [incoming, ...current]);
+      setBackedUp(current => new Set(current).add(incoming.id));
+      selectProject(incoming);
+      setPreviewCue(null);
+      previewFocusRequested.current = true;
+      setFileMessage('imported');
+    } catch { setFileMessage('failed'); }
+  }
+
+  function exportSession() {
+    try {
+      const file = new Blob([serializeSessionDraft(selectedProject)], {type: 'application/json'});
+      triggerBlobDownload(file, 'raven-session-' + selectedProject.id.slice(5) + '.json');
+      setBackedUp(current => new Set(current).add(selectedProject.id));
+      setFileMessage('download');
+    } catch { setFileMessage('failed'); }
+  }
 
   const handleUseRavenScene = (scene: RavenScene) => {
     previewFocusRequested.current = true;
@@ -235,6 +254,18 @@ export const App: React.FC = () => {
     setNewSceneTitle('');
     setNewScenePrompt('');
   };
+
+  function moveScene(id: string, offset: number) {
+    setStoryboard(current => {
+      const from = current.findIndex(scene => scene.id === id);
+      const to = from + offset;
+      if (from < 0 || to < 0 || to >= current.length) return current;
+      const reordered = [...current];
+      [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
+      return reordered.map((scene, index) => ({...scene, sceneNumber: index + 1}));
+    });
+    requestAnimationFrame(() => document.getElementById('shot-order-' + id)?.focus());
+  }
 
   const handleDeleteScene = (id: string) => {
     setStoryboard(
@@ -310,12 +341,6 @@ const response = await fetch('https://api.dev.runwayml.com/v1/generate/video', {
 const result = await response.json();
 console.log(result);`;
 
-  const copySnippet = () => {
-    navigator.clipboard?.writeText(apiSnippet);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
-
   return (
     <div dir={isAr ? 'rtl' : 'ltr'} className="studio-app">
       <Header
@@ -332,7 +357,7 @@ console.log(result);`;
           <div className="studio-project">
             {/* Integrated project film and scene navigation. */}
             <div className="studio-viewer">
-              <StudioPreview project={selectedProject} isAr={isAr} cue={previewCue} onSelectProject={selectProject} />
+              <StudioPreview project={selectedProject} isAr={isAr} cue={previewCue} onSelectProject={setSelectedProject} />
 
             </div>
             {/* Prompt & Controls Panel */}
@@ -356,6 +381,7 @@ console.log(result);`;
                 </div>
                 <textarea
                   id="studio-prompt"
+                  maxLength={20000}
                   rows={4}
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
@@ -489,6 +515,27 @@ console.log(result);`;
                 <h3 className="text-sm font-semibold text-zinc-300 mb-3">
                   {isAr ? 'أفلام المشروع ومسوداته' : 'Project films and drafts'}
                 </h3>
+                <p className="mb-1 text-sm text-zinc-400">{isAr
+                  ? 'الفيلمان من أصول RAVEN. مسودات الإعدادات تبقى في هذه الجلسة. نزّل أي مسودة تريد فتحها لاحقًا.'
+                  : 'The two films are RAVEN originals. Settings drafts stay in this session. Download a draft to reopen it later.'}</p>
+                <div className="studio-library-actions mb-2">
+                  <button type="button" className="studio-file-action" onClick={() => draftFile.current?.click()}>
+                    {isAr ? 'استيراد مسودة JSON' : 'Import draft JSON'}
+                  </button>
+                  <input hidden ref={draftFile} type="file" accept=".json,application/json" onChange={e => {
+                    const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void importSession(file);
+                  }} />
+                  {selectedProject.status === 'idle' && <button type="button" className="studio-file-action" onClick={exportSession}>
+                    {isAr ? 'تنزيل المسودة المحددة' : 'Download selected draft'}
+                  </button>}
+                </div>
+                <p role="status" className="text-sm text-zinc-300">{fileMessage && ({
+                  invalid: isAr ? 'لم تُفتح المسودة. تحقق من نوع الملف وإعداداته وصورة اللقطة.' : 'Draft could not open. Check the file type, settings and shot image.',
+                  size: isAr ? 'يتجاوز ملف المسودة حد ٢٥٦ كيلوبايت.' : 'Draft exceeds the 256 KiB limit.',
+                  imported: isAr ? 'فُتحت نسخة مستقلة من المسودة.' : 'Opened a separate copy of the draft.',
+                  download: isAr ? 'بدأ تنزيل ملف المسودة.' : 'Draft download started.',
+                  failed: isAr ? 'تعذّر فتح الملف أو تنزيله. بقيت المسودات في الجلسة.' : 'The file operation failed. Your session drafts are still here.',
+                }[fileMessage])}</p>
                 <div className="studio-takes">
                   {projects.map((proj) => (
                     <button
@@ -689,7 +736,7 @@ console.log(result);`;
                   </div>
                   <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                      <h3 className="font-bold text-sm text-white">{scene.title}</h3>
+                      <h3 id={"shot-order-" + scene.id} tabIndex={-1} className="font-bold text-sm text-white">{scene.title}</h3>
                       {montageAccepted || namedBoard ? (
                         <label className="block mt-2 text-sm text-zinc-300">
                           {isAr ? 'وصف حركة اللقطة' : 'Shot direction'} {scene.sceneNumber}
@@ -709,6 +756,12 @@ console.log(result);`;
                             setStoryboard(current=>current.map(item=>item.id===scene.id?{...item,duration:seconds}:item));
                         }} className="ms-2 w-20 rounded border border-zinc-700 bg-zinc-950 px-2 py-1" />
                     </label>}
+                    <div className="studio-board-order" role="group" aria-label={(isAr ? 'ترتيب اللقطة ' : 'Move shot ') + scene.title}>
+                      <button type="button" disabled={scene.sceneNumber === 1} onClick={() => moveScene(scene.id, -1)}>
+                        {isAr ? 'حرّكها للأمام في الترتيب' : 'Move earlier'}</button>
+                      <button type="button" disabled={scene.sceneNumber === storyboard.length} onClick={() => moveScene(scene.id, 1)}>
+                        {isAr ? 'حرّكها للخلف في الترتيب' : 'Move later'}</button>
+                    </div>
                     <div className="flex items-center justify-between pt-3 border-t border-zinc-800 text-xs text-zinc-400 font-mono">
                       <span>
                         {scene.camera} · {scene.duration}s · {scene.transition}
@@ -746,23 +799,7 @@ console.log(result);`;
                     : 'Live-generated API request matching your current studio configuration.'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={copySnippet}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-100 transition-colors cursor-pointer"
-              >
-                {copiedCode ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-400" />
-                    <span>{isAr ? 'تم النسخ!' : 'Copied!'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 text-cyan-400" />
-                    <span>{isAr ? 'نسخ الكود' : 'Copy Snippet'}</span>
-                  </>
-                )}
-              </button>
+              <CopyButton text={apiSnippet} isAr={isAr} label={isAr ? 'نسخ الكود' : 'Copy Snippet'} />
             </div>
             <pre
               dir="ltr"

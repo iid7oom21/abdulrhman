@@ -1,0 +1,31 @@
+name: "فكرة لغز"
+description: "اقترح فعلًا يستطيع اللاعب تجربته، وطريقة لفحص النتيجة."
+title: "[اقتراح لغز] "
+body:
+  - type: markdown
+    attributes:
+      value: "عامل الفكرة كاقتراح. استخدم مثالًا خياليًا من عالم التدريب عند الحاجة، واحتفظ بحلول القضية ومواد المؤلف خارج هذا البلاغ."
+  - type: input
+    id: surface
+    attributes:
+      label: "أين يبدأ اللغز؟"
+      description: "سمّ التجربة أو الشاشة، واذكر تجربة قائمة تشبه فكرتك إن وجدت."
+    validations:
+      required: true
+  - type: textarea
+    id: interaction
+    attributes:
+      label: "ماذا يرى اللاعب، وماذا يفعل بيده؟"
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: "ما الذي يتغير في النتيجة؟"
+      description: "اذكر مدخلًا قابلًا للتغيير وطريقة للتحقق من أثره، وكيف تُفهم النتيجة بصريًا أو نصيًا."
+    validations:
+      required: true
+  - type: input
+    id: duration
+    attributes:
+      label: "المدة التقديرية وعدد اللاعبين"
