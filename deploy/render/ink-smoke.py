@@ -4,7 +4,6 @@ from contextlib import contextmanager
 import base64
 import json
 import re
-import subprocess
 import os
 from pathlib import Path
 import shutil
@@ -13,6 +12,8 @@ import traceback
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+
+import published
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--home', default='https://iid7oom21.github.io/abdulrhman/raven/')
@@ -66,16 +67,10 @@ def verify_folio_files(request):
         return None
     if not re.fullmatch(r'[a-f0-9]{40}', commit):
         raise ValueError('Expected a full Pages commit')
-    files = ['ink/apology-script.js', 'assets/folio-paint-room.svg']
-    files.extend(f'assets/folio-letter-{view}.webp' for view in ('room', 'desk', 'window'))
-    for game in ('apology', 'paint-room'):
-        files.extend((f'ink-{game}.html', f'ink/art/folio-{game}.webp'))
-        files.extend(f'ink/{game}{suffix}' for suffix in ('.js', '-rules.js', '.css'))
-    root = Path(__file__).resolve().parents[2]
+    files = published.inventories()['folio']
     for name in files:
-        expected = subprocess.check_output(['git', 'show', f'{commit}:raven/late-night/{name}'], cwd=root)
-        response = request.get(f'{args.home}late-night/{name}?verify={commit}', timeout=10000)
-        assert response.ok and response.body() == expected, f'{name} differs from Pages commit {commit}'
+        published.verify_published(request, f'{args.home}late-night/{name}?verify={commit}',
+                                   'raven/late-night/' + name, commit, timeout=10000)
     return {'commit': commit, 'verified_files': files}
 
 
@@ -161,7 +156,7 @@ with sync_playwright() as pw, failure_evidence():
     page.locator('#archive-night-hub').tap()
     page.locator('[data-ink-program]').tap()
     cards = page.locator('[data-ink-route]')
-    approved = {'cut', 'ferry', 'page', 'camera', 'beacon', 'courier', 'lines', 'letters', 'paint-room', 'apology'}
+    approved = set(published.inventories()['routes'])
     expect(cards).to_have_count(len(approved))
     routes = {a.get_attribute('data-ink-route'): a.get_attribute('href') for a in cards.all()}
     assert set(routes) == approved, sorted(routes)
