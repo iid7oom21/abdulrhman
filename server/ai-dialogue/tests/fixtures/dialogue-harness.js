@@ -70,7 +70,7 @@ const PAGE = `<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-
 <p id="status" role="status" aria-live="polite"></p><section id="log" aria-label="Attributed answers"></section></main>
 <script src="./app.js"></script></body></html>`;
 
-const APP_CSS = 'body{font:16px/1.6 system-ui,sans-serif;margin:0;background:#101214;color:#eee}main{max-width:40rem;margin:0 auto;padding:16px}button,input{font:inherit;min-height:44px}input{width:100%;box-sizing:border-box}.quote{border:1px solid #6b5a3c;padding:12px;margin:12px 0}.quote small{display:block;color:#c9b48a}.scope{color:#c9b48a}';
+const APP_CSS = 'body{font:16px/1.6 system-ui,sans-serif;margin:0;background:#101214;color:#eee}main{max-width:40rem;margin:0 auto;padding:16px}button,input{font:inherit;min-height:44px}input{width:100%;box-sizing:border-box}.quote{border:1px solid #6b5a3c;padding:12px;margin:12px 0;overflow-wrap:anywhere}.quote small{display:block;color:#c9b48a}.scope{color:#c9b48a}';
 
 const APP_JS = `'use strict';
 const status=document.getElementById('status'),log=document.getElementById('log');let revision=0,turn=0;

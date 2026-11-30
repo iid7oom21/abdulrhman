@@ -3,9 +3,7 @@ title = "RAVEN credentials"
 useDefault = true
 
 # Public browser storage identifiers used by the weekend activity and its tests.
-# Keys look like "raven.late-night.v1.<kind>[.<id>]" (piece, draft, tab, event)
-# plus the weekend marker. Match only the complete extracted string, across the
-# full history of these keys, so a stray id suffix cannot slip past the allowlist.
+# Match only the complete extracted string, across the history of these keys.
 [allowlist]
 regexTarget = "secret"
 regexes = [
