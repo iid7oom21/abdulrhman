@@ -92,10 +92,11 @@ export const status = {
   crowd:{quay:['جمهور ريّا على الرصيف', 'Rayya’s audience is on the quay'], cinema:['جمهور ريّا في الصالة', 'Rayya’s audience is in the house']}
 };
 
-const pactShort = {
-  'lamp-frame':['اللمبة والجالون مقابل حمل الإطار', 'the lamp and the can for carrying the frame'],
-  'case-frame':['الصندوق معًا ثم الإطار معًا', 'the case together, then the frame together'],
-  'crowd-half':['الجمهور مقابل نصف الإيراد', 'her audience for half the takings']
+// What is still owed while a promise stands.
+const owed = {
+  'lamp-frame':['يحمل فهد الإطار مع ريّا في الجولة التالية', 'Fahad carries the frame with Rayya next round'],
+  'case-frame':['يحمل فهد الإطار مع ريّا في الجولة التالية', 'Fahad carries the frame with Rayya next round'],
+  'crowd-half':['الإيراد مناصفة بعد العرض', 'the takings are halved after the show']
 };
 // One line for each thing that happened in a round, for the review at its end.
 export function eventText(e, t) {
@@ -122,7 +123,7 @@ export function eventText(e, t) {
     case 'broken': return e.id === 'crowd-half'
       ? t('أخلف فهد وعده: احتفظ بالإيراد كله.', 'Fahad broke his word: he kept all the takings.')
       : t('أخلف فهد وعده: لم يحمل الإطار مع ريّا في موعده.', 'Fahad broke his word: he didn’t carry the frame with Rayya when he had promised.');
-    case 'pending': return t('وعد قائم: ' + pactShort[e.id][0] + '.', 'Standing promise: ' + pactShort[e.id][1] + '.');
+    case 'pending': return t('وعد قائم: ' + owed[e.id][0] + '.', 'Standing promise: ' + owed[e.id][1] + '.');
     case 'lapsed': return e.why === 'no-show'
       ? t('لم يُعرض الفيلم، فلا إيراد يُقسم، وسقط وعد المناصفة.', 'The film never ran, so there were no takings to split and the promise lapsed.')
       : t('لم يأتِ جمهور ريّا، فسقط وعد المناصفة.', 'Rayya’s audience never came, so the promise to halve the takings lapsed.');
