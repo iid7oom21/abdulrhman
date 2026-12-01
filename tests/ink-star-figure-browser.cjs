@@ -49,7 +49,8 @@ async function serve(t) {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => { server.closeAllConnections(); server.close(); });
-  return 'http://127.0.0.1:' + server.address().port + prefix + 'raven/';
+  const host = process.env.RAVEN_TEST_HOST || '127.0.0.1';
+  return 'http://' + host + ':' + server.address().port + prefix + 'raven/';
 }
 
 async function downloadFile(page, trigger) {
@@ -65,7 +66,7 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
   const lateNight = ravenHome + 'late-night/';
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
-    args: ['--no-sandbox']
+    args: ['--no-sandbox', ...(process.env.RAVEN_TEST_HOST ? ['--host-resolver-rules=MAP ' + process.env.RAVEN_TEST_HOST + ' 127.0.0.1'] : [])]
   });
   t.after(() => browser.close());
   if (evidenceDir) await fs.mkdir(evidenceDir, {recursive: true});
@@ -98,7 +99,7 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
 
         // 1. Start from homepage -> Ink Nights -> Task 29 (ink-stars)
         await page.goto(ravenHome + 'content.html?lang=' + lang);
-        const inkLink = page.locator('a[href*="ink-studio.html"]').first();
+        const inkLink = page.locator('#ink-title a[href*="ink-studio.html"]').first();
         await inkLink.waitFor();
         await choose(inkLink);
         await page.waitForURL(/ink-studio\.html/);
@@ -206,7 +207,7 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
           mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(modified))
         });
-        await page.locator('[data-figure="import-preview"]').waitFor({state: 'visible'});
+        await page.locator('[data-figure="import-apply"]:not([disabled])').waitFor({state: 'visible'});
         await choose(page.locator('[data-figure="import-apply"]'));
         assert.equal(await work.getAttribute('data-figure-selected'), 'keeper');
         assert.equal(await page.locator('[data-figure="name"]').inputValue(), 'نسخة مستوردة');
