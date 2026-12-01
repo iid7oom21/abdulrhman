@@ -14,7 +14,9 @@ import {
   FileDown,
   FileJson,
 } from 'lucide-react';
-import {boardList,loadBoard,saveBoard,boardReturn} from './data/namedBoards';
+import {boardList,loadBoard,saveBoard,boardReturn,serializeCoastalBoard} from './data/namedBoards';
+import { CoastalStill, CoastalFraming } from './components/CoastalShot';
+import { CoastalBoardImport } from './components/CoastalBoardImport';
 import { CopyButton } from './components/CopyButton';
 import { createSessionProject, readSessionDraft, serializeSessionDraft, SESSION_FILE_LIMIT } from './utils/sessionDraftFile';
 import { Header } from './components/Header';
@@ -69,7 +71,7 @@ export const App: React.FC = () => {
   const [initialDraftState] = useState(() => loadStudioDraft(DEFAULT_STUDIO_DRAFT));
   const [requestedBoard] = useState(()=>new URLSearchParams(location.search).get('nightBoard'));
   const [namedBoard,setNamedBoard] = useState(()=>loadBoard(requestedBoard));
-  const [boardNames] = useState(boardList);
+  const [boardNames, setBoardNames] = useState(boardList);
   const [saveFailed,setSaveFailed] = useState(false);
   const [montage] = useState(() => readMontageQuery(window.location.search));
   const [montageAccepted, setMontageAccepted] = useState(false);
@@ -293,7 +295,12 @@ export const App: React.FC = () => {
     };
     setOmittedThumbnails(false);
     if (format === 'json') {
-      downloadStoryboardJson(storyboard, meta);
+      if (namedBoard?.board.source.kind === 'alley') {
+        const data = serializeCoastalBoard(namedBoard.board, storyboard);
+        triggerBlobDownload(new Blob([data], {type:'application/json'}), 'raven-coastal-board.json');
+      } else {
+        downloadStoryboardJson(storyboard, meta);
+      }
     } else if (montageAccepted || namedBoard) {
       const thumbnails = new Map<string, HTMLImageElement>();
       const stills = document.querySelectorAll<HTMLImageElement>('img[data-storyboard-shot]');
@@ -301,7 +308,7 @@ export const App: React.FC = () => {
         if (image.complete && image.naturalWidth > 0) thumbnails.set(image.dataset.storyboardShot!, image);
       }
       downloadStoryboardPdf(storyboard, meta, thumbnails);
-      setOmittedThumbnails(thumbnails.size < stills.length);
+      setOmittedThumbnails(thumbnails.size < storyboard.length);
     } else {
       downloadStoryboardPdf(storyboard, meta);
     }
@@ -578,6 +585,7 @@ console.log(result);`;
           </div>
         )}
 
+        {currentTab === 'storyboard' && <CoastalBoardImport isAr={isAr} onCreated={() => setBoardNames(boardList())} />}
         {currentTab === 'storyboard' && (requestedBoard || boardNames.length>0) && (
           <section aria-label={isAr?'مسودات لوحة اللقطات':'Named storyboard drafts'} className="mb-5 space-y-3 rounded-xl border border-zinc-700 bg-zinc-900 p-4">
             <h2 className="font-semibold text-amber-200">{namedBoard?.board.name || (isAr?'مسودات لوحة اللقطات':'Named storyboard drafts')}</h2>
@@ -724,12 +732,12 @@ console.log(result);`;
                   className="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl overflow-hidden flex flex-col"
                 >
                   <div className="aspect-video relative bg-zinc-950">
-                    <img
+                    {scene.town ? <CoastalStill town={scene.town} isAr={isAr} id={scene.id} title={scene.title} original={scene.thumbnail} /> : <img
                       src={scene.thumbnail}
                       data-storyboard-shot={montageAccepted || namedBoard ? scene.id : undefined}
                       alt={scene.title}
                       className={namedBoard?.board.source.kind==='manga'?'w-full h-full object-contain':'w-full h-full object-cover'}
-                    />
+                    />}
                     <span className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-black/75 text-amber-400 font-mono text-xs font-bold">
                       #{scene.sceneNumber}
                     </span>
@@ -747,9 +755,17 @@ console.log(result);`;
                         </label>
                       ) : <p className="text-xs text-zinc-400 mt-1">{scene.prompt}</p>}
                     </div>
-                    {namedBoard?.board.source.kind==='manga' && <label className="mb-2 block text-sm text-zinc-300">
+                    {scene.town && <CoastalFraming town={scene.town} isAr={isAr} onFocus={cell => {
+                      setStoryboard(current => current.map(item => {
+                        if (item.id !== scene.id || !item.town) return item;
+                        const town = {...item.town};
+                        if (cell === undefined) delete town.focus; else town.focus = cell;
+                        return {...item, town};
+                      }));
+                    }} />}
+                    {(namedBoard?.board.source.kind==='manga' || scene.town) && <label className="mb-2 block text-sm text-zinc-300">
                       {isAr ? 'مدة اللوحة بالثواني' : 'Panel duration in seconds'} {scene.sceneNumber}
-                      <input type="number" min={1} max={120} step={1} value={scene.duration}
+                      <input type="number" data-town-duration={scene.town ? '' : undefined} min={1} max={120} step={1} value={scene.duration}
                         onChange={event => {
                           const seconds=event.currentTarget.valueAsNumber;
                           if(Number.isInteger(seconds) && seconds>=1 && seconds<=120)

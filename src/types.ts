@@ -1,3 +1,5 @@
+import type { TownShot } from './data/coastalShot';
+
 export type ModelType = 'raven' | 'aleph2' | 'veo3.1' | 'gen-3-alpha';
 
 export type AspectRatio = '16:9' | '9:16' | '1:1' | '21:9' | '4:3';
@@ -60,6 +62,7 @@ export interface PexafyPhoto {
 }
 
 export interface StoryboardScene {
+  town?: TownShot;
   id: string;
   sceneNumber: number;
   title: string;

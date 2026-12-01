@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
+    <meta name="raven-coastal-shot" content="1" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23efb487'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RAVEN — استوديو المشاهد</title>
@@ -14,7 +15,12 @@
 
   </head>
   <body class="antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <section aria-label="RAVEN Studio">
+        <p lang="ar" dir="rtl">جارٍ فتح الاستوديو. إذا تأخر، <a href="">أعد المحاولة</a> أو <a href="../raven/">ارجع إلى RAVEN</a>.</p>
+        <p lang="en" dir="ltr">Opening the studio. If it takes a while, <a href="">retry</a> or <a href="../raven/">return to RAVEN</a>.</p>
+      </section>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
