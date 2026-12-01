@@ -691,3 +691,13 @@ test('the mount, the export allowlist and the Pages pin read one public inventor
   const release = JSON.parse(execFileSync('git', ['cat-file', 'blob', `${SITE_COMMIT}:raven/release.json`], {cwd: repo, encoding: 'utf8'}));
   assert.equal(release.release, PUBLIC_RELEASE, 'raven/release.json must carry the pinned release name');
 });
+
+test('the Room 03 walk serves its reviewed booth binary as an octet stream', async t => {
+  const f = fixture(t);
+  f.write('raven/late-night/room03/art/booth.bin', 'BOOTH');
+  const s = await start(t, {siteRoot:f.root});
+  const response = await fetch(s.root + '/raven/late-night/room03/art/booth.bin');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'application/octet-stream');
+  assert.equal(await response.text(), 'BOOTH');
+});
