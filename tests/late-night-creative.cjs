@@ -34,7 +34,7 @@ test('director validates set, shot order and duration',async()=>{
   assert.equal(validScene('{not scene JSON'),false);
   assert.equal(validScene({...seed,source:'https://example.invalid/template'}),false);
 });
-test('five creative routes work on Arabic and English mobile with real event sources',async t=>{
+async function creativeApp(t){
   const server=http.createServer(async(req,res)=>{
     const u=new URL(req.url,'http://localhost'),p=path.resolve(root,'.'+u.pathname.slice(prefix.length-1));
     if(!u.pathname.startsWith(prefix)||!p.startsWith(root+path.sep))return res.writeHead(404).end();
@@ -44,6 +44,10 @@ test('five creative routes work on Arabic and English mobile with real event sou
   const base='http://127.0.0.1:'+server.address().port+prefix+'raven/late-night/';
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
   t.after(()=>browser.close());
+  return {base,browser};
+}
+test('five creative routes work on Arabic and English mobile with real event sources',async t=>{
+  const {base,browser}=await creativeApp(t);
   await Promise.all([['ar',320],['en',390]].map(async([lang,width])=>{
     const ctx=await browser.newContext({viewport:{width,height:828},reducedMotion:'reduce'});
     try{
@@ -128,4 +132,111 @@ test('five creative routes work on Arabic and English mobile with real event sou
       assert.deepEqual(errors,[]);
     }finally{await ctx.close();}
   }));
+});
+
+test('the same edit survives language switches, delayed images and deletion in another tab', {timeout:65000}, async t=>{
+  const {base,browser}=await creativeApp(t);
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
+  t.after(()=>context.close());
+  const page=await context.newPage(),errors=[];
+  page.setDefaultTimeout(9500);
+  page.on('pageerror',e=>errors.push(e.message));
+  const ctl=id=>page.locator('[data-creative="'+id+'"]');
+  const toggle=page.locator('[data-night-language]');
+  const pieceCount=()=>page.evaluate(async()=> (await import('./night-store.js')).pieces().length);
+  const eventCount=()=>page.evaluate(async()=> (await import('./night-store.js')).events().filter(e=>e.activity==='director-sentence').length);
+  await page.goto(base+'director-sentence.html?lang=en');
+  const sample=await ctl('prompt').inputValue();
+  await ctl('generate').click();
+  await ctl('duration').selectOption('8');
+  await ctl('play').focus();await page.keyboard.press('Enter');
+  const seconds='canvas[data-seconds]';
+  await page.waitForFunction(()=>Number(document.querySelector('canvas[data-seconds]')?.dataset.seconds)>=0.4);
+  let before=Number(await page.locator(seconds).getAttribute('data-seconds'));
+  for(let i=0;i<10;i++){
+    await toggle.click();
+    assert.equal(await ctl('prompt').inputValue(),sample);
+    assert.equal(await ctl('play').isVisible(),true);
+    const after=Number(await page.locator(seconds).getAttribute('data-seconds'));
+    assert.ok(after>=before,'the same screening retains its place');
+    before=after;
+  }
+  await page.waitForFunction(()=>document.querySelector('canvas[data-seconds]')?.dataset.seconds==='8.0');
+  await page.locator('.cr-status').filter({hasText:'Screening complete'}).waitFor();
+  assert.equal(await eventCount(),1);
+
+  // Use a different plate, leaving only its image request pending during the save.
+  const imageURL='**/assets/photo/director-square.webp';
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route(imageURL,async route=>{await held;await route.abort();});
+  await ctl('prompt').fill('  Waiting on the square  ');
+  await ctl('generate').click();await ctl('save').waitFor();
+  assert.equal(await ctl('prompt').inputValue(),'Waiting on the square');
+  await ctl('save').click();
+  for(let i=0;i<10;i++){await toggle.click();assert.equal(await ctl('save').isDisabled(),true);}
+  release();
+  await page.locator('canvas[data-visual="movement-plan"]').waitFor();
+  await page.locator('.cr-status').filter({hasText:'could not be prepared'}).waitFor();
+  assert.equal(await ctl('save').isEnabled(),true);
+  assert.equal(await pieceCount(),0);
+  assert.equal(await page.locator('a[href*="idea-to-studio"]').count(),0);
+
+  await page.unroute(imageURL);
+  let load;
+  const nextImage=new Promise(resolve=>{load=resolve;});
+  await page.route(imageURL,async route=>{await nextImage;await route.continue();});
+  await ctl('retry-image').click();await ctl('save').click();
+  await toggle.click();assert.equal(await ctl('save').isDisabled(),true);
+  await ctl('motion0').selectOption('still');
+  assert.equal(await ctl('save').isEnabled(),true);
+  load();
+  await page.locator('canvas[data-visual="photograph"]').waitFor();
+  assert.equal(await pieceCount(),0,'editing while a save is pending cancels the obsolete snapshot');
+  await page.unroute(imageURL);
+
+  await ctl('save').click();const transfer=page.locator('a[href*="idea-to-studio"]');
+  await transfer.waitFor();assert.equal(await pieceCount(),1);
+  const gallery=await context.newPage();
+  await gallery.goto(base+'my-notebook.html?lang=en');
+  const download=gallery.waitForEvent('download');
+  await gallery.getByRole('button',{name:'Download JSON',exact:true}).click();
+  const file=await download;
+  const bytes=await fs.readFile(await file.path());
+  const packet=JSON.parse(bytes);
+  assert.equal(packet.data.shots[0].motion,'still');assert.equal(packet.data.setting,'square');
+  assert.equal(packet.data.prompt,'Waiting on the square');
+  await gallery.getByRole('button',{name:'Delete piece'}).click();
+  await gallery.getByRole('button',{name:'Delete',exact:true}).click();
+  await page.locator('.cr-status').filter({hasText:'أُزيلت النسخة'}).waitFor();
+  assert.equal(await page.locator('.night-notice').isVisible(),false);
+  assert.equal(await transfer.count(),0);assert.equal(await ctl('save').isEnabled(),true);
+  await ctl('save').click();await transfer.waitFor();assert.equal(await pieceCount(),1);
+  await gallery.locator('#night-work-import').setInputFiles({name:'my-scene.json',mimeType:'application/json',buffer:bytes});
+  await gallery.getByRole('button',{name:'Add to my portfolio'}).click();
+  const imported=gallery.locator('.night-item').first();await imported.getByRole('link',{name:'Open to edit'}).click();
+  assert.equal(await gallery.locator('[data-creative=prompt]').inputValue(),'Waiting on the square');
+  assert.equal(await gallery.locator('[data-creative=motion0]').inputValue(),'still');
+
+  // A language change must also allow a successful pending save to finish
+  // once and attach its link to the current language's controls.
+  let cinemaReady;
+  const cinemaImage=new Promise(resolve=>{cinemaReady=resolve;});
+  const cinemaURL='**/assets/photo/director-cinema.webp';
+  await page.route(cinemaURL,async route=>{await cinemaImage;await route.continue();});
+  await ctl('prompt').fill('Waiting outside the cinema');await ctl('generate').click();
+  await ctl('save').click();
+  for(let i=0;i<10;i++){await toggle.click();assert.equal(await ctl('save').isDisabled(),true);}
+  cinemaReady();
+  await transfer.waitFor();
+  assert.equal(new URL(await transfer.getAttribute('href'),base).searchParams.get('lang'),'ar');
+  assert.equal(await pieceCount(),3,'two independent square copies plus one cinema cut');
+  await page.unroute(cinemaURL);
+
+  await ctl('duration').selectOption('8');await ctl('seek').fill('6.5');
+  await ctl('play').click();await page.goto(base+'city-radio.html?lang=en');
+  await page.waitForTimeout(1800);
+  assert.equal(await eventCount(),1,'leaving before the end does not invent a screening');
+  await page.goBack();await ctl('generate').waitFor();
+  assert.deepEqual(errors,[]);
 });

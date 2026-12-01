@@ -57,8 +57,10 @@ mount({
       const copy = element('div', null, 'ink-listing-copy');
       copy.append(element('h2', t(...item.title)));
       if (item.description) {
-        const duration = new Intl.NumberFormat(t('ar','en')).format(item.minutes);
-        const estimate = t(item.minutes === 2 ? 'قرابة دقيقتين' : 'نحو '+duration+' دقائق', 'About '+duration+' minutes');
+        const duration = new Intl.NumberFormat(t('ar','en')).format(item.challengeMinutes ?? item.minutes);
+        const estimate = item.challengeMinutes
+          ? t('حد التحدي '+duration+' دقيقة · تدريب مفتوح', duration+'-minute challenge · untimed practice')
+          : t(item.minutes === 2 ? 'قرابة دقيقتين' : 'نحو '+duration+' دقائق', 'About '+duration+' minutes');
         copy.append(element('p', t(...item.description)), element('small', estimate));
       }
       copy.append(element('span', t(...item.action), 'ink-entry-action'));

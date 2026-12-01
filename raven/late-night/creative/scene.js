@@ -218,10 +218,10 @@ export function paintScene(canvas,s,time) {
 
 export async function sceneThumbnails(s) {
   if (!validScene(s)) return [];
-  const entry=locationFootage(s.setting);
-  await entry.ready;
-  if(!entry.images.plate||!entry.images.performer)return [];
   try{
+    const entry=locationFootage(s.setting);
+    await entry.ready;
+    if(!entry.images.plate||!entry.images.performer)return [];
     const frames=s.shots.map(shot=>{
       const canvas=document.createElement('canvas');
       canvas.width=384;canvas.height=180;

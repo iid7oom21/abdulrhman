@@ -1,20 +1,30 @@
 import {activityStore} from './state.js';
 import {catalog, rooms, workshops} from './workshops.js';
 
-const loaders = {
-  edit: () => import('./edit.js'), sims: () => import('./sims.js'), events: () => import('./events.js'),
-  lens: () => import('./lens.js'),
-  screencraft: () => import('./screencraft.js'),
-  illusions: () => import('./illusions.js'),
-  stagecraft: () => import('./stagecraft.js'),
-  practical: () => import('./practical.js'),
-  filmlab: () => import('./filmlab.js')
+const moduleFiles = {
+  edit: './edit.js?v=screening-2', sims: './sims.js', events: './events.js', lens: './lens.js',
+  screencraft: './screencraft.js', illusions: './illusions.js', stagecraft: './stagecraft.js',
+  practical: './practical.js', filmlab: './filmlab.js'
 };
+const moduleAttempts = new Map();
+async function loadActivity(group) {
+  const path = moduleFiles[group];
+  const attempt = moduleAttempts.get(path) || 0;
+  const query = attempt ? (path.includes('?') ? '&' : '?') + 'retry=' + attempt : '';
+  try {
+    return await import(path + query);
+  } catch (error) {
+    // A failed module URL can remain in the document's module map. Retry the approved file at a fresh URL.
+    moduleAttempts.set(path, attempt + 1);
+    throw error;
+  }
+}
 const root = document.querySelector('#as-view');
 const notice = document.querySelector('#as-status');
 const sessionControls = document.querySelector('#as-session');
 let lang = 'ar', route = 'hub', signature = '', revision = 0;
 let cleanups = [], lastNotice = null;
+let mountedActivity = null;
 const t = (ar,en) => lang === 'en' ? en : ar;
 const store = activityStore(() => window.localStorage, showIssue);
 function node(tag, text, className) {
@@ -218,9 +228,14 @@ async function draw(force=false) {
   if(next===signature&&!force)return;
   const sameRoute=id===route&&signature!=='',scroll=window.scrollY;
   const keepFocus=document.activeElement?.id;
+  const translateActivity = sameRoute && !force && language !== lang && mountedActivity?.setLanguage;
   signature=next;const renderId=++revision;
-  for(const clean of cleanups.splice(0)) clean();
-  lang=language;route=id;lastNotice=null;notice.hidden=true;root.replaceChildren();
+  if (!translateActivity) {
+    for(const clean of cleanups.splice(0)) clean();
+    mountedActivity = null;
+    root.replaceChildren();
+  }
+  lang=language;route=id;lastNotice=null;notice.hidden=true;
   const related=document.getElementById('as-related'); related.replaceChildren(); related.hidden=true;
   root.toggleAttribute('data-workshop', Object.hasOwn(workshops, id));
   document.body.toggleAttribute('data-as-lobby', id==='hub');
@@ -228,20 +243,24 @@ async function draw(force=false) {
   if(id==='hub') hub();
   else{
     const group=catalog[id][8];
-    const busy=node('p',t('جارٍ فتح طاولة العمل…','Opening the workbench…'));busy.setAttribute('role','status');root.append(busy);
     try {
-      const [module]=await Promise.all([loaders[group](),sheet(group)]);
-      if(renderId!==revision)return;
-      root.replaceChildren();
-      module.default({
-        root,lang,t,route:id,params,go,
-        load:store.load,save(key,data) {
-          const saved=store.save(key,data);
-          if(saved && key===id && id!=='card') store.save('last-activity',id);
-          return saved;
-        },
-        onCleanup(fn) {cleanups.push(fn);}
-      });
+      if (translateActivity) {
+        translateActivity(language);
+      } else {
+        const busy=node('p',t('جارٍ فتح طاولة العمل…','Opening the workbench…'));busy.setAttribute('role','status');root.append(busy);
+        const [module] = await Promise.all([loadActivity(group), sheet(group)]);
+        if(renderId!==revision)return;
+        root.replaceChildren();
+        mountedActivity = module.default({
+          root,lang,t,route:id,params,go,
+          load:store.load,save(key,data) {
+            const saved=store.save(key,data);
+            if (saved && key===id && id!=='card') store.save('last-activity',id);
+            return saved;
+          },
+          onCleanup(fn) {cleanups.push(fn);}
+        });
+      }
       const siblings = Object.keys(workshops).filter(key => catalog[key][8] === group);
       const nextActivity=siblings.length
         ? siblings[(siblings.indexOf(id) + 1) % siblings.length]

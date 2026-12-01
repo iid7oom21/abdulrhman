@@ -1,6 +1,6 @@
 import {mount,element as el,action,link} from '../night-shell.js';
 import {download} from '../night-store.js';
-import {COLUMNS,ROWS,ENTRANCE,EXIT,newRoom,obstacleAt,paint,step,undo,complete,validPaintPlan} from './paint-room-rules.js';
+import {COLUMNS,ROWS,ENTRANCE,EXIT,newRoom,obstacleAt,paint,step,undo,complete,validPaintPlan,restorePaintDraft} from './paint-room-rules.js?v=paint-tools-2';
 
 const activity='ink-paint-room';
 const title=['الغرفة التي تظهر بالطلاء','The Room Beneath the Paint'];
@@ -10,7 +10,13 @@ const arabicDigits=new Intl.NumberFormat('ar-u-nu-arab');
 const arabicPlurals=new Intl.PluralRules('ar');
 const arabicSteps=count=>arabicDigits.format(count)+(arabicPlurals.select(count)==='few'?' خطوات':' خطوة');
 const centre=cell=>[(cell%COLUMNS+.5)*cellSize,(Math.floor(cell/COLUMNS)+.5)*cellSize];
-let plan,mode='brush',feedback={kind:'start'},saved=false,needsRepair=false;
+const editing=new URL(location.href).searchParams.has('piece');
+let plan,mode='brush',feedback={kind:'start'},savedPiece=null,needsRepair=false,activeCell=ENTRANCE;
+let lessonPlan=newRoom(),lessonOpen=false,previousImport=null;
+const lessonSquare=ENTRANCE+1;
+function context2D(canvas) {
+  try { return canvas.getContext('2d'); } catch { return null; }
+}
 
 // The same indexed brush footprints are used for rendering and re-opening a plan.
 function brushMark(ctx,cell) {
@@ -24,9 +30,8 @@ function brushMark(ctx,cell) {
   }
   ctx.restore();
 }
-function drawPlan(canvas,plate,veil) {
-  const ctx=canvas.getContext('2d');
-  if(!ctx)return;
+function drawPlan(canvas,plate,veil,ctx,mask) {
+  if(!ctx || !mask)return;
   const w=canvas.width,h=canvas.height;
   ctx.clearRect(0,0,w,h);ctx.fillStyle='#c8baa0';ctx.fillRect(0,0,w,h);
   if(plate.complete && plate.naturalWidth)ctx.drawImage(plate,0,0,w,h);
@@ -41,7 +46,7 @@ function drawPlan(canvas,plate,veil) {
       else{ctx.fillRect(x-50,y-42,100,84);ctx.strokeRect(x-50,y-42,100,84);}
     }
   }
-  const mask=veil.getContext('2d');mask.globalCompositeOperation='source-over';
+  mask.globalCompositeOperation='source-over';
   mask.fillStyle='#f1ecdd';mask.fillRect(0,0,w,h);
   mask.globalCompositeOperation='destination-out';plan.painted.forEach(cell=>brushMark(mask,cell));
   ctx.drawImage(veil,0,0);
@@ -70,16 +75,16 @@ mount({id:activity,title,intro:[
 ],render(ui){
   const {t,root}=ui;
   if(!plan){
-    const fromPiece=new URL(location.href).searchParams.has('piece');
     const readIssue=event=>{if(event.detail.reason==='read')needsRepair=true;};
     window.addEventListener('night:storage',readIssue);
-    const stored=fromPiece?ui.editData:ui.load();
+    const stored=editing?ui.editData:ui.load();
     window.removeEventListener('night:storage',readIssue);
-    plan=validPaintPlan(stored)?stored:newRoom();
-    if(plan.path.length>1)mode='route';
-    if(stored && !validPaintPlan(stored)){needsRepair=!fromPiece;feedback={kind:'invalid'};}
-    if(fromPiece && !stored)feedback={kind:'missing'};
-    else if(complete(plan)){feedback={kind:'complete'};mode='route';}
+    const restored=editing && !validPaintPlan(stored)?null:restorePaintDraft(stored);
+    plan=restored?.plan ?? newRoom();mode=restored?.mode ?? 'brush';
+    activeCell=plan.path.at(-1);
+    if(stored && !restored){needsRepair=!editing;feedback={kind:'invalid'};}
+    else if(editing && !stored)feedback={kind:'missing'};
+    else if(complete(plan))feedback={kind:'complete'};
   }
   let alive=true, pendingImport=0;
   const numerals=ui.lang==='ar'?arabicDigits:new Intl.NumberFormat('en');
@@ -92,40 +97,53 @@ mount({id:activity,title,intro:[
   const workspace=el('section',null,'paint-workspace');workspace.dataset.paintRoom='';
   const figure=el('figure',null,'paint-desk'), map=el('div',null,'paint-map'), canvas=el('canvas');
   canvas.width=paperWidth;canvas.height=paperHeight;canvas.setAttribute('aria-hidden','true');
-  const hasCanvas=Boolean(canvas.getContext('2d')),veil=document.createElement('canvas');
+  const veil=document.createElement('canvas');
   veil.width=paperWidth;veil.height=paperHeight;
+  const ctx=context2D(canvas),mask=context2D(veil),hasCanvas=Boolean(ctx && mask);
   const grid=el('div',null,'paint-cells');grid.setAttribute('role','group');grid.setAttribute('aria-label',t('مخطط الغرفة','Room plan'));
-  const counts=el('figcaption',null,'paint-metric');
+  const counts=el('figcaption',null,'paint-metric');counts.tabIndex=-1;
   const fallback=el('p',t('تظهر مواضع الأثاث في الرسم التخطيطي.','The schematic shows the positions of the furnishings.'));
-  const retry=action(t('أعد تحميل رسمة الورشة','Retry workshop illustration'),()=>{fallback.hidden=true;plate.src=plateURL.href;});
+  const retry=action(t('أعد تحميل رسمة الورشة','Retry workshop illustration'),()=>{
+    if(document.activeElement===retry)counts.focus({preventScroll:true});
+    fallback.hidden=true;plate.src=plateURL.href;
+  });
   fallback.append(' ',retry);fallback.hidden=true;
   map.append(canvas,grid);figure.append(map,counts,fallback);
   const panel=el('div',null,'paint-console'),modes=el('div',null,'paint-row');
   const heading=el('h2',t('ورشة شباك الضوء','The light-booth workshop'),'paint-heading');
   const toolButtons=['brush','route'].map(key=>{
     const b=action(key==='brush'?t('اكشف بالفرشاة','Reveal with the brush'):t('ارسم مسارك','Trace your route'),()=>{
-      mode=key;feedback={kind:complete(plan)?'complete':'start'};refresh();
+      if(mode!==key){pendingImport++;mode=key;persistDraft();}
+      feedback={kind:complete(plan)?'complete':'start'};refresh();
+      cells[mode==='route'?plan.path.at(-1):activeCell].focus();
     });b.dataset.paintMode=key;modes.append(b);return b;
   });
-  const status=el('p',null,'paint-status');status.setAttribute('role','status');status.dataset.paintResult='';
+  const status=el('p',null,'paint-status');status.tabIndex=-1;status.setAttribute('role','status');status.dataset.paintResult='';
   function command(name,label,fn){
     const b=action(t(...label),fn);b.dataset.paint=name;return b;
   }
   const editRow=el('div',null,'paint-row');
-  const back=command('undo',['تراجع خطوة','Undo last mark or step'],()=>{commit(undo(plan,mode),{kind:'undo'});});
+  const back=command('undo',['تراجع خطوة','Undo last mark or step'],()=>{
+    commit(undo(plan,mode),{kind:'undo'});
+    if(back.disabled)cells[plan.path.at(-1)].focus();
+  });
   const newRoute=command('new-route',['جرّب طريقًا آخر','Try another route'],()=>{
-    mode='route';commit({...plan,path:[ENTRANCE]},{kind:'restart'});
+    mode='route';commit({...plan,path:[ENTRANCE]},{kind:'restart'});cells[ENTRANCE].focus();
   });
   const reset=command('reset',['ابدأ بورقة بيضاء','Start on fresh paper'],()=>{
-    mode='brush';saved=false;plan=newRoom();feedback={kind:'start'};
-    if(needsRepair){needsRepair=!ui.replaceDraft(plan);}else ui.save(plan);
-    refresh();
+    pendingImport++;mode='brush';previousImport=null;clearReceipt();plan=newRoom();feedback={kind:'start'};activeCell=ENTRANCE;
+    persistDraft(needsRepair);refresh();cells[ENTRANCE].focus();
   });
-  editRow.append(back,newRoute,reset);
+  const enterBooth=command('enter-booth',['ادخل شباك الضوء وأنهِ المسار','Enter the light booth and finish'],()=>use(EXIT));
+  enterBooth.classList.add('primary');
+  editRow.append(enterBooth,back,newRoute,reset);
   const files=el('div',null,'paint-row');
   const save=command('save',['احفظ مخططي في الدفتر','Keep my plan'],()=>{
-    const item=ui.savePiece({title:t(...title),type:'paint-room-plan',data:plan,thumbnail:miniature(canvas)});
-    if(item){saved=true;refresh();}
+    const item=ui.savePiece({title:t(...title),type:'paint-room-plan',data:plan,thumbnail:hasCanvas?miniature(canvas):undefined});
+    if(item){
+      savedPiece=item;refresh();
+      root.closest('#night-app').querySelector('.night-notice a[href*="my-notebook"]')?.focus({preventScroll:true});
+    }
   });
   const exportButton=command('download',['نزّل المخطط JSON','Download plan JSON'],async()=>{
     try{
@@ -138,7 +156,15 @@ mount({id:activity,title,intro:[
   });
   files.append(save,exportButton);
   const label=el('label',t('افتح مخطط طلاء محفوظًا','Open a saved paint plan'),'paint-file');
-  const file=el('input');file.type='file';file.accept='.json,application/json';file.dataset.paint='import';label.append(file);
+  const importScope=el('small',t('فتح الملف يستبدل المخطّط الظاهر. يمكنك استعادة المخطّط السابق هنا خلال هذه الزيارة.',
+    'Opening a file replaces the plan on screen. You can restore the previous plan here during this visit.'));
+  const restoreImport=command('restore-before-import',['استعد مخططي السابق','Restore my previous plan'],()=>{
+    if(!previousImport)return;
+    const original=previousImport;previousImport=null;mode=original.mode;
+    activeCell=original.plan.path.at(-1);commit(original.plan,{kind:'restored'});
+    status.focus({preventScroll:true});
+  });
+  const file=el('input');file.type='file';file.accept='.json,application/json';file.dataset.paint='import';importScope.id='paint-import-scope';file.setAttribute('aria-describedby',importScope.id);label.append(importScope,file);
   file.onchange=async()=>{
     const request=++pendingImport,chosen=file.files?.[0];if(!chosen)return;
     let imported;
@@ -150,19 +176,52 @@ mount({id:activity,title,intro:[
       }
     }catch{/* Validation errors are reported without replacing the working plan. */}
     if(!alive || request!==pendingImport)return;
-    if(imported){mode=complete(imported)?'route':'brush';commit(imported,{kind:complete(imported)?'complete':'imported'});}
+    if(imported){
+      previousImport={plan,mode};mode=imported.path.length>1?'route':'brush';activeCell=imported.path.at(-1);
+      commit(imported,{kind:complete(imported)?'complete':'imported'});
+    }
     else{feedback={kind:'invalid'};refresh();}
     file.value='';
   };
+  // This optional exercise uses the same brush and movement functions on its own
+  // sample. Practising never writes to the visitor's room, portfolio or event log.
+  const lesson=el('details',null,'paint-guide paint-lesson');lesson.open=lessonOpen;
+  const lessonSummary=el('summary',t('جرّب الفرشاة والخطوة','Practise brushing and walking'));
+  const lessonNote=el('p');lessonNote.setAttribute('aria-live','polite');
+  const sample=command('lesson-step',['',''],()=>{
+    if(lessonPlan.path.length>1)lessonPlan=newRoom();
+    else if(lessonPlan.painted.includes(lessonSquare))lessonPlan=step(lessonPlan,lessonSquare).plan;
+    else lessonPlan=paint(lessonPlan,lessonSquare);
+    drawLesson();
+  });
+  function drawLesson(){
+    const walked=lessonPlan.path.length>1,painted=lessonPlan.painted.includes(lessonSquare);
+    lesson.dataset.lesson=walked?'walked':painted?'painted':'blank';
+    sample.textContent=walked?t('أعد التدريب','Practise again'):painted?t('تقدّم إلى الخانة','Walk onto the square'):t('اكشف خانة التدريب','Brush the practice square');
+    lessonNote.textContent=walked?t('مشيت خطوة على الأرض التي كشفتها. مخطّطك ما زال كما تركته.','You walked onto the floor you revealed. Your own plan is still as you left it.'):
+      painted?t('ظهرت أرضية سالكة. جرّب الانتقال إليها.','The paint revealed clear floor. Try walking onto it.'):
+      t('هنا خانة تجريبية بجانب المدخل. اكشف ما تحت الطلاء قبل أن تمشي.','Here is a practice square beside the entrance. Reveal its surface before you walk.');
+  }
+  lesson.ontoggle=()=>{if(alive)lessonOpen=lesson.open;};
+  lesson.append(lessonSummary,lessonNote,sample);drawLesson();
   const guide=el('details',null,'paint-guide'), summary=el('summary',t('اقرأ المخطّط نصيًا','Read the floor plan'));
   const rows=el('ul');guide.append(summary,rows);
   const backLink=link(t('برنامج ليالي الحبر','Ink Nights programme'),ui.url('ink-studio.html'));
-  panel.append(heading,modes,status,editRow,guide,files,label,backLink);workspace.append(figure,panel);root.append(workspace);
+  panel.append(heading,modes,status,editRow,lesson,guide,files,label,restoreImport,backLink);workspace.append(figure,panel);root.append(workspace);
 
+  function clearReceipt() {
+    if(savedPiece)ui.clearSavedNotice?.(savedPiece.id);
+    savedPiece=null;
+  }
+  function persistDraft(replace=false) {
+    if(editing || (needsRepair && !replace))return;
+    const draft={version:2,plan,mode};
+    if(replace)needsRepair=!ui.replaceDraft(draft);
+    else ui.save(draft);
+  }
   function commit(next,info) {
-    plan=next;saved=false;feedback=info;
-    if(!needsRepair)ui.save(plan);
-    refresh();
+    pendingImport++;clearReceipt();plan=next;feedback=info;
+    persistDraft();refresh();
   }
   function use(cell) {
     if(mode==='brush'){
@@ -174,6 +233,7 @@ mount({id:activity,title,intro:[
       if(result.plan===plan){feedback={kind:result.kind,cell};refresh();return;}
       commit(result.plan,{kind:result.kind,cell});
       if(result.kind==='complete'){
+        status.focus({preventScroll:true});
         const moves=plan.path.length-1;
         ui.recordEvent({ar:'وصل الزائر إلى شباك الضوء في '+arabicSteps(moves)+'.',en:'The light booth was reached in '+moves+' steps.',data:{steps:moves}});
       }
@@ -182,6 +242,7 @@ mount({id:activity,title,intro:[
   const cells=[];
   for(let cell=0;cell<COLUMNS*ROWS;cell++){
     const b=action('',()=>use(cell),'paint-cell');b.dataset.paintCell=cell;
+    b.onfocus=()=>{cells[activeCell].tabIndex=-1;activeCell=cell;b.tabIndex=0;};
     b.append(el('span',num(cell+1)));grid.append(b);cells.push(b);
   }
   let brushing=false, last=-1;
@@ -223,7 +284,8 @@ mount({id:activity,title,intro:[
       case 'invalid':return t('تعذّر فتح المخطط. اختر ملف JSON مصدّرًا من هذه الغرفة.','This plan could not be opened. Choose a JSON file exported from this room.');
       case 'file-error':return t('تعذّر إنشاء الملف. ما زال مخطّطك مفتوحًا، ويمكنك إعادة التنزيل.','The file could not be created. Your plan is still open and you can retry the download.');
       case 'missing':return t('هذه القطعة غير موجودة على الجهاز. يمكنك العمل من ورقة جديدة.','This piece is missing on this device. You can begin on a fresh sheet.');
-      case 'imported':return t('فُتح مخطط الطلاء.','The paint plan is open.');
+      case 'restored':return t('عاد مخطّطك السابق وموضعك فيه.','Your previous plan and position have been restored.');
+      case 'imported':return t('فُتح مخطط الطلاء. مكانك الآن ','The paint plan is open. You are at ')+coords(plan.path.at(-1))+'.';
       default:return mode==='brush'?t('اكشف الأرض حول المدخل في الخانة ١٩. تستطيع المسح بإصبعك أو اختيار خانة.','Brush the floor around the entrance in square 19. Swipe or select a square.')
         :t('اختر خانة مكشوفة بجانب موقعك واتجه نحو شباك الضوء في الخانة ٦.','Choose a revealed square beside you and walk towards the light booth in square 6.');
     }
@@ -233,20 +295,27 @@ mount({id:activity,title,intro:[
     workspace.dataset.painted=plan.painted.length;workspace.dataset.position=plan.path.at(-1);
     toolButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.paintMode===mode)));
     cells.forEach((b,i)=>{
+      b.tabIndex=i===activeCell?0:-1;
       b.dataset.painted=plan.painted.includes(i);b.setAttribute('aria-label',num(i+1)+' · '+coords(i)+' · '+cellName(i));
       if(i===plan.path.at(-1))b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       if(!hasCanvas && plan.painted.includes(i))b.dataset.fallback=obstacleAt(i)?'prop':'floor';else delete b.dataset.fallback;
     });
-    drawPlan(canvas,plate,veil);
+    drawPlan(canvas,plate,veil,ctx,mask);
     counts.textContent=t('خانات مكشوفة ','Squares revealed ')+num(plan.painted.length)+' / '+num(COLUMNS*ROWS)+t(' · خطوات الطريق ',' · Route steps ')+num(plan.path.length-1);
     status.dataset.kind=feedback.kind;status.textContent=message();
-    back.disabled=undo(plan,mode)===plan;newRoute.disabled=plan.path.length===1;save.disabled=saved || plan.painted.length===1;
+    restoreImport.hidden=!previousImport;
+    enterBooth.hidden=mode!=='route' || step(plan,EXIT).kind!=='complete';
+    back.disabled=undo(plan,mode)===plan;newRoute.disabled=plan.path.length===1;save.disabled=Boolean(savedPiece) || plan.painted.length===1;
     rows.replaceChildren(...Array.from({length:ROWS},(_,r)=>el('li',t('صف ','Row ')+num(r+1)+' — '+
       cells.slice(r*COLUMNS,(r+1)*COLUMNS).map((_,c)=>num(r*COLUMNS+c+1)+' '+cellName(r*COLUMNS+c)).join(t('، ','; ')))));
   }
-  plate.onload=()=>{if(alive){fallback.hidden=true;drawPlan(canvas,plate,veil);}};
-  plate.onerror=()=>{if(alive){fallback.hidden=false;drawPlan(canvas,plate,veil);}};
-  plate.src=plateURL.href;
+  plate.onload=()=>{if(alive){fallback.hidden=true;drawPlan(canvas,plate,veil,ctx,mask);}};
+  plate.onerror=()=>{if(alive){fallback.hidden=false;drawPlan(canvas,plate,veil,ctx,mask);}};
+  if(hasCanvas)plate.src=plateURL.href;
+  else {
+    fallback.replaceChildren(document.createTextNode(t('لم يتوفر الرسم على هذا الجهاز. الأرقام والوصف النصي يكشفان الخانات نفسها.','Drawing is unavailable on this device. The numbered squares and text plan reveal the same room.')));
+    fallback.hidden=false;
+  }
   refresh();
-  return ()=>{alive=false;plate.onload=null;plate.onerror=null;window.removeEventListener('pointerup',stopBrush);window.removeEventListener('pointercancel',stopBrush);};
+  return ()=>{lessonOpen=lesson.open;alive=false;plate.onload=null;plate.onerror=null;window.removeEventListener('pointerup',stopBrush);window.removeEventListener('pointercancel',stopBrush);};
 }});

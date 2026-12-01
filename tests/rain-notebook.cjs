@@ -88,6 +88,112 @@ test('portfolio validates editable work, imports as a copy and keeps independent
     finally{Storage.prototype.setItem=restore;}
   });
   assert.deepEqual(balances,{match:[true,true,true],saved:false,reason:'quota',title:'Unsaved'});
+  await t.test('two tabs keep both pieces; refused and silently dropped writes retain an exportable copy',async()=>{
+    const ids=await Promise.all([p,tab].map((page,n)=>page.evaluate(async n=>{
+      const s=await import('./night-store.js');
+      return s.writePiece('ink-page',{title:'Parallel '+n,type:'ink-page',data:{n}}).id;
+    },n)));
+    assert.notEqual(ids[0],ids[1]);
+    for(const page of [p,tab])assert.deepEqual(await page.evaluate(async ids=>{
+      const {pieces}=await import('./night-store.js');
+      return pieces().filter(piece=>ids.includes(piece.id)).map(piece=>piece.data.n).sort();
+    },ids),[0,1]);
+    const failures=await p.evaluate(async()=>{
+      const s=await import('./night-store.js'),reports=[],saved=[],setItem=Storage.prototype.setItem;
+      const observe=e=>reports.push({reason:e.detail.reason,title:e.detail.value?.title});
+      window.addEventListener('night:storage',observe);
+      try {
+        for(const mode of ['denied','discarded']){
+          Storage.prototype.setItem=()=>{if(mode==='denied')throw new DOMException('Storage disabled','SecurityError');};
+          saved.push(s.writePiece('ink-page',{title:mode,type:'ink-page',data:{}}));
+        }
+      } finally {Storage.prototype.setItem=setItem;window.removeEventListener('night:storage',observe);}
+      return {reports,saved};
+    });
+    assert.deepEqual(failures,{reports:[{reason:'write',title:'denied'},{reason:'write',title:'discarded'}],saved:[null,null]});
+  });
+  await t.test('the 160 KiB preview boundary is measured in decoded bytes and older artwork remains accessible',async()=>{
+    const sample=await p.evaluate(async()=>{
+      const s=await import('./night-store.js'),header='data:image/webp;base64,';
+      const make=size=>header+btoa('x'.repeat(size));
+      const atLimit=make(160*1024),large=make(160*1024+1);
+      const old={id:'older-art',title:'Older art',activity:'ink-camera',type:'frame',at:'2024-01-01',data:{},thumbnail:large};
+      const key='raven.late-night.v1.piece.older-art',raw=JSON.stringify({version:1,value:old});
+      localStorage.setItem(key,raw);
+      const got=s.pieces().find(item=>item.id===old.id);
+      const malformed=header+'A=====';
+      const piece=s.writePiece('ink-camera',{title:'Boundary',type:'frame',data:{},thumbnail:atLimit});
+      const badDraft=s.saveDraft('empty-root',undefined);
+      return {boundary:s.isThumbnail(atLimit),accepted:piece.thumbnail===atLimit,larger:s.isThumbnail(large),malformed:s.isThumbnail(malformed),
+        old:got.thumbnail===large,unchanged:localStorage.getItem(key)===raw,badDraft,abandoned:localStorage.getItem('raven.late-night.v1.draft.empty-root')};
+    });
+    assert.deepEqual(sample,{boundary:true,accepted:true,larger:false,malformed:false,old:true,unchanged:true,badDraft:false,abandoned:null});
+  });
+  await t.test('recover one damaged piece at native browser quota and retry the original frame in its own tab',async t=>{
+    const profile=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
+    t.after(()=>profile.close());
+    const game=await profile.newPage();game.setDefaultTimeout(9000);
+    await game.goto(base+'ink-camera.html?lang=ar');
+    await game.locator('[data-camera=check]').click();
+    const prefix='raven.late-night.v1.piece.';
+    const capacity=await game.evaluate(async prefix=>{
+      const s=await import('./night-store.js');
+      s.writePiece('ink-page',{title:'Keep this piece',type:'page',data:{panels:[]}});
+      localStorage.setItem('raven.case.test','left alone');
+      localStorage.setItem(prefix+'future',JSON.stringify({version:2,value:{}}));
+      localStorage.setItem(prefix+'future-schema',JSON.stringify({version:1,value:{schemaVersion:2}}));
+      localStorage.setItem(prefix+'second-bad','{second damaged record');
+      const key=prefix+'bad',mark='<em>incomplete training record</em>';
+      function fill(size){try{localStorage.setItem(key,mark+'x'.repeat(size));return true;}
+        catch(e){if(e.name==='QuotaExceededError')return false;throw e;}}
+      let lo=0,hi=8*1024*1024;
+      if(fill(hi))throw Error('Storage test did not reach the native browser quota');
+      while(hi-lo>16){const mid=Math.floor((lo+hi)/2);if(fill(mid))lo=mid;else hi=mid;}
+      fill(lo);
+      return mark.length+lo;
+    },prefix);
+    assert.ok(capacity>1024);
+    await game.locator('[data-camera=save]').click();
+    const notice=game.locator('.night-notice');
+    assert.match(await notice.innerText(),/مساحة الجهاز ممتلئة/);
+    const fallback=game.waitForEvent('download');await notice.getByRole('button',{name:'تنزيل نسخة JSON'}).click();
+    const portable=JSON.parse(await fs.readFile(await (await fallback).path(),'utf8'));
+    assert.equal(portable.activity,'ink-camera');assert.equal(portable.data.seek,100);
+    const opened=game.waitForEvent('popup');await notice.getByRole('link').click();
+    const manager=await opened;manager.setDefaultTimeout(9000);
+    const recovery=manager.locator('.night-chapter').filter({has:manager.locator('summary')});
+    await recovery.locator('summary').click();
+    assert.match(await recovery.locator('summary').innerText(),/\(2\)/);
+    const row=recovery.locator(':scope > .night-row').filter({hasText:'· bad'});
+    const copy=manager.waitForEvent('download');await row.getByRole('button',{name:'تنزيل السجل الأصلي'}).click();
+    const file=await copy,raw=await fs.readFile(await file.path(),'utf8');
+    assert.equal(file.suggestedFilename(),'late-night-bad.txt');assert.equal(raw.length,capacity);
+    assert.equal(await game.evaluate(key=>localStorage.getItem(key),prefix+'bad'),raw);
+    assert.equal(await recovery.locator('em').count(),0);
+    await row.getByRole('button',{name:'حذف السجل'}).click();await row.getByRole('button',{name:'إلغاء'}).click();
+    await row.getByRole('button',{name:'حذف السجل'}).click();await row.getByRole('button',{name:'تأكيد الحذف'}).click();
+    await manager.getByText('حُذف السجل المحدد.').waitFor();
+    await game.bringToFront();
+    await game.waitForFunction(key=>localStorage.getItem(key)===null,prefix+'bad');
+    await game.locator('[data-camera=save]').click();
+    await notice.getByText('حُفظت القطعة على هذا الجهاز.').waitFor();
+    await manager.getByRole('heading',{name:'نافذة ورشة المرفأ'}).waitFor();
+    const second=prefix+'second-bad';
+    await game.evaluate(key=>{
+      const data={id:'second-bad',activity:'ink-camera',title:'Recovered in another tab',type:'frame',at:'2026-01-01',data:{}};
+      localStorage.setItem(key,JSON.stringify({version:1,value:data}));
+    },second);
+    await manager.getByRole('heading',{name:'Recovered in another tab'}).waitFor();
+    assert.equal(await recovery.count(),0);
+    const verified=await manager.evaluate(async({second,prefix})=>{
+      const s=await import('./night-store.js');
+      const stale=s.deletePiece('second-bad','{second damaged record');
+      return {stale,repaired:JSON.parse(localStorage.getItem(second)).value.title,items:s.pieces().map(r=>r.title).sort(),removed:localStorage.getItem(prefix+'bad'),
+        untouched:localStorage.getItem('raven.case.test'),future:localStorage.getItem(prefix+'future'),unknown:localStorage.getItem(prefix+'future-schema')};
+    },{second,prefix});
+    assert.deepEqual(verified,{stale:false,repaired:'Recovered in another tab',items:['Recovered in another tab','Keep this piece','نافذة ورشة المرفأ'].sort(),
+      removed:null,untouched:'left alone',future:'{"version":2,"value":{}}',unknown:'{"version":1,"value":{"schemaVersion":2}}'});
+  });
   await t.test('a complete silent evening carries the actual courier manga and print-shop page into its closing piece',async()=>{
     await p.goto(base+'three-evening.html?programme=coast&lang=en');
     await p.locator('[data-chapter-choice="finish"]').selectOption('postcard');

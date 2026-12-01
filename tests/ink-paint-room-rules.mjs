@@ -35,3 +35,18 @@ test('untrusted files must describe a possible versioned room in the local catal
     assert.equal(validPaintPlan(bad),false);
   }
 });
+
+test('browser drafts restore either tool and read original version-1 plans',async()=>{
+  const {restorePaintDraft}=await import('../raven/late-night/ink/paint-room-rules.js');
+  const initial=paint(newRoom(),12), walked=step(initial,12).plan;
+  assert.deepEqual(restorePaintDraft(walked),{mode:'route',plan:walked});
+  for(const [mode,plan] of [['route',initial],['brush',walked]]){
+    const draft={version:2,mode,plan};
+    assert.deepEqual(restorePaintDraft(JSON.parse(JSON.stringify(draft))),{mode,plan});
+    assert.equal(validPaintPlan(draft),false,'draft metadata never enters a portable plan');
+  }
+  for(const invalid of [{version:2,mode:'route',plan:{...walked,path:[18,5]}},
+    {version:2,mode:'other',plan:walked},{version:2,mode:'brush',plan:walked,external:'elsewhere'}]){
+    assert.equal(restorePaintDraft(invalid),null);
+  }
+});

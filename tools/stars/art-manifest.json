@@ -1,0 +1,37 @@
+{
+  "activity": "ink-stars",
+  "assets": [
+    {
+      "id": "ink-stars-cover",
+      "path": "raven/late-night/ink/art/stars-cover.webp",
+      "type": "image/webp",
+      "width": 672,
+      "height": 378,
+      "bytes": 14614,
+      "sha256": "e2441ec35f8007563709e0c81eff186f8870dcd6ef4924fe3e1ed72f961f70a2",
+      "language": "language-neutral",
+      "source": "Actual frame of the finished four-light flight drawn by raven/late-night/stars/art.js. Original procedural harbour, skyline, star positions, tint and pencil marks for this training game.",
+      "tool": "Chromium canvas → Pillow WebP quality 87; no external media or image provider.",
+      "seed": 138711,
+      "licensing": "Original RAVEN project artwork. No separate third-party asset or stock licence. Distribution follows the repository terms.",
+      "usage": [
+        "raven/late-night/ink/catalog.js (Ink Nights catalogue preview)"
+      ],
+      "alt": {
+        "ar": "أثر نجمة ذهبي يصل أربعة أضواء فوق بيوت المرفأ في الليل.",
+        "en": "A golden star trail connects four lights above harbour rooftops at night."
+      },
+      "crop": "Full 16:9 game frame; no mobile crop is required."
+    }
+  ],
+  "inGameDrawing": {
+    "module": "raven/late-night/stars/art.js",
+    "intrinsicPixels": [
+      960,
+      540
+    ],
+    "seed": 138711,
+    "source": "Deterministic canvas scene; the drawn trail and acquired light markers are computed from the player’s recorded inputs by stars/rules.js.",
+    "fallback": "Live coordinates, fuel, hit state for all four lights, native movement, and JSON export are independent of canvas."
+  }
+}

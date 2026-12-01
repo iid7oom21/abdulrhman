@@ -31,3 +31,25 @@
 .paint-file { display:grid; gap:.35rem; grid-template-columns:minmax(0,1fr); }
 .paint-file input { width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
 @media(min-width:830px){.paint-workspace { grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:2rem; }}
+.paint-lesson {
+  margin:.85rem 0; padding:0 .75rem; border:1px solid var(--edge); border-radius:4px;
+}
+.paint-lesson[open] { padding-block-end:.65rem; }
+.paint-lesson p { margin:.3rem 0 .65rem; }
+.paint-lesson button::before {
+  content:""; display:inline-block; width:1.1em; height:1.1em; margin-inline-end:.45em;
+  vertical-align:text-bottom; border:1px solid #736854; background:#f1ecdd;
+}
+.paint-lesson[data-lesson=painted] button::before {background:repeating-linear-gradient(0deg,#c1ae89 0 3px,#b3a17b 3px 4px)}
+.paint-lesson[data-lesson=walked] button::before {background:radial-gradient(circle,#ac4e2d 0 24%,#f3eddc 27% 35%,#c1ae89 37%)}
+.paint-console .paint-status:focus,.paint-desk figcaption:focus {outline:2px solid var(--gold);outline-offset:2px}
+.paint-row [hidden]{display:none}
+
+.paint-cells .paint-cell[data-fallback]::after {
+  align-self:center; margin-inline:auto; font-size:1.15rem; color:#3b362c; line-height:1;
+}
+.paint-cells .paint-cell[data-fallback=prop]::after {content:"▧"}
+.paint-cells .paint-cell[data-fallback=floor]::after {content:"·"}
+.paint-file small {color:var(--muted);line-height:1.6}
+.paint-console [data-paint=restore-before-import] {margin-block:.45rem}
+.paint-console [data-paint=restore-before-import][hidden]{display:none}

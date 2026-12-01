@@ -82,14 +82,33 @@ export function mount({id,title,intro=['',''],render}) {
       notice.append(document.createTextNode(' · '),link(t('راجع القطعة لأمسيتك','Review this work for your evening'),url(back)));
     }
   }
+  let failedDraftWrite=null;
+  function writeDraft(data,replace=false){
+    const previous=lastIssue;
+    const stored=saveDraft(id,data,{replace});
+    if(!stored){
+      if(lastIssue!==previous && ['quota','write'].includes(lastIssue?.reason))failedDraftWrite=lastIssue;
+      return false;
+    }
+    // A confirmed retry resolves this draft's warning. A later piece or conflict warning remains visible.
+    if(failedDraftWrite && lastIssue===failedDraftWrite){
+      lastIssue=null;notice.hidden=true;notice.replaceChildren();
+    }
+    failedDraftWrite=null;
+    return true;
+  }
   const ui={root:bench,t,url, get lang(){return lang;}, editData:original?.data ?? null,
+    clearSavedNotice(pieceId){
+      if(lastSaved?.id!==pieceId)return;
+      lastSaved=null;notice.hidden=true;notice.replaceChildren();
+    },
     pieces, events, savePiece:p=>{
       const item=writePiece(id,p);
       if(item)showSaved(item);
       return item;
     }, recordEvent:e=>recordEvent(id,e),
-    load:()=>loadDraft(id),save:data=>saveDraft(id,data),
-    replaceDraft:data=>saveDraft(id,data,{replace:true})};
+    load:()=>loadDraft(id),save:data=>writeDraft(data),
+    replaceDraft:data=>writeDraft(data,true)};
   function switchLanguage(){
     lang=lang==='ar'?'en':'ar';
     const target=new URL(location.href); target.searchParams.set('lang',lang);

@@ -1,13 +1,15 @@
 import {element, mount} from '../night-shell.js';
 import {download} from '../night-store.js';
 import {START, LETTER, CINEMA, MAX_STEPS, WET_LIMIT, PANELS, MANGA_FORMAT, DRAFT_FORMAT,
-  terrain, neighbor, preview, replay, validDraft, validateCourierManga, panelEvents} from './courier-rules.js';
+  terrain, neighbor, preview, replay, validDraft, validateCourierManga, panelEvents, streetTrail} from './courier-rules.js?v=harbour-trail-1';
 
 const tabs = ['game', 'weather', 'manga'];
 const artURL = id => new URL('art/courier/' + id + '.webp', import.meta.url).href;
 const editing = new URL(location.href).searchParams.has('piece');
 const makeState = () => ({path:[], order:[...PANELS], weather:{rain:60, wind:15}, tab:'game'});
 let state, selection = null, focusCell = START, recovery = null;
+let savedEdition = null, savedPieceId = null, editionIssue = null;
+const editionKey = () => JSON.stringify([state.path, state.order, state.weather.rain, state.weather.wind]);
 const words = {
   gameTab:['العب','Play'], weatherTab:['ارسم المطر','Sketch the rain'], mangaTab:['مانجا جولتي','My manga'],
   'map-title':['طريق السينما','The cinema route'], confirm:['أكّد الخطوة','Confirm step'],
@@ -33,6 +35,7 @@ function init(ui) {
   const valid = editing ? validateCourierManga(source) : validDraft(source);
   if (valid) {
     state = {path:[...source.path], order:[...source.order], weather:{...source.weather}, tab:editing ? 'manga' : source.tab};
+    if (editing) savedEdition = editionKey();
   } else {
     state = makeState();
     if (editing) recovery = 'piece';
@@ -46,10 +49,13 @@ function render(ui) {
   if (!state) init(ui);
   root.replaceChildren(document.getElementById('courier-view').content.cloneNode(true));
   const $ = id => root.querySelector('#' + id);
-  const number = value => new Intl.NumberFormat(ui.lang, {maximumFractionDigits:1}).format(value);
+  const number = new Intl.NumberFormat(ui.lang === 'ar' ? 'ar-u-nu-arab' : 'en', {maximumFractionDigits:1}).format;
   const cellName = i => t('خانة ', 'Cell ') + number(i + 1);
   let round = replay(state.path);
   let weatherPlate, weatherCtx, weatherReady = false, mounted = true, shownArt;
+  function clearOldReceipt() {
+    if (savedPieceId && editionKey() !== savedEdition) ui.clearSavedNotice?.(savedPieceId);
+  }
   const saveDraft = () => {
     if (editing || recovery === 'draft') return;
     ui.save({...state, format:DRAFT_FORMAT});
@@ -89,6 +95,13 @@ function render(ui) {
     return t('الرسالة في مكتب الرسائل.', 'The letter is at the dispatch office.');
   }
 
+  // Retrying hides the active button while the illustration loads. Leave the
+  // keyboard reader on its description instead of dropping focus to the page.
+  function focusDescription(button, description) {
+    if (document.activeElement !== button) return;
+    description.tabIndex = -1;
+    description.focus({preventScroll:true});
+  }
   const art = $('stage-art');
   art.onerror = () => {art.hidden = true; $('retry-stage').hidden = false;};
   art.onload = () => {art.hidden = false; $('retry-stage').hidden = true;};
@@ -101,7 +114,10 @@ function render(ui) {
     shownArt = id; art.hidden = false; $('retry-stage').hidden = true;
     art.src = artURL(id);
   }
-  $('retry-stage').onclick = () => {art.hidden = false; $('retry-stage').hidden = true; art.src = artURL(shownArt);};
+  $('retry-stage').onclick = () => {
+    focusDescription($('retry-stage'), $('caption'));
+    art.hidden = false; $('retry-stage').hidden = true; art.src = artURL(shownArt);
+  };
 
   const board = $('board');
   const symbols = {wall:'▨', water:'≈', covered:'·', letter:'✉︎', cinema:'▣', courier:'●'};
@@ -113,20 +129,35 @@ function render(ui) {
     item.append(symbol, document.createTextNode(' ' + t(...nouns[id]) + (id === 'covered' ? ' +'+ number(3) : id === 'water' ? ' +' + number(22) : '')));
     $('legend').append(item);
   }
+  const trailKey = element('span');
+  trailKey.append(element('i', null, 'trail-key'), document.createTextNode(t(' طريقك', ' Your trail')));
+  $('legend').append(trailKey);
+  const placeLabels = new Map([[START,t('المحطة','Station')],[LETTER,t('البريد','Post')],[CINEMA,t('السينما','Cinema')]]);
   const cells = Array.from({length:25}, (_, i) => {
     const b = element('button');
     b.type = 'button'; b.dataset.cell = i;
-    b.append(element('span', number(i + 1),'cell-number'), element('span', '', 'cell-symbol'));
+    const trail = element('i', null, 'cell-trail');
+    trail.setAttribute('aria-hidden', 'true');
+    b.append(trail, element('span', number(i + 1),'cell-number'), element('span', '', 'cell-symbol'));
     b.lastChild.setAttribute('aria-hidden','true');
+    if (placeLabels.has(i)) {
+      const label = element('span', placeLabels.get(i), 'cell-place');
+      label.setAttribute('aria-hidden', 'true');
+      b.append(label);
+    }
     b.onclick = () => select(i);
     board.append(b); return b;
   });
   function viewBoard() {
+    const trail = streetTrail(state.path);
     for (const [i,b] of cells.entries()) {
       const surface = terrain(i);
       const landmark = i === LETTER && round.pickup === null ? 'letter' : i === CINEMA ? 'cinema' : null;
       const mark = i === round.cell ? 'courier' : landmark || surface;
       const terms = [cellName(i), t(...terrainWords[surface])];
+      b.dataset.trail = [...(trail.get(i) || [])].join(' ');
+      if (trail.has(i)) terms.push(t('مررت من هنا','On your trail'));
+      if (i === START) terms.push(t('محطة المرفأ','Harbour station'));
       if (landmark) terms.push(t(...nouns[landmark]));
       if (i === round.cell) terms.push(t('أنت هنا','You are here'));
       b.setAttribute('aria-label', terms.join(t('، ', ', ')));
@@ -135,7 +166,7 @@ function render(ui) {
       b.className = 'cell-' + surface;
       b.disabled = round.outcome !== 'playing';
       b.tabIndex = !b.disabled && i === focusCell ? 0 : -1;
-      b.lastChild.textContent = symbols[mark];
+      b.querySelector('.cell-symbol').textContent = symbols[mark];
     }
   }
   function viewSelection() {
@@ -168,6 +199,7 @@ function render(ui) {
 
   function viewGame() {
     round = replay(state.path);
+    clearOldReceipt();
     for (const [id, label, value, limit] of [
       ['steps-meter', t('الخطوات ', 'Steps '), round.steps, MAX_STEPS],
       ['wet-meter', t('البلل ', 'Wetness '), round.wetness, WET_LIMIT],
@@ -183,17 +215,17 @@ function render(ui) {
   }
   $('confirm').onclick = () => {
     if (selection === null || preview(round, selection).reason) return;
-    state.path.push(selection); focusCell = selection; selection = null;
+    editionIssue = null; state.path.push(selection); focusCell = selection; selection = null;
     viewGame(); saveDraft();
     if (round.outcome === 'playing') cells[round.cell].focus(); else $('status').focus();
   };
   $('undo').onclick = () => {
     if (!state.path.length) return;
-    state.path.pop(); selection = null; focusCell = state.path.at(-1) ?? START;
+    editionIssue = null; state.path.pop(); selection = null; focusCell = state.path.at(-1) ?? START;
     viewGame(); saveDraft(); cells[round.cell].focus();
   };
   $('reset').onclick = () => {
-    state = makeState(); selection = null; focusCell = START; recovery = null; $('recovery').hidden = true;
+    editionIssue = null; state = makeState(); selection = null; focusCell = START; recovery = null; $('recovery').hidden = true;
     $('rain').value = state.weather.rain; $('wind').value = state.weather.wind;
     viewGame();
     if (!editing) ui.replaceDraft({...state, format:DRAFT_FORMAT});
@@ -238,10 +270,13 @@ function render(ui) {
     };
     weatherPlate.src = artURL('route');
   }
-  $('retry-weather').onclick = loadWeather;
+  $('retry-weather').onclick = () => {
+    focusDescription($('retry-weather'), $('weather-caption'));
+    loadWeather();
+  };
   for (const key of ['rain','wind']) {
     $(key).value = state.weather[key];
-    $(key).oninput = () => { state.weather[key] = Number($(key).value); $('exportStatus').textContent = ''; drawWeather(); };
+    $(key).oninput = () => { editionIssue = null; state.weather[key] = Number($(key).value); clearOldReceipt(); $('exportStatus').textContent = ''; drawWeather(); };
     $(key).onchange = saveDraft;
   }
   $('print').onclick = () => {
@@ -264,13 +299,28 @@ function render(ui) {
   function movePanel(index, offset) {
     const to = index + offset;
     const moved = state.order[index];
+    editionIssue = null;
     [state.order[index], state.order[to]] = [state.order[to], moved];
-    saveDraft(); drawManga();
+    clearOldReceipt(); saveDraft(); drawManga();
     const card = $('panels').querySelector('[data-panel="' + moved + '"]');
     const preferred = card.querySelector(offset > 0 ? '.move-later' : '.move-earlier');
     (preferred.disabled ? card.querySelector('button:not([hidden]):enabled') : preferred)?.focus();
   }
+  function showEditionStatus() {
+    let message = '';
+    if (editionIssue === 'save') {
+      message = t('تعذّر حفظ هذه النسخة. يمكنك تنزيل المانجا بصيغة JSON.', 'This edition could not be saved. You can download the manga as JSON.');
+    } else if (editionIssue === 'export') {
+      message = t('تعذّر تجهيز الملف. احتفظ بالصفحة مفتوحة وأعد التنزيل.', 'The file could not be prepared. Keep the page open and retry the download.');
+    } else if (savedEdition !== null) {
+      message = editionKey() === savedEdition
+        ? t('هذه النسخة محفوظة في دفتر أعمالك.', 'This edition is saved in your portfolio.')
+        : t('تغيّرت النسخة. احفظها مجددًا لإضافة نسخة إلى دفتر أعمالك.', 'This edition has changed. Save it again to add a copy to your portfolio.');
+    }
+    $('manga-status').textContent = message;
+  }
   function drawManga() {
+    showEditionStatus();
     const earned = panelEvents(state.path);
     const ended = round.outcome !== 'playing';
     $('mangaHint').textContent = ended ? t('غيّر ترتيب اللقطات الثلاث من رحلتك، ثم احفظ النسخة التي اخترتها.', 'Arrange the three moments from your route and save your edition.') :
@@ -287,7 +337,10 @@ function render(ui) {
       retry.hidden = true;
       picture.onerror = () => {picture.hidden = true; retry.hidden = false;};
       picture.onload = () => {picture.hidden = false; retry.hidden = true;};
-      retry.onclick = () => {picture.hidden = false; retry.hidden = true; picture.src = artURL('print-' + event.art);};
+      retry.onclick = () => {
+        focusDescription(retry, caption);
+        picture.hidden = false; retry.hidden = true; picture.src = artURL('print-' + event.art);
+      };
       card.append(picture, caption);
       if (ended) {
         const controls = element('div',null,'courier-panel-controls');
@@ -318,8 +371,9 @@ function render(ui) {
     const data = mangaData();
     if (!validateCourierManga(data)) return;
     const item = ui.savePiece({title:pieceTitle(), type:MANGA_FORMAT, data, thumbnail:thumbnail()});
-    $('manga-status').textContent = item ? t('تقدر تفتح هذه النسخة للتعديل من دفتر أعمالك.', 'You can reopen this edition from your portfolio.') :
-      t('تعذّر حفظ هذه النسخة. يمكنك تنزيل المانجا بصيغة JSON.', 'This edition could not be saved. You can download the manga as JSON.');
+    if (item) { savedEdition = editionKey(); savedPieceId = item.id; }
+    editionIssue = item ? null : 'save';
+    showEditionStatus();
   };
   $('export').onclick = async () => {
     const data = mangaData();
@@ -329,8 +383,9 @@ function render(ui) {
       const packet = portableWork({activity:'ink-courier', type:MANGA_FORMAT, title:pieceTitle(), data});
       if (!packet) throw new Error('format');
       download('raven-rain-manga.json', packet);
+      if (editionIssue === 'export') { editionIssue = null; showEditionStatus(); }
     } catch {
-      $('manga-status').textContent = t('تعذّر تجهيز الملف. احتفظ بالصفحة مفتوحة وأعد التنزيل.', 'The file could not be prepared. Keep the page open and retry the download.');
+      editionIssue = 'export'; showEditionStatus();
     }
   };
   viewGame(); setTab(state.tab, false);
