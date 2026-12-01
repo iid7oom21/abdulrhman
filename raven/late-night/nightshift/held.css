@@ -1,0 +1,37 @@
+/* Builds on seat.css: the same brass rule, stills and reading column. */
+.held-reader{--sea:#80c1bd;--warn:#f0a98a}
+.held-brief{padding:.75rem 1rem;border:1px solid var(--brass);border-radius:4px;background:#1f2321}
+.held-beats{list-style:none;padding:0;margin:1.4rem 0 .6rem;display:grid;gap:1rem}
+.held-beat{padding:.9rem 1.05rem 1rem;border-inline-start:2px solid var(--brass);background:#1b1f20}
+.held-beat h3{margin:0 0 .35rem;font-size:1.08em;line-height:1.45}
+.held-beat h3 time,.held-checks time{color:var(--brass);font:normal .92rem/1.6 monospace;letter-spacing:.06em;margin-inline-end:.35rem}
+.held-context{margin:.3rem 0 .55rem;color:#e7ddd0}
+.held-prompt{margin:.6rem 0 .45rem;font-weight:650}
+.held-options{display:grid;grid-template-columns:1fr;gap:.5rem}
+.held-options button{margin:0;text-align:start;padding:.65rem .9rem;line-height:1.5;overflow-wrap:anywhere}
+.held-options button.is-untrue{border-style:dashed;background:transparent;color:#cfc7bb;cursor:help}
+.held-options button.is-untrue .held-words{text-decoration:line-through;text-decoration-color:#8c8478}
+.held-why{display:block;margin-block-start:.25rem;font-size:.9em;color:var(--warn)}
+/* No letter-spacing here: it would break the joins between Arabic letters. */
+.held-progress{margin:1.1rem 0 0;color:var(--brass);font-size:.92rem}
+.held-progress+h2{margin-top:.25rem}
+.held-line{margin:1rem 0;padding:.75rem 1rem;border-inline-start:3px solid var(--gold,#efb487);background:#202426}
+.held-speaker{display:block;font-size:.85em;color:var(--brass);letter-spacing:.04em}
+.held-truth{color:var(--sea)}
+.held-belief{display:flex;flex-wrap:wrap;gap:.35rem;align-items:baseline;padding:.5rem .8rem;border-radius:4px;background:#252726}
+.held-belief[data-belief=all]{background:#3a2a24;box-shadow:inset 3px 0 var(--warn)}
+.held-belief[data-belief=bell],.held-belief[data-belief=free]{background:#1e302e;box-shadow:inset 3px 0 var(--sea)}
+.held-checks ul,.held-ways ul{margin:.4rem 0;padding-inline-start:1.2rem}
+.held-checks li{margin:.45rem 0;display:grid;gap:.1rem}
+.held-checks li .held-truth{font-size:.93em}
+.held-checks li time{justify-self:start}
+.held-expiring{font-size:.95em;color:#f4d9b5}
+.held-files{border-block-start:1px solid #55554d;margin-block:1.4rem 1rem;padding-block-start:.9rem}
+.held-files h3{font-size:1.02em;margin:0 0 .6rem}
+.held-file-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.held-file-row button{margin:0}
+/* A file input reports a wide intrinsic size; the track must be allowed to shrink below it. */
+.held-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;flex:1 1 15rem;min-width:0}
+.held-pick input{box-sizing:border-box;width:100%;max-width:100%;min-height:44px}
+.held-reader .seat-row button{margin:0}
+@media(max-width:560px){.held-beat{padding:.75rem .8rem .85rem}.held-options button{padding:.6rem .75rem}.held-line{padding:.6rem .8rem}}
