@@ -1,0 +1,33 @@
+{
+  "story": "The Ending Comes First",
+  "source": "No new artwork. The game reuses two existing original stills of the fictional harbour town, each already documented where listed.",
+  "usage": "Displayed locally, same origin, without any image service during play. The Pier Cinema and the townspeople in the events are original to this game.",
+  "assets": [
+    {
+      "file": "../../assets/photo/curtain-party.webp",
+      "role": "the ending card and a chain that holds",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "ستارة مخملية حمراء مفتوحة على خشبة مضاءة بأضواء صغيرة.",
+        "en": "A red velvet curtain drawn back from a stage lit by a row of small lamps."
+      },
+      "width": 768,
+      "height": 512,
+      "bytes": 44750,
+      "sha256": "651fb5823f73a1435a7adb37faef0684e6e82a2faecebed9a08c90a1125e2192"
+    },
+    {
+      "file": "../../assets/photo/curtain-closed.webp",
+      "role": "a chain that breaks",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "ستارة مخملية حمراء مسدلة فوق خشبة صغيرة.",
+        "en": "A red velvet curtain drawn closed over a small stage."
+      },
+      "width": 768,
+      "height": 512,
+      "bytes": 44768,
+      "sha256": "173ddb615efafb4313f699aad8af193d73870c0d02264616637ce3dafed17bad"
+    }
+  ]
+}

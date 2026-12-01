@@ -8,13 +8,14 @@ import {validScene,describe} from './creative/scene.js';
 import {cameraRun} from './sims/camera-rules.js';
 
 // If a workshop module fails to load, other portfolio files can still be opened.
-const [recordings, room, stars, alley, held, rivals] = await Promise.all([
+const [recordings, room, stars, alley, held, rivals, ending] = await Promise.all([
   import('./recordings/rules.js').catch(() => null),
   import('./room03/rules.js').catch(() => null),
   import('./stars/rules.js').catch(() => null),
   import('./ink/alley-rules.js').catch(() => null),
   import('./nightshift/held-rules.js').catch(() => null),
-  import('./nightshift/rivals-rules.js').catch(() => null)
+  import('./nightshift/rivals-rules.js').catch(() => null),
+  import('./nightshift/ending-rules.js').catch(() => null)
 ]);
 
 export const MAX_FILE_BYTES=64*1024;
@@ -70,6 +71,7 @@ const types=new Map([
   ['nightshift-seat',{kind:'scene',type:'seat-ending',check:seatEnding}],
   ['nightshift-held',{kind:'scene',type:'held-scene',check:data=>held?.validPlan(data) ? structuredClone(data) : null}],
   ['nightshift-rivals',{kind:'plan',type:'rivals-night',check:data=>rivals?.validPlan(data) ? structuredClone(data) : null}],
+  ['nightshift-ending',{kind:'plan',type:'ending-chain',check:data=>ending?.validPlan(data) ? structuredClone(data) : null}],
   ['ink-courier',{kind:'manga',type:MANGA_FORMAT,check:manga}],
   ['ink-page',{kind:'manga',type:'ink-page',check:page}],
   ['ink-camera',{kind:'frame',type:'ink-camera',check:frame}],
