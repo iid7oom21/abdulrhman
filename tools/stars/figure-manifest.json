@@ -1,0 +1,26 @@
+{
+  "activity": "ink-star-figure",
+  "task": 33,
+  "source": "Local procedural geometric templates and locally rendered WebP cover (no external or paid assets).",
+  "templates": [
+    {
+      "id": "keeper",
+      "ar": "حارس المنارة الصامت",
+      "en": "The Harbour Lantern-Keeper",
+      "origin": "Original coastal harbour cinema character; local polygon template in raven/late-night/stars/figure-rules.js"
+    },
+    {
+      "id": "projectionist",
+      "ar": "مُشغّلة العرض الليلي",
+      "en": "The Night Projectionist",
+      "origin": "Original coastal cinema booth character; local polygon template in raven/late-night/stars/figure-rules.js"
+    },
+    {
+      "id": "ferryman",
+      "ar": "ملّاح آخر عبّارة",
+      "en": "The Last-Ferry Helmsman",
+      "origin": "Original coastal harbour ferryman character; local polygon template in raven/late-night/stars/figure-rules.js"
+    }
+  ],
+  "cover": "raven/late-night/ink/art/star-figure-cover.webp"
+}

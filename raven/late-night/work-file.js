@@ -8,10 +8,11 @@ import {validScene,describe} from './creative/scene.js';
 import {cameraRun} from './sims/camera-rules.js';
 
 // If a workshop module fails to load, other portfolio files can still be opened.
-const [recordings, room, stars, alley] = await Promise.all([
+const [recordings, room, stars, starFigure, alley] = await Promise.all([
   import('./recordings/rules.js').catch(() => null),
   import('./room03/rules.js').catch(() => null),
   import('./stars/rules.js').catch(() => null),
+  import('./stars/figure-rules.js').catch(() => null),
   import('./ink/alley-rules.js').catch(() => null)
 ]);
 
@@ -60,6 +61,7 @@ function roomResult(packet){
 }
 const types=new Map([
   ['ink-stars',{kind:'plan',type:'star-path',check:data=>stars?.validStarPath(data) ? structuredClone(data) : null}],
+  ['ink-star-figure',{kind:'plan',type:'star-figure',check:data=>starFigure?.validStarFigure(data) ? structuredClone(data) : null}],
   ['ink-recordings',{kind:'journal',type:'recording-log',check:data=>recordings?.validDraft(data)?structuredClone(data):null}],
   ['ink-room03',{kind:'report',type:'room03-run',check:roomResult}],
   ['ink-apology',{kind:'story',type:'apology-page',check:data=>validApologyPage(data) ? structuredClone(data) : null}],
