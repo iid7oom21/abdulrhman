@@ -1,5 +1,5 @@
 import {mount, element as el, action, link} from '../night-shell.js';
-import {download} from '../night-store.js';
+import {download,nowId} from '../night-store.js';
 import {WIDTH, HEIGHT, CINEMA, SQUARE, createSession, edit, configure, undo,
   inspectPlan, setHouse, validAlleyPlan, openPlan} from './alley-rules.js';
 import {drawAlley} from './alley-art.js';
@@ -8,7 +8,7 @@ const activity = 'ink-alley';
 const type = 'alley-plan';
 const title = ['ابنِ زقاقًا ينشئ تفاصيله','Build a coastal alley'];
 let session, selected = 6, height = 2, message = '', confirmedPiece = '', repairDraft = false;
-let completedEvent = false;
+let completedEvent = false, seaCompleteEvent = false;
 let detached = new URL(location.href).searchParams.has('piece');
 
 mount({id:activity, title,
@@ -40,7 +40,12 @@ mount({id:activity, title,
     const caption = el('figcaption',null,'alley-caption');
     const fallback = el('p',t('تعذّر رسم اللقطة. يمكنك البناء من المخطّط، وقراءة الوصلات، وتنزيله بصيغة JSON.',
       'The drawing is unavailable. You can still build on the plan, read its connections and download it as JSON.'),'alley-caption');
-    figure.append(canvas, caption, fallback);
+    const squareSight=el('p',null,'alley-square-sight');
+    squareSight.dataset.alleySquareSight='';squareSight.setAttribute('role','status');
+    const marks=el('details',null,'alley-marks');
+    marks.append(el('summary',t('ماذا أرى من الساحة؟','What can I see from the square?')));
+    const markList=el('ul');marks.append(markList);
+    figure.append(canvas, caption, squareSight, marks, fallback);
     const controls = el('div',null,'alley-controls');
     const board = el('div',null,'alley-board');board.dir='ltr';board.setAttribute('role','group');
     board.setAttribute('aria-label',t('خانات الأرض من الغرب إلى الشرق','Building plots from west to east'));
@@ -98,10 +103,11 @@ mount({id:activity, title,
     controls.append(boardHeading,orientation,board,heights.box,preview,editRow,live);
 
     const modes=group(t('طريقة البناء','Build mode'),
-      [['free','بناء حر','Free build'],['commission','تكليف السينما','Cinema commission']],
-      id=>change(configure(session,{mode:id}),''),'alleyMode');
+      [['free','بناء حر','Free build'],['commission','تكليف السينما','Cinema commission'],
+       ['sea-view','ممرّ للبحر','A passage to the sea']],
+      id=>change(configure(session,id==='sea-view'?{mode:id,camera:'square'}:{mode:id}),''),'alleyMode');
     const cameras=group(t('زاوية التصوير','Viewpoint'),
-      [['quay','من الرصيف','From the quay'],['roof','من السطح','From the roof']],
+      [['quay','من الرصيف','From the quay'],['roof','من السطح','From the roof'],['square','من الساحة','From the square']],
       id=>change(configure(session,{camera:id}),''),'alleyCamera');
     const options=el('div',null,'alley-options');options.append(modes.box,cameras.box);
     const commission=el('section',null,'alley-commission');
@@ -109,6 +115,12 @@ mount({id:activity, title,
       t('ابنِ جسرًا علويًا بين بيتين. اترك ممرًا من السينما إلى الساحة، ومن الساحة إطلالة مفتوحة على البحر.',
         'Join two houses with an overhead bridge. Keep a walking route from the cinema to the square and a clear sea view from the square.')));
     const goal=el('p');goal.dataset.alleyGoal='';goal.setAttribute('role','status');commission.append(goal);
+
+    const seaBrief=el('section',null,'alley-commission');
+    seaBrief.append(el('h2',t('المدينة التي تترك ممرًا للبحر','A city that keeps the sea in view')),
+      el('p',t('ابنِ بيتين على الأقل واترك ممرّ مشاة بين السينما والساحة. قف عند مصباح الساحة وانظر شمالًا. يجب أن تبقى العوّامة ذات المُعيّن في مرمى البصر.',
+        'Build at least two houses and leave a footpath between the cinema and the square. Look north from the lantern on the square. Keep the diamond-topped buoy in sight.')));
+    const seaGoal=el('p');seaGoal.dataset.alleySeaGoal='';seaGoal.setAttribute('role','status');seaBrief.append(seaGoal);
 
     const rules=el('details',null,'alley-details');
     rules.append(el('summary',t('كيف تتكوّن الشرفات والجسور؟','How do balconies and bridges form?')),
@@ -144,12 +156,37 @@ mount({id:activity, title,
     function piece(){
       return {activity,type,title:session.plan.name.trim() || t('زقاق السينما','Cinema alley'),data:session.plan};
     }
-    const keep=command('save',t('احفظ في دفتر أعمالي','Save to my portfolio'),()=>{
+    function savePlan(){
       updateName();
       const thumbnail=cleanFrame(320)?.toDataURL('image/webp',.75);
       const accepted=ui.savePiece({...piece(),thumbnail});
       if(accepted){confirmedPiece=accepted.id;message='saved';refresh();}
+      return accepted?.id;
+    }
+    const keep=command('save',t('احفظ في دفتر أعمالي','Save to my portfolio'),savePlan);
+    const studio=command('studio',t('احفظ الزقاق وعاين لقطته للاستوديو','Save the alley and frame it for Studio'),()=>{
+      updateName();
+      const source=confirmedPiece || new URL(location.href).searchParams.get('piece');
+      const item=source && ui.pieces().find(p=>p.id===source && p.activity===activity && p.type===type);
+      const existing=item?.data;
+      const unchanged=validAlleyPlan(existing) && existing.mode===session.plan.mode && existing.camera===session.plan.camera &&
+        existing.name===session.plan.name && existing.cells.every((height,i)=>height===session.plan.cells[i]);
+      const id=unchanged?source:savePlan();
+      if(id){location.assign(ui.url('idea-to-studio.html?piece='+encodeURIComponent(id)));return;}
+      shotFile.hidden=false;shotFile.focus();
     });
+    const shotFile=command('scene-file',t('نزّل لقطة الاستوديو من هذا المخطّط','Download a Studio scene from this plan'),async()=>{
+      const current=piece();
+      try{
+        const {captureTown,townFile}=await import('./alley-shot.js');
+        if(!alive)return;
+        const scene=captureTown(current.data,ui.lang);
+        if(!scene)throw new Error('capture');
+        const board={version:1,id:nowId(),name:current.title,source:{kind:'alley',piece:null},scenes:[scene]};
+        download('raven-coastal-scene.json',townFile(board));
+      }catch{if(alive){message='file-error';refresh();}}
+    });
+    shotFile.hidden=true;
     const png=command('png',t('نزّل اللقطة PNG','Download still PNG'),()=>{
       updateName();
       const frame=cleanFrame(960);
@@ -190,11 +227,11 @@ mount({id:activity, title,
     const reset=command('reset',t('ابدأ زقاقًا جديدًا','Start a new alley'),()=>{
       importRequest++;renameStart=null;session=createSession();selected=6;height=2;name.value='';message='fresh';resetNotice();
       if(!detached){if(repairDraft)repairDraft=!ui.replaceDraft(session.plan);else ui.save(session.plan);}
-      completedEvent=false;refresh();cells[selected].focus();
+      completedEvent=false;seaCompleteEvent=false;refresh();cells[selected].focus();
     });
-    const fileActions=el('div',null,'alley-actions');fileActions.append(keep,png,packet);
+    const fileActions=el('div',null,'alley-actions');fileActions.append(keep,studio,shotFile,png,packet);
     files.append(named,fileActions,fileLabel,reset,link(t('العودة إلى ليالي الحبر','Back to Ink Nights'),ui.url('ink-studio.html')));
-    shell.append(figure,controls,options,commission,rules,files);root.append(shell);
+    shell.append(figure,controls,options,commission,seaBrief,rules,files);root.append(shell);
 
     function cellKind(i){
       if(i===CINEMA)return t('السينما','cinema');
@@ -210,8 +247,16 @@ mount({id:activity, title,
       const drawn=drawAlley(canvas,plan,selected);
       canvas.hidden=!drawn;fallback.hidden=drawn;
       const facts=t('بيوت ','Houses ')+n(actual.houses)+' · '+t('شرفات ','Balconies ')+n(actual.balconies.length)+' · '+t('جسور ','Bridges ')+n(actual.bridges.length);
-      caption.textContent=facts;
-      canvas.setAttribute('aria-label',t('مجسّم الزقاق. ','Alley model. ')+facts);
+      const inSquare=plan.camera==='square';
+      caption.textContent=inSquare?t('من مصباح الساحة نحو البحر','Looking out to sea from the square lantern'):facts;
+      const buoy=actual.blockedSight===null?t('تظهر العوّامة ذات المُعيّن أمامك.','The diamond-topped buoy is visible straight ahead.'):
+        t('يحجب بيت ', 'The house on ')+address(actual.blockedSight)+t(' العوّامة أمامك.',' hides the buoy straight ahead.');
+      squareSight.hidden=marks.hidden=!inSquare;
+      squareSight.dataset.blocker=actual.blockedSight??'';
+      squareSight.textContent=buoy;
+      const markNames={sail:t('صاري الشراع شرقًا','Sail mast to the east'),buoy:t('العوّامة أمامك','Buoy straight ahead'),light:t('ضوء الفنار غربًا','Lighthouse lamp to the west')};
+      markList.replaceChildren(...actual.views.map(({id,blocker})=>el('li',markNames[id]+' · '+(blocker===null?t('ظاهر','Visible'):t('يحجبه البيت في ','Hidden by the house on ')+address(blocker)))));
+      canvas.setAttribute('aria-label',inSquare?caption.textContent+'. '+buoy:t('مجسّم الزقاق. ','Alley model. ')+facts);
       cells.forEach((b,i)=>{
         b.dataset.level=plan.cells[i];b.dataset.kind=i===CINEMA?'cinema':i===SQUARE?'square':'plot';
         b.setAttribute('aria-label',address(i)+' · '+cellKind(i));
@@ -222,9 +267,11 @@ mount({id:activity, title,
       for(const b of modes.buttons)b.setAttribute('aria-pressed',String(b.dataset.alleyMode===plan.mode));
       for(const b of cameras.buttons)b.setAttribute('aria-pressed',String(b.dataset.alleyCamera===plan.camera));
       apply.disabled=blocked||proposal===plan;remove.disabled=blocked||!plan.cells[selected];back.disabled=!session.history.length;
-      keep.disabled=!!confirmedPiece||!actual.houses;png.disabled=!drawn;
+      keep.disabled=!!confirmedPiece||!actual.houses;studio.disabled=!actual.houses;shotFile.disabled=!actual.houses;png.disabled=!drawn;
       if(blocked)preview.textContent=address(selected)+' · '+cellKind(selected)+t('، مكان عام يبقى مفتوحًا.',' is public and stays open.');
       else preview.textContent=address(selected)+' · '+cellKind(selected)+t(' ← بعد البناء: شرفات ',' → after building: balconies ')+n(measured.balconies.length)+t('، جسور ',', bridges ')+n(measured.bridges.length)+'.';
+      if(plan.mode==='sea-view' && !blocked && proposal!==plan && measured.blockedSight!==actual.blockedSight)
+        preview.textContent+=' '+t('سيحجب هذا البيت عوّامة المرفأ.','This house would screen the harbour buoy.');
       const messages={
         built:t('بنيت في ','You built on ')+address(selected)+'. '+facts,
         removed:t('أزلت البيت من ','You removed the house from ')+address(selected)+'. '+facts,
@@ -240,6 +287,12 @@ mount({id:activity, title,
       commission.hidden=plan.mode!=='commission';goal.dataset.complete=String(actual.complete);
       const route=actual.route.length?t('ممر مفتوح من السينما إلى الساحة','Footpath from cinema to square open'):t('ممر السينما مقطوع','Cinema footpath blocked');
       const sight=actual.blockedSight===null?t('إطلالة البحر مفتوحة','Sea view clear'):t('تحجب البحر ','Sea view blocked by ')+address(actual.blockedSight);
+      seaBrief.hidden=plan.mode!=='sea-view';seaGoal.dataset.complete=String(actual.seaComplete);
+      seaGoal.textContent=(actual.seaComplete?t('اكتمل الحي. ','Neighbourhood complete. '):'')+t('البيوت ','Houses ')+n(actual.houses)+' · '+route+'. '+buoy;
+      if(plan.mode==='sea-view' && actual.seaComplete && !seaCompleteEvent && ['built','removed','undone'].includes(message)){
+        ui.recordEvent({ar:'بنى اللاعب حيًا وأبقى عوّامة المرفأ مرئية من الساحة.',en:'The player built a neighbourhood with the harbour buoy in view from the square.',data:{houses:actual.houses,routeLength:actual.route.length}});
+        seaCompleteEvent=true;
+      }
       const bridgeCount=t('الجسور ','Bridges ')+n(actual.bridges.length);
       goal.textContent=(actual.complete?t('اكتمل التكليف. ','Commission complete. '):'')+bridgeCount+' · '+route+' · '+sight+'.';
       textMap.textContent=actual.bridges.map(b=>t('جسر بين ','Bridge between ')+address(b.from)+t(' و',' and ')+address(b.to)).concat(

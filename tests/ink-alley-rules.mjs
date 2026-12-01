@@ -132,3 +132,41 @@ test('portable schema accepts only an exact 5×4 editable plan with known option
   assert.ok(validAlleyPlan({...plan,name:'a'.repeat(60)}));
   assert.throws(()=>createSession({...plan,version:9}),TypeError);
 });
+
+test('the square sightline traces each landmark against occupied building volumes', async () => {
+  const {seaMarks,blockerFromSquare}=await import('../raven/late-night/ink/alley-rules.js');
+  const lamp=seaMarks.find(mark=>mark.id==='light'), buoy=seaMarks.find(mark=>mark.id==='buoy');
+  const low=build([3,1],[4,1]);
+  assert.equal(blockerFromSquare(low,lamp),null);
+  assert.equal(blockerFromSquare(setHouse(low,3,2),lamp),3);
+  assert.equal(blockerFromSquare(low,buoy),4);
+  assert.equal(blockerFromSquare(setHouse(low,9,1),buoy),9);
+  const elevated={...buoy,z:1.8};
+  assert.equal(blockerFromSquare(low,elevated),null);
+  assert.equal(blockerFromSquare(setHouse(low,4,2),elevated),4);
+  assert.equal(blockerFromSquare(low,{...buoy,y:1.8}),null);
+});
+
+test('the sea commission accepts different house heights and layouts while preserving the cinema footpath and central buoy', () => {
+  for (const p of [build([3,1],[8,1]),build([1,2],[11,2])]) {
+    assert.ok(inspectPlan(p).seaComplete);
+    assert.equal(inspectPlan(setHouse(p,4,1)).seaComplete,false);
+    assert.equal(inspectPlan(setHouse(setHouse(p,16,1),10,1)).seaComplete,false);
+    const square=configure(createSession(p),{mode:'sea-view',camera:'square'});
+    assert.ok(validAlleyPlan(JSON.parse(JSON.stringify(square.plan))));
+    assert.deepEqual(undo(square).plan,p);
+  }
+  assert.equal(inspectPlan(build([6,2])).seaComplete,false);
+});
+
+test('the studio receives an on-screen facade anchor only for buildings visible from the square', async () => {
+  const {squareAnchor}=await import('../raven/late-night/ink/alley-square.js');
+  let p=build([4,1],[17,2]);
+  const anchor=squareAnchor(p,4);
+  assert.equal(anchor[0],500);
+  assert.ok(anchor[1]>0 && anchor[1]<1000);
+  assert.equal(squareAnchor(p,17),null);
+  p=setHouse(p,9,2);
+  assert.equal(squareAnchor(p,4),null);
+  assert.ok(squareAnchor(p,9));
+});

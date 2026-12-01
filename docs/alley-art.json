@@ -76,9 +76,23 @@
         960,
         540
       ],
-      "bytes": 8527,
+      "bytes": 8962,
       "use": "In-game editable preview, saved thumbnail and PNG export.",
       "fallback": "Button-operated plot map and text descriptions of paths and connections."
+    },
+    {
+      "id": "square-lantern-view",
+      "path": "raven/late-night/ink/alley-square.js",
+      "source": "Original Canvas 2D perspective drawing of the harbour, its three landmarks, and the facades at their actual plan positions. Projected from the square lantern. Uses the project house materials in alley-materials.js. Generated locally at render time; no external image or service.",
+      "rights": "Original artwork for RAVEN. No third-party models, photographs, fonts or sound in the drawing.",
+      "dimensions": [
+        960,
+        540
+      ],
+      "bytes": 8249,
+      "sha256": "f7d9f135f2e6a32fe8fe9743efbffbf63ff54ea00873ee04dfaf63c6f8ab98a5",
+      "use": "Alley square camera, downloadable still, player portfolio thumbnail and Studio scene export.",
+      "fallback": "The plot buttons and text describe which buildings hide the western light, the central buoy and the eastern sail mast."
     }
   ]
 }

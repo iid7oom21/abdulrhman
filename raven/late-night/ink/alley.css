@@ -47,3 +47,8 @@
  .alley-options{gap:.8rem}
  .alley-files{align-items:start}
 }
+
+.alley-square-sight{margin:0;padding:.35rem 1rem;line-height:1.55;color:var(--paper);background:#293c43}
+.alley-marks{padding:.35rem 1rem .6rem;background:#293c43}
+.alley-marks summary{cursor:pointer;color:#f5d8ae}
+.alley-marks ul{margin:.4rem 0;padding-inline-start:1.4rem}

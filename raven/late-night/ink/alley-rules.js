@@ -4,7 +4,13 @@ export const HEIGHT = 4;
 export const CINEMA = 15;
 export const SQUARE = 14;
 const COUNT = WIDTH * HEIGHT;
-const SIGHTLINE = [SQUARE - WIDTH, SQUARE - 2 * WIDTH];
+// The square's lantern faces north along the axis of the mooring buoy.
+export const squareEye = {x: SQUARE % WIDTH + .5, y: Math.floor(SQUARE / WIDTH) + .5, z: .42};
+export const seaMarks = [
+  {id:'light', x:2.1, y:-1.5, z:1.65},
+  {id:'buoy', x:squareEye.x, y:-1.5, z:.42},
+  {id:'sail', x:7.0, y:-2.0, z:.42}
+];
 const PLAN_KEYS = ['version', 'cells', 'name', 'camera', 'mode'];
 const OPTIONS = ['name', 'camera', 'mode'];
 const DIRECTIONS = [[1, 0], [0, -1], [-1, 0], [0, 1]];
@@ -24,7 +30,7 @@ export function validAlleyPlan(plan) {
   if (!record(plan) || Reflect.ownKeys(plan).length !== PLAN_KEYS.length ||
       !PLAN_KEYS.every(key => has(plan, key)) || plan.version !== 1) return false;
   if (typeof plan.name !== 'string' || plan.name.length > 60 || /[\u0000-\u001f\u007f-\u009f]/u.test(plan.name) ||
-      !['quay', 'roof'].includes(plan.camera) || !['free', 'commission'].includes(plan.mode)) return false;
+      !['quay', 'roof', 'square'].includes(plan.camera) || !['free', 'commission', 'sea-view'].includes(plan.mode)) return false;
   const cells = plan.cells;
   if (!Array.isArray(cells) || cells.length !== COUNT || Reflect.ownKeys(cells).length !== COUNT + 1) return false;
   for (let index = 0; index < COUNT; index++) {
@@ -102,6 +108,42 @@ function publicRoute(cells) {
   return route.reverse();
 }
 
+// These dimensions are shared by the street elevation and its line-of-sight test.
+export function houseBounds(cell, storeys) {
+  const x = cell % WIDTH, y = Math.floor(cell / WIDTH);
+  return {left:x+.09, right:x+.91, north:y+.08, south:y+.89, top:.8*storeys};
+}
+
+function intersection(eye, target, bounds) {
+  let enter=0, leave=1;
+  const slabs = [
+    [eye.x, target.x-eye.x, bounds.left, bounds.right],
+    [eye.y, target.y-eye.y, bounds.north, bounds.south],
+    [eye.z, target.z-eye.z, 0, bounds.top]
+  ];
+  for (const [start, delta, min, max] of slabs) {
+    if (Math.abs(delta)<1e-8) {
+      if (start<min || start>max) return null;
+    } else {
+      const a=(min-start)/delta, b=(max-start)/delta;
+      enter=Math.max(enter, Math.min(a,b));
+      leave=Math.min(leave, Math.max(a,b));
+      if (enter>leave) return null;
+    }
+  }
+  return enter;
+}
+
+export function blockerFromSquare(plan, target, omitCell = -1) {
+  let nearest=Infinity, blocker=null;
+  for (let cell=0;cell<plan.cells.length;cell++) {
+    if (!plan.cells[cell] || cell===omitCell) continue;
+    const hit=intersection(squareEye,target,houseBounds(cell,plan.cells[cell]));
+    if (hit!==null && hit<nearest) {nearest=hit;blocker=cell;}
+  }
+  return blocker;
+}
+
 export function inspectPlan(plan) {
   requirePlan(plan);
   const {cells} = plan;
@@ -126,7 +168,11 @@ export function inspectPlan(plan) {
     }
   }
   const route = publicRoute(cells);
-  const blockedSight = SIGHTLINE.find(cell => cells[cell] !== 0) ?? null;
-  return {houses, upstairs, balconies, bridges, route, sightline: [...SIGHTLINE], blockedSight,
+  const views=seaMarks.map(mark=>({id:mark.id, blocker:blockerFromSquare(plan,mark)}));
+  const blockedSight=views.find(view=>view.id==='buoy').blocker;
+  const sightline=[];
+  for (let cell=SQUARE-WIDTH;cell>=0;cell-=WIDTH) sightline.push(cell);
+  return {houses, upstairs, balconies, bridges, route, sightline, views, blockedSight,
+    seaComplete: houses>=2 && route.length>0 && blockedSight===null,
     complete: bridges.length > 0 && route.length > 0 && blockedSight === null};
 }

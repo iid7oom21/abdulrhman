@@ -185,3 +185,41 @@ test('an alley name survives reload before blur, undoes as one edit, and stays i
     await page.goto(url);await name.waitFor();assert.equal(await name.inputValue(),'اسم المسودة المستقلة');
   }finally{await context.close();}
 });
+
+test('from the square a second storey hides the lamp; the central buoy has its own sightline',async t=>{
+  const home=await localSite(t), browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  await page.goto(home+'ink-alley.html?lang=en');
+  const choose=selector=>page.locator(selector).tap();
+  const goal=page.locator('[data-alley-sea-goal]');
+  const marks=page.locator('.alley-marks');
+  const house=cell=>choose('[data-alley-cell="'+cell+'"]');
+  const build=()=>choose('[data-alley=build]');
+  const canvas=page.locator('.alley-stage canvas');
+  // The western lamp and the centre buoy are rendered from their rule coordinates.
+  const lampPixel=()=>canvas.evaluate(c=>[...c.getContext('2d').getImageData(235,93,1,1).data]);
+  await choose('[data-alley-mode="sea-view"]');
+  assert.equal(await page.locator('[data-alley-camera=square]').getAttribute('aria-pressed'),'true');
+  await marks.locator('summary').tap();
+  await choose('[data-alley-height="1"]');await house(3);await build();
+  assert.match(await marks.innerText(),/Lighthouse lamp to the west · Visible/);
+  const lamp=await lampPixel(); assert.ok(lamp[0]>245 && lamp[1]>215 && lamp[2]<190);
+  await choose('[data-alley-height="2"]');await build();
+  assert.match(await marks.innerText(),/Lighthouse lamp to the west · Hidden by the house on Plot 4/);
+  assert.notDeepEqual(await lampPixel(),lamp);
+  await house(6);await build();
+  assert.equal(await goal.getAttribute('data-complete'),'true');
+  await house(9);await build();
+  assert.equal(await goal.getAttribute('data-complete'),'false');
+  assert.equal(await page.locator('[data-alley-square-sight]').getAttribute('data-blocker'),'9');
+  await choose('[data-alley=undo]');
+  assert.equal(await goal.getAttribute('data-complete'),'true');
+  const png=await canvas.evaluate(c=>c.toDataURL());
+  await choose('[data-night-language]');
+  assert.equal(await canvas.evaluate(c=>c.toDataURL()),png);
+  assert.equal(await goal.getAttribute('data-complete'),'true');
+  await page.reload();
+  assert.equal(await canvas.evaluate(c=>c.toDataURL()),png);
+  assert.equal(await page.locator('[data-alley-mode="sea-view"]').getAttribute('aria-pressed'),'true');
+});

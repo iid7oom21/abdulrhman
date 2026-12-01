@@ -1,14 +1,26 @@
 // Original coastal model. The same measured drawing supplies the workbench, still and cover.
 import {WIDTH, HEIGHT, CINEMA, SQUARE, inspectPlan} from './alley-rules.js';
 
+import {buildingColors} from './alley-materials.js';
+import {drawSquare, squareAnchor} from './alley-square.js';
+
 const WIDTH_PX = 960;
 const HEIGHT_PX = 540;
-const stone = [
-  ['#f2dec1','#cdb28d','#917f6b'], ['#d5d9c6','#a9b4a2','#708a83'],
-  ['#e2b49d','#b99282','#876d70'], ['#e3d8bf','#bab29b','#808c8d'],
-];
+function projectAlley(roof,x,y,z) {
+  const raw=roof ? [190+x*81+y*45,252-x*24+y*35-z*37] :
+      [422+x*75-y*55,159+x*28+y*38-z*43];
+  return [480+(raw[0]-480)*1.32,286+(raw[1]-270)*1.27];
+}
+
+export function buildingAnchor(plan, cell) {
+  if (plan.camera === 'square') return squareAnchor(plan, cell);
+  const [x,y] = projectAlley(plan.camera === 'roof', cell % WIDTH + .5, Math.floor(cell / WIDTH) + .88, plan.cells[cell] * .4);
+  if (x < 0 || y < 0 || x > WIDTH_PX || y > HEIGHT_PX) return null;
+  return [Math.round(x / WIDTH_PX * 1000), Math.round(y / HEIGHT_PX * 1000)];
+}
 
 export function drawAlley(canvas, plan, marked = null) {
+  if (plan.camera === 'square') return drawSquare(canvas, plan);
   const ctx = canvas.getContext('2d');
   if (!ctx) return false;
   const roof = plan.camera === 'roof';
@@ -27,11 +39,7 @@ export function drawAlley(canvas, plan, marked = null) {
     ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=width;
     ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
   }
-  function point(x,y,z=0) {
-    const raw=roof ? [190+x*81+y*45,252-x*24+y*35-z*37] :
-      [422+x*75-y*55,159+x*28+y*38-z*43];
-    return [480+(raw[0]-480)*1.32,286+(raw[1]-270)*1.27];
-  }
+  const point=(x,y,z=0)=>projectAlley(roof,x,y,z);
   const poly3=(p,fill,stroke,width)=>polygon(p.map(v=>point(...v)),fill,stroke,width);
   const line3=(a,b,colour,width)=>line(point(...a),point(...b),colour,width);
   function top(x,y,w,d,z,fill,edge) {
@@ -80,7 +88,7 @@ export function drawAlley(canvas, plan, marked = null) {
   }
   function building(cell,floors) {
     const x=cell%WIDTH+.09, y=Math.floor(cell/WIDTH)+.08, w=.82, d=.81;
-    const shade=stone[(cell+Math.floor(cell/WIDTH))%stone.length];
+    const shade=buildingColors(cell);
     const h=.8*floors;
     block(x,y,w,d,0,h,shade);
     for(let f=0;f<floors;f++){
