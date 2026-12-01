@@ -167,7 +167,7 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
   const reset=button('restart',['ابدأ من الرصيف من جديد','Start again from the quay'],()=>{
     stop();importSequence++;readingFile=false;stagedCopy=null;drawPreview();shown=null;plan={...newStarPath(),pace:plan.pace,name:plan.name};heading='NE';changed();refresh();step.focus();
   });
-  record.append(live,playback,seekLabel,map,files,reset,link(t('العودة إلى ليالي الحبر','Back to Ink Nights'),ui.url('ink-studio.html'),'star-foot'));
+  record.append(live,playback,seekLabel,map,files,reset,link(t('حوّل الكوكبة إلى شخصية','Turn constellation into a figure'),ui.url('ink-star-figure.html'),'star-foot'),link(t('العودة إلى ليالي الحبر','Back to Ink Nights'),ui.url('ink-studio.html'),'star-foot'));
   wrap.append(figure,controls,record);root.append(wrap);
   let alive=true,raf=0,lastStamp=null;
   function clearNotice(){if(savedId)ui.clearSavedNotice(savedId);savedId='';}

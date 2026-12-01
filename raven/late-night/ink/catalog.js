@@ -18,6 +18,12 @@ export const items = [
     minutes: 3, type: 'game', status: 'lab', schemaVersion: 1
   },
   {
+    page: 'ink-star-figure', collection: 'games', cover: 'star-figure-cover', title: ['الكوكبة تتحول إلى شخصية', 'A Constellation Becomes a Figure'],
+    action: ['اعرض مسارك فوق هيئة', 'Cast your path onto a figure'],
+    description: ['ابدأ بمسار حفظته في قوس النجوم، واعرضه فوق ثلاث هيئات أصلية بقوالب محلية معلنة واحفظ اختيارك.', 'Start from a saved constellation path, cast it over three declared local figures, and save your choice.'],
+    minutes: 3, type: 'game', status: 'lab', schemaVersion: 1
+  },
+  {
     page: 'ink-cut', collection: 'workshops', cover: 'ferry-signal', title: ['القطع الأخير', 'The Final Cut'],
     action: ['ركّب اللقطات', 'Cut the sequence']
   },
