@@ -120,6 +120,7 @@ export function newStarFigure(path = newStarPath(), sourceTitle = '') {
     version: 1,
     name: '',
     figure: templateIds[0],
+    showBindings: true,
     sourceTitle: typeof sourceTitle === 'string' ? sourceTitle.slice(0, 80) : '',
     path: structuredClone(path)
   };
@@ -171,7 +172,8 @@ export function projectPathToFigure(moves, templateId) {
   if (!template || !Array.isArray(moves)) return null;
   const run = course(moves);
   if (!run) return null;
-  const effects = directionEffects(moves);
+  // The path can end on a rejected edge or fuel attempt. Only travelled steps shape the figure.
+  const effects = directionEffects(moves.slice(0, run.trail.length - 1));
   if (!effects) return null;
 
   const transformedAnchors = {};
@@ -198,10 +200,11 @@ export function projectPathToFigure(moves, templateId) {
 
 export function validStarFigure(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-  const keys = Object.keys(value);
-  if (keys.length !== 5 || !['version', 'name', 'figure', 'sourceTitle', 'path'].every(k => Object.hasOwn(value, k))) {
-    return false;
-  }
+  const required = ['version', 'name', 'figure', 'sourceTitle', 'path'];
+  const hasBindings = Object.hasOwn(value, 'showBindings');
+  if (!required.every(k => Object.hasOwn(value, k)) ||
+      Object.keys(value).length !== required.length + Number(hasBindings) ||
+      (hasBindings && typeof value.showBindings !== 'boolean')) return false;
   const {version, name, figure, sourceTitle, path} = value;
   if (version !== 1 || typeof name !== 'string' || name.length > 60) return false;
   if (typeof figure !== 'string' || !templateIds.includes(figure)) return false;

@@ -5,7 +5,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 function loadPlaywright() {
-  for (const mod of ['playwright/test', 'playwright', '/tmp/pw/node_modules/playwright-core']) {
+  for (const mod of ['playwright', 'playwright-core', 'playwright/test']) {
     try { return require(mod); } catch {}
   }
   throw new Error('Playwright not found');
@@ -87,9 +87,13 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
         page.setDefaultTimeout(12000);
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
+        const cspViolations = [];
+        await page.exposeFunction('recordCspViolation', (directive, pageUrl) => {
+          cspViolations.push({directive, pageUrl});
+        });
         await page.addInitScript(() => {
-          window.__csp = [];
-          document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.effectiveDirective));
+          document.addEventListener('securitypolicyviolation',
+            event => window.recordCspViolation(event.effectiveDirective, location.pathname));
         });
 
         const choose = async locator => {
@@ -150,6 +154,11 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
         assert.equal(layout.dir, lang === 'ar' ? 'rtl' : 'ltr');
         assert.equal(layout.overflow, false, `horizontal overflow at ${width}px`);
 
+        // Keep the first rendering to verify that the user's choice changes the actual pixels.
+        await page.waitForFunction(() => !document.querySelector('[data-figure="png"]').disabled);
+        const imageOfStage = () => page.locator('.fig-stage canvas').evaluate(c => c.toDataURL());
+        const keeperFrame = await imageOfStage();
+
         // 4. Switch figure to projectionist, verify state & canvas non-blank
         await choose(page.locator('[data-figure-choice="projectionist"]'));
         assert.equal(await work.getAttribute('data-figure-selected'), 'projectionist');
@@ -161,6 +170,7 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
           return sum > 0;
         });
         assert.equal(nonBlank, true, 'stage canvas should render figure + path');
+        assert.notEqual(await imageOfStage(), keeperFrame, 'the two figures render different pictures');
 
         if (evidenceDir) {
           await page.locator('.fig-stage').scrollIntoViewIfNeeded();
@@ -179,6 +189,12 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
         await choose(page.locator('[data-figure-choice="ferryman"]'));
         assert.equal(await work.getAttribute('data-figure-selected'), 'ferryman');
 
+        const bindings = page.locator('[data-figure="bindings"]');
+        const withThreads = await imageOfStage();
+        await choose(bindings);
+        assert.equal(await bindings.getAttribute('aria-pressed'), 'false');
+        assert.notEqual(await imageOfStage(), withThreads, 'binding visibility changes the drawing');
+
         const filesDetails = page.locator('details').filter({has: page.locator('[data-figure="name"]')});
         await choose(filesDetails.locator('summary'));
         await page.locator('[data-figure="name"]').fill('ملّاح النجوم');
@@ -190,6 +206,27 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
         assert.equal(pngOut.name, 'raven-star-figure.png');
         assert.deepEqual([...pngOut.buffer.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
 
+        // Decode the downloaded file and compare each RGBA channel with the selected drawing.
+        const matchesStage = await page.locator('.fig-stage canvas').evaluate(async (canvas, png) => {
+          const bytes = Uint8Array.from(atob(png), char => char.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([bytes], {type: 'image/png'}));
+          try {
+            if (bitmap.width !== canvas.width || bitmap.height !== canvas.height) return false;
+            const copy = document.createElement('canvas');
+            copy.width = bitmap.width;
+            copy.height = bitmap.height;
+            const ctx = copy.getContext('2d');
+            ctx.drawImage(bitmap, 0, 0);
+            const actual = ctx.getImageData(0, 0, copy.width, copy.height).data;
+            const expected = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+            return actual.every((value, index) => value === expected[index]);
+          } finally {
+            bitmap.close();
+          }
+        }, pngOut.buffer.toString('base64'));
+        assert.equal(matchesStage, true, 'download reproduces the exact selected frame and binding setting');
+        if (evidenceDir) await fs.writeFile(path.join(evidenceDir, `exported-${lang}-${width}.png`), pngOut.buffer);
+
         const jsonOut = await downloadFile(page, () => choose(page.locator('[data-figure="json"]')));
         assert.equal(jsonOut.name, 'raven-star-figure.json');
         const packet = JSON.parse(jsonOut.buffer.toString('utf8'));
@@ -199,18 +236,37 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
         assert.equal(packet.data.path.moves.length, 9);
 
         // Re-import the exported JSON with a changed figure ('keeper') to verify round-trip editing
+        await choose(bindings);
+        assert.equal(await bindings.getAttribute('aria-pressed'), 'true');
         const modified = structuredClone(packet);
         modified.data.figure = 'keeper';
         modified.data.name = 'نسخة مستوردة';
-        await page.locator('[data-figure="import"]').setInputFiles({
+        const fileInput = page.locator('[data-figure="import"]');
+        const previewCopy = () => fileInput.setInputFiles({
           name: 'reimport-figure.json',
           mimeType: 'application/json',
           buffer: Buffer.from(JSON.stringify(modified))
         });
+        await previewCopy();
+        const apply = page.locator('[data-figure="import-apply"]');
+        await page.locator('[data-figure="import-apply"]:not([disabled])').waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          'the file preview fits the screen');
+        await fileInput.setInputFiles({
+          name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{')
+        });
+        await page.waitForFunction(() => {
+          const status = document.querySelector('[data-figure-result]');
+          return status && !status.hidden && status.textContent.length > 0;
+        });
+        assert.equal(await apply.isDisabled(), true, 'a rejected file clears the previously staged selection');
+        assert.equal(await work.getAttribute('data-figure-selected'), 'ferryman');
+        await previewCopy();
         await page.locator('[data-figure="import-apply"]:not([disabled])').waitFor({state: 'visible'});
         await choose(page.locator('[data-figure="import-apply"]'));
         assert.equal(await work.getAttribute('data-figure-selected'), 'keeper');
         assert.equal(await page.locator('[data-figure="name"]').inputValue(), 'نسخة مستوردة');
+        assert.equal(await bindings.getAttribute('aria-pressed'), 'false', 'the imported file keeps the binding visibility');
 
         // 8. Reopen the saved portfolio piece from my-notebook.html
         await page.goto(lateNight + 'my-notebook.html?lang=' + lang);
@@ -221,14 +277,56 @@ test('Task 33: homepage -> Task 29 saved path -> 3 figures overlay -> save, reop
         assert.equal(await work.getAttribute('data-figure-selected'), 'ferryman');
         assert.equal(await work.getAttribute('data-figure-steps'), '9');
         assert.equal(await page.locator('[data-figure="name"]').inputValue(), 'ملّاح النجوم');
+        assert.equal(await bindings.getAttribute('aria-pressed'), 'false', 'the saved piece keeps the binding visibility');
 
         assert.deepEqual(errors, [], 'no uncaught page errors');
-        assert.deepEqual(await page.evaluate(() => window.__csp), [], 'no CSP violations');
+        assert.deepEqual(cspViolations, [], 'no CSP violations across the entire journey');
       } finally {
         await ctx.close();
       }
     });
   }
+
+  await t.test('saved Task 29 sources take precedence while the separate Task 33 draft survives refresh', async () => {
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true});
+    try {
+      const page = await ctx.newPage();
+      await page.goto(lateNight + 'ink-stars.html?lang=en');
+      const sourceId = await page.evaluate(async () => {
+        const {saveDraft, writePiece} = await import('./night-store.js');
+        const {newStarPath} = await import('./stars/rules.js');
+        const {newStarFigure} = await import('./stars/figure-rules.js');
+        const oldPath = {...newStarPath(), name: 'At dawn', moves: ['N']};
+        const oldFigure = newStarFigure(oldPath, 'At dawn');
+        oldFigure.figure = 'projectionist';
+        // Exercise data created before binding visibility became a saved option.
+        delete oldFigure.showBindings;
+        if (!saveDraft('ink-star-figure', oldFigure)) throw new Error('could not seed draft');
+        const otherPath = {...newStarPath(), name: 'Return ferry', moves: ['E', 'NE', 'N']};
+        return writePiece('ink-stars', {title: 'Return ferry', type: 'star-path', data: otherPath}).id;
+      });
+      const figurePage = lateNight + 'ink-star-figure.html?lang=en';
+      const bindings = page.locator('[data-figure="bindings"]');
+      const work = page.locator('.fig-work');
+      await page.goto(figurePage);
+      assert.equal(await work.getAttribute('data-figure-selected'), 'projectionist');
+      assert.equal(await bindings.getAttribute('aria-pressed'), 'true', 'older drafts retain visible bindings');
+      await bindings.click();
+      await page.reload();
+      assert.equal(await bindings.getAttribute('aria-pressed'), 'false', 'draft survives reload');
+
+      await page.goto(lateNight + 'ink-stars.html?lang=en&piece=' + sourceId);
+      await page.locator('a[href*="ink-star-figure.html"]').click();
+      assert.equal(await work.getAttribute('data-figure-steps'), '3', 'use the path just opened by the player');
+      await page.locator('[data-figure-choice="ferryman"]').click();
+      await page.goto(figurePage);
+      assert.equal(await work.getAttribute('data-figure-steps'), '1');
+      assert.equal(await work.getAttribute('data-figure-selected'), 'projectionist');
+      assert.equal(await bindings.getAttribute('aria-pressed'), 'false', 'the unrelated original draft survives');
+    } finally {
+      await ctx.close();
+    }
+  });
 
   await t.test('storage failure and blocked art module degrade cleanly', async () => {
     const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, locale: 'en'});

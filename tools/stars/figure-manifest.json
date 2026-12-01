@@ -22,5 +22,38 @@
       "origin": "Original coastal harbour ferryman character; local polygon template in raven/late-night/stars/figure-rules.js"
     }
   ],
-  "cover": "raven/late-night/ink/art/star-figure-cover.webp"
+  "cover": "raven/late-night/ink/art/star-figure-cover.webp",
+  "credit": "Original artwork and character designs supplied by the RAVEN contributor in the Task 33 patch. No external assets are required.",
+  "assets": [
+    {
+      "id": "star-figure-cover",
+      "path": "raven/late-night/ink/art/star-figure-cover.webp",
+      "bytes": 9228,
+      "sha256": "d3ef882fc902499377d13cea62e8313d30d9016b40e738557124a3d1e5b31c20",
+      "designWidth": 960,
+      "designHeight": 540,
+      "use": "Ink Nights catalogue thumbnail.",
+      "fallback": "Bilingual catalogue link and description."
+    },
+    {
+      "id": "star-figure-drawing",
+      "path": "raven/late-night/stars/figure-art.js",
+      "bytes": 9031,
+      "sha256": "030123cfc0c42561e9bc40ee99f3c1fa19369d995de8099cbebf1d4edbfe7bd4",
+      "designWidth": 960,
+      "designHeight": 540,
+      "use": "Figure stage, three previews, portfolio thumbnail and PNG export.",
+      "fallback": "Names, path direction, lit anchors and tilt remain available as text."
+    },
+    {
+      "id": "star-figure-templates",
+      "path": "raven/late-night/stars/figure-rules.js",
+      "bytes": 8066,
+      "sha256": "3f61854480eeaa522732203b2365ea9c6c911815a825db9073f1f3b4ee337871",
+      "designWidth": 960,
+      "designHeight": 540,
+      "use": "Original silhouette vertices, anchors, palettes and props for the three named characters.",
+      "fallback": "The HTML entry links to retry and return to the star path."
+    }
+  ]
 }

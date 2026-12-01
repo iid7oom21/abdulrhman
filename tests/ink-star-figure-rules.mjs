@@ -57,3 +57,29 @@ test('validates saved star-figure selections strictly and rejects empty or malfo
     assert.equal(validStarFigure(bad), false);
   }
 });
+
+test('binding visibility survives saving while the original v1 figure remains readable', () => {
+  const current = newStarFigure({...newStarPath(), moves: winningArc});
+  assert.equal(current.showBindings, true);
+  const {showBindings, ...original} = current;
+  assert.equal(validStarFigure(original), true);
+  const hidden = {...original, showBindings: false};
+  assert.equal(validStarFigure(JSON.parse(JSON.stringify(hidden))), true);
+  assert.equal(validStarFigure({...original, showBindings: 'false'}), false);
+});
+
+test('an attempted step that never moves the star does not change the figure', () => {
+  const successful = projectPathToFigure(['W'], 'keeper');
+  const edgeAttempt = projectPathToFigure(['W', 'W'], 'keeper');
+  assert.equal(edgeAttempt.run.current.status, 'edge');
+  assert.deepEqual(edgeAttempt.trailPoints, successful.trailPoints);
+  assert.deepEqual(edgeAttempt.effects, successful.effects);
+
+  const shuttle = Array.from({length: 12}, (_, step) => step % 2 ? 'W' : 'E');
+  const lowFuel = projectPathToFigure(shuttle, 'projectionist');
+  const fuelAttempt = projectPathToFigure([...shuttle, 'E'], 'projectionist');
+  assert.equal(lowFuel.run.current.fuel, 1);
+  assert.equal(fuelAttempt.run.current.status, 'empty');
+  assert.deepEqual(fuelAttempt.trailPoints, lowFuel.trailPoints);
+  assert.deepEqual(fuelAttempt.effects, lowFuel.effects);
+});

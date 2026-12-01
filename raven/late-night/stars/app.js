@@ -24,7 +24,10 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
     window.addEventListener('night:storage',issue);
     const data=detached?ui.editData:ui.load();
     window.removeEventListener('night:storage',issue);
-    if(validStarPath(data)){plan=structuredClone(data);heading=plan.moves.at(-1)||'NE';}
+    if(validStarPath(data)){
+      plan=structuredClone(data);heading=plan.moves.at(-1)||'NE';
+      if(detached)savedId=new URL(location.href).searchParams.get('piece');
+    }
     else{plan=newStarPath();if(data||detached){message='invalid';repair=!detached;}}
   }
   const number=new Intl.NumberFormat(ui.lang==='ar'?'ar-u-nu-arab':'en');
@@ -167,7 +170,10 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
   const reset=button('restart',['ابدأ من الرصيف من جديد','Start again from the quay'],()=>{
     stop();importSequence++;readingFile=false;stagedCopy=null;drawPreview();shown=null;plan={...newStarPath(),pace:plan.pace,name:plan.name};heading='NE';changed();refresh();step.focus();
   });
-  record.append(live,playback,seekLabel,map,files,reset,link(t('حوّل الكوكبة إلى شخصية','Turn constellation into a figure'),ui.url('ink-star-figure.html'),'star-foot'),link(t('العودة إلى ليالي الحبر','Back to Ink Nights'),ui.url('ink-studio.html'),'star-foot'));
+  const figureLink=link('',ui.url('ink-star-figure.html'),'star-foot');
+  const figureHelp=el('p',t('احفظ هذا المسار لتحويله إلى شخصية، أو نزّل ملفه وافتحه في ورشة الشخصيات.',
+    'Save this path to turn it into a figure, or download it and open the file in the figure workshop.'),'star-help');
+  record.append(live,playback,seekLabel,map,files,reset,figureHelp,figureLink,link(t('العودة إلى ليالي الحبر','Back to Ink Nights'),ui.url('ink-studio.html'),'star-foot'));
   wrap.append(figure,controls,record);root.append(wrap);
   let alive=true,raf=0,lastStamp=null;
   function clearNotice(){if(savedId)ui.clearSavedNotice(savedId);savedId='';}
@@ -210,6 +216,14 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
   function refresh(){
     const run=course(shown===null?plan.moves:plan.moves.slice(0,shown)),frame=run.current;
     const count=plan.moves.length,final=course(plan.moves).current,word=t(compass[heading][1],compass[heading][2]);
+    const figureUrl=new URL(ui.url('ink-star-figure.html'));
+    const hasFigureSource=count>0 && (savedId || (!detached && !draftTemporary));
+    if(count>0 && savedId)figureUrl.searchParams.set('sourcePiece',savedId);
+    else if(hasFigureSource)figureUrl.searchParams.set('sourceDraft','1');
+    figureLink.href=figureUrl.href;
+    figureLink.textContent=hasFigureSource ? t('حوّل الكوكبة إلى شخصية','Turn constellation into a figure')
+      : t('افتح ورشة الشخصيات','Open the figure workshop');
+    figureHelp.hidden=!count || Boolean(hasFigureSource);
     const position=coord(frame);
     wrap.dataset.starsState=final.status;
     wrap.dataset.starsHits=String(frame.hits);wrap.dataset.starsFuel=String(frame.fuel);wrap.dataset.starsShown=String(shown??count);

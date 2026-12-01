@@ -1,6 +1,6 @@
 import {mount, element as el, action, link} from '../night-shell.js';
 import {download, loadDraft} from '../night-store.js';
-import {course, lights, newStarPath, validStarPath} from './rules.js';
+import {course, lights, validStarPath} from './rules.js';
 import {
   newStarFigure, projectPathToFigure, templateById, templateIds, templates, validStarFigure
 } from './figure-rules.js';
@@ -14,9 +14,12 @@ let plan = null;
 let savedId = '';
 let message = '';
 let repair = false;
-let detached = new URL(location.href).searchParams.has('piece');
+const params = new URL(location.href).searchParams;
+let requestedSource = params.has('sourcePiece') ? 'piece:' + params.get('sourcePiece')
+  : params.get('sourceDraft') === '1' ? 'draft:ink-stars' : '';
+let detached = params.has('piece') || Boolean(requestedSource);
+let activeSourceId = '';
 let draftTemporary = false;
-let showBindings = true;
 let stagedCopy = null;
 let readingFile = false;
 let importSequence = 0;
@@ -25,12 +28,8 @@ let updatePreview = null;
 
 function collectTask29Paths(ui) {
   const found = [];
-  const seen = new Set();
   for (const item of ui.pieces()) {
     if (item.activity === 'ink-stars' && validStarPath(item.data) && item.data.moves.length > 0) {
-      const key = JSON.stringify(item.data.moves) + '|' + item.title;
-      if (seen.has(key)) continue;
-      seen.add(key);
       found.push({
         id: 'piece:' + item.id,
         label: item.title || item.data.name || '',
@@ -41,17 +40,27 @@ function collectTask29Paths(ui) {
   }
   const draft = loadDraft('ink-stars');
   if (validStarPath(draft) && draft.moves.length > 0) {
-    const key = JSON.stringify(draft.moves) + '|' + (draft.name || '');
-    if (!seen.has(key)) {
-      found.push({
-        id: 'draft:ink-stars',
-        label: draft.name || '',
-        kind: 'draft',
-        path: structuredClone(draft)
-      });
-    }
+    found.push({
+      id: 'draft:ink-stars',
+      label: draft.name,
+      kind: 'draft',
+      path: structuredClone(draft)
+    });
   }
   return found;
+}
+
+function useSource(item) {
+  activeSourceId = item.id;
+  return newStarFigure(item.path, item.label);
+}
+
+function sourceMatches(item, figure) {
+  const {path} = item;
+  const other = figure.path;
+  return item.label.slice(0, 80) === figure.sourceTitle && path.name === other.name &&
+    path.pace === other.pace && path.moves.length === other.moves.length &&
+    path.moves.every((heading, i) => heading === other.moves[i]);
 }
 
 mount({
@@ -65,25 +74,40 @@ mount({
     const {t, root} = ui;
     const savedPaths = collectTask29Paths(ui);
 
-    if (!plan) {
+    function readFigureDraft() {
       const issue = e => { if (e.detail.reason === 'read') repair = true; };
       window.addEventListener('night:storage', issue);
-      const data = detached ? ui.editData : ui.load();
-      window.removeEventListener('night:storage', issue);
-      if (validStarFigure(data)) {
-        plan = structuredClone(data);
-      } else if (data || detached) {
-        message = 'invalid';
-        repair = !detached;
-        if (savedPaths.length) {
-          plan = newStarFigure(savedPaths[0].path, savedPaths[0].label);
+      try { return ui.load(); }
+      finally { window.removeEventListener('night:storage', issue); }
+    }
+
+    if (!plan) {
+      if (params.has('piece')) {
+        if (validStarFigure(ui.editData)) plan = structuredClone(ui.editData);
+        else { plan = newStarFigure(); message = 'invalid'; }
+      } else if (requestedSource) {
+        const source = savedPaths.find(item => item.id === requestedSource);
+        if (source) {
+          plan = useSource(source);
+          const prior = readFigureDraft();
+          if (validStarFigure(prior) && sourceMatches(source, prior)) {
+            plan = structuredClone(prior);
+            detached = false;
+          } else if (prior === null && !repair) {
+            detached = false;
+          }
         } else {
-          plan = newStarFigure(newStarPath(), '');
+          plan = newStarFigure();
+          message = 'missing-source';
         }
-      } else if (savedPaths.length) {
-        plan = newStarFigure(savedPaths[0].path, savedPaths[0].label);
       } else {
-        plan = newStarFigure(newStarPath(), '');
+        const data = readFigureDraft();
+        if (validStarFigure(data)) {
+          plan = structuredClone(data);
+        } else {
+          if (data) { message = 'invalid'; repair = true; }
+          plan = savedPaths.length ? useSource(savedPaths[0]) : newStarFigure();
+        }
       }
     }
 
@@ -112,7 +136,7 @@ mount({
     const sourceLabel = el('label');
     const sourceSelect = el('select');
     sourceSelect.dataset.figure = 'source';
-    sourceLabel.append(el('span', t('مسار المهمة 29 المحفوظ', 'Saved Task 29 path')), sourceSelect);
+    sourceLabel.append(el('span', t('مسار الكوكبة المحفوظ', 'Saved constellation path')), sourceSelect);
     const goStars = link(t('ارسم مسارًا جديدًا في قوس النجوم', 'Steer a new path in Constellation'), ui.url('ink-stars.html'));
     sourceBar.append(sourceLabel, goStars);
 
@@ -168,14 +192,14 @@ mount({
 
     const stageTools = el('div', null, 'fig-tools');
     const toggleBindings = button('bindings', ['إخفاء خيوط الربط', 'Hide binding threads'], () => {
-      showBindings = !showBindings;
+      plan = {...plan, showBindings: !(plan.showBindings ?? true)};
+      changed();
       refresh();
     });
     const resetBtn = button('reset', ['إعادة الاختيار', 'Reset choice'], () => {
       const firstId = templateIds[0];
-      plan = {...plan, figure: firstId, name: ''};
+      plan = {...plan, figure: firstId, name: '', showBindings: true};
       nameInput.value = '';
-      showBindings = true;
       changed();
       message = 'reset';
       refresh();
@@ -235,7 +259,7 @@ mount({
       const img = el('canvas');
       img.width = widthPx;
       img.height = Math.round(widthPx * 9 / 16);
-      return artRenderer(img, plan.path.moves, plan.figure, {showBindings}) ? img : null;
+      return artRenderer(img, plan.path.moves, plan.figure, {showBindings: plan.showBindings ?? true}) ? img : null;
     }
 
     const saveBtn = button('save', ['احفظ في دفتر أعمالي', 'Save to my portfolio'], () => {
@@ -297,6 +321,7 @@ mount({
       clearNotice();
       detached = true;
       draftTemporary = false;
+      activeSourceId = '';
       if (stagedCopy.activity === id) {
         plan = structuredClone(stagedCopy.data);
       } else {
@@ -331,7 +356,7 @@ mount({
         previewSummary.textContent = t('تُقرأ بيانات الملف…', 'Reading the file…');
       } else if (stagedCopy) {
         const pathData = stagedCopy.activity === id ? stagedCopy.data.path : stagedCopy.data;
-        const figName = stagedCopy.activity === id ? t(...(templateById(stagedCopy.data.figure)?.name || templates[0].name)) : t('مسار المهمة 29', 'Task 29 path');
+        const figName = stagedCopy.activity === id ? t(...(templateById(stagedCopy.data.figure)?.name || templates[0].name)) : t('مسار كوكبة', 'Constellation path');
         const run = course(pathData.moves);
         previewSummary.textContent = [
           stagedCopy.title,
@@ -348,6 +373,7 @@ mount({
       const f = fileInput.files?.[0];
       if (!f) return;
       const token = ++importSequence;
+      stagedCopy = null;
       fileInput.value = '';
       readingFile = true;
       message = '';
@@ -374,7 +400,7 @@ mount({
     const fileTools = el('div', null, 'fig-tools');
     fileTools.append(saveBtn, pngBtn, jsonBtn);
     files.open = filesOpen;
-    files.append(fileSummary, copyNote, nameLabel, fileTools, importer, preview);
+    files.append(fileSummary, nameLabel, fileTools, importer, preview);
 
     const footerLinks = el('div', null, 'fig-links');
     footerLinks.append(
@@ -382,22 +408,24 @@ mount({
       link(t('العودة إلى ليالي الحبر', 'Back to Ink Nights'), ui.url('ink-studio.html'))
     );
 
-    record.append(live, files, footerLinks);
+    record.append(live, copyNote, files, footerLinks);
     wrap.append(figureEl, panel, record);
     root.append(wrap);
 
     function populateSources() {
       sourceSelect.replaceChildren();
-      if (!savedPaths.length && !plan.path.moves.length) {
-        const opt = el('option', t('لا يوجد مسار محفوظ بعد', 'No saved path yet'));
+      if (!plan.path.moves.length) {
+        const opt = el('option', savedPaths.length
+          ? t('اختر كوكبة محفوظة', 'Choose a saved constellation')
+          : t('لا يوجد مسار محفوظ بعد', 'No saved path yet'));
         opt.value = '';
+        opt.disabled = true;
+        opt.selected = true;
         sourceSelect.append(opt);
-        sourceSelect.disabled = true;
-        return;
       }
-      sourceSelect.disabled = false;
-      const currentKey = JSON.stringify(plan.path.moves);
-      let matched = false;
+      sourceSelect.disabled = !savedPaths.length;
+      const matched = savedPaths.find(item => item.id === activeSourceId && sourceMatches(item, plan))
+        || savedPaths.find(item => sourceMatches(item, plan));
       for (const item of savedPaths) {
         const run = course(item.path.moves);
         const tag = item.kind === 'portfolio' ? t('دفتر الأعمال', 'Portfolio') : t('مسودة', 'Draft');
@@ -405,10 +433,7 @@ mount({
           ' (' + tag + ' · ' + n(item.path.moves.length) + ' ' + t('خطوة', 'steps') + ', ' + n(run.current.hits) + '/' + n(lights.length) + ')';
         const opt = el('option', labelText);
         opt.value = item.id;
-        if (!matched && JSON.stringify(item.path.moves) === currentKey) {
-          opt.selected = true;
-          matched = true;
-        }
+        opt.selected = item === matched;
         sourceSelect.append(opt);
       }
       if (!matched && plan.path.moves.length) {
@@ -423,7 +448,8 @@ mount({
     sourceSelect.onchange = () => {
       const picked = savedPaths.find(s => s.id === sourceSelect.value);
       if (!picked) return;
-      plan = {...plan, sourceTitle: picked.label, path: structuredClone(picked.path)};
+      const source = useSource(picked);
+      plan = {...plan, sourceTitle: source.sourceTitle, path: source.path};
       changed();
       refresh();
     };
@@ -439,7 +465,14 @@ mount({
       if (!detached && validStarFigure(plan)) {
         const stored = repair ? ui.replaceDraft(plan) : ui.save(plan);
         draftTemporary = !stored;
-        if (repair && stored) repair = false;
+        if (stored) repair = false;
+        if (stored && requestedSource) {
+          const url = new URL(location.href);
+          url.searchParams.delete('sourcePiece');
+          url.searchParams.delete('sourceDraft');
+          history.replaceState(history.state, '', url);
+          requestedSource = '';
+        }
       }
     }
 
@@ -457,10 +490,11 @@ mount({
     function refresh() {
       populateSources();
       const hasPath = plan.path.moves.length > 0;
+      const showBindings = plan.showBindings ?? true;
       const tpl = templateById(plan.figure) || templates[0];
       const projection = hasPath ? projectPathToFigure(plan.path.moves, tpl.id) : null;
 
-      emptyBox.hidden = hasPath;
+      emptyBox.hidden = hasPath || savedPaths.length > 0;
       figureEl.hidden = !hasPath;
       metrics.hidden = !hasPath;
       templateNote.hidden = !hasPath;
@@ -481,7 +515,7 @@ mount({
           t('خطوات المسار ', 'Path steps ') + n(plan.path.moves.length) + ' · ' +
           t('الأضواء ', 'Lights ') + n(run.current.hits) + ' / ' + n(lights.length) + ' · ' +
           t('الميل ', 'Tilt ') + signed(effects.leanDeg) + '° · ' +
-          t('الرفع ', 'Lift ') + signed(effects.liftPx) + ' px';
+          t('الرفع ', 'Lift ') + signed(effects.liftPx) + t(' بكسل', ' px');
         caption.textContent = captionText;
         canvas.setAttribute('aria-label', captionText);
 
@@ -530,6 +564,7 @@ mount({
         opened: t('فُتح الملف. يمكنك التبديل بين الهيئات الثلاث أو حفظ نسخة جديدة.', 'File opened. You can switch between the three figures or save a new copy.'),
         reset: t('أُعيد الاختيار إلى الهيئة الأولى مع بقاء مسار الكوكبة.', 'Selection reset to the first figure while keeping your constellation path.'),
         temporary: t('تعذّر تأكيد الحفظ على الجهاز. نزّل نسخة JSON أو PNG.', 'Saving could not be confirmed on this device. Download a JSON or PNG copy.'),
+        'missing-source': t('تعذّر فتح الكوكبة المطلوبة. اختر مسارًا آخر من دفتر أعمالك أو افتح ملف كوكبة.', 'The requested constellation could not be opened. Choose another saved path or open a constellation file.'),
         invalid: t('تعذّرت قراءة الملف أو المسودة. يمكنك اختيار مسار محفوظ أو استيراد ملف آخر.', 'The file or draft could not be read. Choose a saved path or import another file.'),
         'no-image': t('تعذّر إنشاء الصورة. يمكنك تنزيل ملف JSON.', 'The picture could not be created. You can download the JSON file.')
       };
