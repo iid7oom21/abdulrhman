@@ -1,6 +1,6 @@
 {
-  "release": "20261123-late-night-studio",
-  "sourceCommit": "f779e38d5c3650e2d6e58329b0deeff1a9f5e63e",
+  "release": "20261201-coastal-storyboard",
+  "sourceCommit": "24ace8977777aadf062f8f125ae9fcd4a88f770a",
   "base": "./",
   "homepage": "../raven/index.html",
   "storyBase": "3a6c09002daaae177f777688f4faf504db46bade"
