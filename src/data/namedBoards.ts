@@ -27,6 +27,7 @@ function valid(x:unknown,id:string):x is NamedBoard {
   const s=x.source,sourceOK=(s.kind==='manga'&&(s.activity==='ink-page'||s.activity==='ink-courier')&&idOK(s.piece))||
     (s.kind==='director'&&idOK(s.piece)) || (s.kind==='alley'&&(s.piece===null||idOK(s.piece)))||(s.kind==='cut'&&['edit','free','duo','daily','custom','brief'].includes(String(s.route))&&Array.isArray(s.shots)&&s.shots.length>0&&s.shots.length<=4&&s.shots.every(shot));
   return sourceOK&&x.scenes.every((v,i)=>object(v)&&idOK(v.id)&&v.sceneNumber===i+1&&text(v.title,500)&&text(v.prompt,8000)&&Number.isInteger(v.duration)&&Number(v.duration)>0&&Number(v.duration)<=120&&camera.includes(String(v.camera))&&['cut','fade','dissolve','whip-pan'].includes(String(v.transition))&&thumbnail(v.thumbnail,s) &&
+    (s.kind!=='alley' || (typeof v.camera==='string' && typeof v.transition==='string')) &&
     (v.town===undefined || (s.kind==='alley' && isTownShot(v.town) && typeof v.thumbnail==='string' && v.thumbnail.startsWith('data:image/'))));
 }
 export function loadBoard(id:string|null):StoredBoard|null {
@@ -52,25 +53,36 @@ export function boardReturn(source:Source,lang:string):string {
 
 export const COASTAL_BOARD_LIMIT = 4 * 1024 * 1024;
 
-export function serializeCoastalBoard(board: NamedBoard, scenes: StoryboardScene[]): string {
-  return JSON.stringify({format:'raven-coastal-board', version:1, board:{...board, scenes}});
+function isCoastalBoard(b: unknown): b is NamedBoard {
+  if (!object(b) || !idOK(b.id) || !valid(b, b.id) || b.source.kind !== 'alley' ||
+      Object.keys(b).length !== 5 || Object.keys(b.source).length !== 2) return false;
+  if (new Set(b.scenes.map(scene => scene.id)).size !== b.scenes.length) return false;
+  const sceneFields = ['id','sceneNumber','title','prompt','duration','camera','transition','thumbnail','town'];
+  return b.scenes.every(scene => Object.keys(scene).every(key => sceneFields.includes(key)));
 }
 
-// File imports materialize only the recognized fields. Neither origin IDs nor optional
-// media paths from other Studio formats are used to mutate an existing project.
+function exceedsCoastalLimit(raw: string): boolean {
+  return raw.length > COASTAL_BOARD_LIMIT || new Blob([raw]).size > COASTAL_BOARD_LIMIT;
+}
+
+type CoastalFile = {ok: true; json: string} | {ok: false; reason: 'size' | 'invalid'};
+
+export function serializeCoastalBoard(board: NamedBoard, scenes: StoryboardScene[]): CoastalFile {
+  const edited = {...board, scenes};
+  const json = JSON.stringify({format:'raven-coastal-board', version:1, board:edited});
+  if (exceedsCoastalLimit(json)) return {ok:false, reason:'size'};
+  if (!isCoastalBoard(edited)) return {ok:false, reason:'invalid'};
+  return {ok:true, json};
+}
+
+// File imports materialize only the recognized fields. Origin IDs never select a write target.
 export function readCoastalBoard(raw: string): NamedBoard | null {
-  if (!raw || raw.length > COASTAL_BOARD_LIMIT || new Blob([raw]).size > COASTAL_BOARD_LIMIT) return null;
+  if (!raw || exceedsCoastalLimit(raw)) return null;
   try {
     const packet: unknown = JSON.parse(raw);
     if (!object(packet) || packet.format !== 'raven-coastal-board' || packet.version !== 1 ||
-        Object.keys(packet).length !== 3 || !object(packet.board)) return null;
-    const b = packet.board;
-    if (!idOK(b.id) || !valid(b, b.id) || b.source.kind !== 'alley' ||
-        Object.keys(b).length !== 5 || Object.keys(b.source).length !== 2) return null;
-    if (new Set(b.scenes.map(scene => scene.id)).size !== b.scenes.length) return null;
-    const sceneFields = ['id','sceneNumber','title','prompt','duration','camera','transition','thumbnail','town'];
-    if (b.scenes.some(scene => Object.keys(scene).some(key => !sceneFields.includes(key)))) return null;
-    return b;
+        Object.keys(packet).length !== 3 || !isCoastalBoard(packet.board)) return null;
+    return packet.board;
   } catch {
     return null;
   }

@@ -35,7 +35,11 @@ it('validates camera data, locations, anchors and bounded raster headers before 
       ({...shot,buildings:[{...shot.buildings[0],...patch}]})),
   ]) expect(isTownShot(bad)).toBe(false);
   expect(focusWindow([1000,0],640,360)).toEqual({left:320,top:0,width:320,height:180});
-  const file = serializeCoastalBoard(board,board.scenes);
+  const encoded = serializeCoastalBoard(board,board.scenes);
+  if (!encoded.ok) throw new Error('fixture did not encode');
+  const file = encoded.json;
+  expect(readCoastalBoard(file.replace('"static-tripod"', '["static-tripod"]'))).toBeNull();
+  expect(readCoastalBoard(file.replace('"cut"', '["cut"]'))).toBeNull();
   expect(readCoastalBoard(file)).toEqual(board);
   expect(readCoastalBoard(file.replace('quay-shot','../secret'))).toBeNull();
   expect(readCoastalBoard(file.replace('"thumbnail"', '"payload":1,"thumbnail"'))).toBeNull();
@@ -78,7 +82,9 @@ it('previews a file, cancels without writing, and opens a confirmed new independ
   render(<CoastalBoardImport isAr={false} onCreated={onCreated}/>);
   const field = screen.getByLabelText('Choose a scene file (JSON)');
   fireEvent.click(screen.getByText('Open a coastal scene file'));
-  const file=new File([serializeCoastalBoard(board,board.scenes)],'board.json',{type:'application/json'});
+  const encoded=serializeCoastalBoard(board,board.scenes);
+  if (!encoded.ok) throw new Error('fixture did not encode');
+  const file=new File([encoded.json],'board.json',{type:'application/json'});
   fireEvent.change(field,{target:{files:[file]}});
   const create=await screen.findByRole('button',{name:'Add a separate draft'});
   expect(create).toHaveFocus(); expect(localStorage.length).toBe(1);
@@ -92,4 +98,12 @@ it('previews a file, cancels without writing, and opens a confirmed new independ
   expect(localStorage.getItem(prefix+board.id)).toBe(original); expect(onCreated).toHaveBeenCalledOnce();
   vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw new Error('quota');});
   expect(saveNewCoastalBoard(board)).toBeNull(); expect(localStorage.length).toBe(2);
+});
+
+it('applies the reader rules and four MiB byte limit before offering JSON for download', () => {
+  const board = fixture();
+  const extraScene = {...board.scenes[0], title:'x'.repeat(501)};
+  expect(serializeCoastalBoard(board,[extraScene])).toEqual({ok:false,reason:'invalid'});
+  const unicodeTitle = 'ع'.repeat(COASTAL_BOARD_LIMIT / 2);
+  expect(serializeCoastalBoard(board,[{...board.scenes[0],title:unicodeTitle}])).toEqual({ok:false,reason:'size'});
 });

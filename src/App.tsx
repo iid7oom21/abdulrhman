@@ -100,6 +100,7 @@ export const App: React.FC = () => {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [exportedFormat, setExportedFormat] = useState<'json' | 'pdf' | null>(null);
+  const [coastalExportError, setCoastalExportError] = useState<'size' | 'invalid' | null>(null);
   const [omittedThumbnails, setOmittedThumbnails] = useState(false);
   const exportTimerRef = useRef<number | null>(null);
 
@@ -294,10 +295,16 @@ export const App: React.FC = () => {
       name:namedBoard?.board.name,
     };
     setOmittedThumbnails(false);
+    setCoastalExportError(null);
     if (format === 'json') {
       if (namedBoard?.board.source.kind === 'alley') {
         const data = serializeCoastalBoard(namedBoard.board, storyboard);
-        triggerBlobDownload(new Blob([data], {type:'application/json'}), 'raven-coastal-board.json');
+        if (!data.ok) {
+          setExportedFormat(null);
+          setCoastalExportError(data.reason);
+          return;
+        }
+        triggerBlobDownload(new Blob([data.json], {type:'application/json'}), 'raven-coastal-board.json');
       } else {
         downloadStoryboardJson(storyboard, meta);
       }
@@ -697,9 +704,18 @@ console.log(result);`;
                   </button>
                 </div>
               </div>
+              {namedBoard?.board.source.kind === 'alley' && <p className="text-xs text-zinc-400">
+                {isAr ? 'يتسع ملف مشهد الزقاق حتى ٨٠ لقطة و٤ ميبيبايت.' : 'A coastal scene file holds up to 80 shots and 4 MiB.'}
+              </p>}
+              {coastalExportError && <p role="status" className="text-sm text-amber-200">
+                {coastalExportError === 'size'
+                  ? (isAr ? 'تجاوز المشهد حجم الملف. احذف لقطة ثم أعد التنزيل.' : 'The scene exceeds the file limit. Remove a shot and retry the download.')
+                  : (isAr ? 'تعذّر تصدير هذه اللوحة. راجع نصوص اللقطات وصورها ثم أعد المحاولة.' : 'This board could not be exported. Check its shot text and images and try again.')}
+              </p>}
               <div className="studio-board-add">
                 <input
                   type="text"
+                  maxLength={namedBoard ? 500 : undefined}
                   value={newSceneTitle}
                   aria-label={isAr ? 'عنوان المشهد' : 'Scene title'}
                   onChange={(e) => setNewSceneTitle(e.target.value)}
@@ -708,6 +724,7 @@ console.log(result);`;
                 />
                 <input
                   type="text"
+                  maxLength={namedBoard ? 8000 : undefined}
                   value={newScenePrompt}
                   aria-label={isAr ? 'وصف اللقطة' : 'Shot prompt'}
                   onChange={(e) => setNewScenePrompt(e.target.value)}
@@ -716,6 +733,7 @@ console.log(result);`;
                 />
                 <button
                   type="button"
+                  disabled={Boolean(namedBoard && storyboard.length >= 80)}
                   onClick={handleAddScene}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs transition-colors cursor-pointer"
                 >
