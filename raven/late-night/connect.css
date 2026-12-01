@@ -5,3 +5,7 @@
 .connect-shots li{background:#202525;color:#e9e5d6;border:1px solid #545750;padding:.6rem;min-width:0}.connect-shots img,.connect-poster{width:100%;height:auto;display:block}.connect-shots img{aspect-ratio:2/1;object-fit:cover;margin-bottom:.5rem}.connect-poster{max-width:42rem}
 
 .connect-manga img{object-fit:contain;aspect-ratio:4/3;background:#141918}.connect-manga label{display:grid;gap:.3rem}.connect-manga input{max-width:6rem}
+
+.connect-town {max-width:36rem}
+.connect-town img {aspect-ratio:16/9;object-fit:contain}
+.connect-form [hidden] {display:none}

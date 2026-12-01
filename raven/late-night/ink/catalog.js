@@ -36,7 +36,7 @@ export const items = [
   {
     page: 'ink-alley', collection: 'workshops', cover: 'alley-cover', title: ['ابنِ زقاقًا ينشئ تفاصيله', 'Build a Coastal Alley'],
     action: ['ابنِ أول بيت', 'Build the first house'],
-    description: ['ضع بيوتًا قرب السينما، وراقب أين تتصل الشرفات وأين يبقى ممرّ البحر مفتوحًا.', 'Place houses near the cinema. See where balconies connect and whether the passage to the sea stays open.'],
+    description: ['ابنِ بيوتًا وشرفات قرب السينما، وانظر إلى البحر من الساحة، ثم اختر لقطة لدفتر أعمالك أو للاستوديو.', 'Build houses and balconies by the cinema, look out to sea from the square, then frame a shot for your portfolio or Studio.'],
     minutes: 5, type: 'tool', status: 'lab', schemaVersion: 1
   },
   {
