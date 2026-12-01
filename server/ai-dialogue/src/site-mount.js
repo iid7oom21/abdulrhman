@@ -33,33 +33,40 @@ export const AFTER_SHOW_25_FILES = [
     .map(id => id + '.html'),
 ].map(name => 'raven/after-show-25/' + name);
 
-const nightActivities = [
+// The approved Late Night programme. The published checks read these lists directly, so an
+// approved programme is declared here once instead of repeated in each Python check. A file
+// dropped from LATE_NIGHT_FILES below while its programme stays declared is still expected.
+export const LATE_NIGHT_ACTIVITIES = [
   'station-shadow', 'reel-run', 'last-minute-auction', 'lost-and-found', 'dome-sky', 'echo-two',
   'echo-last-seat', 'darkroom-minute', 'weightless-cam', 'tide-harbor', 'fabric-wind', 'harbour-watch',
   'director-sentence', 'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller',
   'memory-lift', 'seven-windows', 'curtain-party', 'sound-museum',
 ];
 
+export const LATE_NIGHT_NIGHTSHIFT = ['nightshift-post', 'nightshift-paper', 'nightshift-window', 'nightshift-seat', 'nightshift-mirrors'];
+export const INK_PROGRAMME_PAGES = ['studio', 'beacon', 'cut', 'camera', 'ferry', 'page', 'courier', 'lines', 'letters', 'apology', 'paint-room'];
+export const INK_FOLIO_WORKSHOPS = ['apology', 'paint-room'];
+export const INK_FOLIO_ASSETS = ['ink/apology-script.js', 'assets/folio-paint-room.svg',
+  ...['room', 'desk', 'window'].map(name => 'assets/folio-letter-' + name + '.webp')];
+
 export const LATE_NIGHT_FILES = [
   'index.html', 'boot.js', 'catalog.js', 'hub.js', 'hub.css', 'night-store.js', 'night-shell.js', 'night-shell.css',
   'evening.js', 'evening-programme.js', 'work-file.js', 'connect.js', 'connect.css', 'night-tests.html', 'coast-map.html',
-  ...['nightshift-post', 'nightshift-paper', 'nightshift-window', 'nightshift-seat', 'nightshift-mirrors'].flatMap(id => [id + '.html', 'thumbs/' + id + '.webp']),
+  ...LATE_NIGHT_NIGHTSHIFT.flatMap(id => [id + '.html', 'thumbs/' + id + '.webp']),
   ...['post.js', 'post.css', 'post-rules.js', 'paper.js', 'paper.css', 'paper-rules.js', 'window.js', 'window.css',
     'mirrors.js', 'mirrors.css', 'mirror-rules.js',
     'seat-script.js', 'seat-story.js', 'seat-rules.js', 'seat-audio.js', 'seat.css',
     'art/seat-assets.json', 'art/salma-booth.webp', 'art/seat-auditorium.webp', 'art/seat-passage.ogg',
     'art/window-assets.json', ...['room', 'wait', 'gaze', 'curtain', 'boat', 'cover'].map(id => 'art/window-' + id + '.webp')
   ].map(file => 'nightshift/' + file),
-  ...nightActivities.flatMap(id => [id + '.html', 'thumbs/' + id + '.webp', 'assets/photo/' + id + '.webp']),
-  ...['studio', 'beacon', 'cut', 'camera', 'ferry', 'page', 'courier', 'lines', 'letters', 'apology', 'paint-room'].map(name => 'ink-' + name + '.html'),
+  ...LATE_NIGHT_ACTIVITIES.flatMap(id => [id + '.html', 'thumbs/' + id + '.webp', 'assets/photo/' + id + '.webp']),
+  ...INK_PROGRAMME_PAGES.map(name => 'ink-' + name + '.html'),
   ...['catalog.js', 'programme.js', 'ink.css', 'beacon.js', 'cut.js', 'camera.js', 'ferry.js', 'page.js', 'print-panels.js', 'courier.js', 'courier-rules.js', 'courier.css'].map(name => 'ink/' + name),
   ...['ferry-pier', 'ferry-pier-print', 'ferry-signal', 'ferry-deck', 'beacon-night', 'beacon-boats',
     'camera-cover', 'camera-window', 'camera-harbour', 'panel-press', 'panel-type', 'panel-window', 'panel-drying',
     'workshop-lines', 'workshop-letters', 'folio-apology', 'folio-paint-room'].map(name => 'ink/art/' + name + '.webp'),
-  'ink/apology-script.js',
-  ...['apology', 'paint-room'].flatMap(name => ['.js', '-rules.js', '.css'].map(suffix => 'ink/' + name + suffix)),
-  'assets/folio-paint-room.svg',
-  ...['room', 'desk', 'window'].map(name => 'assets/folio-letter-' + name + '.webp'),
+  ...INK_FOLIO_ASSETS,
+  ...INK_FOLIO_WORKSHOPS.flatMap(name => ['.js', '-rules.js', '.css'].map(suffix => 'ink/' + name + suffix)),
   'ink/art/courier/manifest.json',
   ...['route', 'departure', 'crossing', 'letter', 'arrival', 'shelter',
     'print-departure', 'print-crossing', 'print-letter', 'print-arrival', 'print-shelter']

@@ -3,17 +3,16 @@ import argparse
 import hashlib
 import json
 import os
-import posixpath
 import re
 import shutil
-import subprocess
 import tempfile
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from published import blob_digest, pinned_bytes, pinned_files, public_manifest, public_path
+
 PUBLIC_HOME = "https://iid7oom21.github.io/abdulrhman/raven/"
-ROOT = Path(__file__).resolve().parents[2]
 # Files above this size get the longer request timeout of a large media download.
 LARGE_FILE = 256 * 1024
 
@@ -22,51 +21,6 @@ def browser_modules():
     # Playwright is imported only for the browser steps, so --print-manifest runs without it.
     from playwright.sync_api import Error, expect, sync_playwright
     return Error, expect, sync_playwright
-
-
-def public_manifest():
-    """Read the pin, the release name and the public file manifest from the deployed modules."""
-    program = ("import('./deploy/render/build.mjs').then(module => process.stdout.write("
-               "JSON.stringify({commit: module.SITE_COMMIT, release: module.PUBLIC_RELEASE, "
-               "roots: module.PUBLIC_ROOTS, files: module.CORE_FILES})))")
-    written = subprocess.check_output(["node", "--input-type=module", "-e", program], cwd=ROOT, text=True)
-    manifest = json.loads(written)
-    commit, release = manifest.get("commit"), manifest.get("release")
-    roots, files = manifest.get("roots") or [], manifest.get("files") or []
-    if not isinstance(commit, str) or not re.fullmatch(r"[a-f0-9]{40}", commit):
-        raise ValueError(f"deploy/render/build.mjs has no valid SITE_COMMIT: {commit!r}")
-    if not isinstance(release, str) or not re.fullmatch(r"[a-zA-Z0-9.-]+", release):
-        raise ValueError(f"deploy/render/build.mjs has no valid PUBLIC_RELEASE: {release!r}")
-    if not files or len(set(files)) != len(files):
-        raise ValueError("The public file manifest is empty or lists a file twice")
-    for name in files:
-        if posixpath.normpath(name) != name or name.startswith("/") or ".." in name.split("/"):
-            raise ValueError(f"The public file manifest has an unsafe path: {name}")
-        if name.split("/")[0] not in roots:
-            raise ValueError(f"{name} is outside the published roots of deploy/render/build.mjs")
-    return commit, release, files
-
-
-def pinned_files(commit, files):
-    """Read each file's size and blob from the pinned commit, or fail on a file the pin lacks."""
-    listing = subprocess.check_output(["git", "ls-tree", "-r", "-z", "-l", commit], cwd=ROOT)
-    tree = {}
-    for record in listing.split(b"\0"):
-        if not record:
-            continue
-        info, _, name = record.partition(b"\t")
-        fields = info.split()
-        tree[name.decode()] = (int(fields[3]), fields[2].decode())
-    sizes, blobs = {}, {}
-    for name in files:
-        if name not in tree:
-            raise ValueError(f"The pinned commit {commit} does not contain {name}")
-        sizes[name], blobs[name] = tree[name]
-    return sizes, blobs
-
-
-def pinned_bytes(blob):
-    return subprocess.run(["git", "cat-file", "blob", blob], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
 
 
 def check_deployment(request, home, commit, release, files, local):
@@ -97,15 +51,13 @@ def check_deployment(request, home, commit, release, files, local):
                     if time.monotonic() >= deadline:
                         reason = f"{len(verified)} of {len(files)} files verified so far"
                         break
-                    response = request.get(home + posixpath.relpath(name, "raven") + tag,
+                    response = request.get(home + public_path(name) + tag,
                                            timeout=60000 if sizes[name] > LARGE_FILE else 8000)
                     body = response.body()
                     response.dispose()
                     # The tree already contains the Git object ID of every file. Verify the
                     # downloaded bytes against it without spawning git 500+ times during polling.
-                    blob = hashlib.sha1(f"blob {len(body)}\0".encode())
-                    blob.update(body)
-                    if not response.ok or len(body) != sizes[name] or blob.hexdigest() != blobs[name]:
+                    if not response.ok or len(body) != sizes[name] or blob_digest(body) != blobs[name]:
                         failure = reason = f"{name} differs from {commit} (HTTP {response.status})"
                         break
                     verified[name] = hashlib.sha256(body).hexdigest()

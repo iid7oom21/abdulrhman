@@ -6,6 +6,7 @@ on:
     paths:
       - server/ai-dialogue/src/site-mount.js
       - deploy/render/build.mjs
+      - deploy/render/published.py
       - deploy/render/pages-smoke.py
       - deploy/render/late-night-smoke.py
       - deploy/render/ink-smoke.py
@@ -36,7 +37,7 @@ jobs:
           git fetch --no-tags --no-recurse-submodules --depth=1 origin "$GITHUB_SHA"
           test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
           mkdir -p deploy/render server/ai-dialogue/src
-          for source in deploy/render/build.mjs server/ai-dialogue/src/site-mount.js deploy/render/pages-smoke.py deploy/render/late-night-smoke.py deploy/render/ink-smoke.py deploy/render/screening-room-smoke.py; do
+          for source in deploy/render/build.mjs deploy/render/published.py server/ai-dialogue/src/site-mount.js deploy/render/pages-smoke.py deploy/render/late-night-smoke.py deploy/render/ink-smoke.py deploy/render/screening-room-smoke.py; do
             git show "$GITHUB_SHA:$source" > "$source"
           done
           pin=$(node --input-type=module -e "import('./deploy/render/build.mjs').then(module => process.stdout.write(module.SITE_COMMIT))")

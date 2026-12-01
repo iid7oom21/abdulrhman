@@ -9,13 +9,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
-ACTIVITIES = {
-    'station-shadow', 'reel-run', 'last-minute-auction', 'lost-and-found', 'dome-sky',
-    'echo-two', 'echo-last-seat', 'darkroom-minute', 'weightless-cam', 'tide-harbor',
-    'fabric-wind', 'harbour-watch', 'director-sentence', 'reading-actor', 'city-radio', 'puzzle-owner',
-    'replay-caller', 'memory-lift', 'seven-windows', 'curtain-party', 'sound-museum',
-    'nightshift-post', 'nightshift-paper', 'nightshift-window', 'nightshift-seat', 'nightshift-mirrors',
-}
+import published
+
+ACTIVITIES = set(published.inventories()['activities'])
 
 
 def deliver_mail(page, route):
