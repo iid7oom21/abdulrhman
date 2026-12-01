@@ -44,10 +44,31 @@ export const LATE_NIGHT_ACTIVITIES = [
 ];
 
 export const LATE_NIGHT_NIGHTSHIFT = ['nightshift-post', 'nightshift-paper', 'nightshift-window', 'nightshift-seat', 'nightshift-mirrors'];
-export const INK_PROGRAMME_PAGES = ['studio', 'beacon', 'cut', 'camera', 'ferry', 'page', 'courier', 'lines', 'letters', 'apology', 'paint-room'];
+export const INK_PROGRAMME_PAGES = ['studio', 'beacon', 'cut', 'camera', 'ferry', 'page', 'courier', 'lines', 'letters', 'apology', 'paint-room',
+  'room03', 'recordings', 'stars', 'alley'];
 export const INK_FOLIO_WORKSHOPS = ['apology', 'paint-room'];
 export const INK_FOLIO_ASSETS = ['ink/apology-script.js', 'assets/folio-paint-room.svg',
   ...['room', 'desk', 'window'].map(name => 'assets/folio-letter-' + name + '.webp')];
+
+export const INK_ROOM03_ASSETS = [
+  ...['app.js', 'controls.js', 'copy.js', 'foley.js', 'inspection.js', 'intro.js', 'panels.js',
+    'rules.js', 'session.js', 'view.js', 'view-art.js', 'walk.js',
+    'room.css', 'inspection.css', 'mosaic.css', 'intro.css', 'walk.css', 'view.css']
+    .map(name => 'room03/' + name),
+  ...['archive', 'archive-open', 'projection', 'projection-on', 'exit', 'exit-open', 'details', 'mosaic']
+    .map(name => 'room03/art/' + name + '.webp'),
+  'room03/art/booth.bin',
+];
+export const INK_RECORDINGS_ASSETS = [
+  ...['app.js', 'archive.css', 'clips.js', 'files.js', 'rules.js'].map(name => 'recordings/' + name),
+  ...['01', '02', '03', '04', '05', '06']
+    .flatMap(id => ['recordings/audio/r' + id + '.mp3', 'recordings/audio/r' + id + '-ar.mp3']),
+];
+export const INK_STARS_ASSETS = ['app.js', 'art.js', 'rules.js', 'stars.css'].map(name => 'stars/' + name);
+export const INK_ALLEY_ASSETS = ['alley.js', 'alley-art.js', 'alley-rules.js', 'alley.css'].map(name => 'ink/' + name);
+export const INK_GAME_ASSETS = [...INK_ROOM03_ASSETS, ...INK_RECORDINGS_ASSETS, ...INK_STARS_ASSETS, ...INK_ALLEY_ASSETS,
+  ...['room03-cover', 'recordings-cover', 'stars-cover', 'alley-cover'].map(name => 'ink/art/' + name + '.webp'),
+  'ink/author-reader.js'];
 
 export const LATE_NIGHT_FILES = [
   'index.html', 'boot.js', 'catalog.js', 'hub.js', 'hub.css', 'night-store.js', 'night-shell.js', 'night-shell.css',
@@ -66,6 +87,7 @@ export const LATE_NIGHT_FILES = [
     'camera-cover', 'camera-window', 'camera-harbour', 'panel-press', 'panel-type', 'panel-window', 'panel-drying',
     'workshop-lines', 'workshop-letters', 'folio-apology', 'folio-paint-room'].map(name => 'ink/art/' + name + '.webp'),
   ...INK_FOLIO_ASSETS,
+  ...INK_GAME_ASSETS,
   ...INK_FOLIO_WORKSHOPS.flatMap(name => ['.js', '-rules.js', '.css'].map(suffix => 'ink/' + name + suffix)),
   'ink/art/courier/manifest.json',
   ...['route', 'departure', 'crossing', 'letter', 'arrival', 'shelter',
