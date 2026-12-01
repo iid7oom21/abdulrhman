@@ -1,6 +1,6 @@
 {
   "release": "20261201-coastal-storyboard",
-  "sourceCommit": "24ace8977777aadf062f8f125ae9fcd4a88f770a",
+  "sourceCommit": "68d42f30dac0e56629f1a30c5875128191831ff1",
   "base": "./",
   "homepage": "../raven/index.html",
   "storyBase": "3a6c09002daaae177f777688f4faf504db46bade"
