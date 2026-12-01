@@ -9,6 +9,7 @@ export const activities=[
 ['echo-two','تردّد لشخصين','A frequency for two',4,0,'أرسل إشارة','Send a signal'],
 ['nightshift-mirrors','ظلال المنارتين','Twin Lighthouse Shadows',4,0,'وجّه الشعاعين','Aim the two beams'],
 ['nightshift-post','بريد المصعد','Elevator Mail',4,0,'شغّل مصعد البريد','Run the mail lift'],
+['nightshift-held','المقعد الذي ظنّه محجوزًا','The Seat He Thought Was Held',5,0,'صحّح الالتباس','Clear up the mix-up'],
 ['echo-last-seat','الاختبار من آخر مقعد','The last-seat soundcheck',3,1,'اختر مقعدًا','Choose a seat'],
 ['darkroom-minute','دقيقة التحميض','A minute in the darkroom',4,1,'اطبع صورتك','Make a print'],
 ['weightless-cam','كاميرا بلا وزن','Weightless camera',3,1,'ادفع الكاميرا','Nudge the camera'],
