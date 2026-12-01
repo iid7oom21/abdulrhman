@@ -1,0 +1,59 @@
+{
+  "story": "Two Rivals and a Storm",
+  "source": "No new artwork. The game reuses four existing original stills of the fictional harbour town, each already documented where listed.",
+  "usage": "Displayed locally, same origin, without any image service during play. The characters Fahad and Rayya are original to this game and are not shown in any still.",
+  "assets": [
+    {
+      "file": "../../assets/photo/tide-harbor.webp",
+      "role": "round one: the nine o’clock boat",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "مركب صغير بغطاء من القماش تحت قنطرة حجرية عند الغسق، وأضواء المرفأ على الماء.",
+        "en": "A small boat with a canvas cover under a stone arch at dusk, harbour lights on the water."
+      },
+      "width": 764,
+      "height": 508,
+      "bytes": 60272,
+      "sha256": "9adf7b8dcda281df294a0a866e73b284ca24c5c093042664e125b0ff0290f510"
+    },
+    {
+      "file": "../../assets/photo/fabric-wind.webp",
+      "role": "round two: Rayya’s screen in the wind",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "قماش أحمر مشدود بالحبال فوق الرصيف تشدّه الريح، وأضواء الشارع خلفه.",
+        "en": "A red cloth roped across the quay, straining in the wind, with the street lamps behind it."
+      },
+      "width": 764,
+      "height": 508,
+      "bytes": 70978,
+      "sha256": "ca0cae40ba165270a3deabd93de3a7d8d50672f497e2f911aa123b751547cdc0"
+    },
+    {
+      "file": "../../assets/photo/reel-run.webp",
+      "role": "round three: the print in the house",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "بكرة فيلم على أرضية خشبية بين صفوف المقاعد الحمراء.",
+        "en": "A film reel on the wooden floor between rows of red seats."
+      },
+      "width": 800,
+      "height": 400,
+      "bytes": 29202,
+      "sha256": "5524210794ebbedd65f479090bf99c374f81b91d3bbaaffedeabdd257e735272"
+    },
+    {
+      "file": "../../assets/photo/director-cinema.webp",
+      "role": "the takings and the result",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "مدخل سينما قديمة بأبواب زجاجية وشباك تذاكر مضاء.",
+        "en": "The entrance of an old cinema with glass doors and a lit ticket window."
+      },
+      "width": 764,
+      "height": 430,
+      "bytes": 52382,
+      "sha256": "5f246a3efbdefb7b0db32e03b976acbf9d1c84528daa50438ee21f105ae56389"
+    }
+  ]
+}
