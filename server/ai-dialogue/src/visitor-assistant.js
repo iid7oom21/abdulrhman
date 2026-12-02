@@ -104,11 +104,10 @@ export function createVisitorAssistant(options = null) {
     }
   } catch { enabled = false; provider = null; origins = exactOrigins([VISITOR_ORIGIN]); limits = VISITOR_LIMITS; }
   const budget = createVisitorBudget(limits, now), replays = createVisitorReplayCache(now);
-  const controllers = new Set();
+  const activeGenerations = new Set();
   let disposed = false;
   async function generate(input, res = null) {
     const release = budget.reserve(), controller = new AbortController();
-    controllers.add(controller);
     const disconnected = () => { if (!res.writableEnded) controller.abort(); };
     // A keyed generation belongs to the shared claim, not its first HTTP connection.
     // Disconnecting that connection must not abort a retry's only provider call.
@@ -118,11 +117,12 @@ export function createVisitorAssistant(options = null) {
       return provider(input, {signal: controller.signal});
     });
     // Keep the slot until actual work settles, even when transport ignores abort.
-    const settle = () => { release(); controllers.delete(controller); res?.off('close', disconnected); };
-    task.then(settle, settle);
-    let timer;
+    task.then(release, release);
+    let timer, stop;
     try {
       const result = await Promise.race([task, new Promise((resolve, fail) => {
+        stop = () => { controller.abort(); fail(new VisitorError('visitor_unavailable', 503)); };
+        activeGenerations.add(stop);
         timer = setTimeout(() => { controller.abort(); fail(new VisitorError('visitor_timeout', 504)); }, limits.timeoutMs);
         timer.unref();
       })]);
@@ -131,10 +131,14 @@ export function createVisitorAssistant(options = null) {
         throw new VisitorError('visitor_provider_unavailable', 502);
       }
       return {status: 200, data: {text: result.text.trim()}};
-    } finally { clearTimeout(timer); }
+    } finally {
+      clearTimeout(timer);
+      activeGenerations.delete(stop);
+      res?.off('close', disconnected);
+    }
   }
   return {
-    close() { disposed = true; replays.clear(); for (const controller of controllers) controller.abort(); },
+    close() { disposed = true; replays.clear(); for (const stop of activeGenerations) stop(); },
     async handle(req, res, url) {
       if (!['/api/visitor/status', '/api/visitor/chat'].includes(url.pathname)) return false;
       const json = (status, data) => {
