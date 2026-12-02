@@ -12,6 +12,7 @@ export const activities=[
 ['nightshift-held','المقعد الذي ظنّه محجوزًا','The Seat He Thought Was Held',5,0,'صحّح الالتباس','Clear up the mix-up'],
 ['nightshift-rivals','الخصمان والعاصفة','Two Rivals and a Storm',6,0,'اعقد اتفاقًا','Broker a deal'],
 ['nightshift-ending','النهاية أولًا','The Ending Comes First',5,0,'ابنِ السلسلة','Build the chain'],
+['nightshift-gift','الهدية التي غيّرت معناها','The Gift That Changed Its Meaning',5,0,'سلّم الجرس','Hand over the bell'],
 ['floor-13','مصعد الطابق 13','Floor 13',5,0,'افحص الإنتركوم','Check the intercom'],
 ['instant-camera','كاميرا الفوريّة','Instant Camera',4,0,'التقط الدليل','Capture a clue'],
 ['lying-detective','المحقق الكاذب','The Lying Detective',6,0,'دقّق التقرير','Audit the report'],

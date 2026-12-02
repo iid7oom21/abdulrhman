@@ -13,7 +13,7 @@ const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javasc
   '.png':'image/png', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.json':'application/json'};
 const activities = [
   'station-shadow', 'reel-run', 'last-minute-auction', 'lost-and-found', 'dome-sky', 'echo-two',
-  'nightshift-mirrors', 'nightshift-post', 'nightshift-held', 'nightshift-rivals', 'nightshift-ending',
+  'nightshift-mirrors', 'nightshift-post', 'nightshift-held', 'nightshift-rivals', 'nightshift-ending', 'nightshift-gift',
   'floor-13', 'instant-camera', 'lying-detective', 'torn-confession',
   'echo-last-seat', 'darkroom-minute', 'weightless-cam', 'tide-harbor', 'fabric-wind', 'nightshift-paper', 'harbour-watch', 'director-sentence',
   'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller', 'memory-lift', 'seven-windows', 'curtain-party', 'nightshift-window', 'nightshift-seat', 'sound-museum',
