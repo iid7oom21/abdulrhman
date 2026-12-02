@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {createPreviewServer} from '../src/server.js';
 import {createVisitorAssistant, visitorAssistantFromEnv} from '../src/visitor-assistant.js';
-import {VISITOR_ORIGIN} from '../src/visitor-rules.js';
+import {VISITOR_LIMITS, VISITOR_ORIGIN} from '../src/visitor-rules.js';
 import {createVisitorGeminiProvider} from '../src/visitor-provider.js';
 const payload = extra => ({message: 'أين الأنشطة؟', history: [], lang: 'ar', page: '/raven/', ...extra});
 async function setup(t, visitorAssistant = {enabled: true, provider: async () => ({text: 'مرحبًا بك في RAVEN.'})}, extra = {}) {
@@ -24,7 +24,7 @@ async function assertJson(response, status, body, label) {
 }
 async function raw(root, body, {headers = {}, chunked = false, end = true} = {}) {
   return new Promise((resolve, reject) => {
-    const req = http.request(root + '/api/visitor/chat', {method: 'POST', headers: {
+    const req = http.request(root + '/api/visitor/chat', {method: 'POST', agent: false, headers: {
       Origin: VISITOR_ORIGIN, 'Content-Type': 'application/json',
       ...(chunked ? {'Transfer-Encoding': 'chunked'} : {'Content-Length': Buffer.byteLength(body)}), ...headers,
     }}, res => {
@@ -33,6 +33,15 @@ async function raw(root, body, {headers = {}, chunked = false, end = true} = {})
     });
     req.on('error', reject); req.write(body); if (end) req.end();
   });
+}
+
+async function expirePartialBody(t, {server, root}, headers = {}) {
+  const received = Promise.withResolvers();
+  server.once('request', req => req.once('data', received.resolve));
+  const reply = raw(root, '{', {headers: {...headers, 'Content-Length': '100'}, end: false});
+  await received.promise;
+  t.mock.timers.tick(VISITOR_LIMITS.bodyTimeoutMs);
+  return reply;
 }
 
 test('visitor is disabled by default, status is honest, no session is issued and no ambient key enables embedded callers', async t => {
@@ -210,6 +219,7 @@ test('chat returns invalid_request for invalid fields and accepts the inclusive 
     ...['\t', '\n', '\r', '\u0085', '\u009f'].map(char =>
       ['message control U+' + char.codePointAt(0).toString(16), {message: 'first' + char + 'second'}]),
     ['model as first role', {history: [{...user, role: 'model'}, assistant]}],
+    ['reversed roles', {history: [assistant, user]}],
     ['odd number of turns', {history: [user]}], ['repeated role', {history: [user, user]}],
     ['turn count', {history: Array.from({length: 7}, () => [{role: 'user', text: 'u'}, {role: 'assistant', text: 'a'}]).flat()}],
     ['history text length', {history: [{...user, text: user.text + 'u'}, ...fullHistory.slice(1)]}],
@@ -240,9 +250,10 @@ test('UTF-8 Arabic is decoded once across chunk boundaries', async t => {
 });
 
 test('slow body deadline closes request without generation', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
   let calls = 0;
-  const s = await setup(t, {enabled: true, limits: {bodyTimeoutMs: 20}, provider: async () => { calls++; return {text: 'ok'}; }});
-  const reply = await raw(s.root, '{', {headers: {'Content-Length': '100'}, end: false});
+  const s = await setup(t, {enabled: true, provider: async () => { calls++; return {text: 'ok'}; }});
+  const reply = await expirePartialBody(t, s);
   assert.equal(reply.status, 408); assert.equal(calls, 0);
 });
 
@@ -319,26 +330,36 @@ test('concurrency is enforced globally while a stub generation is in progress', 
 });
 
 test('provider timeout aborts transport and retains concurrency for tasks that ignore abort', async t => {
-  let finish, observed, calls = 0;
-  const gate = new Promise(resolve => { finish = resolve; });
-  const s = await setup(t, {enabled: true, limits: {concurrent: 1, timeoutMs: 20},
-    provider: async (input, {signal}) => { calls++; observed = signal; await gate; return {text: 'late'}; }});
-  const timed = await s.post(); assert.equal(timed.status, 504);
-  assert.deepEqual(await timed.json(), {error: 'visitor_timeout'}); assert.equal(observed.aborted, true);
-  assert.equal((await s.post()).status, 503); assert.equal(calls, 1);
-  finish(); await new Promise(resolve => setImmediate(resolve));
-  assert.equal((await s.post()).status, 200); assert.equal(calls, 2);
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const started = Promise.withResolvers(), gate = Promise.withResolvers();
+  let calls = 0;
+  const s = await setup(t, {enabled: true, limits: {concurrent: 1},
+    provider: async (input, {signal}) => { calls++; started.resolve(signal); await gate.promise; return {text: 'late'}; }});
+  t.after(() => gate.resolve());
+  const post = () => raw(s.root, JSON.stringify(payload()));
+  const pending = post();
+  const observed = await started.promise;
+  t.mock.timers.tick(VISITOR_LIMITS.timeoutMs);
+  assert.deepEqual(await pending, {status: 504, body: {error: 'visitor_timeout'}});
+  assert.equal(observed.aborted, true);
+  assert.equal((await post()).status, 503); assert.equal(calls, 1);
+  gate.resolve(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await post()).status, 200); assert.equal(calls, 2);
 });
 
 test('provider deadline includes a stalled response body, not just arrival of HTTP headers', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const reading = Promise.withResolvers();
   let aborted = false;
-  const provider = createVisitorGeminiProvider({apiKey: 'FICTIONAL_STUB', fetchImpl: async (url, {signal}) =>
+  const provider = createVisitorGeminiProvider({apiKey: 'test-key-not-real', fetchImpl: async (url, {signal}) =>
     new Response(new ReadableStream({start(controller) {
       signal.addEventListener('abort', () => { aborted = true; controller.error(new Error('PRIVATE_TRANSPORT_SENTINEL')); }, {once: true});
-    }}))});
-  const s = await setup(t, {enabled: true, provider, limits: {timeoutMs: 20}});
-  const response = await s.post();
-  assert.equal(response.status, 504); assert.deepEqual(await response.json(), {error: 'visitor_timeout'});
+    }, pull() { reading.resolve(); }}, {highWaterMark: 0}))});
+  const s = await setup(t, {enabled: true, provider});
+  const pending = raw(s.root, JSON.stringify(payload()));
+  await reading.promise;
+  t.mock.timers.tick(VISITOR_LIMITS.timeoutMs);
+  assert.deepEqual(await pending, {status: 504, body: {error: 'visitor_timeout'}});
   assert.equal(aborted, true);
 });
 
@@ -355,15 +376,17 @@ test('stub output is bounded and closed too; provider failure never logs text, k
 });
 
 test('known idempotency key cannot bypass bounded body reading and validation', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
   let calls = 0;
   const headers = {'Idempotency-Key': 'bounded_body_request_0001'};
-  const s = await setup(t, {enabled: true, limits: {bodyTimeoutMs: 20},
+  const s = await setup(t, {enabled: true,
     provider: async () => { calls++; return {text: 'Public help.'}; }});
-  assert.equal((await s.post(payload(), headers)).status, 200);
+  const post = (extra = {}) => raw(s.root, JSON.stringify(payload()), {headers: {...headers, ...extra}});
+  assert.equal((await post()).status, 200);
   assert.equal((await raw(s.root, 'x'.repeat(40001), {headers})).status, 413);
   assert.equal((await raw(s.root, 'x'.repeat(40001), {headers, chunked: true})).status, 413);
   assert.equal((await raw(s.root, '{malformed', {headers})).status, 400);
-  assert.equal((await raw(s.root, '{', {headers: {...headers, 'Content-Length': '100'}, end: false})).status, 408);
-  assert.equal((await s.post(payload(), {...headers, 'Content-Encoding': 'gzip'})).status, 415);
-  assert.equal((await s.post(payload(), headers)).status, 200); assert.equal(calls, 1);
+  assert.equal((await expirePartialBody(t, s, headers)).status, 408);
+  assert.equal((await post({'Content-Encoding': 'gzip'})).status, 415);
+  assert.equal((await post()).status, 200); assert.equal(calls, 1);
 });

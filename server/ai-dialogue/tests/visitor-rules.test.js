@@ -68,7 +68,7 @@ test('origins are exact HTTPS origins, not wildcards, suffixes or URLs with path
 });
 
 test('opt-in environment fails closed on missing or malformed configuration; legacy keys cannot enable it', () => {
-  const base = {VISITOR_AI_ENABLED: 'true', VISITOR_GEMINI_API_KEY: 'FICTIONAL_TEST_KEY'};
+  const base = {VISITOR_AI_ENABLED: 'true', VISITOR_GEMINI_API_KEY: 'test-key-not-real'};
   assert.equal(visitorAssistantFromEnv(base).enabled, true);
   assert.equal(visitorAssistantFromEnv(base).model, VISITOR_MODEL);
   assert.deepEqual(visitorAssistantFromEnv({OPENAI_API_KEY: 'unused', GEMINI_API_KEY: 'unused'}), {enabled: false});
@@ -91,7 +91,8 @@ test('rolling minute/hour windows retain limits and expire without evicting stil
   const budget = createVisitorBudget(limits, () => time);
   budget.intake('a')(); budget.intake('a')();
   assert.throws(() => budget.intake('a'), /visitor_rate_limited/);
-  assert.throws(() => budget.intake('b'), /visitor_busy/);
+  assert.throws(() => budget.intake('b'), {status: 503, code: 'visitor_busy'});
+  assert.throws(() => budget.intake('a'), {status: 429, code: 'visitor_rate_limited'});
   time += 60000; budget.intake('a')();
   assert.throws(() => budget.intake('a'), /visitor_rate_limited/);
   time += 3600000; budget.intake('b')();
@@ -114,11 +115,16 @@ test('global daily/concurrent budgets reserve atomically, never refund failed wo
   restarted.reserve()(); // Explicitly demonstrates that process-local state is not durable.
 });
 
-test('slow body intake has an independent concurrency ceiling', () => {
-  const budget = createVisitorBudget({...VISITOR_LIMITS, bodyConcurrent: 1});
-  const release = budget.intake('a');
-  assert.throws(() => budget.intake('b'), /visitor_busy/);
-  release(); release(); budget.intake('b')();
+test('all eight default body readers can be held independently of generation', () => {
+  const budget = createVisitorBudget(VISITOR_LIMITS, () => 0);
+  const releases = Array.from({length: 8}, () => budget.acquireBody());
+  assert.equal(budget.available(), true);
+  assert.throws(() => budget.acquireBody(), {status: 503, code: 'visitor_busy'});
+  const release = releases.pop();
+  release(); release();
+  releases.push(budget.acquireBody());
+  assert.throws(() => budget.acquireBody(), {status: 503, code: 'visitor_busy'});
+  for (const free of releases) free();
 });
 
 test('forwarded IP is ignored by default and selected from the verified right-hand proxy chain only', () => {
@@ -129,9 +135,12 @@ test('forwarded IP is ignored by default and selected from the verified right-ha
   const eight = Array.from({length: 8}, (_, i) => '203.0.113.' + (i + 1)).join(', ');
   req.headers['x-forwarded-for'] = eight;
   assert.equal(visitorIP(req, 1), '203.0.113.8');
+  req.headers['x-forwarded-for'] = eight.padStart(512);
+  assert.equal(visitorIP(req, 1), '203.0.113.8');
   for (const [forwarded, hops] of [
     ['forged-not-ip, 203.0.113.4', 1], // A valid final hop cannot rescue an invalid chain.
     [eight + ', 198.51.100.9', 1],
+    [eight.padStart(513), 1],
     ['198.51.100.3', 2],
   ]) {
     req.headers['x-forwarded-for'] = forwarded;
