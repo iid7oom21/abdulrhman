@@ -100,7 +100,7 @@
       ...Array.from(parts, part => '#hook-document [data-part="' + part + '"]'),
       '#hook-comparison > section:nth-of-type(1)', '#hook-comparison > section:nth-of-type(2)',
       '#reading-summary', '#reading-source-preview', '#reading-note', '#reading-notes',
-      '#hook-draft', '#hook-share-review'
+      '#hook-draft', '#hook-share-review', '#hook-ending-title', '#hook-open-notebook', '#hook-summary > summary'
     ];
     let best = null;
     for (const selector of selectors) {

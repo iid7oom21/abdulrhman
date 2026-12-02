@@ -47,7 +47,8 @@ test('scene illustrations load, crop correctly and remain separate from player e
     const geometry = await container.evaluate(el=>{
       const img=el.querySelector('img'),box=el.getBoundingClientRect(),image=img.getBoundingClientRect(),style=getComputedStyle(el);
       return {src:img.currentSrc || img.src,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,alt:img.getAttribute('alt'),
-        width:box.width,height:box.height,imageWidth:image.width,imageHeight:image.height,offsetY:image.top-box.top,offsetX:image.left-box.left,
+        width:el.clientWidth,height:el.clientHeight,boxHeight:box.height,imageWidth:image.width,imageHeight:image.height,
+        offsetY:image.top-box.top-el.clientTop,offsetX:image.left-box.left-el.clientLeft,
         overflow:style.overflow,viewport:innerWidth,interactive:el.querySelectorAll('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])').length,
         sourceMetadata:el.querySelectorAll('[data-line-id],[data-source-id],[data-part]').length};
     });
@@ -57,10 +58,17 @@ test('scene illustrations load, crop correctly and remain separate from player e
     assert.equal(geometry.interactive,0,id+' adds no player action');
     assert.equal(geometry.sourceMetadata,0,id+' adds no evidence/source identifiers');
     assert.ok(['hidden','clip'].includes(geometry.overflow),id+' clips the other atlas rows');
-    assert.ok(Math.abs(geometry.width/geometry.height-2)<0.03,id+' displays one 2:1 scene');
     assert.ok(Math.abs(geometry.imageWidth-geometry.width)<2,id+' fills the intended width');
-    assert.ok(Math.abs(geometry.imageHeight-geometry.height*3)<3,id+' retains exactly three atlas rows');
-    assert.ok(Math.abs(geometry.offsetY+expected.row*geometry.height)<2,id+' shows the intended physical row in either writing direction');
+    if (expected.cover && geometry.viewport<=760) {
+      const rowHeight=geometry.imageHeight/3;
+      assert.equal(geometry.boxHeight,100,'the mobile cover is a compact strip');
+      assert.ok(Math.abs(geometry.imageWidth/rowHeight-2)<0.03,'the cover retains the atlas proportions');
+      assert.ok(Math.abs(geometry.offsetY+(rowHeight-geometry.height)/2)<2,'the strip crops the middle of the cover row');
+    } else {
+      assert.ok(Math.abs(geometry.width/geometry.height-2)<0.03,id+' displays one 2:1 scene');
+      assert.ok(Math.abs(geometry.imageHeight-geometry.height*3)<3,id+' retains exactly three atlas rows');
+      assert.ok(Math.abs(geometry.offsetY+expected.row*geometry.height)<2,id+' shows the intended physical row in either writing direction');
+    }
     assert.ok(Math.abs(geometry.offsetX)<2,id+' stays horizontally aligned in RTL and LTR');
     if (!expected.cover) assert.ok(geometry.width<=361,id+' remains compact beside the reading content');
     assert.ok(geometry.width<=geometry.viewport,id+' fits this viewport');

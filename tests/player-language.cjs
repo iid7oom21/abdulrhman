@@ -47,7 +47,7 @@ test('player language survives navigation and simulation keeps each recorded rep
     await page.waitForURL(url => url.searchParams.get('lang') === 'en');
     assert.equal(new URL(page.url()).searchParams.get('ref'), 'language-check');
     assert.match(await frame.locator('[data-raven-language="en"]').getAttribute('href'), /lang=en/);
-    assert.match(await frame.locator('#rvnHeroEnterDeletedName').innerText(), /Discover The Deleted Name/);
+    assert.match(await frame.locator('#rvnHeroEnterDeletedName').innerText(), /Play the case opening/);
     await frame.locator('#ravenMenuToggle').click();
     const mobileLink = frame.locator('#ravenNavPanel a[href="#deleted-name-experience"]');
     assert.equal(await mobileLink.isVisible(), true);

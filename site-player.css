@@ -163,6 +163,8 @@ html[dir="rtl"] .music-settings-panel { inset-inline-end:max(8px,env(safe-area-i
   body > [data-raven-visitor-widget] .rvw-launcher {
     position:static;
     max-width:100%;
+    padding-block:2px;
+    line-height:1.3;
     border:0;
     box-shadow:none;
   }

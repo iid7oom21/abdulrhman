@@ -43,7 +43,7 @@ try {
     console.log('PASS: route opens in the shell with one soundtrack, no entry gate, no spoiler words');
   }
 
-  // 2. From the homepage, «ادخل القضية» navigates inside the shell and keeps the same audio element.
+  // 2. From the homepage, «ابدأ الافتتاح» navigates inside the shell and keeps the same audio element.
   {
     const context = await newContext();
     const page = await context.newPage();
@@ -71,7 +71,7 @@ try {
     const enter = frameOf(page).locator('#dialogue-preview [data-dn-k="enter"]');
     await enter.waitFor();
     await page.waitForFunction(() => document.documentElement.lang === 'en');
-    assert.equal(await enter.textContent(), 'Enter the case');
+    assert.equal(await enter.textContent(), 'Start the opening');
     assert.equal(await frameOf(page).locator('#dialogue-preview h2').textContent(), 'RAVEN — The Deleted Name');
     assert.equal(await enter.getAttribute('href'), './deleted-name/?lang=en');
     await enter.click();
@@ -143,7 +143,7 @@ try {
   }
   console.log('PASS: 320/390/1366 in Arabic and English — no horizontal scroll, text ≥12px, tap targets ≥44px');
 
-  // 4b. The two scene images load, keep their ratio, and carry no text of their own.
+  // 4b. The approved phone portrait or its wide fallback and the arrival still load at their intended ratios.
   {
     const context = await newContext(390, 844);
     const page = await context.newPage();
@@ -153,13 +153,14 @@ try {
     for (let i = 0; i < 2; i++) {
       await imgs.nth(i).scrollIntoViewIfNeeded();
       await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await imgs.nth(i).elementHandle());
-      const r = await imgs.nth(i).evaluate(el => ({ w: el.naturalWidth, h: el.naturalHeight, alt: el.getAttribute('alt'), box: el.getBoundingClientRect().width }));
-      assert.ok(Math.abs(r.w / r.h - 16 / 9) < 0.02, `image ${i} is not 16:9`);
+      const r = await imgs.nth(i).evaluate(el => ({ w: el.naturalWidth, h: el.naturalHeight, alt: el.getAttribute('alt'), source: el.currentSrc, box: el.getBoundingClientRect().width }));
+      const ratio = i === 0 && r.source.endsWith('/appointment-phone-mobile.webp') ? 4 / 5 : 16 / 9;
+      assert.ok(Math.abs(r.w / r.h - ratio) < 0.02, `unexpected scene image ratio: ${r.source}`);
       assert.equal(r.alt, '', 'scene images are decorative');
       assert.ok(r.box <= 390, 'image fits the screen');
     }
     await context.close();
-    console.log('PASS: the record and arrival images load at 16:9 and fit the screen');
+    console.log('PASS: the appointment and arrival images fit the screen at their source ratios');
   }
 
   // 4c. The share card is the case's own image, as a crawler reads it (no JavaScript) and after the

@@ -1,4 +1,4 @@
-// Full local presentation journey, using the actual shell and unchanged scene engine.
+// Full local opening, from the first message to the notebook in the actual shell.
 // RAVEN_JOURNEY_QA_DIR=/path node --test tests/visual-opening-journey-browser.cjs
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -46,7 +46,7 @@ async function assertReadableLines(textNodes, width) {
 
 test('message, gate, comparison and response remain usable with images, media and fonts blocked', async t => {
   const inline = [...fs.readFileSync(path.join(root, files[0]), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => crypto.createHash('sha256').update(match[1]).digest('hex'));
-  assert.deepEqual(inline, ['a5ff6904b872ea28a463d72e73d9ccc9a5dd3c646c8092f587f22bdff168f2cd', '4706a6c7a49e6f8432f2b7078addb1c0fd85453c977d2a68d06a8b5b78f4ed49'], 'approved merged navigation copy and unchanged scene engine match the inspected source');
+  assert.deepEqual(inline, ['a5ff6904b872ea28a463d72e73d9ccc9a5dd3c646c8092f587f22bdff168f2cd', 'ca48dbe16416f826c12084feda7689e428fe987ae500574dc482bf9c17f2586e'], 'navigation and local opening match the inspected source');
   const before = fingerprint(), results = [];
   const server = http.createServer((req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); return res.end(); }
@@ -186,6 +186,8 @@ test('message, gate, comparison and response remain usable with images, media an
       assert.deepEqual(await state(frame), beforeRead); assert.ok(Math.abs(await frame.evaluate(() => scrollY) - paperY) <= 2);
       const comparison = frame.locator('#hook-comparison > section:nth-of-type(2)');
       await comparison.evaluate(node => { window.scrollTo({ top: scrollY + node.getBoundingClientRect().top - 130, behavior: 'instant' }); }); await settle(frame);
+      assert.ok(Math.abs(await comparison.evaluate(node => node.getBoundingClientRect().top) - 130) <= 1, 'dismissing the paper must not undo the next scroll to the comparison');
+      assert.equal(await paperButton.evaluate(node => document.activeElement === node), true, 'dismissal returns focus to the paper button');
       const comparisonTop = (await comparison.boundingBox()).y;
       await activate(frame.locator('#lang-switch')); await settle(frame);
       assert.deepEqual(await contextBox.locator('li p').allTextContents(), await frame.locator('#hook-document > dl dd button').allTextContents());
@@ -232,7 +234,36 @@ test('message, gate, comparison and response remain usable with images, media an
         const kept = await state(frame); assert.equal(kept.phase, 'after'); assert.equal(kept.recipient, 'draft'); assert.equal(kept.layers.sceneShared, null);
         record.branch = 'review both recipients, return, keep private';
       }
+      await activate(frame.locator('#reading-summary')); // Close the notebook containing the added note and pending draft.
+      assert.equal(await frame.locator('#reading-details').evaluate(node => node.open), false);
       await activate(frame.locator('[data-hook-action="record"]')); assert.equal((await state(frame)).phase, 'done');
+      const finished = await state(frame);
+      const ending = frame.locator('#hook-ending');
+      const notebook = ending.getByRole('link', { name: language === 'ar' ? 'افتح دفتري' : 'Open my notebook' });
+      assert.doesNotMatch(await ending.textContent(), /PRIVATE-ADDED-NOTE|PRIVATE-PENDING-DRAFT/);
+      await assertReadableLines(ending.locator(':scope > :is(h3,p,strong,a)'), width);
+      if (input === 'keyboard') {
+        await page.keyboard.press('Tab');
+        assert.equal(await notebook.evaluate(node => document.activeElement === node), true, 'the first action after the closing dialogue opens the notebook');
+        await page.keyboard.press('Enter');
+        await settle(frame);
+      } else {
+        await activate(notebook);
+      }
+      assert.equal(await frame.locator('#reading-details').evaluate(node => node.open), true);
+      assert.equal(await frame.locator('#reading-summary').evaluate(node => document.activeElement === node), true);
+      assert.equal(await frame.locator('#reading-notes li > p').innerText(), 'PRIVATE-ADDED-NOTE');
+      assert.deepEqual(await state(frame), finished, 'opening the notebook preserves the chosen passage, notes, unfinished text and confirmed decision');
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('raven.case.opening.v1')), null);
+      const recapTitle = frame.locator('#hook-ending-title');
+      await recapTitle.evaluate(node => window.scrollTo({ top: scrollY + node.getBoundingClientRect().top - 120, behavior: 'instant' }));
+      await settle(frame);
+      for (const nextLanguage of [language === 'ar' ? 'en' : 'ar', language]) {
+        await activate(frame.locator('#lang-switch'));
+        assert.equal(await frame.locator('html').getAttribute('lang'), nextLanguage);
+        assert.ok(Math.abs(await recapTitle.evaluate(node => node.getBoundingClientRect().top) - 120) <= 2, 'translation keeps the recap at the reading position');
+        assert.deepEqual(await state(frame), finished);
+      }
       const handoff = frame.locator('#case-server-link');
       await handoff.waitFor();
       assert.equal(await frame.locator('#case-continue-link').count(), 0, 'an unavailable local case backend offers only the explicit cross-origin handoff');

@@ -102,7 +102,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       await frame.locator('html[lang="' + language + '"]').waitFor();
       const hero = frame.locator('[data-dn-link="hero"]');
       assert.equal(await hero.count(), 1);
-      assert.equal(await hero.innerText(), language === 'en' ? 'Discover The Deleted Name' : 'اكتشف قضية الاسم المحذوف');
+      assert.equal(await hero.innerText(), language === 'en' ? 'Play the case opening' : 'العب افتتاح القضية');
       assert.equal(await hero.getAttribute('href'), caseHref);
       assert.equal(await page.locator('#music-track-picker option').count(), 13);
       assert.equal(await frame.locator('[data-rvn-episode]').count(), 0, 'the homepage leads to the episode library');
@@ -134,7 +134,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       await page.waitForURL(url => url.hash === '#deleted-name-experience');
       const card = frame.locator('#dialogue-preview');
       assert.equal(await card.isVisible(), true);
-      assert.match(await card.locator('[data-dn-k="eyebrow"]').innerText(), language === 'en' ? /In development/i : /قيد التطوير/);
+      assert.match(await card.locator('[data-dn-k="eyebrow"]').innerText(), language === 'en' ? /Playable opening/i : /افتتاح قابل للعب/);
       const castReference = card.locator('.rvnVisualCastReference');
       assert.equal(await castReference.evaluate(details => details.open), false, 'the visual reference stays optional at entry');
       await castReference.locator('summary').click();
