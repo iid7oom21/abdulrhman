@@ -157,7 +157,8 @@ test('GET status has no body, and unsuccessful responses never expose backend er
     assert.ok(!Object.hasOwn(options, 'body'));
     return json({ enabled: true });
   } });
-  for (const [status, expected] of [[429, 'rate-limit'], [403, 'unavailable'], [404, 'unavailable'], [503, 'unavailable'],
+  for (const [status, expected] of [[429, 'rate-limit'], [401, 'unavailable'], [403, 'unavailable'], [404, 'unavailable'],
+    [502, 'busy'], [503, 'busy'],
     [408, 'timeout'], [504, 'timeout'], [500, 'network']]) {
     await assert.rejects(requestJSON(endpoint, { fetchImpl: async () => json({ secret: 'provider key' }, status) }), code(expected));
   }
@@ -311,7 +312,7 @@ test('Node lifecycle: empty config disables sending, mounts immediately, and tra
     const dialog = byClass(mounted.root, 'rvw-dialog');
     assert.equal(dialog.open, false, 'Warmup does not open the dialog');
     assert.equal(view.document.activeElement, view.document.body, 'Warmup does not steal focus');
-    assert.equal(launcher.children[1].textContent, 'الأرشيف يستيقظ، قد يستغرق حتى ٣٠ ثانية');
+    assert.equal(launcher.children[1].textContent, 'اسأل الأرشيف', 'Silent warmup does not announce a waking state');
     assert.equal(launcher.children[1].attrs['aria-live'], 'polite');
     launcher.focus();
     launcher.dispatchEvent(new Event('click'));
@@ -551,7 +552,7 @@ test('backend-compatible history character budget keeps whole safe pairs', () =>
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function waitFor(predicate, message = 'Expected state was not reached') {
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < 1200; i++) {
     if (predicate()) return;
     await delay(5);
   }
@@ -653,7 +654,7 @@ test('automatic retry excludes 429, validation, authorization/not-found, other H
   assert.equal(unsafePosts, 1, 'An unkeyed POST must never auto-replay');
   let gets = 0;
   await assert.rejects(requestWithRetry(endpoint, { retryDelay: 0,
-    fetchImpl: async () => { gets++; return json({}, 503); } }), code('unavailable'));
+    fetchImpl: async () => { gets++; return json({}, 503); } }), code('busy'));
   assert.equal(gets, 2, 'A lightweight GET can retry once without a key');
 });
 
@@ -694,9 +695,11 @@ test('Node proactive warmup: config and status GET before opening, no provider c
   const calls = [];
   const view = fakeView();
   let mounted;
+  let releaseStatus;
   globalThis.fetch = async (url, options) => {
     calls.push({ url, options });
-    return json(url.endsWith('/config.json') ? { schemaVersion: 1, endpoint } : { enabled: true });
+    if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
+    return new Promise(resolve => { releaseStatus = () => resolve(json({ enabled: true })); });
   };
   try {
     mounted = mountWidget(view);
@@ -708,18 +711,33 @@ test('Node proactive warmup: config and status GET before opening, no provider c
     assert.ok(calls[0].url.endsWith('/config.json'));
     assert.equal(calls[1].url, statusEndpoint(endpoint));
     assert.ok(calls.every(({ options }) => options.method === 'GET' && !Object.hasOwn(options, 'body') && !options.headers['Idempotency-Key']));
+    assert.equal(byClass(mounted.root, 'rvw-launcher').children[1].textContent, 'اسأل الأرشيف');
+    assert.equal(byClass(mounted.root, 'rvw-launcher').attrs['aria-label'], 'اسأل الأرشيف');
     assert.equal(byClass(mounted.root, 'rvw-dialog').open, false);
     assert.equal(view.document.activeElement, view.document.body);
+    assert.equal(storedTimes(view).length, 0, 'The warmup never spends a question');
+    byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(calls.length, 2, 'Opening during warmup does not start another GET');
+    assert.match(byClass(mounted.root, 'rvw-status').textContent, /الأرشيف يستيقظ/);
+    releaseStatus();
+    await flush();
     assert.match(byClass(mounted.root, 'rvw-status').textContent, /لا يؤكد جاهزية مزوّد الرد/);
+    byClass(mounted.root, 'rvw-close').dispatchEvent(new Event('click'));
     byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
     await flush();
     assert.equal(calls.length, 2, 'Opening does not repeat a completed warmup');
+    const hide = new Event('pagehide'); Object.defineProperty(hide, 'persisted', { value: true });
+    view.dispatchEvent(hide); view.dispatchEvent(new Event('pageshow'));
+    await flush();
+    assert.equal(calls.length, 2, 'bfcache restoration never repeats the warmup');
+    assert.equal(storedTimes(view).length, 0);
     view.document.documentElement.lang = 'en'; view.changeLanguage();
     assert.match(byClass(mounted.root, 'rvw-status').textContent, /does not confirm reply-provider health/);
   } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
 });
 
-test('Node proactive warmup: failed status retries once while closed and retains honest English waking copy', async () => {
+test('Node proactive warmup: failed status stays single and silent; explicit retry recovers, AR/EN busy copy', async () => {
   const originalFetch = globalThis.fetch;
   const view = fakeView();
   let checks = 0;
@@ -728,24 +746,31 @@ test('Node proactive warmup: failed status retries once while closed and retains
   globalThis.fetch = async (url, options) => {
     if (options.method === 'POST') posts++;
     if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
-    checks++;
-    return json({}, 503);
+    return ++checks === 1 ? json({ private: 'PRIVATE_BACKEND_DETAIL' }, 503) : json({ enabled: true });
   };
   try {
     mounted = mountWidget(view);
     view.document.documentElement.lang = 'en'; view.changeLanguage();
-    assert.equal(byClass(mounted.root, 'rvw-launcher').children[1].textContent,
-      'The archive is waking up; this may take up to 30 seconds');
-    await waitFor(() => checks === 2);
-    await flush();
-    assert.equal(checks, 2);
+    assert.equal(byClass(mounted.root, 'rvw-launcher').children[1].textContent, 'Ask the archive');
+    await waitFor(() => !byClass(mounted.root, 'rvw-retry').hidden);
+    assert.equal(checks, 1);
     assert.equal(posts, 0);
+    assert.equal(storedTimes(view).length, 0);
     assert.equal(byClass(mounted.root, 'rvw-dialog').open, false);
+    assert.equal(view.document.activeElement, view.document.body);
     assert.equal(byClass(mounted.root, 'rvw-retry').textContent, 'Try again');
-    assert.match(byClass(mounted.root, 'rvw-error').textContent, /unavailable/);
+    assert.match(byClass(mounted.root, 'rvw-error').textContent, /asleep or busy/);
+    assert.doesNotMatch(byClass(mounted.root, 'rvw-error').textContent, /PRIVATE_BACKEND_DETAIL|disabled|not enabled/);
     byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
     await flush();
-    assert.equal(checks, 2, 'No hidden extra retry on opening after a failed proactive check');
+    assert.equal(checks, 1, 'No hidden extra retry on opening after a failed proactive check');
+    view.document.documentElement.lang = 'ar'; view.changeLanguage();
+    assert.match(byClass(mounted.root, 'rvw-error').textContent, /نائم أو مشغول/);
+    byClass(mounted.root, 'rvw-retry').dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(checks, 2, 'Only the explicit check starts another GET');
+    assert.equal(byClass(mounted.root, 'rvw-input').disabled, false);
+    assert.equal(storedTimes(view).length, 0);
   } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
 });
 
@@ -841,7 +866,7 @@ test('Node lifecycle: cancel, close, and pagehide stop a queued automatic POST r
           const event = new Event('pagehide'); Object.defineProperty(event, 'persisted', { value: true });
           view.dispatchEvent(event);
         } else find('rvw-' + action).dispatchEvent(new Event('click'));
-        await delay(340);
+        await delay(3050);
         assert.equal(posts, 1, action + ' prevents the second POST');
         assert.equal(find('rvw-assistant'), null);
         assert.equal(storedTimes(view).length, 1);
@@ -1058,5 +1083,156 @@ test('Node quota boundary: an identical failed tenth question can retry with the
     submit(mounted.root, 'New eleventh question'); await flush();
     assert.equal(keys.length, 2);
     assert.equal(find('rvw-send').disabled, true);
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('default retry really waits 3000ms after both HTTP 502 and 503; identical keyed POST succeeds', async t => {
+  for (const status of [502, 503]) {
+    const attempts = [];
+    const result = await requestWithRetry(endpoint, {
+      method: 'POST', requestKey: 'stable_request_key_123', body: { message: 'One logical question' },
+      fetchImpl: async (url, options) => {
+        attempts.push({ url, options, at: performance.now() });
+        return attempts.length === 1 ? json({ error: 'PRIVATE_BACKEND_DETAIL' }, status) : json({ reply: 'Awake' });
+      },
+    });
+    assert.equal(result.reply, 'Awake');
+    assert.equal(attempts.length, 2);
+    const elapsed = attempts[1].at - attempts[0].at;
+    assert.ok(elapsed >= 2990, `HTTP ${status}: retry happened too early (${elapsed}ms)`);
+    t.diagnostic(`local only: HTTP ${status} -> success; default retry gap ${elapsed.toFixed(1)}ms`);
+    assert.equal(attempts[0].options.body, attempts[1].options.body);
+    assert.equal(attempts[0].options.headers['Idempotency-Key'], attempts[1].options.headers['Idempotency-Key']);
+    assert.equal(attempts[0].options.signal.aborted, true);
+    assert.notEqual(attempts[0].options.signal, attempts[1].options.signal);
+  }
+});
+
+test('Node warmup ownership: pending HOST script and RavenSite suppress all child GETs; otherwise child owns once', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return json(url.endsWith('/config.json') ? { schemaVersion: 1, endpoint } : { enabled: true });
+  };
+  try {
+    const host = fakeView();
+    const child = fakeView(); child.parent = host;
+    host.document.querySelectorAll = () => [{ src: 'https://site.example/raven/assistant/widget.js?v=m3' }];
+    assert.equal(mountWidget(child), null, 'Child does not race a declared but not yet mounted HOST widget');
+    assert.equal(calls.length, 0, 'Neither backend status nor config is fetched by the delegated child');
+    assert.equal(child.document.body.children.length, 0);
+    host.document.querySelectorAll = () => [];
+    host.RavenSite = {};
+    assert.equal(mountWidget(child), null, 'An owning site host suppresses the child');
+    assert.equal(calls.length, 0);
+    delete host.RavenSite;
+    mounted = mountWidget(child);
+    assert.ok(mounted, 'A child without an owning host may own the widget');
+    await flush();
+    assert.equal(calls.length, 2);
+    assert.equal(calls.filter(call => call.url === statusEndpoint(endpoint)).length, 1);
+    assert.equal(mountWidget(child), null);
+    await flush();
+    assert.equal(calls.length, 2);
+    assert.equal(storedTimes(child).length, 0);
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('Node budget 0: warmup is one uncharged GET; disabled/unconfigured/busy/errors stay distinct AR/EN without crash', async () => {
+  const originalFetch = globalThis.fetch;
+  const scenarios = [
+    { name: 'disabled', status: () => json({ enabled: false, available: true }), ar: /معطّل حاليًا/, en: /currently disabled/ },
+    { name: 'unconfigured', empty: true, ar: /لم يُضبط عنوان الخادم/, en: /no server address/ },
+    { name: 'HTTP 502', status: () => json({ error: 'PRIVATE_BACKEND_DETAIL' }, 502), ar: /نائم أو مشغول/, en: /asleep or busy/ },
+    { name: 'HTTP 503', status: () => json({ error: 'PRIVATE_BACKEND_DETAIL' }, 503), ar: /نائم أو مشغول/, en: /asleep or busy/ },
+    { name: 'HTTP 401', status: () => json({}, 401), ar: /عنوان خدمته غير مفعّل/, en: /service address is not enabled/ },
+    { name: 'HTTP 403', status: () => json({}, 403), ar: /عنوان خدمته غير مفعّل/, en: /service address is not enabled/ },
+    { name: 'HTTP 404', status: () => json({}, 404), ar: /عنوان خدمته غير مفعّل/, en: /service address is not enabled/ },
+    { name: 'null status', status: () => json(null), ar: /غير متاح/, en: /unavailable/ },
+    { name: 'array status', status: () => json([]), ar: /غير متاح/, en: /unavailable/ },
+    { name: 'malformed JSON', status: () => new Response('{bad', { headers: { 'Content-Type': 'application/json' } }), ar: /رد غير صالح/, en: /could not be safely displayed/ },
+    { name: 'network failure', status: () => { throw new TypeError('PRIVATE_BACKEND_DETAIL'); }, ar: /تحقق من اتصالك/, en: /check your connection/ },
+  ];
+  try {
+    for (const scenario of scenarios) {
+      const view = fakeView();
+      const saved = JSON.stringify(Array(LIMITS.visitorQuestions).fill(Date.now()));
+      view.localStorage.setItem(QUOTA_STORAGE_KEY, saved);
+      const calls = [];
+      let mounted;
+      globalThis.fetch = async (url, options) => {
+        calls.push({ url, options });
+        assert.equal(options.method, 'GET', `${scenario.name}: no POST at zero budget`);
+        if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint: scenario.empty ? '' : endpoint });
+        assert.equal(url, statusEndpoint(endpoint));
+        return scenario.status();
+      };
+      try {
+        mounted = mountWidget(view);
+        const find = name => byClass(mounted.root, name);
+        await waitFor(() => !find('rvw-retry').hidden);
+        assert.equal(calls.length, scenario.empty ? 1 : 2, scenario.name + ': single load-time status GET');
+        assert.equal(find('rvw-dialog').open, false);
+        assert.equal(find('rvw-launcher').children[1].textContent, 'اسأل الأرشيف');
+        find('rvw-launcher').dispatchEvent(new Event('click'));
+        await flush();
+        const visible = () => find('rvw-status').textContent + ' ' + find('rvw-error').textContent;
+        assert.match(visible(), scenario.ar, scenario.name);
+        assert.doesNotMatch(visible(), /PRIVATE_BACKEND_DETAIL/);
+        assert.equal(find('rvw-send').disabled, true);
+        assert.equal(find('rvw-input').disabled, true);
+        submit(mounted.root, 'Must not send at budget zero');
+        await flush();
+        view.document.documentElement.lang = 'en'; view.changeLanguage();
+        assert.match(visible(), scenario.en, scenario.name);
+        assert.equal(find('rvw-retry').textContent, 'Try again');
+        assert.equal(calls.length, scenario.empty ? 1 : 2, 'Opening and form events do not repeat warmup or send');
+        assert.equal(view.localStorage.getItem(QUOTA_STORAGE_KEY), saved, 'Warmup does not write or consume question timestamps');
+      } finally { mounted?.destroy(); }
+    }
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('local only cold-server simulation: one submitted tenth question recovers after 503 with budget zero and one stable key', async t => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView();
+  view.localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(Array(9).fill(Date.now())));
+  const requests = [];
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, options, at: performance.now() });
+    if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
+    if (url.endsWith('/status')) return json({ enabled: true });
+    assert.equal(url, endpoint);
+    const posts = requests.filter(request => request.options.method === 'POST');
+    return posts.length === 1 ? json({}, 503) : json({ reply: 'Local mock recovered answer — not live Render acceptance' });
+  };
+  try {
+    mounted = mountWidget(view);
+    const find = name => byClass(mounted.root, name);
+    await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+    assert.equal(storedTimes(view).length, 9, 'The status warmup did not spend the tenth slot');
+    submit(mounted.root, 'One question after simulated sleep');
+    await flush();
+    assert.equal(storedTimes(view).length, 10);
+    assert.equal(find('rvw-send').disabled, true, 'Budget reaches zero before the delayed retry');
+    await waitFor(() => find('rvw-assistant') !== null, 'Automatic retry should deliver the answer after 3 seconds');
+    const posts = requests.filter(request => request.options.method === 'POST');
+    assert.equal(posts.length, 2, 'One logical question, two transport attempts');
+    assert.equal(posts[0].options.headers['Idempotency-Key'], posts[1].options.headers['Idempotency-Key']);
+    assert.equal(posts[0].options.body, posts[1].options.body);
+    const elapsed = posts[1].at - posts[0].at;
+    assert.ok(elapsed >= 2990, `Automatic widget retry was too early (${elapsed}ms)`);
+    t.diagnostic(`local only: simulated cold server, one question, 503 -> reply; gap ${elapsed.toFixed(1)}ms; 1 quota slot`);
+    assert.equal(requests.filter(request => request.url === statusEndpoint(endpoint)).length, 1);
+    assert.equal(storedTimes(view).length, 10);
+    assert.equal(find('rvw-error').hidden, true);
+    assert.equal(find('rvw-input').value, '');
+    assert.match(find('rvw-assistant').children[1].textContent, /not live Render acceptance/);
+    submit(mounted.root, 'Eleventh question is blocked'); await flush();
+    assert.equal(requests.filter(request => request.options.method === 'POST').length, 2);
+    assert.match(find('rvw-status').textContent, /١٠ أسئلة خلال ١٠ دقائق/);
   } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
 });
