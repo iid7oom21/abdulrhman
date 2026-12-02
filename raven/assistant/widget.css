@@ -60,6 +60,11 @@
   color: var(--rvw-copper);
   box-shadow: 0 4px 16px #0005;
 }
+/* The sound panel uses the same corner. Its native disclosure controls when
+   the archive launcher returns to the tab order. */
+body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
+  visibility: hidden;
+}
 [data-raven-visitor-widget] .rvw-mark { width: 24px; height: 24px; flex: none; }
 [data-raven-visitor-widget] .rvw-dialog {
   position: fixed;
