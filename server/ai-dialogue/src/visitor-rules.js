@@ -38,7 +38,8 @@ export function publicPage(value) {
 }
 export function validateVisitorRequest(value, limits = VISITOR_LIMITS) {
   check(exact(value, ['message', 'history', 'lang', 'page']));
-  check(safeText(value.message, limits.messageChars) && ['ar', 'en'].includes(value.lang));
+  check(safeText(value.message, limits.messageChars) && !/\p{Cc}/u.test(value.message));
+  check(['ar', 'en'].includes(value.lang));
   check(Array.isArray(value.history) && value.history.length <= limits.historyMessages && value.history.length % 2 === 0);
   let chars = 0;
   const history = value.history.map((turn, index) => {
