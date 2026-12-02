@@ -5,7 +5,7 @@
     ep1: ['الحلقة الأولى', 'Episode one'], ep2: ['الحلقة الثانية', 'Episode two'],
     ep3: ['الحلقة الثالثة', 'Episode three'], behind: ['خلف الكادر', 'Behind the Frame'],
     return: ['العودة إلى رئيسية RAVEN', 'Back to RAVEN'], home: ['رئيسية RAVEN', 'RAVEN home'],
-    afterEpisode: ['افتح قضية الاسم المحذوف', 'Open The Deleted Name'],
+    afterEpisode: ['الاسم المحذوف — افتتاح قابل للعب', 'The Deleted Name — Playable opening'],
     nav: ['التنقل', 'Navigation'], language: ['اللغة', 'Language'], skip: ['انتقل إلى الحلقات', 'Skip to episodes']
   };
   function translate() {

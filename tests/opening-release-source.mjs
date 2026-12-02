@@ -246,3 +246,31 @@ test('existing shell metadata synchronization carries both updated descriptions 
   assert.match(localeSource,/meta\[name="twitter:description"\]/);
   for (const language of ['ar','en']) assert.match(staticCopy[language].description,language === 'en' ? /does not offer a connected chapter/ : /لا يقدّم هذا الإصدار فصلًا متصلًا/);
 });
+
+test('entry gate and post-episode link label the playable opening in initial and translated copy', () => {
+  const labels = ['الاسم المحذوف — افتتاح قابل للعب','The Deleted Name — Playable opening'];
+  const gate = read('site-entry.js');
+  assert.equal(gate.match(/<a id="archive-case">([^<]+)<\/a>/)?.[1],labels[0]);
+  assert.ok(gate.includes("['archive-case','raven/deleted-name/','" + labels.join("','") + "']"));
+  const gallery = read('raven/episodes/gallery.js');
+  const copy = vm.runInNewContext(gallery.slice(gallery.indexOf('const copy = {'),gallery.indexOf('function translate()')) + '\ncopy;');
+  assert.deepEqual(clone(copy.afterEpisode),labels);
+  const content = read('raven/episodes/content.html');
+  assert.equal(content.match(/<a\b[^>]*data-gallery-copy="afterEpisode"[^>]*href="\.\.\/deleted-name\/"[^>]*>([^<]+)<\/a>/)?.[1],labels[0]);
+});
+
+test('changed opening helpers, entry-copy modules and their shared loader have fresh callsite keys', () => {
+  const version = 'opening-release-20261202';
+  const check = (file,asset) => {
+    const urls = [...read(file).matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)]
+      .map(match => new URL(match[1],'https://example.test/'))
+      .filter(url => url.pathname.endsWith('/' + asset));
+    assert.equal(urls.length,1,file + ': ' + asset);
+    assert.equal(urls[0].searchParams.get('v'),version,file + ': ' + asset);
+  };
+  check('raven/deleted-name/content.html','case-entry.js');
+  for (const asset of ['raven-deleted-name-home.js','raven-visual-home.js','raven-home-resume.js']) check('raven/content.html',asset);
+  check('raven/episodes/content.html','gallery.js');
+  assert.ok(read('site-player.js').includes("import { createEntryGate } from './site-entry.js?v=" + version + "';"));
+  for (const route of ['raven/','raven/deleted-name/','raven/deleted-name/play/','raven/episodes/','raven/after-show/','raven/investigation-lab/']) check(route + 'index.html','site-player.js');
+});
