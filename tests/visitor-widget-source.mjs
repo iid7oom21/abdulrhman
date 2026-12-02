@@ -16,9 +16,10 @@ const code = expected => error => error instanceof VisitorError && error.code ==
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
 // These are Node-only source/pure/network tests, not browser acceptance or screenshots.
-test('empty shipped config is honestly disabled; HTTPS endpoint derives sibling status', () => {
-  assert.deepEqual(config, { schemaVersion: 1, endpoint: '' });
+test('shipped verified HTTPS config derives status; empty config still supports honest disabling', () => {
+  assert.deepEqual(config, { schemaVersion: 1, endpoint: 'https://raven-visitor-assistant.onrender.com/api/visitor/chat' });
   assert.deepEqual(validateConfig(config), config);
+  assert.deepEqual(validateConfig({schemaVersion:1,endpoint:''}), {schemaVersion:1,endpoint:''});
   assert.equal(statusEndpoint(''), '');
   assert.equal(statusEndpoint(endpoint), 'https://visitor.example/api/visitor/status');
   assert.equal(statusEndpoint('https://visitor.example/prefix/api/visitor/chat'), 'https://visitor.example/prefix/api/visitor/status');
@@ -281,7 +282,7 @@ async function flush() { for (let i = 0; i < 8; i++) await tick(); }
 test('Node lifecycle: empty config disables sending, mounts immediately, and translates', async () => {
   const originalFetch = globalThis.fetch;
   const calls = [];
-  globalThis.fetch = async url => { calls.push(url); return json(config); };
+  globalThis.fetch = async url => { calls.push(url); return json({schemaVersion:1,endpoint:''}); };
   const view = fakeView();
   let mounted;
   try {
