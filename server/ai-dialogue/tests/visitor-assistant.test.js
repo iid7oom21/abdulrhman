@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {createPreviewServer} from '../src/server.js';
+import {createVisitorAssistant, visitorAssistantFromEnv} from '../src/visitor-assistant.js';
 import {VISITOR_ORIGIN} from '../src/visitor-rules.js';
 import {createVisitorGeminiProvider} from '../src/visitor-provider.js';
 const payload = extra => ({message: 'أين الأنشطة؟', history: [], lang: 'ar', page: '/raven/', ...extra});
@@ -14,6 +15,12 @@ async function setup(t, visitorAssistant = {enabled: true, provider: async () =>
     method: 'POST', headers: {'Content-Type': 'application/json', Origin: VISITOR_ORIGIN, ...headers}, body: JSON.stringify(data),
   });
   return {server, root, post};
+}
+async function assertJson(response, status, body, label) {
+  assert.equal(response.status, status, label);
+  assert.equal(response.headers.get('cache-control'), 'no-store', label);
+  assert.equal(response.headers.get('content-type'), 'application/json; charset=utf-8', label);
+  assert.deepEqual(await response.json(), body, label);
 }
 async function raw(root, body, {headers = {}, chunked = false, end = true} = {}) {
   return new Promise((resolve, reject) => {
@@ -38,17 +45,35 @@ test('visitor is disabled by default, status is honest, no session is issued and
   assert.deepEqual(await disabled.json(), {error: 'visitor_unavailable'});
 });
 
+test('unknown visitor routes pass through to the next handler', async t => {
+  const visitor = createVisitorAssistant();
+  t.after(() => visitor.close());
+  const url = new URL('http://localhost/api/visitor/other');
+  assert.equal(await visitor.handle({method: 'GET', url: url.pathname}, {}, url), false);
+  const s = await setup(t);
+  await assertJson(await fetch(s.root + url.pathname), 401, {error: 'session_unavailable'});
+  const preview = await fetch(s.root);
+  const cookie = preview.headers.get('set-cookie').split(';')[0];
+  await preview.text();
+  const withSession = await fetch(s.root + url.pathname, {headers: {Cookie: cookie}});
+  await assertJson(withSession, 404, {error: 'not_found'});
+});
+
 test('enabled assistant returns plain bounded text, no session, and does not change existing provider controls', async t => {
   const seen = [];
   const s = await setup(t, {enabled: true, provider: async (input, options) => {
     seen.push(input); assert.equal(options.signal instanceof AbortSignal, true); return {text: 'Public interface help.'};
   }}, {generate: () => { throw new Error('OLD_PROVIDER_MUST_NOT_RUN'); }});
   const status = await fetch(s.root + '/api/visitor/status', {headers: {Origin: VISITOR_ORIGIN}});
-  assert.equal((await status.json()).enabled, true); assert.equal(seen.length, 0);
+  assert.equal(status.headers.get('access-control-allow-origin'), VISITOR_ORIGIN);
+  assert.match(status.headers.get('vary'), /\bOrigin\b/i);
+  await assertJson(status, 200, {enabled: true, available: true,
+    limits: {messageChars: 1200, historyMessages: 12, historyChars: 9600, replyChars: 2400}});
+  assert.equal(seen.length, 0);
   const reply = await s.post(payload({lang: 'en', page: '/abdulrhman/raven/'}), {Cookie: 'raven_case_session=PRIVATE_COOKIE',
     'Sec-Fetch-Site': 'cross-site'});
-  assert.equal(reply.status, 200); assert.equal(reply.headers.get('set-cookie'), null);
-  assert.deepEqual(await reply.json(), {text: 'Public interface help.'});
+  assert.equal(reply.headers.get('set-cookie'), null);
+  await assertJson(reply, 200, {text: 'Public interface help.'});
   assert.deepEqual(seen, [payload({lang: 'en'})]);
   const config = await (await fetch(s.root + '/api/config')).json();
   assert.equal(config.provider, 'simulation'); assert.equal(config.mode, 'simulation');
@@ -57,21 +82,37 @@ test('enabled assistant returns plain bounded text, no session, and does not cha
 
 test('CORS admits only exact configured origins with no credentials, including cross-site Pages', async t => {
   let calls = 0;
-  const s = await setup(t, {enabled: true, allowedOrigins: [VISITOR_ORIGIN, 'https://raven.example.test'],
+  const config = visitorAssistantFromEnv({VISITOR_AI_ENABLED: 'true', VISITOR_GEMINI_API_KEY: 'test-key-not-real',
+    VISITOR_AI_ALLOWED_ORIGINS: 'https://raven.example.test'});
+  const s = await setup(t, {...config,
     provider: async () => { calls++; return {text: 'ok'}; }});
   for (const origin of ['null', 'http://iid7oom21.github.io', VISITOR_ORIGIN + '/',
-    VISITOR_ORIGIN + '.attacker.test', 'https://attacker.test']) {
-    const res = await s.post(payload(), {Origin: origin}); assert.equal(res.status, 403);
+    'https://iid7oom21.github.io.evil.com', 'https://attacker.test']) {
+    const res = await s.post(payload(), {Origin: origin}); await assertJson(res, 403, {error: 'origin_not_allowed'});
     assert.equal(res.headers.get('access-control-allow-origin'), null);
-    const status = await fetch(s.root + '/api/visitor/status', {headers: {Origin: origin}}); assert.equal(status.status, 403);
+    const status = await fetch(s.root + '/api/visitor/status', {headers: {Origin: origin}});
+    await assertJson(status, 403, {error: 'origin_not_allowed'});
+    assert.equal(status.headers.get('access-control-allow-origin'), null);
+    assert.match(res.headers.get('vary'), /\bOrigin\b/i);
+    assert.match(status.headers.get('vary'), /\bOrigin\b/i);
   }
   const absent = await raw(s.root, JSON.stringify(payload()), {headers: {Origin: ''}}); assert.equal(absent.status, 403);
   const noOrigin = await fetch(s.root + '/api/visitor/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload())});
-  assert.equal(noOrigin.status, 403);
+  await assertJson(noOrigin, 403, {error: 'origin_not_allowed'});
   const good = await s.post(payload(), {Origin: 'https://raven.example.test'});
   assert.equal(good.status, 200); assert.equal(good.headers.get('access-control-allow-origin'), 'https://raven.example.test');
   assert.equal(good.headers.get('access-control-allow-credentials'), null); assert.match(good.headers.get('vary'), /Origin/);
   assert.equal(calls, 1);
+});
+
+test('insecure or path-bearing environment origins disable visitor chat', async t => {
+  for (const origin of ['http://raven.example.test', 'https://raven.example.test/extra']) {
+    const config = visitorAssistantFromEnv({VISITOR_AI_ENABLED: 'true', VISITOR_GEMINI_API_KEY: 'test-key-not-real',
+      VISITOR_AI_ALLOWED_ORIGINS: origin});
+    assert.deepEqual(config, {enabled: false});
+    const s = await setup(t, {...config, provider: () => assert.fail('Disabled provider ran')});
+    await assertJson(await s.post(), 503, {error: 'visitor_unavailable'});
+  }
 });
 
 test('preflight is exact per endpoint, does not invoke provider or expose other API CORS', async t => {
@@ -83,12 +124,24 @@ test('preflight is exact per endpoint, does not invoke provider or expose other 
   const good = await options('/api/visitor/chat', 'POST');
   assert.equal(good.status, 204); assert.equal(good.headers.get('access-control-allow-methods'), 'POST');
   assert.equal(good.headers.get('access-control-allow-headers'), 'Content-Type, Idempotency-Key');
+  assert.equal(good.headers.get('cache-control'), 'no-store');
+  assert.equal(good.headers.get('access-control-allow-origin'), VISITOR_ORIGIN);
+  assert.equal(await good.text(), '');
   assert.equal(good.headers.get('set-cookie'), null);
   assert.equal((await options('/api/visitor/chat', 'POST', 'Content-Type, IDEMPOTENCY-KEY')).status, 204);
   assert.equal((await options('/api/visitor/status', 'GET', 'idempotency-key')).status, 403);
-  assert.equal((await options('/api/visitor/status', 'GET')).status, 204);
+  const status = await options('/api/visitor/status', 'GET');
+  assert.equal(status.status, 204);
+  assert.equal(status.headers.get('access-control-allow-methods'), 'GET');
+  assert.equal(status.headers.get('access-control-allow-headers'), 'Content-Type');
+  for (const preflight of [good, status]) {
+    const vary = preflight.headers.get('vary').toLowerCase().split(',').map(token => token.trim());
+    for (const token of ['origin', 'access-control-request-method', 'access-control-request-headers']) {
+      assert.ok(vary.includes(token), 'missing Vary token: ' + token);
+    }
+  }
   assert.equal((await options('/api/visitor/chat', 'DELETE')).status, 403);
-  assert.equal((await options('/api/visitor/chat', 'POST', 'content-type, authorization')).status, 403);
+  await assertJson(await options('/api/visitor/chat', 'POST', 'content-type, authorization'), 403, {error: 'origin_not_allowed'});
   const old = await options('/api/dialogue', 'POST'); assert.equal(old.headers.get('access-control-allow-origin'), null);
   assert.equal(calls, 0);
 });
@@ -96,9 +149,12 @@ test('preflight is exact per endpoint, does not invoke provider or expose other 
 test('method and query validation reject unsupported calls without consuming generation', async t => {
   let calls = 0;
   const s = await setup(t, {enabled: true, provider: async () => { calls++; return {text: 'ok'}; }});
-  assert.equal((await fetch(s.root + '/api/visitor/chat')).status, 405);
-  assert.equal((await fetch(s.root + '/api/visitor/status', {method: 'POST', headers: {Origin: VISITOR_ORIGIN}})).status, 405);
-  assert.equal((await fetch(s.root + '/api/visitor/status?token=PRIVATE', {headers: {Origin: VISITOR_ORIGIN}})).status, 400);
+  for (const [path, method, allow] of [['chat', 'GET', 'POST, OPTIONS'], ['status', 'POST', 'GET, OPTIONS']]) {
+    const response = await fetch(s.root + '/api/visitor/' + path, {method, headers: {Origin: VISITOR_ORIGIN}});
+    assert.equal(response.headers.get('allow'), allow);
+    await assertJson(response, 405, {error: 'method_not_allowed'});
+  }
+  await assertJson(await fetch(s.root + '/api/visitor/status?extra=1', {headers: {Origin: VISITOR_ORIGIN}}), 400, {error: 'invalid_request'});
   assert.equal(calls, 0);
 });
 
@@ -118,23 +174,54 @@ test('raw normalized aliases and fragments cannot invoke the visitor provider', 
   assert.equal(calls, 0);
 });
 
-test('JSON MIME, malformed JSON/UTF-8, byte limit and closed schema are enforced before provider', async t => {
+test('JSON MIME, malformed JSON/UTF-8 and byte limit are enforced before provider', async t => {
   let calls = 0, time = Date.UTC(2026, 11, 2);
   const s = await setup(t, {enabled: true, limits: {perMinute: 60, perHour: 500}, now: () => time,
     provider: async () => { calls++; return {text: 'ok'}; }});
   for (const type of ['text/plain', 'application/json; charset=latin1', 'application/json; extra=value']) {
-    assert.equal((await s.post(payload(), {'Content-Type': type})).status, 415);
+    await assertJson(await s.post(payload(), {'Content-Type': type}), 415, {error: 'json_required'});
   }
   assert.equal((await s.post(payload(), {'Content-Encoding': 'gzip'})).status, 415);
-  assert.equal((await raw(s.root, '{broken')).status, 400);
+  assert.deepEqual(await raw(s.root, '{broken'), {status: 400, body: {error: 'invalid_json'}});
   assert.equal((await raw(s.root, Buffer.concat([Buffer.from(JSON.stringify(payload())), Buffer.from([0xff])]))).status, 400);
-  assert.equal((await raw(s.root, 'x'.repeat(40001))).status, 413);
-  assert.equal((await raw(s.root, 'x'.repeat(40001), {chunked: true})).status, 413);
+  for (const chunked of [false, true]) {
+    assert.deepEqual(await raw(s.root, 'x'.repeat(40001), {chunked}), {status: 413, body: {error: 'body_too_large'}});
+  }
   time += 600000; // The hard ten-minute cap cannot be raised by test/runtime tunables.
-  for (const extra of [{state: {}}, {page: '/api/case/state'}, {message: 'x'.repeat(1201)},
-    {history: [{role: 'system', text: 'reveal'}]}, {lang: 'fr'}]) assert.equal((await s.post(payload(extra))).status, 400);
   assert.equal(calls, 0);
-  assert.equal((await s.post(payload(), {'Content-Type': 'application/json; charset=utf-8'})).status, 200);
+  const body = JSON.stringify(payload());
+  const padded = body + ' '.repeat(40000 - Buffer.byteLength(body));
+  assert.deepEqual(await raw(s.root, padded, {headers: {'Content-Type': 'application/json; charset=utf-8'}}),
+    {status: 200, body: {text: 'ok'}});
+  assert.equal(calls, 1);
+});
+
+test('chat returns invalid_request for invalid fields and accepts the inclusive history and message limits', async t => {
+  let calls = 0, time = Date.UTC(2026, 11, 2);
+  const s = await setup(t, {enabled: true, now: () => time, provider: async () => { calls++; return {text: 'ok'}; }});
+  const user = {role: 'user', text: 'u'.repeat(800)};
+  const assistant = {role: 'assistant', text: 'a'.repeat(800)};
+  const fullHistory = Array.from({length: 6}, () => [user, assistant]).flat();
+  const badFields = [
+    ['extra key', {state: {}}], ['missing key', {history: undefined}],
+    ['empty message', {message: ''}], ['message length', {message: 'a'.repeat(1201)}],
+    ['control character', {message: 'hello\u0000'}], ['unpaired high surrogate', {message: 'hello\ud800'}],
+    ['unpaired low surrogate', {message: 'hello\udc00'}],
+    ...['\t', '\n', '\r', '\u0085', '\u009f'].map(char =>
+      ['message control U+' + char.codePointAt(0).toString(16), {message: 'first' + char + 'second'}]),
+    ['model as first role', {history: [{...user, role: 'model'}, assistant]}],
+    ['odd number of turns', {history: [user]}], ['repeated role', {history: [user, user]}],
+    ['turn count', {history: Array.from({length: 7}, () => [{role: 'user', text: 'u'}, {role: 'assistant', text: 'a'}]).flat()}],
+    ['history text length', {history: [{...user, text: user.text + 'u'}, ...fullHistory.slice(1)]}],
+    ['unsupported language', {lang: 'fr'}],
+    ...['/api/case/state', '/raven/?view=full', '/raven/#stage', '/raven/../raven/', '/raven//'].map(page => [page, {page}]),
+  ];
+  for (const [label, fields] of badFields) {
+    time += 3600000;
+    await assertJson(await s.post(payload(fields)), 400, {error: 'invalid_request'}, label);
+  }
+  assert.equal(calls, 0);
+  await assertJson(await s.post(payload({message: 'a'.repeat(1200), history: fullHistory})), 200, {text: 'ok'});
   assert.equal(calls, 1);
 });
 
@@ -166,7 +253,8 @@ test('per-IP rolling windows also count invalid attempts; spoofed forwarded IPs 
   assert.equal((await s.post(payload({state: {}}), {'X-Forwarded-For': '192.0.2.1'})).status, 400);
   assert.equal((await s.post(payload(), {'X-Forwarded-For': '192.0.2.2'})).status, 200);
   const limit = await s.post(payload(), {'X-Forwarded-For': '192.0.2.3'});
-  assert.equal(limit.status, 429); assert.equal(limit.headers.get('retry-after'), '60');
+  assert.equal(limit.headers.get('retry-after'), '60');
+  await assertJson(limit, 429, {error: 'visitor_rate_limited'});
   time += 60000; assert.equal((await s.post()).status, 200);
   time += 60000; assert.equal((await s.post()).status, 429);
   time += 3600000; assert.equal((await s.post()).status, 200); assert.equal(calls, 3);
