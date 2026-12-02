@@ -5,7 +5,7 @@ export const VISITOR_MODEL = 'gemini-3.1-flash-lite';
 export const VISITOR_ORIGIN = 'https://iid7oom21.github.io';
 export const VISITOR_LIMITS = Object.freeze({
   bodyBytes: 40000, messageChars: 1200, historyMessages: 12, historyChars: 9600,
-  replyChars: 2400, providerResponseBytes: 65536, outputTokens: 768,
+  replyChars: 2400, providerResponseBytes: 65536, outputTokens: 1024,
   bodyTimeoutMs: 5000, timeoutMs: 20000, perMinute: 6, perTenMinutes: 10, perHour: 30,
   daily: 100, concurrent: 2, bodyConcurrent: 8, trackedIPs: 10000,
 });
