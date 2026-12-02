@@ -46,7 +46,8 @@ function routeUrl(id, language=lang) {
   }
   if(id===route){
     const incoming=new URLSearchParams(location.search);
-    const keys=id==='titles'?['nightEvening','nightPiece','festivalNext']:['festivalNext'];
+    const keys=['festivalNext','festivalPlan'];
+    if(id==='titles')keys.push('nightEvening','nightPiece');
     for(const key of keys)if(incoming.has(key))target.searchParams.set(key,incoming.get(key));
   }
   target.searchParams.set('lang',language);
@@ -226,7 +227,7 @@ async function draw(force=false) {
   if(!isArOrEn(language))language='ar';
   const room = params.get('room');
   const next=id+'/'+language+(id==='hub' && Object.hasOwn(rooms,room) ? '/'+room : '')+
-    (params.has('festivalNext') ? '/festival/'+params.get('festivalNext') : '');
+    (params.has('festivalNext') ? '/festival/'+params.get('festivalNext')+'/'+(params.get('festivalPlan') || '') : '');
   if(next===signature&&!force)return;
   const sameRoute=id===route&&signature!=='',scroll=window.scrollY;
   const keepFocus=document.activeElement?.id;
@@ -272,7 +273,7 @@ async function draw(force=false) {
       if(params.has('festivalNext')){
         const festival=await import('../late-night/festival.js').catch(()=>null);
         if(renderId!==revision)return;
-        festival?.showWorkshopLinks(related,id,params.get('festivalNext'),lang,t);
+        festival?.showWorkshopLinks(related,id,params.get('festivalNext'),lang,t,params.get('festivalPlan'));
       }
     }catch(error){
       if(renderId!==revision)return;

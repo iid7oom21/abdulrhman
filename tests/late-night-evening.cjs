@@ -174,6 +174,12 @@ test('two-minute visit includes instructions before recording, a crossing result
 test('a muted festival visit keeps the chosen pair through both results and programme returns', async t => {
   const {home, page, frame} = await phoneVisit(t, 'ar');
   const cards = page.locator('.night-chapter');
+  const visitRoute = path => actual => {
+    const url = new URL(actual);
+    if(!url.searchParams.get('festivalPlan'))return false;
+    url.searchParams.delete('festivalPlan');
+    return url.href === home+path;
+  };
   await frame.getByRole('link', {name:'أبي أمسية كاملة',exact:true}).tap();
   await expect(page).toHaveURL(home+'late-night/festival-chair.html?lang=ar');
   await page.getByLabel('الجو').selectOption('play');
@@ -184,7 +190,7 @@ test('a muted festival visit keeps the chosen pair through both results and prog
   await expect(page.locator('#site-soundtrack')).toHaveJSProperty('muted',true);
   await expect(frame.locator('html')).toHaveAttribute('dir','rtl');
   await frame.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
-  await expect(page).toHaveURL(home+'late-night/festival-chair.html?lang=ar#programme');
+  await expect(page).toHaveURL(visitRoute('late-night/festival-chair.html?lang=ar#programme'));
   await expect(cards.first().locator('h3')).toHaveText('فنجان بحجم عمارة');
   await expect(second.locator('h3')).toHaveText('القبة ذات السماء الناقصة');
 
@@ -202,13 +208,13 @@ test('a muted festival visit keeps the chosen pair through both results and prog
   await expect(frame.locator('.il-result strong')).toHaveText('Rim and roof align');
   await next.tap();
   const sky = id => page.locator('[data-game="'+id+'"]');
-  await expect(page).toHaveURL(home+'late-night/dome-sky.html?from=festival-chair&lang=en');
+  await expect(page).toHaveURL(visitRoute('late-night/dome-sky.html?from=festival-chair&lang=en'));
   for(const id of ['A-plus','B-plus','B-plus','check']) await sky(id).tap();
   await expect(page.locator('.game-readout')).toHaveText('The illuminated cells match the constellation card.');
   await sky('keep').tap();
   await expect(page.locator('.night-notice')).toContainText('Saved on this device');
   await page.getByRole('link',{name:'Return to my programme'}).tap();
-  await expect(page).toHaveURL(home+'late-night/festival-chair.html?lang=en#programme');
+  await expect(page).toHaveURL(visitRoute('late-night/festival-chair.html?lang=en#programme'));
   await expect(page.getByLabel('Mood')).toHaveValue('play');
   await expect(page.getByLabel('Sound')).toHaveValue('off');
   await expect(cards.first().locator('h3')).toHaveText('A building-sized cup');
@@ -223,4 +229,84 @@ test('a muted festival visit keeps the chosen pair through both results and prog
   await page.goto(home+'after-show/?activity=forced-scale&lang=en');
   await expect(frame.getByRole('link',{name:'All activities',exact:true})).toBeVisible();
   await expect(frame.getByRole('link',{name:'Return to my programme'})).toHaveCount(0);
+});
+
+test('each festival visit returns to its selected pair after another tab saves a new programme', async t => {
+  const home = await serve(t);
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+  t.after(() => browser.close());
+  const context = await browser.newContext({viewport:{width:320,height:640},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+  await context.route('**/*', route => new URL(route.request().url()).origin === new URL(home).origin
+    ? route.continue() : route.abort());
+  const a = await context.newPage(), b = await context.newPage();
+  const planner = home+'late-night/festival-chair.html?lang=en';
+  const cards = page => page.locator('.night-chapter h3');
+  const open = index => a.locator('.night-chapter a').nth(index).tap();
+  const frame = a.frameLocator('#site-content');
+  const readDraft = () => b.evaluate(() => localStorage.getItem('raven.late-night.v1.draft.festival-chair'));
+  async function checkA(lang) {
+    await expect(a.locator('html')).toHaveAttribute('lang',lang);
+    await expect(cards(a)).toHaveText(lang === 'ar'
+      ? ['الاسم يعبر الشاشة','سبع نوافذ مضاءة'] : ['A title crosses the screen','Seven lit windows']);
+    assert.deepEqual(await a.locator('.night-bench select').evaluateAll(nodes=>nodes.map(n=>n.value)),['quiet','two','on']);
+  }
+  await a.goto(planner);
+  await a.getByLabel('Visitors').selectOption('two');
+  await a.getByLabel('Sound').selectOption('on');
+  for (const swap of await a.getByRole('button',{name:'Swap activity'}).all()) await swap.tap();
+  await checkA('en');
+  await open(0);
+  await expect(frame.getByRole('link',{name:'Second activity · Seven lit windows'})).toBeVisible();
+
+  await b.goto(planner);
+  await b.getByLabel('Mood').selectOption('play');
+  await b.getByLabel('Visitors').selectOption('one');
+  await b.getByLabel('Sound').selectOption('off');
+  const pairB = ['A building-sized cup','Ten seconds at the station'];
+  await expect(cards(b)).toHaveText(pairB);
+  const newer = await readDraft();
+  assert.ok(newer);
+  await frame.locator('#as-language').tap();
+  await expect(frame.locator('html')).toHaveAttribute('lang','ar');
+  await a.reload();
+  await frame.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await checkA('ar');
+  await a.reload();
+  await checkA('ar');
+  await a.locator('.night-lang').tap();
+  await checkA('en');
+
+  // Both the workshop's next link and the planner's second card carry the visit.
+  await open(0);
+  await frame.getByRole('link',{name:'Second activity · Seven lit windows'}).tap();
+  await expect(a.getByRole('heading',{name:'Seven lit windows',exact:true})).toBeVisible();
+  await a.reload();
+  await a.locator('.night-lang').tap();
+  await a.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await checkA('ar');
+  await open(1);
+  await a.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await checkA('ar');
+  assert.equal(await readDraft(),newer);
+
+  // Editing the returned visit survives reload and leaves B's shared draft intact.
+  await a.getByLabel('الصوت').selectOption('off');
+  await a.reload();
+  await expect(a.getByLabel('الصوت')).toHaveValue('off');
+  assert.equal(await readDraft(),newer);
+  await a.goto(planner);
+  await expect(cards(a)).toHaveText(pairB);
+  await b.reload();
+  await expect(cards(b)).toHaveText(pairB);
+
+  // Pre-snapshot workshop and activity links retain their existing destinations.
+  await a.goto(home+'after-show/?activity=titles&festivalNext=dome-sky&lang=en');
+  await frame.getByRole('link',{name:'Return to my programme'}).tap();
+  await expect(cards(a)).toHaveText(pairB);
+  await a.goto(home+'after-show/?activity=titles&festivalNext=dome-sky&lang=en');
+  await frame.getByRole('link',{name:'Second activity · The incomplete sky'}).tap();
+  await expect(a).toHaveURL(home+'late-night/dome-sky.html?from=festival-chair&lang=en');
+  await a.getByRole('link',{name:'Return to my programme'}).tap();
+  await expect(cards(a)).toHaveText(pairB);
+  assert.equal(await readDraft(),newer);
 });

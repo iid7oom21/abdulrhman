@@ -2,7 +2,7 @@ import {mount,element as el,action,link} from './night-shell.js';
 import {deletePiece,download,loadDraft,readPortfolio,saveDraft,writePiece} from './night-store.js';
 import {activities,extras} from './catalog.js';
 import {items as inkActivities} from './ink/catalog.js';
-import {festivalChoices,secondActivityPath} from './festival.js';
+import {festivalChoices,secondActivityPath,readFestivalPlan,festivalURL} from './festival.js';
 const id=document.querySelector('#night-app').dataset.room;
 const labels=extras.find(a=>a[0]===id) || ['coast-map','خريطة الساحل والسينما القديمة','The coast and the old cinema'];
 const isImage=value=>typeof value==='string' && /^data:image\/(png|jpeg|webp);base64,/.test(value);
@@ -108,9 +108,11 @@ function portfolio(ui) {
   return ()=>{active=false;request++;window.removeEventListener('storage',changed);};
 }
 
+const visitPlan=id==='festival-chair' && readFestivalPlan(params.get('festivalPlan'));
 let program;
-function plan(ui) {
-  program??=loadDraft('festival-chair') || {};
+function plan(ui,changes) {
+  program??=visitPlan || loadDraft('festival-chair') || {};
+  if(changes)program={...program,...changes};
   const {root,t}=ui;
   root.replaceChildren();
   const controls=el('div',null,'night-row');
@@ -118,7 +120,7 @@ function plan(ui) {
     const label=el('label',title),s=el('select');
     for(const [value,ar,en] of opts)s.append(new Option(t(ar,en),value));
     s.value=opts.some(x=>x[0]===program[key])?program[key]:defaultValue;
-    s.addEventListener('change',()=>{program={...program,[key]:s.value,old:null,new:null};saveDraft('festival-chair',program);plan(ui);});
+    s.addEventListener('change',()=>plan(ui,{[key]:s.value,old:null,new:null}));
     label.append(s);controls.append(label);
   }
   choose(t('الجو','Mood'),'mood',[['quiet','هادئ','Quiet'],['play','حركي','Playful']],'quiet');
@@ -131,6 +133,12 @@ function plan(ui) {
     [...options(group)].sort((a,b)=>rank(b)-rank(a))[0];
   const rank=a=>(a.mood===mood?2:0)+(isDuo&&a.two?3:0);
   const old=pick('old'),fresh=pick('new');
+  const snapshot=[mood,isDuo?'two':'one',program.sound==='on'?'on':'off',old.id,fresh.id].join('.');
+  if(changes){
+    // Edits made on a returned visit belong to that visit, including on reload.
+    if(visitPlan)history.replaceState(history.state,'',festivalURL(location.href,snapshot));
+    else saveDraft('festival-chair',program);
+  }
   const heading=el('h2',t('برنامجك','Your programme'));heading.id='programme';
   root.append(heading,el('p',t('نشاط من «بعد العرض» وآخر من «آخر الليل». المجموع التقريبي ','One After the Show workshop and one Late Night activity. About ')+(old.min+fresh.min)+t(' من ١٥ دقيقة.',' of 15 minutes.')+' '+(program.sound==='on'?t('تقدر تترك الصوت مكتومًا.','Sound is optional.'):t('الفقرتان تكتملان بالصورة والنص.','Both can be completed visually.'))));
   for(const item of [old,fresh]){
@@ -138,9 +146,8 @@ function plan(ui) {
     box.append(el('h3',t(...item.name)),el('p',item.min+' '+t('دقائق','min')+' · '+(item.two?t('تبادل الأدوار على جهاز واحد','Pass one device between players'):item.mood==='quiet'?t('اختيارات هادئة ووقت للمراجعة','Quiet decisions with time to review'):t('قرار يتبعه أثر مرئي','A decision with a visible result'))));
     const row=el('div',null,'night-row');
     const path=item.group==='old' ? '../after-show/?activity='+item.id+'&festivalNext='+fresh.id : secondActivityPath(item);
-    row.append(link(t('افتح الفقرة','Open activity'),ui.url(path),'night-cta'),action(t('استبدل الفقرة','Swap activity'),()=>{
-      program={...program,[item.group]:siblings[(siblings.indexOf(item)+1)%siblings.length].id};
-      saveDraft('festival-chair',program);plan(ui);
+    row.append(link(t('افتح الفقرة','Open activity'),ui.url(festivalURL(path,snapshot)),'night-cta'),action(t('استبدل الفقرة','Swap activity'),()=>{
+      plan(ui,{[item.group]:siblings[(siblings.indexOf(item)+1)%siblings.length].id});
     }));box.append(row);root.append(box);
   }
   root.append(link(t('أمسية من ثلاثة فصول','A three-chapter evening'),ui.url('three-evening.html')));

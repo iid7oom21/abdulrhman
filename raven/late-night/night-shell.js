@@ -125,7 +125,11 @@ export function mount({id,title,intro=['',''],render}) {
     wing.textContent=t('آخر الليل','Late Night'); wing.href=url('./'); brand.href=url('../');
     tongue.textContent=t('EN','عربي'); tongue.lang=t('en','ar'); tongue.setAttribute('aria-label',t('English','العربية'));
     tongue.dataset.nightLanguage='';
-    if(programme){programme.textContent=t('العودة إلى برنامجي','Return to my programme');programme.href=url('festival-chair.html#programme');}
+    if(programme){
+      const back=new URL(url('festival-chair.html#programme'));
+      if(params.has('festivalPlan'))back.searchParams.set('festivalPlan',params.get('festivalPlan'));
+      programme.textContent=t('العودة إلى برنامجي','Return to my programme');programme.href=back.href;
+    }
     all.textContent=t('كل التجارب','All experiences'); all.href=url('./#catalog');
     home.textContent=t('العودة إلى RAVEN','Return to RAVEN');home.href=url('../');
     if(lastIssue)showIssue(lastIssue);else if(lastSaved)showSaved(lastSaved);
