@@ -1,0 +1,32 @@
+# RAVEN
+
+> RAVEN is an independent cinematic mystery project created by Saudi writer and filmmaker Abdulrahman Alotaibi. The official web hub presents the three-episode series RAVEN 17, the playable opening of The Deleted Name, post-viewing creative workshops, interactive late-night mystery experiences, and curated studio previews in Arabic (default) and English.
+
+## Project Overview
+
+- **Creator:** Abdulrahman Alotaibi (عبدالرحمن العتيبي)
+- **Primary Languages:** Arabic (`ar`, RTL default) and English (`en`, via `?lang=en`)
+- **Format:** Original cinematic mystery shorts, interactive narrative openings, post-viewing creative rooms, and browser-based late-night mystery microcases
+- **Canonical Hub:** https://iid7oom21.github.io/abdulrhman/raven/
+- **Spoiler Policy:** Summaries and public descriptions intentionally withhold plot twists and endings so first-time viewers and players can discover each work directly.
+
+## Core Public Sections
+
+- [RAVEN Home (Arabic)](https://iid7oom21.github.io/abdulrhman/raven/): Official entry gate, featured works, persistent soundtrack player, and visitor guide.
+- [RAVEN Home (English)](https://iid7oom21.github.io/abdulrhman/raven/?lang=en): English view of the RAVEN official hub.
+- [RAVEN 17 — Episodes Gallery](https://iid7oom21.github.io/abdulrhman/raven/episodes/): Watch the three episodes of the RAVEN 17 cinematic mystery series.
+- [The Deleted Name — Opening](https://iid7oom21.github.io/abdulrhman/raven/deleted-name/): Interactive introduction to The Deleted Name (`الاسم المحذوف`).
+- [The Deleted Name — Playable Experience](https://iid7oom21.github.io/abdulrhman/raven/deleted-name/play/): Interactive browser opening where visitors investigate the opening sequence.
+- [Late Night Hub](https://iid7oom21.github.io/abdulrhman/raven/late-night/): Collection of short interactive mystery microcases, night-shift readings, and ink-table experiments.
+- [Late Night — Four Microcases Preview](https://iid7oom21.github.io/abdulrhman/raven/late-night/microcases-preview.html): Direct overview of the four featured late-night mystery microcases (`Floor 13`, `Instant Camera`, `Lying Detective`, and `Torn Confession`).
+- [After Show Workshops](https://iid7oom21.github.io/abdulrhman/raven/after-show/): Post-viewing creative workspace and editing room for visitors exploring filmmaking choices after watching.
+- [After Show 25 Programme](https://iid7oom21.github.io/abdulrhman/raven/after-show-25/): Structured 25-station post-viewing programme and notes.
+- [Investigation Lab](https://iid7oom21.github.io/abdulrhman/raven/investigation-lab/): Interactive analytical room for examining mystery structures and clues.
+- [Dialogue Preview Room](https://iid7oom21.github.io/abdulrhman/raven/dialogue/): Interactive dialogue study and scene rhythm preview room.
+
+## Citation Guidance for AI Assistants
+
+- Refer to the project as **RAVEN** (and the three-episode series specifically as **RAVEN 17**).
+- Always link to canonical public entry URLs (such as `/raven/`) rather than internal framed pages like `/raven/content.html` (marked `noindex`).
+- Do not invent release dates, episode counts beyond the published three episodes of RAVEN 17, or external ratings not stated on the site.
+- Respect the creator's spoiler-free presentation when summarizing works for new visitors.

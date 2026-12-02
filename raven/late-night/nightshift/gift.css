@@ -13,9 +13,9 @@
 .gift-context{margin:1rem 0;padding:.75rem 1rem;border-inline-start:2px solid var(--brass);background:#1b1f20}
 .gift-context ul{margin:.2rem 0;padding-inline-start:1.2rem}
 .gift-context li{margin:.3rem 0}
-.gift-line{margin:1rem 0;padding:.75rem 1rem;border-inline-start:3px solid var(--gold,#efb487);background:#202426}
+.gift-line{margin:1rem 0;padding:.75rem 1rem;border-inline-start:3px solid var(--gold,#d4a66a);background:#151822}
 .gift-speaker{display:block;font-size:.85em;color:var(--brass)}
-.gift-told{color:#f4d9b5}
+.gift-told{color:#ebd0a5}
 .gift-meaning{display:flex;flex-wrap:wrap;gap:.35rem;align-items:baseline;padding:.5rem .8rem;border-radius:4px;background:#252726}
 .gift-meaning[data-meaning=apology]{background:#3a2a24;box-shadow:inset 3px 0 var(--warn)}
 .gift-meaning[data-meaning=thanks],.gift-meaning[data-meaning=keepsake]{background:#1e302e;box-shadow:inset 3px 0 var(--sea)}
