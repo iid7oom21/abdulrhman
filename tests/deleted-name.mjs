@@ -71,7 +71,7 @@ try {
     const enter = frameOf(page).locator('#dialogue-preview [data-dn-k="enter"]');
     await enter.waitFor();
     await page.waitForFunction(() => document.documentElement.lang === 'en');
-    assert.equal(await enter.textContent(), 'Enter the case');
+    assert.equal(await enter.textContent(), 'Start the playable opening');
     assert.equal(await frameOf(page).locator('#dialogue-preview h2').textContent(), 'RAVEN — The Deleted Name');
     assert.equal(await enter.getAttribute('href'), './deleted-name/?lang=en');
     await enter.click();

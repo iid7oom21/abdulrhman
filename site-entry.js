@@ -34,7 +34,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
         </div>
         <nav class="archive-story-shortcuts">
           <a id="archive-episodes">حلقات RAVEN 17</a>
-          <a id="archive-case">الاسم المحذوف</a>
+          <a id="archive-case">الاسم المحذوف — افتتاح قابل للعب</a>
         </nav>
       </div>
       <div class="archive-entry-content">
@@ -78,7 +78,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     languageButton.setAttribute('aria-label', en ? 'اقرأ بالعربية' : 'Read in English');
     const shortcuts = [
       ['archive-episodes','raven/episodes/','حلقات RAVEN 17','RAVEN 17 episodes'],
-      ['archive-case','raven/deleted-name/','الاسم المحذوف','The Deleted Name'],
+      ['archive-case','raven/deleted-name/','الاسم المحذوف — افتتاح قابل للعب','The Deleted Name — Playable opening'],
       ['archive-after-show','raven/after-show/','بعد العرض','After the Show'],
       ['archive-ink','raven/late-night/ink-studio.html','ليالي الحبر','Ink Nights'],
       ['archive-studio','studio/','الاستوديو','Studio'],

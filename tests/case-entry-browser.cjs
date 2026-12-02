@@ -23,7 +23,7 @@ const audioSnapshot = page => page.evaluate(() => ({
   paused: document.querySelector('#site-soundtrack').paused,
 }));
 
-function fixture(mode = 'enabled') {
+function fixture(mode = 'enabled', releaseScope = 'connected') {
   const requests = [];
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://fixture.local');
@@ -58,6 +58,11 @@ function fixture(mode = 'enabled') {
     const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' };
     res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
     if (req.method === 'HEAD') return res.end();
+    // Existing boundary coverage exercises an explicitly authored connected
+    // fixture, not a query override of the public standalone release.
+    if (url.pathname === OPENING_PATH + 'content.html') {
+      return res.end(fs.readFileSync(file, 'utf8').replace('data-release-scope="opening"', 'data-release-scope="' + releaseScope + '"'));
+    }
     fs.createReadStream(file).pipe(res);
   });
   return { server, requests, setMode(value) { mode = value; } };
@@ -68,7 +73,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
   t.after(() => browser.close());
 
   async function check(options, run) {
-    const api = fixture(options.mode);
+    const api = fixture(options.mode, options.releaseScope || 'connected');
     await new Promise(resolve => api.server.listen(0, '127.0.0.1', resolve));
     const base = 'http://127.0.0.1:' + api.server.address().port;
     const context = await browser.newContext({ viewport: { width: options.width || 390, height: 844 }, reducedMotion: 'reduce' });
@@ -103,7 +108,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       return request.url().startsWith(base + '/') ? route.continue() : route.abort();
     });
     try {
-      await page.goto(base + OPENING_PATH + '?lang=' + (options.language || 'ar'), { waitUntil: 'domcontentloaded' });
+      await page.goto(base + OPENING_PATH + '?lang=' + (options.language || 'ar') + (options.query || ''), { waitUntil: 'domcontentloaded' });
       const frame = page.frameLocator('#site-content');
       await frame.locator('#hook').waitFor();
       await page.waitForFunction(() => window.RavenSite && document.querySelector('#site-recovery').hidden);
@@ -144,6 +149,57 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
     assert.equal(api.requests.length, 0, 'availability is not checked before the player finishes the opening');
     await action('record').click();
     assert.equal(await frame.locator('#hook').getAttribute('data-phase'), 'done');
+  }
+
+  for (const language of ['ar', 'en']) for (const choice of ['precise','wait','refuse','lie']) {
+    for (const recipient of (['precise','lie'].includes(choice) ? ['jonas','both','draft'] : [null])) {
+      await t.test('standalone ' + language + ': ' + choice + ' / ' + (recipient || 'no draft'), async () => check({
+        language, releaseScope:'opening', query:'&release-scope=connected&scope=connected',
+        previousOpening:{version:VERSION,choice:'lie',recipient:'jonas'}
+      }, async ({api,page,frame}) => {
+        const previous = await page.evaluate(key => sessionStorage.getItem(key), KEY);
+        await finish({api,frame},choice,recipient);
+        assert.equal(await frame.locator('#hook').getAttribute('data-release-scope'),'opening');
+        const outcome = frame.locator('#hook-outcome');
+        assert.equal(await outcome.isVisible(),true);
+        assert.equal(await outcome.locator('xpath=ancestor::details').count(),0,'the summary is not collapsed');
+        assert.match(await outcome.innerText(),language === 'en' ? /not solved.*does not offer a connected chapter/s : /لم تُحل.*لا يقدّم فصلًا متصلًا/s);
+        assert.match(await outcome.innerText(),language === 'en' ? /Review Reports Intake Log/ : /سجل استقبال بلاغات المراجعة/);
+        assert.equal(await frame.locator('#case-continuation,#case-server-link,#case-continue-link').count(),0);
+        assert.equal(await frame.locator('#hook-summary').evaluate(node => node.open),false);
+        await frame.locator('#hook-back-notebook').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await frame.locator('#reading-details').evaluate(node => node.open),true);
+        assert.equal(await frame.locator('#reading-summary').evaluate(node => document.activeElement === node),true);
+        const target = new URL(await frame.locator('#hook-next-activity').getAttribute('href'),page.url());
+        assert.equal(target.searchParams.get('lang'),language);
+        assert.equal(target.searchParams.get('activity'),'edit');
+        assert.equal((await page.request.get(target.href)).status(),200);
+        await frame.locator('#lang-switch').click();
+        assert.equal(new URL(await frame.locator('#hook-next-activity').getAttribute('href'),page.url()).searchParams.get('lang'),language === 'en' ? 'ar' : 'en');
+        assert.deepEqual(api.requests,[],'standalone completion and language swaps never inspect the case API');
+        assert.equal(await page.evaluate(key => sessionStorage.getItem(key),KEY),previous,'a stale handoff is neither imported nor replaced');
+        assert.equal((await page.evaluate(() => window.__entryStorageCalls)).filter(call => call.area === 'session').length,0);
+      }));
+    }
+  }
+
+  for (const language of ['ar','en']) {
+    await t.test('standalone home ' + language + ' never requests or offers connected resume', async () => check({language,releaseScope:'opening'}, async ({api,page,frame}) => {
+      await page.evaluate(() => sessionStorage.setItem('raven_studio_ident_v1','1'));
+      await frame.locator('a.brand').click();
+      await page.waitForURL(url => url.pathname === '/raven/');
+      await frame.locator('#rvnEnterDeletedName').waitFor();
+      assert.equal(await frame.locator('#dialogue-preview').getAttribute('data-release-scope'),'opening');
+      assert.equal(await frame.locator('#rvnCaseResume').isHidden(),true);
+      assert.equal(await frame.locator('html').getAttribute('lang'),language);
+      assert.equal(await frame.locator('#rvnEnterDeletedName').getAttribute('href'),language === 'en' ? './deleted-name/?lang=en' : './deleted-name/');
+      assert.equal(await frame.locator('[data-rvn-visual="twoMinutes"]').count(),1);
+      assert.equal(await frame.locator('[data-rvn-visual="fullEvening"]').count(),1);
+      await frame.locator('body').evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+      assert.deepEqual(api.requests,[]);
+      assert.equal(await frame.locator('#rvnCaseResume').isHidden(),true);
+    }));
   }
 
   const cases = [
