@@ -227,6 +227,9 @@ function fixture(options = {}) {
     if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
     const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
     res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+    if (options.connectedHome && pathname === '/raven/content.html') {
+      return res.end(fs.readFileSync(file, 'utf8').replace('data-release-scope="opening"', 'data-release-scope="connected"'));
+    }
     fs.createReadStream(file).pipe(res);
   });
   return api;
@@ -587,7 +590,7 @@ test('case play browser: fictional API, bilingual mobile reading, explicit actio
     assert.equal(await page.evaluate(key => sessionStorage.getItem(key),OPENING_KEY),JSON.stringify(OPENING));
   }));
 
-  await t.test('home reads only resume availability and keeps private content off both case entry links', () => check({caseId:'deleted-name'}, async (page, api) => {
+  await t.test('explicitly connected home reads only resume availability and keeps private content off both case entry links', () => check({caseId:'deleted-name',connectedHome:true}, async (page, api) => {
     await ready(page);
     const sentinel = 'PRIVATE_FIXTURE_FOR_HOME';
     api.state.notes = [{text:sentinel + '_NOTE'}];

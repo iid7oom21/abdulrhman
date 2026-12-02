@@ -20,7 +20,7 @@
     episodeList:['تصفّح الحلقات','Browse episodes'],
     openPaperClip:['افتح مقطع «الورق والهاتف»','Open the Paper and phone clip'],
     artCaption:['تصور بصري، ليس دليلًا','Visual concept, not evidence'],
-    scope:['الافتتاح متاح هنا. متابعة القضية الكاملة تعتمد على اتصال الخدمة، وتوضح شاشة المتابعة ما يمكن نقله.','The opening is available here. Continuing the full case depends on service availability; the continuation screen explains what can carry over.'],
+    scope:['افتتاح قابل للعب مستقل، وليس فصلًا كاملًا. ينتهي الجزء المتاح بعد قرارك؛ القضية لا تُحل هنا، ولا يقدّم هذا الإصدار فصلًا متصلًا.','A standalone playable opening, not a full chapter. The available part ends after your decision; the case is not solved here, and this release does not offer a connected chapter.'],
     castReference:['وجوه وأماكن من عالم القضية','Faces and places from the case'],
     castContext:['هذا مرجع بصري؛ وجود البطاقة لا يعني حضور الشخصية في الافتتاح.','This is a visual reference; a character card does not imply presence in the opening.'],
     retry:['أعد تحميل الصورة','Retry image'],loading:['جارٍ تحميل الصورة…','Loading image…']

@@ -18,7 +18,11 @@ Open `http://127.0.0.1:8786/raven/`.
 
 ## Written case continuation
 
-`raven/deleted-name/play/` is a generic bilingual case client, with the same persistent soundtrack shell. It receives only the current scene and earned materials from `/api/case/*`. The private story pack, unrevealed scenes and author solution are not included in this branch. GitHub Pages cannot run that API: without a configured server, the client shows an unavailable state and the static opening remains usable. The opening offers continuation only when the server reports a written case available.
+**نطاق إصدار 2026-12-02:** «الاسم المحذوف» افتتاح قابل للعب مستقل، وليس فصلًا كاملًا. تظهر خلاصة المصدر والقرار وحد الجزء المتاح عند النهاية، مع رجوع يفتح الدفتر ووجهة «آخر إرسال» باللغة نفسها. لا يقرأ الافتتاح أو مدخل الرئيسية API القضية ولا يكتب أو يستورد ملخص انتقال؛ الدفتر خاص ومحلي. النطاق المؤلَّف `data-release-scope="opening"` لا يتغير بمعاملات الرابط.
+
+**2026-12-02 release scope:** The Deleted Name is a standalone playable opening, not a full chapter. Completion visibly summarizes the source, actual decision and unsolved boundary, with an accessible notebook return and a same-language Last Transmission link. The opening and home case entry do not inspect the case API or write/import a handoff summary; the notebook stays local and private. URL parameters cannot override the authored `data-release-scope="opening"`.
+
+`raven/deleted-name/play/` remains a generic bilingual client for a separately authored connected edition, with the same persistent soundtrack shell. It receives only the current scene and earned materials from `/api/case/*`. The private story pack, unrevealed scenes and author solution are not included in this branch. GitHub Pages cannot run that API. The future opening handoff and homepage case-resume read require explicit authored `data-release-scope="connected"` flags; their presence in the source does not establish a publicly available connected chapter.
 
 Local/private operation is documented on `main` in `docs/CASE-LOCAL.md`. A player may review a minimal opening-choice summary before starting a separate case session; it does not import private notebook entries or technical-dialogue state. There is no provider or payment dependency. New decorative case artwork is stored as preserved PNG originals and smaller WebP atlases; it is not forensic evidence or a reconstruction of the incident.
 

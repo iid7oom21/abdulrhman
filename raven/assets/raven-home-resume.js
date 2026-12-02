@@ -141,7 +141,9 @@
     if(saveStatus){const progress=read(currentEpisode);saveStatus.hidden=progress.status!=='unavailable';saveStatus.textContent=progress.status==='unavailable'?text('unavailable'):'';}
   }
   async function checkSession(){
-    if(!caseCard)return;
+    // Only authored connected releases may inspect a case session. Keep the
+    // unrelated episode progress and watch-later controls active in opening mode.
+    if(!caseCard || document.getElementById('dialogue-preview')?.dataset.releaseScope!=='connected')return;
     summary=null;render();const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),5000);
     try{
       const response=await fetch('/api/case/resume-summary',{method:'GET',credentials:'same-origin',cache:'no-store',signal:controller.signal});

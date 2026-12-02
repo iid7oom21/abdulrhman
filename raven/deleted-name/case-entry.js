@@ -1,10 +1,11 @@
-// The static opening remains local. Continuing explicitly offers its small,
-// versioned choice summary to the separate written-case session.
+// The public playable opening is standalone. Only an explicitly authored
+// connected edition may inspect availability or offer a choice handoff.
 (() => {
   'use strict';
   const hook = document.getElementById('hook');
   const ending = document.getElementById('hook-ending');
-  if (!hook || !ending) return;
+  // Release scope is authored HTML, never a URL/query or storage preference.
+  if (!hook || !ending || hook.dataset.releaseScope !== 'connected') return;
   const key = 'raven.case.opening.v1';
   // The written case needs its server on the same origin. A static host (GitHub
   // Pages) has none, so it hands the player to the case server instead.
