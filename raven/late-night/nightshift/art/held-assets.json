@@ -1,0 +1,46 @@
+{
+  "story": "The Seat He Thought Was Held",
+  "source": "No new artwork. The game reuses three existing original stills of the fictional harbour cinema, each already documented where listed.",
+  "usage": "Displayed locally, same origin, without any image service during play. The characters Badr and Nawal are original to this game and are not shown in any still.",
+  "assets": [
+    {
+      "file": "../../assets/photo/harbour-cinema.webp",
+      "role": "window",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "واجهة سينما المرفأ ليلًا تحت المطر، وأضواء المظلة فوق أبوابها الخشبية.",
+        "en": "The harbour cinema at night in the rain, lights glowing under the canopy over its wooden doors."
+      },
+      "width": 1440,
+      "height": 960,
+      "bytes": 206064,
+      "sha256": "f1f14933d311ea0b75791ca64bab2ef73a5dd4ae1deef58f50bb06618274472f"
+    },
+    {
+      "file": "seat-auditorium.webp",
+      "role": "aisle and first bell",
+      "documented_in": "nightshift/art/seat-assets.json",
+      "alt": {
+        "ar": "مقعد خالٍ بجانب الممر تحت ضوء دافئ، وتظهر نافذة الشباك والبحر في البعد.",
+        "en": "An empty seat beside a warmly lit aisle, with the booth window and the harbour in the distance."
+      },
+      "width": 960,
+      "height": 540,
+      "bytes": 30686,
+      "sha256": "681b15cb77401a193a5011cec5285cc94fe7127262af1d3aab39738e954f0d27"
+    },
+    {
+      "file": "../../assets/photo/echo-last-seat.webp",
+      "role": "last bell and result",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "صفوف المقاعد أمام الستارة الحمراء، وأضواء صغيرة على طرف الممر.",
+        "en": "Rows of seats facing the red curtain, with small lights along the edge of the aisle."
+      },
+      "width": 764,
+      "height": 508,
+      "bytes": 30592,
+      "sha256": "d5df7659a5810628a6ad53d67ae899c1e5b5d5d0181929263f6f6fc6ac44fdaf"
+    }
+  ]
+}

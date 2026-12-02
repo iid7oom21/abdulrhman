@@ -1,0 +1,41 @@
+/* Builds on seat.css: the same brass rule, stills and reading column. */
+.ending-reader{--sea:#80c1bd;--warn:#f0a98a}
+.ending-card{margin:1rem 0;padding:.9rem 1.1rem;border:1px solid var(--brass);border-radius:4px;background:#22201d}
+.ending-label{margin:0;color:var(--brass);font-size:.9rem}
+.ending-text{margin:.3rem 0 0;font-size:1.08em;line-height:1.8}
+.ending-chain-box,.ending-deck-box{margin:1.2rem 0}
+.ending-chain-box h3,.ending-deck-box h3{margin:0 0 .3rem;font-size:1.04em}
+.ending-count{margin:0 0 .5rem;color:var(--brass);font-size:.92rem}
+.ending-empty{color:#a8a196}
+.ending-chain{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.ending-chain li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.6rem;padding:.6rem .8rem;background:#1b1f20;border-inline-start:2px solid var(--brass)}
+.ending-chain li .ending-tools{grid-column:2}
+/* Numbers are written by the page, so each language gets its own digits. */
+.ending-num{color:var(--brass);font-weight:650;min-width:1.2em}
+.ending-event{display:grid;gap:.15rem}
+.ending-gives{font-size:.88em;color:var(--sea)}
+.ending-tools{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.45rem}
+.ending-tools button{margin:0;min-height:40px;padding:.3rem .8rem;font-size:.92em}
+.ending-deck{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.ending-deck li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;padding:.6rem .8rem;border:1px dashed #6b6a63;border-radius:4px}
+.ending-deck li button{margin:0;font-size:.92em}
+.ending-deck li button[aria-disabled=true]{opacity:.55;cursor:help}
+.ending-missing{box-shadow:inset 3px 0 var(--warn)}
+.ending-links ol{list-style:none;margin:.3rem 0;padding:0}
+.ending-links li{margin:.55rem 0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.6rem;row-gap:.1rem}
+.ending-links li .ending-note{grid-column:2}
+.ending-note{font-size:.92em;color:#cfc7bb}
+.ending-links li[data-state=ok] .ending-note::before{content:'✓ ';color:var(--sea)}
+.ending-links li[data-state=broken] .ending-note{color:var(--warn)}
+.ending-links li[data-state=broken] .ending-note::before{content:'✕ '}
+.ending-links li[data-state=idle] .ending-note::before{content:'– ';color:#a8a196}
+.ending-links li[data-state=unchecked]{opacity:.6}
+.ending-files{border-block-start:1px solid #55554d;margin-block:1.4rem 1rem;padding-block-start:.9rem}
+.ending-files h3{font-size:1.02em;margin:0 0 .6rem}
+.ending-file-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.ending-file-row button{margin:0}
+/* A file input reports a wide intrinsic size; the track must be allowed to shrink below it. */
+.ending-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;flex:1 1 15rem;min-width:0}
+.ending-pick input{box-sizing:border-box;width:100%;max-width:100%;min-height:44px}
+.ending-reader .seat-row button{margin:0}
+@media(max-width:560px){.ending-deck li{grid-template-columns:1fr}.ending-chain li,.ending-deck li{padding:.55rem .7rem}}

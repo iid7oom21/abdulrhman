@@ -1,0 +1,42 @@
+/* Builds on seat.css: the same brass rule, stills and reading column. */
+.rivals-reader{--sea:#80c1bd;--warn:#f0a98a}
+.rivals-count{margin:1.1rem 0 0;color:var(--brass);font-size:.92rem}
+.rivals-count+h2{margin-top:.25rem}
+.rivals-brief{padding:.75rem 1rem;border:1px solid var(--brass);border-radius:4px;background:#1f2321}
+.rivals-context{color:#e7ddd0}
+.rivals-progress{margin:1rem 0;padding:.75rem 1rem;background:#1b1f20;border-inline-start:2px solid var(--brass)}
+.rivals-progress h3,.rivals-group h3{margin:0 0 .45rem;font-size:1.02em}
+.rivals-progress ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.rivals-progress li{padding-inline-start:1.4rem;position:relative;line-height:1.6}
+.rivals-progress li::before{content:'○';position:absolute;inset-inline-start:0;color:#9d978c}
+.rivals-progress li[data-done=true]::before{content:'●';color:var(--sea)}
+.rivals-progress li[data-done=lost]::before{content:'✕';color:var(--warn)}
+.rivals-due{padding:.6rem .9rem;border-radius:4px;background:#3a2a24;box-shadow:inset 3px 0 var(--warn)}
+.rivals-group{margin:1.1rem 0}
+.rivals-options{display:grid;grid-template-columns:1fr;gap:.5rem}
+.rivals-options button{margin:0;text-align:start;padding:.65rem .9rem;line-height:1.5;overflow-wrap:anywhere}
+.rivals-options button.is-refused{border-style:dashed;background:transparent;color:#cfc7bb;cursor:help}
+.rivals-options button.is-refused .rivals-words{text-decoration:line-through;text-decoration-color:#8c8478}
+.rivals-why{display:block;margin-block-start:.25rem;font-size:.9em;color:var(--warn)}
+.rivals-options button[aria-pressed=true] .rivals-why{color:#3b2a1d}
+.rivals-ledger{display:grid;gap:.8rem;margin:1rem 0}
+.rivals-ledger-part{padding:.7rem .95rem;background:#1b1f20;border-inline-start:2px solid var(--brass)}
+.rivals-ledger-part h4{margin:0 0 .35rem;font-size:1em;color:var(--brass)}
+.rivals-ledger-part ul{margin:0;padding-inline-start:1.2rem}
+.rivals-ledger-part li{margin:.2rem 0}
+.rivals-ledger-part li.is-none{list-style:none;margin-inline-start:-1.2rem;color:#a8a196}
+.rivals-ledger-part li[data-event=kept]{color:var(--sea)}
+.rivals-ledger-part li[data-event=broken],.rivals-ledger-part li[data-event=rain]{color:var(--warn)}
+.rivals-night h4 time{color:var(--brass);font:normal .92rem/1.6 monospace;letter-spacing:.06em;margin-inline-end:.35rem}
+.rivals-night-round{margin-block:1rem}
+.rivals-night-round>h4{margin:0 0 .3rem;font-size:1.02em}
+.rivals-totals{font-weight:650}
+.rivals-files{border-block-start:1px solid #55554d;margin-block:1.4rem 1rem;padding-block-start:.9rem}
+.rivals-files h3{font-size:1.02em;margin:0 0 .6rem}
+.rivals-file-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.rivals-file-row button{margin:0}
+/* A file input reports a wide intrinsic size; the track must be allowed to shrink below it. */
+.rivals-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;flex:1 1 15rem;min-width:0}
+.rivals-pick input{box-sizing:border-box;width:100%;max-width:100%;min-height:44px}
+.rivals-reader .seat-row button{margin:0}
+@media(max-width:560px){.rivals-options button{padding:.6rem .75rem}.rivals-progress,.rivals-ledger-part{padding:.65rem .8rem}}
