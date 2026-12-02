@@ -8,7 +8,7 @@ import { openDiskStore } from './disk-store.js';
 import { providerFromEnv } from './provider.js';
 import { validateSnapshot } from './snapshot.js';
 import {runtimeControls} from './runtime-controls.js';
-import {createSiteMount, HOSTED_DIALOGUE_PATHS, siteRequestPath, serveSiteFile} from './site-mount.js';
+import {createSiteMount, HOSTED_DIALOGUE_PATHS, siteRequestPath, serveSiteFile, VISITOR_WIDGET_CONNECT_ORIGIN} from './site-mount.js';
 import {createCaseService, DEFAULT_CASE_STORAGE_PATH} from './case-service.js';
 import {createLog, errorFields} from './log.js';
 import {createVisitorAssistant, visitorAssistantFromEnv} from './visitor-assistant.js';
@@ -239,6 +239,7 @@ export function createPreviewServer({
           res.setHeader('Content-Security-Policy', res.getHeader('Content-Security-Policy')
             .replace(scriptHashes, hostedScriptHashes).replace("frame-ancestors 'none'", "frame-ancestors 'self'")
             .replace("style-src 'unsafe-inline'", hasRoomStyles || hasVisitorAssets ? "style-src 'self' 'unsafe-inline'" : "style-src 'unsafe-inline'")
+            .replace("connect-src 'self'", hasVisitorAssets ? `connect-src 'self' ${VISITOR_WIDGET_CONNECT_ORIGIN}` : "connect-src 'self'")
             + (hasVisitorAssets ? "; font-src 'self'" : ''));
         }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });

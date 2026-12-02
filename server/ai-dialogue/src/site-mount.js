@@ -247,8 +247,11 @@ export function siteRequestPath(target) {
 }
 
 // These surfaces ship external scripts and local artwork only.
+// Reviewed live visitor service only; do not widen this to arbitrary config URLs
+// or allow direct browser access to the Gemini provider.
+export const VISITOR_WIDGET_CONNECT_ORIGIN = 'https://raven-visitor-assistant.onrender.com';
 const localPagePolicy = "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; " +
-  "font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; " +
+  `font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' ${VISITOR_WIDGET_CONNECT_ORIGIN}; ` +
   "frame-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'";
 const localPages = new Set([...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES].filter(name => name.endsWith('.html')));
 const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
@@ -260,7 +263,7 @@ export function siteContentSecurityPolicy(html) {
   return `default-src 'none'; script-src 'self' ${scripts.join(' ')}; script-src-attr 'unsafe-hashes' ${handlers.join(' ')}; ` +
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; ` +
     `font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: ${media}; ` +
-    `media-src 'self' ${media}; connect-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'`;
+    `media-src 'self' ${media}; connect-src 'self' ${VISITOR_WIDGET_CONNECT_ORIGIN}; frame-src 'self'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'`;
 }
 
 export function createSiteMount(directory) {
