@@ -3,9 +3,8 @@ import {createVisitorReplayCache, visitorIdempotencyKey} from './visitor-idempot
 
 const JSON_CONTENT_TYPE = /^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*$/iu;
 
-// One admission policy for every AI surface: CORS, method, bounded body, idempotency,
-// IP/budget charging, provider deadline and closed-error mapping. A surface supplies
-// only its paths, its limits and its error-code prefix.
+// Both surfaces must answer alike, so a surface varies its paths, limits and error codes
+// here and adds no admission step of its own.
 export function sharedLimitsOf(values = {}, {base, maxima, configurationCode}) {
   if (!values || typeof values !== 'object' || Array.isArray(values) ||
     Object.keys(values).some(key => !Object.hasOwn(base, key))) throw new VisitorError(configurationCode);
