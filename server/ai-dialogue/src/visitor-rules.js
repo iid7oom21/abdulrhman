@@ -67,7 +67,7 @@ export function visitorContext(page) {
       {name:'المحقق الكاذب / The Lying Detective', theme:'A short report mystery; compare eight paragraphs with evidence and identify three misleading claims.'},
       {name:'المذكرة الممزقة / Torn Confession', theme:'A short paper mystery; order fragments and exclude one forgery using native up/down buttons.'},
     ],
-    scope: 'Public navigation and interface help only. RAVEN 17 has three episodes. The music catalogue has 13 tracks. The active written case is The Deleted Name. Availability of its server must be checked in that interface; do not claim a live deployment. Activity hints and results are handled by their own deterministic interfaces.'};
+    scope: 'Public navigation and interface help only. RAVEN 17 has three episodes. The music catalogue has 13 tracks. The Deleted Name (الاسم المحذوف) is a standalone playable opening (افتتاح قابل للعب). It ends with a summary of the player’s actual decision; the case remains unsolved, and this release does not offer a connected chapter. Do not direct visitors to check or wait for a continuation server. Activity hints and results are handled by their own deterministic interfaces.'};
 }
 export function exactOrigins(values) {
   check(Array.isArray(values) && values.length > 0 && values.length <= 16, 'visitor_configuration_invalid');

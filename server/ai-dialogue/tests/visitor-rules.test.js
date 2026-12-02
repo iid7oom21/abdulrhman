@@ -48,6 +48,18 @@ test('curated public activity overview supports recommendations without clue ans
   assert.doesNotMatch(JSON.stringify(context.activities), /R1|K-R1|HOLD|C,A,E,B,D|checkpoint|localStorage/);
 });
 
+test('trusted public scope describes the standalone opening without a connected continuation promise', () => {
+  for (const page of ['/raven/', '/raven/episodes/', '/raven/deleted-name/']) {
+    const {scope} = visitorContext(page);
+    assert.match(scope, /standalone playable opening.*افتتاح قابل للعب/u);
+    assert.match(scope, /summary of the player’s actual decision/u);
+    assert.match(scope, /case remains unsolved/u);
+    assert.match(scope, /does not offer a connected chapter/u);
+    assert.match(scope, /Do not direct visitors to check or wait for a continuation server/u);
+    assert.doesNotMatch(scope, /Availability of its server must be checked/u);
+  }
+});
+
 test('origins are exact HTTPS origins, not wildcards, suffixes or URLs with paths', () => {
   assert.equal(exactOrigins(['https://iid7oom21.github.io']).size, 1);
   for (const origin of ['*', 'null', 'http://iid7oom21.github.io', 'https://iid7oom21.github.io/',
