@@ -1,0 +1,41 @@
+/* Builds on seat.css: the same brass rule, stills and reading column. */
+.gift-reader{--sea:#80c1bd;--warn:#f0a98a}
+.gift-brief{padding:.75rem 1rem;border:1px solid var(--brass);border-radius:4px;background:#1f2321}
+.gift-past,.gift-choice{margin:1.35rem 0}
+.gift-past h3,.gift-choice h3,.gift-context h3{margin:0 0 .4rem;font-size:1.06em}
+.gift-hint{margin:.2rem 0 .6rem;color:#cfc7bb;font-size:.95em}
+.gift-events{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.gift-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem}
+.gift-events button,.gift-options button{margin:0;width:100%;text-align:start;padding:.65rem .9rem;line-height:1.55;overflow-wrap:anywhere}
+/* No letter-spacing here: it would break the joins between Arabic letters. */
+.gift-progress{margin:1.1rem 0 0;color:var(--brass);font-size:.92rem}
+.gift-progress+h2{margin-top:.25rem}
+.gift-context{margin:1rem 0;padding:.75rem 1rem;border-inline-start:2px solid var(--brass);background:#1b1f20}
+.gift-context ul{margin:.2rem 0;padding-inline-start:1.2rem}
+.gift-context li{margin:.3rem 0}
+.gift-line{margin:1rem 0;padding:.75rem 1rem;border-inline-start:3px solid var(--gold,#efb487);background:#202426}
+.gift-speaker{display:block;font-size:.85em;color:var(--brass)}
+.gift-told{color:#f4d9b5}
+.gift-meaning{display:flex;flex-wrap:wrap;gap:.35rem;align-items:baseline;padding:.5rem .8rem;border-radius:4px;background:#252726}
+.gift-meaning[data-meaning=apology]{background:#3a2a24;box-shadow:inset 3px 0 var(--warn)}
+.gift-meaning[data-meaning=thanks],.gift-meaning[data-meaning=keepsake]{background:#1e302e;box-shadow:inset 3px 0 var(--sea)}
+.gift-also{font-size:.95em;color:#cfc7bb}
+.gift-path ol{list-style:none;margin:.3rem 0;padding:0}
+.gift-path li{margin:.55rem 0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.6rem}
+/* Numbers are written by the page, so each language gets its own digits. */
+.gift-num{color:var(--brass);font-weight:650;min-width:1.2em}
+.gift-path-text{display:grid;gap:.1rem}
+.gift-note{font-size:.92em;color:#cfc7bb}
+.gift-briefs ul{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.45rem}
+.gift-briefs li{display:grid;gap:.05rem;padding-inline-start:.7rem;border-inline-start:2px solid #55554d}
+.gift-briefs li[data-found=true] .gift-note,.gift-briefs li[data-now=true] .gift-note{color:var(--sea)}
+.gift-briefs li[data-now=true]{border-color:var(--sea);background:#1e302e}
+.gift-files{border-block-start:1px solid #55554d;margin-block:1.4rem 1rem;padding-block-start:.9rem}
+.gift-files h3{font-size:1.02em;margin:0 0 .6rem}
+.gift-file-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.gift-file-row button{margin:0}
+/* A file input reports a wide intrinsic size; the track must be allowed to shrink below it. */
+.gift-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;flex:1 1 15rem;min-width:0}
+.gift-pick input{box-sizing:border-box;width:100%;max-width:100%;min-height:44px}
+.gift-reader .seat-row button{margin:0}
+@media(max-width:560px){.gift-events button,.gift-options button{padding:.6rem .75rem}.gift-line,.gift-context{padding:.6rem .8rem}}
