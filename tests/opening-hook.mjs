@@ -163,17 +163,38 @@ test('written opening: choices, display boundaries, language and access',async t
       assert.equal(after.spokenAloud[0].lineId,'L10');assert.equal(after.spokenAloud[1].lineId,'L14');
       assert.deepEqual(after.spokenAloud[0].listeners,['jonas','claire','elena']);
       const status=await page.locator('#hook-state-status').innerText();
-      if(!written)assert.equal(status,lang==='ar'?'لم تُسجّل توضيحًا.':'You did not record a clarification.');
-      if(written&&recipient==='draft')assert.equal(status,lang==='ar'?'احتفظت بمسودة.':'You kept a draft.');
+      if(!written)assert.equal(status,lang==='ar'?'لم تكتب ردًّا لأحد.':'You gave no one a written reply.');
       await click('record','done');
       assert.match(await page.locator('#hook-register').innerText(),/سجل استقبال بلاغات المراجعة|Review Reports Intake Log/);
       assert.equal(await page.locator('#hook-log [data-line-id="L17"] > p').innerText(),lang==='ar'?'هذا عنوان السجل. نحتاج نشوف القيد نفسه.':'This is the register title. We need to examine the entry itself.');
       assert.equal(await page.locator('#hook-log [data-line-id="L20"] > p').innerText(),lang==='ar'?'طيب ليش المسودة تقول إن اختلاف النسخ ما يغير نتيجة الملف؟':'Then why does the draft say that differences between copies do not change the file’s result?');
       assert.equal(await page.locator('#hook-log > li:last-child > p').innerText(),lang==='ar'?'إيلينا ما تجاوب.':'Elena does not answer.');
       assert.equal(await page.locator('#hook-ending').isVisible(),true);assert.equal(await action('replay').isVisible(),true);
+      const checkRecap = async language => {
+        const ending = page.locator('#hook-ending');
+        const paragraphs = ending.locator(':scope > p');
+        const arabic = language === 'ar';
+        const discovery = await paragraphs.first().innerText();
+        assert.equal(await ending.locator('h3').first().innerText(),arabic ? 'نهاية الافتتاح المحلي' : 'End of the local opening');
+        assert.match(discovery,arabic ? /اقتبست المسودة غير الموقّعة ملاحظتك عن نقص الصورة/ : /unsigned draft quoted your note about the incomplete image/);
+        assert.match(discovery,arabic ? /اختلاف النسخ لا يغيّر نتيجة الملف. لم تعتمد/ : /differences between copies did not affect the file’s result. You never approved/);
+        assert.ok(discovery.includes(await page.locator('#hook-register > p').innerText()));
+        assert.match(discovery,arabic ? /قبل أن ترى القيد نفسه/ : /before you see the entry itself/);
+        const selected = page.locator(written ? '#hook-draft > p' : '#hook-choice-start > p').first();
+        assert.equal(await paragraphs.nth(1).innerText(),await selected.innerText());
+        assert.equal((await ending.locator(':scope > strong').innerText()).includes(lockedCopy[language].badge),choice === 'lie');
+        const outcomes = arabic
+          ? {jonas:'وجّهت مسودتك إلى يوناس وحده داخل المشهد.',both:'وجّهت مسودتك إلى يوناس وكلير داخل المشهد.',draft:'احتفظت بالمسودة لنفسك.',spoken:'لم تكتب ردًّا لأحد.'}
+          : {jonas:'You addressed the draft to Jonas alone in this scene.',both:'You addressed the draft to Jonas and Claire in this scene.',draft:'You kept the draft to yourself.',spoken:'You gave no one a written reply.'};
+        assert.equal(await paragraphs.nth(2).innerText(),outcomes[recipient || 'spoken']);
+        assert.equal(await ending.locator('#hook-open-notebook').innerText(),arabic ? 'افتح دفتري' : 'Open my notebook');
+      };
+      assert.equal(await page.locator('#hook-summary').evaluate(node => node.open),false);
+      await checkRecap(lang);
       if(written){const ids=await page.locator('[data-line-id]').evaluateAll(es=>[...new Set(es.map(e=>e.dataset.lineId))].sort());assert.deepEqual(ids,Array.from({length:21},(_,i)=>'L'+String(i+1).padStart(2,'0')));}
       await page.locator('#hook-summary summary').click();assert.equal(await page.locator('[data-layer]').count(),4);
       const stable=await layers();await page.click('#lang-switch');assert.deepEqual(await layers(),stable);
+      await checkRecap(lang === 'en' ? 'ar' : 'en');
       await page.click('#lang-switch');assert.deepEqual(await layers(),stable);await preservedStorage();
     }
     return {choice,recipient,written};

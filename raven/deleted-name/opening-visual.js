@@ -118,7 +118,7 @@
   }
   function renderCard() {
     const original = sourceFor(activeCard);
-    if (!original) { if (dialog.open) dialog.close();return false; }
+    if (!original) { closeCard();return false; }
     const focusedPin = document.activeElement?.dataset.pinMessage;
     body.replaceChildren();close.textContent = words().close;scope.textContent = words().scope;renderReadingSettings();
     if (activeCard === 'message') {
@@ -171,7 +171,27 @@
     if (!dialog.open) dialog.showModal();
     title.focus({preventScroll:true});
   }
-  close.addEventListener('click', () => dialog.close());
+  // Restore during dismissal. The native close event is queued and can run
+  // after the reader has already scrolled or focused another passage.
+  function closeCard() {
+    if (!dialog.open) return;
+    dialog.close();
+    const target = returnedTo?.isConnected ? returnedTo : returnedTo?.hasAttribute('data-open-pinned')
+      ? hook.querySelector('[data-open-pinned], [data-visual-source]')
+      : document.querySelector('[data-visual-open="'+activeCard+'"]');
+    target?.focus({preventScroll:true});
+    if (savedPosition) {
+      const top = target?.isConnected && (savedPosition.readingRevision !== readingRevision || !returnedTo?.isConnected)
+        ? scrollY + target.getBoundingClientRect().top - savedPosition.anchorTop : savedPosition.y;
+      window.scrollTo({left:savedPosition.x,top,behavior:'instant'});
+    }
+    activeCard = null;
+  }
+  close.addEventListener('click', closeCard);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeCard();
+  });
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab' || !dialog.open) return;
     // Keep the modal keyboard boundary inside this iframe. Native dialog focus
@@ -187,20 +207,8 @@
   });
   dialog.addEventListener('click', event => { if (event.target === dialog) {
     const r = dialog.getBoundingClientRect();
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeCard();
   }});
-  dialog.addEventListener('close', () => {
-    const target = returnedTo?.isConnected ? returnedTo : returnedTo?.hasAttribute('data-open-pinned')
-      ? hook.querySelector('[data-open-pinned], [data-visual-source]')
-      : document.querySelector('[data-visual-open="'+activeCard+'"]');
-    target?.focus({preventScroll:true});
-    if (savedPosition) {
-      const top = target?.isConnected && (savedPosition.readingRevision !== readingRevision || !returnedTo?.isConnected)
-        ? scrollY + target.getBoundingClientRect().top - savedPosition.anchorTop : savedPosition.y;
-      window.scrollTo({left:savedPosition.x,top,behavior:'instant'});
-    }
-    activeCard = null;
-  });
   function addOpenButton(parent,id,label) {
     let control = parent.querySelector('[data-visual-open]');
     if (!control) {

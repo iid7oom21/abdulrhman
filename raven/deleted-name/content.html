@@ -237,10 +237,10 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
     <p class="hook-note" data-k="hookNote">هذا المشهد مستقل عن معاينة الحوار — حالة محلية أثناء الجلسة الحالية فقط. تحديث الصفحة يبدأه من جديد.</p>
     <ol id="hook-log" class="hook-log" aria-label="الحوار المكتوب"></ol>
     <h3 id="hook-step-heading" class="hook-step" tabindex="-1"></h3>
+    <section id="hook-ending" class="hook-ending" aria-labelledby="hook-ending-title" hidden></section>
     <p id="hook-state-status" class="hook-state"></p>
     <div id="hook-review-panel"></div>
     <div id="hook-actions" class="choices"></div>
-    <section id="hook-ending" class="hook-ending" hidden></section>
     <p id="hook-announcement" class="hook-sr" role="status" aria-live="polite" aria-atomic="true"></p>
   </div></section>
 
@@ -428,12 +428,11 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       denial:'أنكر إني أرسلت الرسالة وهي في محادثتي.', writing:'تكتب توضيحك في المسودة.',
       lieMark:'كذب صريح', who:'قبل ترسله، مين بيستلمه؟',
       s1:'يوناس فقط', s2:'يوناس وكلير', s3:'تبقى مسودة. ما توصل أحد.',
-      sentJonas:'اخترت توجيه التصحيح إلى يوناس داخل المشهد.',
-      sentBoth:'اخترت توجيه التصحيح إلى يوناس وكلير داخل المشهد.',
-      kept:'احتفظت بمسودة.',
-      waited:'لم تُسجّل توضيحًا.', refused:'لم تُسجّل توضيحًا.',
+      sentJonas:'وجّهت مسودتك إلى يوناس وحده داخل المشهد.',
+      sentBoth:'وجّهت مسودتك إلى يوناس وكلير داخل المشهد.',
+      kept:'احتفظت بالمسودة لنفسك.',
+      spokenOnly:'لم تكتب ردًّا لأحد.',
       waitSpoken:'أحتفظ بالرد لين أشوف المراسلة والنسخة.', refuseSpoken:'ما أسجل توضيح قبل ما أعرف مين يستلمه.',
-      lied:'اخترت إنكار الرسالة داخل المشهد. الإنكار ظاهر في هذا السجل بوصفه كذبًا صريحًا.',
       askRecord:'اطلب السجل', title:'سجل استقبال بلاغات المراجعة',
       you3:'هذا عنوان السجل. نحتاج نشوف القيد نفسه.', jonas3:'هذا عنوان الأصل اللي عندنا.', elena4:'إيه.',
       you4:'طيب ليش المسودة تقول إن اختلاف النسخ ما يغير نتيجة الملف؟', end:'إيلينا ما تجاوب.',
@@ -452,12 +451,14 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       confirm:'تأكيد الاختيار داخل المشهد', editRecipient:'تغيير المستلم',
       pending:'كتبت مسودة تصحيح. لم تؤكد اختيار المستلم بعد.',
       notWritten:'لم تكتب مسودة تصحيح في هذا الفرع.',
-      endTitle:'نهاية الافتتاح المتاح', endNote:'يتوقف المقطع هنا. إعادة المشهد تجربة جديدة لهذا الافتتاح فقط؛ لا تغيّر بيانات معاينة الحوار.',
-      summary:'مراجعة اختياراتي وطبقات المعرفة الأربع', summaryWritten:'كتبت مسودة توضيح.',
-      summarySpoken:'ذكرت بصوت مسموع في الصالة أنك لم تفحص الأصل ولم تعتمد النتيجة المضافة.', summaryEnd:'لم تعتمد نتيجة الملف، ووصلت إلى عنوان الأصل («سجل استقبال بلاغات المراجعة»).',
+      endTitle:'نهاية الافتتاح المحلي',
+      discovery:title => `اقتبست المسودة غير الموقّعة ملاحظتك عن نقص الصورة، وأضافت أن اختلاف النسخ لا يغيّر نتيجة الملف. لم تعتمد تلك النتيجة. ينتهي الافتتاح عند عنوان «${title}»، قبل أن ترى القيد نفسه.`,
+      writtenReply:'ما كتبته في المسودة', spokenReply:'ما قلته في الصالة', notebook:'افتح دفتري',
+      summary:'مراجعة اختياراتي وطبقات المعرفة الأربع', summaryWritten:'كتبت ردّك في المسودة.',
+      summarySpoken:'ذكرت بصوت مسموع في الصالة أنك لم تفحص الأصل ولم تعتمد النتيجة المضافة.',
       layers:['قول مسموع في المشهد','مسودة كتبتها','مشاركة داخل المشهد','معرفة المستلم من المادة المكتوبة'], none:'لا يوجد.', heard:'سمع يوناس وكلير وإيلينا:', noWritten:'لم تستلم نص المسودة المكتوبة.',
       previewBoundary:'هذا الاختيار داخل المشهد فقط؛ لا يرسل مادة إلى معاينة الحوار أو إلى خادم.',
-      replay:'إعادة المشهد (تجربة جديدة في الجلسة الحالية)', back:'الرجوع إلى صفحة القضية',
+      replay:'إعادة المشهد بدفتر جديد', back:'الرجوع إلى صفحة القضية',
       preview:'معاينة الحوار التقنية — مستقلة عن هذا المشهد ↗',
       logLabel:'الحوار المكتوب', languageChanged:'تغيّرت لغة العرض؛ اختيارات المشهد كما هي.',
       comparisonShown:'ظهرت المقارنة بين رسالتك والاقتباس في المسودة.', comparisonHidden:'أُخفيت المقارنة.',
@@ -478,11 +479,10 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       denial:'I deny sending the message, though it is in my conversation.', writing:'You write your clarification in the draft.',
       lieMark:'Explicit lie', who:'Before you send it, who will receive it?',
       s1:'Jonas only', s2:'Jonas and Claire', s3:'Keep it as a draft. It reaches no one.',
-      sentJonas:'You chose to direct the clarification to Jonas within the scene.',
-      sentBoth:'You chose to direct the clarification to Jonas and Claire within the scene.',
-      kept:'You kept a draft.', waited:'You did not record a clarification.', refused:'You did not record a clarification.',
+      sentJonas:'You addressed the draft to Jonas alone in this scene.',
+      sentBoth:'You addressed the draft to Jonas and Claire in this scene.',
+      kept:'You kept the draft to yourself.', spokenOnly:'You gave no one a written reply.',
       waitSpoken:'I hold the reply until I see the correspondence and the copy.', refuseSpoken:'I will not record a clarification before I know who receives it.',
-      lied:'You chose to deny the message within this scene. The denial appears in this log as an explicit lie.',
       askRecord:'Ask for the record', title:'Review Reports Intake Log',
       you3:'This is the register title. We need to examine the entry itself.', jonas3:'That is the title on the original we have.', elena4:'Yes.',
       you4:'Then why does the draft say that differences between copies do not change the file’s result?', end:'Elena does not answer.',
@@ -500,12 +500,14 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       confirm:'Confirm the selection within the scene', editRecipient:'Change recipient',
       pending:'You wrote a draft correction. You have not confirmed the recipient selection yet.',
       notWritten:'You did not write a draft correction in this branch.',
-      endTitle:'End of Available Opening', endNote:'This segment ends here. Replaying starts a new run of this opening only; it does not change dialogue-preview data.',
-      summary:'Review my choices and the four knowledge layers', summaryWritten:'You wrote a draft clarification.',
-      summarySpoken:'You said aloud in the room that you had not examined the original or approved the added conclusion.', summaryEnd:'You did not approve the file’s result, and you reached the original title (Review Reports Intake Log).',
+      endTitle:'End of the local opening',
+      discovery:title => `The unsigned draft quoted your note about the incomplete image, then claimed that differences between copies did not affect the file’s result. You never approved that claim. The opening ends at the title “${title}”, before you see the entry itself.`,
+      writtenReply:'What you wrote in the draft', spokenReply:'What you said in the room', notebook:'Open my notebook',
+      summary:'Review my choices and the four knowledge layers', summaryWritten:'You wrote your reply in the draft.',
+      summarySpoken:'You said aloud in the room that you had not examined the original or approved the added conclusion.',
       layers:['Spoken aloud in the scene','Your written draft','Sharing within the scene','Recipient knowledge from the written material'], none:'None.', heard:'Jonas, Claire and Elena heard:', noWritten:'Did not receive the written draft.',
       previewBoundary:'This selection is within the scene only; it sends no material to the dialogue preview or to a server.',
-      replay:'Replay this scene (a new run in this session)', back:'Return to the case page',
+      replay:'Replay the scene with a new notebook', back:'Return to the case page',
       preview:'Technical dialogue preview — separate from this scene ↗',
       logLabel:'Written dialogue', languageChanged:'The display language changed; your scene choices are unchanged.',
       comparisonShown:'The comparison of your message and the quotation in the draft is open.', comparisonHidden:'The comparison is hidden.',
@@ -631,7 +633,7 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
   }
   function choiceStatus(c) {
     if (writesDraft()) return ({jonas:c.sentJonas,both:c.sentBoth,draft:c.kept})[state.share] || c.pending;
-    return ({wait:c.waited,refuse:c.refused,lie:c.lied})[state.choice] || '';
+    return state.choice ? c.spokenOnly : '';
   }
   function draftCard(c) {
     const card = element('li',undefined,'hook-draft');card.id = 'hook-draft';card.tabIndex = -1;card.dataset.kind = 'written-draft';
@@ -640,18 +642,26 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
   }
   function renderEnding(c) {
     ending.hidden = false;
-    ending.append(element('h3',c.endTitle),element('p',c.endNote),sceneArt('quiet-ending','investigation',2));
+    const title = element('h3',c.endTitle);
+    title.id = 'hook-ending-title';
+    const reply = element('strong', writesDraft() ? c.writtenReply : c.spokenReply);
+    if (state.choice === 'lie') reply.append(' · ' + c.lieMark);
+    ending.append(title,element('p',c.discovery(c.title)),reply,element('p',selectedText()),element('p',choiceStatus(c)));
+    if (document.getElementById('reading-tools')) {
+      const notebook = element('a',c.notebook,'opening-main-action');
+      notebook.id = 'hook-open-notebook';
+      notebook.href = '#reading-summary';
+      notebook.addEventListener('click',() => { document.getElementById('reading-details').open = true; });
+      ending.append(notebook);
+    }
+    ending.append(sceneArt('quiet-ending','investigation',2));
     const summary = element('details');summary.id = 'hook-summary'; summary.open = state.summary;
     summary.append(element('summary',c.summary));
     const list = element('ul');
-    list.append(element('li',c.summarySpoken));
-    if (writesDraft()) list.append(element('li',c.summaryWritten));
-    list.append(element('li',choiceStatus(c)));
-    if (!writesDraft()) list.append(element('li',c.notWritten));
-    list.append(element('li',c.summaryEnd),element('li',c.previewBoundary));summary.append(list);
+    list.append(element('li',c.summarySpoken),element('li',writesDraft() ? c.summaryWritten : c.notWritten),element('li',c.previewBoundary));summary.append(list);
     const layers = element('div',undefined,'hook-layers');
     const values = [c.heard + '\n' + state.spokenAloud.map(x=>c[x.textKey]).join('\n'),
-      state.draftWritten ? selectedText() : c.none, state.sceneShared ? state.sceneShared.recipients.map(name).join('، ') : c.none,
+      state.draftWritten ? selectedText() : c.none, state.sceneShared ? state.sceneShared.recipients.map(name).join(lang() === 'ar' ? '، ' : ', ') : c.none,
       Object.entries(state.recipientKnowledge).map(([id,known])=>name(id)+': '+(known.length ? selectedText() : c.noWritten)).join('\n')];
     ['spokenAloud','draftWritten','sceneShared','recipientKnowledge'].forEach((key,i)=>{
       const layer = element('section');layer.dataset.layer = key;layer.append(element('h4',c.layers[i]),element('p',values[i]));layers.append(layer);
@@ -679,7 +689,7 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
     hook.dataset.layers = JSON.stringify({spokenAloud:state.spokenAloud,draftWritten:state.draftWritten,sceneShared:state.sceneShared,recipientKnowledge:state.recipientKnowledge});
     log.replaceChildren();actions.replaceChildren();review.replaceChildren();ending.replaceChildren();ending.hidden = true;
     log.setAttribute('aria-label',c.logLabel);
-    heading.textContent = c.stages[state.phase];status.textContent = choiceStatus(c);
+    heading.textContent = c.stages[state.phase];status.textContent = state.phase === 'done' ? '' : choiceStatus(c);
     if (state.phase === 'start') { actions.append(button('open',c.open,() => transition({phase:'invite'}),'hook-next'));return; }
     add(c.voice,c.inside,false,'spoken','hook-invite-start');add(name('claire'),c.claire2,false);
     if (state.phase === 'invite') { log.lastElementChild.append(sceneArt('doorway-threshold','case',1));actions.append(button('enter',c.enter,() => transition({phase:'compare'}),'hook-next'));return; }
@@ -748,7 +758,7 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
 <script src="reading-tools.js?v=7"></script>
 <script src="case-entry.js?v=1"></script>
 <script src="opening-artwork.js?v=2" async></script>
-<script src="opening-visual.js?v=return-tools-1" defer></script>
-<script src="reading-continuity.js?v=return-tools-1" defer></script>
+<script src="opening-visual.js?v=dialog-return-2" defer></script>
+<script src="reading-continuity.js?v=local-ending-1" defer></script>
 </body>
 </html>
