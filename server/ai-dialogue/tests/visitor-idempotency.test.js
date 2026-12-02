@@ -42,6 +42,8 @@ test('real HTTP hard ten-request rolling ten-minute cap survives minute rollover
   assert.deepEqual(seventh.data, {error: 'visitor_rate_limited'});
   assert.equal(seventh.headers['retry-after'], '60');
   assert.equal((await s.post(payload(), {}, '127.0.0.2')).status, 200);
+  time = start + 59999;
+  assert.equal((await s.post()).status, 429);
   time = start + 60000;
   for (let i = 0; i < 4; i++) assert.equal((await s.post(payload(), {'X-Forwarded-For': '192.0.2.' + i})).status, 200);
   const limited = await s.post(payload(), {'X-Forwarded-For': '198.51.100.99'});
@@ -64,6 +66,7 @@ test('the default hourly limit admits 30 starts and reopens exactly one hour aft
   const limited = await s.post();
   assert.equal(limited.status, 429);
   assert.deepEqual(limited.data, {error: 'visitor_rate_limited'});
+  assert.equal(limited.headers['retry-after'], '60');
   assert.equal(calls, 30);
   time++;
   assert.equal((await s.post()).status, 200);
@@ -117,7 +120,9 @@ test('concurrent normalized duplicates share one pending call and one IP/daily/c
   assert.equal(duplicateFinished, false); assert.equal(calls, 1);
   gate.resolve();
   const [one, two] = await Promise.all([first, second]);
-  assert.equal(one.status, 200); assert.deepEqual(two.data, one.data);
+  assert.equal(one.status, 200);
+  assert.equal(two.status, 200);
+  assert.deepEqual(two.data, one.data);
   assert.equal((await s.post(payload(), keyed(1))).status, 200);
   const fresh = await s.post(payload(), keyed(2));
   assert.equal(fresh.status, 429); assert.deepEqual(fresh.data, {error: 'visitor_rate_limited'});
@@ -318,7 +323,13 @@ test('default global daily ceiling is 100 provider starts, while replay of an ad
   assert.equal(exhausted.status, 429); assert.deepEqual(exhausted.data, {error: 'visitor_budget_exhausted'});
   assert.equal(exhausted.headers['retry-after'], '86400'); assert.equal(calls, 100);
   assert.equal((await s.post(payload(), keyed(99))).status, 200); assert.equal(calls, 100);
-  time = Date.UTC(2026, 11, 3);
+  time = Date.UTC(2026, 11, 3) - 1;
+  const beforeReset = await s.post(payload(), {}, '127.0.0.2');
+  assert.equal(beforeReset.status, 429);
+  assert.deepEqual(beforeReset.data, {error: 'visitor_budget_exhausted'});
+  assert.equal(beforeReset.headers['retry-after'], '86400');
+  assert.equal(calls, 100);
+  time++;
   assert.equal((await s.post(payload(), keyed(101))).status, 200);
   assert.equal(calls, 101);
 });

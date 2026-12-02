@@ -50,6 +50,13 @@ test('unknown visitor routes pass through to the next handler', async t => {
   t.after(() => visitor.close());
   const url = new URL('http://localhost/api/visitor/other');
   assert.equal(await visitor.handle({method: 'GET', url: url.pathname}, {}, url), false);
+  const s = await setup(t);
+  await assertJson(await fetch(s.root + url.pathname), 401, {error: 'session_unavailable'});
+  const preview = await fetch(s.root);
+  const cookie = preview.headers.get('set-cookie').split(';')[0];
+  await preview.text();
+  const withSession = await fetch(s.root + url.pathname, {headers: {Cookie: cookie}});
+  await assertJson(withSession, 404, {error: 'not_found'});
 });
 
 test('enabled assistant returns plain bounded text, no session, and does not change existing provider controls', async t => {
@@ -80,10 +87,14 @@ test('CORS admits only exact configured origins with no credentials, including c
   const s = await setup(t, {...config,
     provider: async () => { calls++; return {text: 'ok'}; }});
   for (const origin of ['null', 'http://iid7oom21.github.io', VISITOR_ORIGIN + '/',
-    VISITOR_ORIGIN + '.attacker.test', 'https://attacker.test']) {
+    'https://iid7oom21.github.io.evil.com', 'https://attacker.test']) {
     const res = await s.post(payload(), {Origin: origin}); await assertJson(res, 403, {error: 'origin_not_allowed'});
     assert.equal(res.headers.get('access-control-allow-origin'), null);
-    const status = await fetch(s.root + '/api/visitor/status', {headers: {Origin: origin}}); assert.equal(status.status, 403);
+    const status = await fetch(s.root + '/api/visitor/status', {headers: {Origin: origin}});
+    await assertJson(status, 403, {error: 'origin_not_allowed'});
+    assert.equal(status.headers.get('access-control-allow-origin'), null);
+    assert.match(res.headers.get('vary'), /\bOrigin\b/i);
+    assert.match(status.headers.get('vary'), /\bOrigin\b/i);
   }
   const absent = await raw(s.root, JSON.stringify(payload()), {headers: {Origin: ''}}); assert.equal(absent.status, 403);
   const noOrigin = await fetch(s.root + '/api/visitor/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload())});
@@ -119,7 +130,16 @@ test('preflight is exact per endpoint, does not invoke provider or expose other 
   assert.equal(good.headers.get('set-cookie'), null);
   assert.equal((await options('/api/visitor/chat', 'POST', 'Content-Type, IDEMPOTENCY-KEY')).status, 204);
   assert.equal((await options('/api/visitor/status', 'GET', 'idempotency-key')).status, 403);
-  assert.equal((await options('/api/visitor/status', 'GET')).status, 204);
+  const status = await options('/api/visitor/status', 'GET');
+  assert.equal(status.status, 204);
+  assert.equal(status.headers.get('access-control-allow-methods'), 'GET');
+  assert.equal(status.headers.get('access-control-allow-headers'), 'Content-Type');
+  for (const preflight of [good, status]) {
+    const vary = preflight.headers.get('vary').toLowerCase().split(',').map(token => token.trim());
+    for (const token of ['origin', 'access-control-request-method', 'access-control-request-headers']) {
+      assert.ok(vary.includes(token), 'missing Vary token: ' + token);
+    }
+  }
   assert.equal((await options('/api/visitor/chat', 'DELETE')).status, 403);
   await assertJson(await options('/api/visitor/chat', 'POST', 'content-type, authorization'), 403, {error: 'origin_not_allowed'});
   const old = await options('/api/dialogue', 'POST'); assert.equal(old.headers.get('access-control-allow-origin'), null);
@@ -169,7 +189,10 @@ test('JSON MIME, malformed JSON/UTF-8 and byte limit are enforced before provide
   }
   time += 600000; // The hard ten-minute cap cannot be raised by test/runtime tunables.
   assert.equal(calls, 0);
-  assert.equal((await s.post(payload(), {'Content-Type': 'application/json; charset=utf-8'})).status, 200);
+  const body = JSON.stringify(payload());
+  const padded = body + ' '.repeat(40000 - Buffer.byteLength(body));
+  assert.deepEqual(await raw(s.root, padded, {headers: {'Content-Type': 'application/json; charset=utf-8'}}),
+    {status: 200, body: {text: 'ok'}});
   assert.equal(calls, 1);
 });
 
@@ -182,9 +205,11 @@ test('chat returns invalid_request for invalid fields and accepts the inclusive 
   const badFields = [
     ['extra key', {state: {}}], ['missing key', {history: undefined}],
     ['empty message', {message: ''}], ['message length', {message: 'a'.repeat(1201)}],
-    ['control character', {message: 'hello\u0000'}], ['unpaired surrogate', {message: 'hello\ud800'}],
+    ['control character', {message: 'hello\u0000'}], ['unpaired high surrogate', {message: 'hello\ud800'}],
+    ['unpaired low surrogate', {message: 'hello\udc00'}],
     ...['\t', '\n', '\r', '\u0085', '\u009f'].map(char =>
       ['message control U+' + char.codePointAt(0).toString(16), {message: 'first' + char + 'second'}]),
+    ['model as first role', {history: [{...user, role: 'model'}, assistant]}],
     ['odd number of turns', {history: [user]}], ['repeated role', {history: [user, user]}],
     ['turn count', {history: Array.from({length: 7}, () => [{role: 'user', text: 'u'}, {role: 'assistant', text: 'a'}]).flat()}],
     ['history text length', {history: [{...user, text: user.text + 'u'}, ...fullHistory.slice(1)]}],

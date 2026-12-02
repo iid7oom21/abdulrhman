@@ -7,7 +7,7 @@ import {createVisitorGeminiProvider} from '../src/visitor-provider.js';
 import {VISITOR_ORIGIN, VISITOR_LIMITS} from '../src/visitor-rules.js';
 
 // Supply the same request events as HTTP without opening a listening socket.
-async function chat(assistant, headers = {}) {
+async function chat(assistant, headers = {}, res = new EventEmitter()) {
   const path = '/api/visitor/chat';
   const body = {message: 'Where are the activities?', history: [], lang: 'en', page: '/raven/'};
   const req = Object.assign(Readable.from([Buffer.from(JSON.stringify(body))]), {
@@ -15,7 +15,7 @@ async function chat(assistant, headers = {}) {
     headers: {origin: VISITOR_ORIGIN, 'content-type': 'application/json', ...headers},
   });
   let status, data;
-  const res = Object.assign(new EventEmitter(), {
+  Object.assign(res, {
     setHeader() {},
     writeHead(code) { status = code; },
     end(text) { data = JSON.parse(text); this.writableEnded = true; },
@@ -23,6 +23,50 @@ async function chat(assistant, headers = {}) {
   assert.equal(await assistant.handle(req, res, new URL(path, VISITOR_ORIGIN)), true);
   return {status, data};
 }
+
+for (const trustProxyHops of [0, 1]) {
+  test(`chat applies per-IP quota with trustProxyHops=${trustProxyHops}`, async t => {
+    let calls = 0;
+    const assistant = createVisitorAssistant({enabled: true, trustProxyHops, now: () => 0,
+      limits: {perMinute: 1}, provider: () => ({text: 'Reply ' + ++calls})});
+    t.after(() => assistant.close());
+    const post = chain => chat(assistant, {'x-forwarded-for': chain});
+    const limited = {status: 429, data: {error: 'visitor_rate_limited'}};
+    assert.equal((await post('192.0.2.1, 198.51.100.1')).status, 200);
+    const otherClient = await post('192.0.2.1, 198.51.100.2');
+    if (trustProxyHops === 1) assert.deepEqual(otherClient, {status: 200, data: {text: 'Reply 2'}});
+    else assert.deepEqual(otherClient, limited);
+    assert.deepEqual(await post('192.0.2.2, 198.51.100.1'), limited);
+    assert.equal(calls, trustProxyHops === 1 ? 2 : 1);
+  });
+}
+
+test('unkeyed response close aborts generation and holds its slot until the provider settles', async t => {
+  const started = Promise.withResolvers(), late = Promise.withResolvers();
+  let calls = 0;
+  const assistant = createVisitorAssistant({enabled: true, now: () => 0, limits: {concurrent: 1},
+    provider: (_, {signal}) => {
+      if (++calls === 1) {
+        started.resolve(signal);
+        return late.promise;
+      }
+      return {text: 'Ready'};
+    }});
+  t.after(() => { late.resolve({text: 'Late reply'}); assistant.close(); });
+  const res = new EventEmitter();
+  const pending = chat(assistant, {}, res);
+  const signal = await started.promise;
+  assert.equal(signal.aborted, false);
+  res.destroyed = true;
+  res.emit('close');
+  assert.equal(signal.aborted, true);
+  assert.deepEqual(await chat(assistant), {status: 503, data: {error: 'visitor_busy'}});
+  assert.equal(calls, 1);
+  late.resolve({text: 'Late reply'});
+  assert.deepEqual(await pending, {status: undefined, data: undefined});
+  assert.deepEqual(await chat(assistant), {status: 200, data: {text: 'Ready'}});
+  assert.equal(calls, 2);
+});
 
 test('close aborts active generation, discards a late success and rejects subsequent chat', async t => {
   const started = Promise.withResolvers(), late = Promise.withResolvers();
