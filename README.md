@@ -62,7 +62,9 @@ The browser test also serves an HTTP 503 for the selected film before its metada
 
 ## Metadata and recovery
 
-Each public entry includes canonical, Open Graph, Twitter and structured metadata in its initial HTML; the persistent host updates its metadata on navigation and language changes without replacing the audio. The entry HTML exposes a direct-content link if the player module fails, and content loading has a retry action after 12 seconds.
+Each public entry includes canonical, Open Graph, Twitter and structured metadata in its initial HTML; the persistent host updates its metadata on navigation and language changes without replacing the audio. The entry HTML exposes a direct-content link if the player module fails. If the content bridge is not ready after 8 seconds (8000ms), the existing recovery panel offers manual retry and a direct-content link retaining the destination query and fragment. A late successful load dismisses the panel; there is no automatic retry. The homepage's `raven/content.html` is `noindex`; this directive is not copied to the public shell.
+
+Focused local checks: `node --test tests/home-frame-source.mjs` and `NODE_PATH=<existing Playwright installation> CHROMIUM_PATH=/usr/bin/chromium node --test tests/home-frame-browser.cjs`. The browser suite self-hosts on an ephemeral loopback port, mocks visitor status/chat, and blocks other external requests; it does not use port 8786 or warm a live assistant service. Native audio checks use the existing local MP3, not a mocked media element.
 
 ## Saved data from the removed story
 
