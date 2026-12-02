@@ -13,7 +13,7 @@ const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javasc
   '.png':'image/png', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.json':'application/json'};
 const activities = [
   'station-shadow', 'reel-run', 'last-minute-auction', 'lost-and-found', 'dome-sky', 'echo-two',
-  'nightshift-mirrors', 'nightshift-post', 'nightshift-held', 'nightshift-rivals', 'nightshift-ending', 'nightshift-gift',
+  'nightshift-mirrors', 'nightshift-post', 'nightshift-held', 'nightshift-rivals', 'nightshift-ending', 'nightshift-gift', 'nightshift-ride',
   'floor-13', 'instant-camera', 'lying-detective', 'torn-confession',
   'echo-last-seat', 'darkroom-minute', 'weightless-cam', 'tide-harbor', 'fabric-wind', 'nightshift-paper', 'harbour-watch', 'director-sentence',
   'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller', 'memory-lift', 'seven-windows', 'curtain-party', 'nightshift-window', 'nightshift-seat', 'sound-museum',
@@ -203,7 +203,7 @@ test('Late Night public directory, both languages, real paths, recovery and navi
     const field=page.getByRole('searchbox');
     await field.fill('station');
     await field.press('Tab');
-    assert.deepEqual(await routes(page,'.night-card:visible'),['station-shadow']);
+    assert.deepEqual(await routes(page,'.night-card:visible'),['station-shadow','nightshift-ride']);
     await page.locator('[data-night-language]').click();
     assert.equal(await field.inputValue(),'station');
     await field.fill('المحطة');
