@@ -40,3 +40,20 @@ services:
       # Leave forwarding headers untrusted until the real proxy chain is verified.
       - key: VISITOR_AI_TRUST_PROXY_HOPS
         value: "0"
+      # Separate Gemini unit for The Deleted Name live character interrogation.
+      - key: CASE_AI_ENABLED
+        value: "false"
+      - key: CASE_GEMINI_API_KEY
+        sync: false
+      - key: CASE_GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CASE_AI_MAX_DAILY_REQUESTS
+        value: "250"
+      - key: CASE_AI_MAX_CONCURRENT
+        value: "3"
+      - key: CASE_AI_IP_PER_MINUTE
+        value: "10"
+      - key: CASE_AI_IP_PER_HOUR
+        value: "60"
+      - key: CASE_AI_TIMEOUT_MS
+        value: "22000"
