@@ -64,3 +64,26 @@ test('review template defaults disabled, with no disk/private-case settings or h
   assert.match(yaml, /VISITOR_GEMINI_API_KEY\s+sync: false/);
   assert.doesNotMatch(yaml, /disks:|RAVEN_CASE_CONTENT|RAVEN_CASE_CHECKPOINT|AIza/);
 });
+
+test('visitor-only HTTP supports a keyed retry and exact preflight without auth or cookie expansion', async t => {
+  let calls = 0;
+  const root = await setup(t, {env: {VISITOR_AI_ENABLED: 'true', VISITOR_GEMINI_API_KEY: 'FICTIONAL_TEST_ONLY'},
+    provider: async () => ({text: 'Public help ' + ++calls})});
+  const preflight = await fetch(root + '/api/visitor/chat', {method: 'OPTIONS', headers: {
+    Origin: sourceOrigin, 'Access-Control-Request-Method': 'POST',
+    'Access-Control-Request-Headers': 'content-type, idempotency-key',
+  }});
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-headers'), 'Content-Type, Idempotency-Key');
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), null);
+  const data = {message: 'Public help?', history: [], lang: 'en', page: '/raven/'};
+  const post = body => fetch(root + '/api/visitor/chat', {method: 'POST', headers: {
+    Origin: sourceOrigin, 'Content-Type': 'application/json', 'Idempotency-Key': 'launcher_request_0001',
+  }, body: JSON.stringify(body)});
+  const first = await post(data), replay = await post(data);
+  assert.equal(first.status, 200); assert.equal(replay.status, 200);
+  assert.deepEqual(await first.json(), await replay.json()); assert.equal(calls, 1);
+  const conflict = await post({...data, message: 'A different question'});
+  assert.equal(conflict.status, 409); assert.deepEqual(await conflict.json(), {error: 'visitor_idempotency_conflict'});
+  assert.equal(replay.headers.get('set-cookie'), null); assert.equal(calls, 1);
+});

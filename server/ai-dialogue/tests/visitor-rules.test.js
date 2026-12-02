@@ -62,7 +62,8 @@ test('opt-in environment fails closed on missing or malformed configuration; leg
   assert.deepEqual(visitorAssistantFromEnv({OPENAI_API_KEY: 'unused', GEMINI_API_KEY: 'unused'}), {enabled: false});
   for (const extra of [{VISITOR_AI_ENABLED: '1'}, {VISITOR_GEMINI_API_KEY: ''}, {VISITOR_GEMINI_API_KEY: ' key'},
     {VISITOR_GEMINI_MODEL: ''}, {VISITOR_GEMINI_MODEL: '../../escape'}, {VISITOR_AI_MAX_CONCURRENT: '9'},
-    {VISITOR_AI_MAX_DAILY_REQUESTS: '0'}, {VISITOR_AI_TIMEOUT_MS: '20001'}, {VISITOR_AI_ALLOWED_ORIGINS: '*'},
+    {VISITOR_AI_MAX_DAILY_REQUESTS: '0'}, {VISITOR_AI_MAX_DAILY_REQUESTS: '101'},
+    {VISITOR_AI_TIMEOUT_MS: '20001'}, {VISITOR_AI_ALLOWED_ORIGINS: '*'},
     {VISITOR_AI_ALLOWED_ORIGINS: ''}, {VISITOR_AI_TRUST_PROXY_HOPS: '4'}, {VISITOR_AI_IP_PER_MINUTE: '31'}]) {
     assert.deepEqual(visitorAssistantFromEnv({...base, ...extra}), {enabled: false});
   }

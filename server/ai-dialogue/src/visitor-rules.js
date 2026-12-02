@@ -6,7 +6,7 @@ export const VISITOR_ORIGIN = 'https://iid7oom21.github.io';
 export const VISITOR_LIMITS = Object.freeze({
   bodyBytes: 40000, messageChars: 1200, historyMessages: 12, historyChars: 9600,
   replyChars: 2400, providerResponseBytes: 65536, outputTokens: 768,
-  bodyTimeoutMs: 5000, timeoutMs: 20000, perMinute: 6, perHour: 30,
+  bodyTimeoutMs: 5000, timeoutMs: 20000, perMinute: 6, perTenMinutes: 10, perHour: 30,
   daily: 100, concurrent: 2, bodyConcurrent: 8, trackedIPs: 10000,
 });
 export class VisitorError extends Error {
@@ -99,8 +99,8 @@ export function createVisitorBudget(limits = VISITOR_LIMITS, now = Date.now) {
     const next = Math.floor(now() / 86400000);
     if (next > day) { day = next; daily = 0; }
   };
-  return {
-    intake(ip) {
+  const budget = {
+    chargeIP(ip) {
       const time = now();
       // Expire, never evict a still-limited IP just to admit a new IP.
       for (const [key, times] of ips) {
@@ -108,13 +108,22 @@ export function createVisitorBudget(limits = VISITOR_LIMITS, now = Date.now) {
         if (live.length) ips.set(key, live); else ips.delete(key);
       }
       const times = ips.get(ip) || [];
-      check(times.length < limits.perHour && times.filter(stamp => stamp > time - 60000).length < limits.perMinute,
+      check(times.length < limits.perHour && times.filter(stamp => stamp > time - 60000).length < limits.perMinute &&
+        times.filter(stamp => stamp > time - 600000).length < limits.perTenMinutes,
         'visitor_rate_limited', 429);
       check(ips.has(ip) || ips.size < limits.trackedIPs, 'visitor_busy', 503);
+      ips.set(ip, [...times, time]);
+    },
+    acquireBody() {
       check(bodies < limits.bodyConcurrent, 'visitor_busy', 503);
-      ips.set(ip, [...times, time]); bodies++;
+      bodies++;
       let released = false;
       return () => { if (!released) { released = true; bodies--; } };
+    },
+    intake(ip) {
+      const release = budget.acquireBody();
+      try { budget.chargeIP(ip); return release; }
+      catch (error) { release(); throw error; }
     },
     reserve() {
       refreshDay();
@@ -127,4 +136,5 @@ export function createVisitorBudget(limits = VISITOR_LIMITS, now = Date.now) {
     },
     available() { refreshDay(); return daily < limits.daily && active < limits.concurrent; },
   };
+  return budget;
 }

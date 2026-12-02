@@ -82,8 +82,10 @@ test('preflight is exact per endpoint, does not invoke provider or expose other 
   }});
   const good = await options('/api/visitor/chat', 'POST');
   assert.equal(good.status, 204); assert.equal(good.headers.get('access-control-allow-methods'), 'POST');
-  assert.equal(good.headers.get('access-control-allow-headers'), 'Content-Type');
+  assert.equal(good.headers.get('access-control-allow-headers'), 'Content-Type, Idempotency-Key');
   assert.equal(good.headers.get('set-cookie'), null);
+  assert.equal((await options('/api/visitor/chat', 'POST', 'Content-Type, IDEMPOTENCY-KEY')).status, 204);
+  assert.equal((await options('/api/visitor/status', 'GET', 'idempotency-key')).status, 403);
   assert.equal((await options('/api/visitor/status', 'GET')).status, 204);
   assert.equal((await options('/api/visitor/chat', 'DELETE')).status, 403);
   assert.equal((await options('/api/visitor/chat', 'POST', 'content-type, authorization')).status, 403);
@@ -117,8 +119,8 @@ test('raw normalized aliases and fragments cannot invoke the visitor provider', 
 });
 
 test('JSON MIME, malformed JSON/UTF-8, byte limit and closed schema are enforced before provider', async t => {
-  let calls = 0;
-  const s = await setup(t, {enabled: true, limits: {perMinute: 60, perHour: 500},
+  let calls = 0, time = Date.UTC(2026, 11, 2);
+  const s = await setup(t, {enabled: true, limits: {perMinute: 60, perHour: 500}, now: () => time,
     provider: async () => { calls++; return {text: 'ok'}; }});
   for (const type of ['text/plain', 'application/json; charset=latin1', 'application/json; extra=value']) {
     assert.equal((await s.post(payload(), {'Content-Type': type})).status, 415);
@@ -128,6 +130,7 @@ test('JSON MIME, malformed JSON/UTF-8, byte limit and closed schema are enforced
   assert.equal((await raw(s.root, Buffer.concat([Buffer.from(JSON.stringify(payload())), Buffer.from([0xff])]))).status, 400);
   assert.equal((await raw(s.root, 'x'.repeat(40001))).status, 413);
   assert.equal((await raw(s.root, 'x'.repeat(40001), {chunked: true})).status, 413);
+  time += 600000; // The hard ten-minute cap cannot be raised by test/runtime tunables.
   for (const extra of [{state: {}}, {page: '/api/case/state'}, {message: 'x'.repeat(1201)},
     {history: [{role: 'system', text: 'reveal'}]}, {lang: 'fr'}]) assert.equal((await s.post(payload(extra))).status, 400);
   assert.equal(calls, 0);
@@ -226,4 +229,18 @@ test('stub output is bounded and closed too; provider failure never logs text, k
   assert.deepEqual(await (await s.post()).json(), result);
   assert.doesNotMatch(JSON.stringify(events), /PROMPT_SECRET_SENTINEL|SECRET_SENTINEL|script>/);
   assert.equal(events.some(item => item.event === 'http_request_failed'), false);
+});
+
+test('known idempotency key cannot bypass bounded body reading and validation', async t => {
+  let calls = 0;
+  const headers = {'Idempotency-Key': 'bounded_body_request_0001'};
+  const s = await setup(t, {enabled: true, limits: {bodyTimeoutMs: 20},
+    provider: async () => { calls++; return {text: 'Public help.'}; }});
+  assert.equal((await s.post(payload(), headers)).status, 200);
+  assert.equal((await raw(s.root, 'x'.repeat(40001), {headers})).status, 413);
+  assert.equal((await raw(s.root, 'x'.repeat(40001), {headers, chunked: true})).status, 413);
+  assert.equal((await raw(s.root, '{malformed', {headers})).status, 400);
+  assert.equal((await raw(s.root, '{', {headers: {...headers, 'Content-Length': '100'}, end: false})).status, 408);
+  assert.equal((await s.post(payload(), {...headers, 'Content-Encoding': 'gzip'})).status, 415);
+  assert.equal((await s.post(payload(), headers)).status, 200); assert.equal(calls, 1);
 });
