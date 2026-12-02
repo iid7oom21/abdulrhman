@@ -1,8 +1,8 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
-const {chromium}=require('playwright');
+const {chromium,expect}=require('playwright/test');
 const root=path.resolve(__dirname,'..'),prefix='/abdulrhman/';
-test('old title workshop, three windows, portfolio, two-person planner and quick entry',async t=>{
+async function serve(t){
  const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');if(!url.pathname.startsWith(prefix))return res.writeHead(404).end();
   const name=path.resolve(root,'.'+url.pathname.slice(prefix.length-1)+(url.pathname.endsWith('/')?'index.html':''));
@@ -10,7 +10,10 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
   try{const bytes=await fs.readFile(name);res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'})[path.extname(name)]||'application/octet-stream'}).end(bytes);}catch{res.writeHead(404).end();}
  });
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));t.after(()=>server.close());
- const host='http://127.0.0.1:'+server.address().port+prefix+'raven/',base=host+'late-night/';
+ return 'http://127.0.0.1:'+server.address().port+prefix+'raven/';
+}
+test('old title workshop, three windows, portfolio, two-person planner and quick entry',async t=>{
+ const host=await serve(t),base=host+'late-night/';
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});t.after(()=>browser.close());
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});t.after(()=>ctx.close());
  const p=await ctx.newPage(),errors=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
@@ -48,8 +51,9 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
  await visit('time-door');assert.equal(await p.locator('.night-bench a').count(),2);await p.locator('a[href*="festival-chair"]').click();
  await p.getByLabel('Visitors').selectOption('two');await p.getByLabel('Sound').selectOption('off');const old=p.locator('.night-chapter').nth(0),fresh=p.locator('.night-chapter').nth(1);
  assert.ok((await old.locator('h3').innerText()).includes('Director'));assert.ok((await fresh.locator('h3').innerText()).includes('Echo')||(await fresh.locator('a').getAttribute('href')).includes('echo-two'));
- const prev=await fresh.locator('h3').innerText(),oldID=await old.locator('a').getAttribute('href');
- await fresh.getByRole('button',{name:'Swap activity'}).click();assert.notEqual(await fresh.locator('h3').innerText(),prev);assert.equal(await old.locator('a').getAttribute('href'),oldID);
+ const oldActivity=()=>old.locator('a').evaluate(a=>new URL(a.href).searchParams.get('activity'));
+ const prev=await fresh.locator('h3').innerText(),oldID=await oldActivity();
+ await fresh.getByRole('button',{name:'Swap activity'}).click();assert.notEqual(await fresh.locator('h3').innerText(),prev);assert.equal(await oldActivity(),oldID);
  await p.reload();assert.equal(await p.getByLabel('Visitors').inputValue(),'two');assert.equal(await p.getByLabel('Sound').inputValue(),'off');
  await p.getByRole('link',{name:'A three-chapter evening',exact:true}).click();await p.getByRole('link',{name:'Open the title workshop'}).click();
  await q('first').fill('Midnight');await q('second').fill('Glass');await titleFrame.locator('#as-language').click();await q('night-title').waitFor();assert.equal(await q('first').inputValue(),'Midnight');
@@ -97,4 +101,126 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
  assert.equal(await items().count(),3);assert.equal(await p.evaluate(()=>localStorage.getItem('raven.case.sentinel-evening')),'untouched');
  const remain=await p.evaluate(async()=>{const {pieces}=await import('./night-store.js');return pieces().map(p=>p.id).sort();});assert.deepEqual(remain,book.map(p=>p.id).sort());
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
+});
+
+async function phoneVisit(t, lang) {
+  const home = await serve(t);
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    viewport:{width:320,height:640}, isMobile:true, hasTouch:true, locale:lang, reducedMotion:'reduce'
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  t.after(() => assert.deepEqual(errors, []));
+  await page.route('**/*', route => new URL(route.request().url()).origin === new URL(home).origin
+    ? route.continue() : route.abort());
+  await page.goto(home+'?lang='+lang, {waitUntil:'domcontentloaded'});
+  await page.locator('#archive-skip').tap();
+  await page.locator('#music-settings-label').tap();
+  await page.locator('#music-mute').tap();
+  await expect(page.locator('#site-soundtrack')).toHaveJSProperty('muted', true);
+  await page.locator('#music-settings-label').tap();
+  return {home, page, frame:page.frameLocator('#site-content')};
+}
+
+test('two-minute visit includes instructions before recording, a crossing result and a way out', async t => {
+  const {home, page, frame} = await phoneVisit(t, 'en');
+  const game = key => page.locator('[data-game="'+key+'"]');
+  const status = page.locator('.game-readout');
+  const start = performance.now();
+  await frame.getByRole('link', {name:'I have two minutes', exact:true}).tap();
+  await expect(page).toHaveURL(home+'late-night/station-shadow.html?lang=en');
+  await expect(status).toContainText('up once and right twice');
+  const instructions = await page.locator('#night-app').innerText();
+  await game('record').tap();
+  for (const key of ['up','right','right']) await game(key).tap();
+  await expect(status).toContainText('Stay here');
+  await game('cross').waitFor({timeout:15000});
+  await expect(status).toContainText('recording is ready');
+  await game('cross').tap();
+  await expect(game('station-view')).toHaveAttribute('data-door','open');
+  for (let i=0; i<6; i++) await game('right').tap();
+  await expect(status).toHaveText(/The mailbag crossed in [\d.]+ s\./);
+  await expect(status).toBeInViewport();
+  const playSeconds = (performance.now()-start)/1000;
+  const readSeconds = instructions.trim().split(/\s+/).length*60/150;
+  t.diagnostic('Station entry to first result '+playSeconds.toFixed(1)+' s plus '+readSeconds.toFixed(1)+' s reading allowance at 150 words/min.');
+  assert.ok(playSeconds+readSeconds < 120);
+  await page.getByRole('button', {name:'العربية'}).tap();
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await expect(status).toContainText('وصلت الحقيبة');
+
+  // A fresh recording that misses the pedal explains why crossing would fail.
+  await page.clock.install();
+  await game('record').tap();
+  await page.clock.fastForward(10001);
+  await expect(status).toContainText('لم يصل ظلك إلى الدواسة');
+  await game('cross').tap();
+  await page.clock.fastForward(10001);
+  await expect(status).toContainText('بقي الباب مغلقًا');
+  await game('record').press('Enter');
+  for (const key of ['ArrowUp','ArrowRight','ArrowRight']) await page.keyboard.press(key);
+  await page.clock.fastForward(10001);
+  await game('cross').press('Enter');
+  await expect(game('station-view')).toHaveAttribute('data-door','open');
+  for (let i=0; i<6; i++) await page.keyboard.press('ArrowRight');
+  await expect(status).toContainText('وصلت الحقيبة');
+  await page.getByRole('link', {name:'العودة إلى RAVEN'}).press('Enter');
+  await expect(page).toHaveURL(home+'?lang=ar');
+  await expect(page.locator('#site-soundtrack')).toHaveJSProperty('muted',true);
+});
+
+test('a muted festival visit keeps the chosen pair through both results and programme returns', async t => {
+  const {home, page, frame} = await phoneVisit(t, 'ar');
+  const cards = page.locator('.night-chapter');
+  await frame.getByRole('link', {name:'أبي أمسية كاملة',exact:true}).tap();
+  await expect(page).toHaveURL(home+'late-night/festival-chair.html?lang=ar');
+  await page.getByLabel('الجو').selectOption('play');
+  const second = cards.nth(1);
+  for(let i=0;i<2;i++) await second.getByRole('button',{name:'استبدل الفقرة'}).tap();
+  await expect(second.locator('h3')).toHaveText('القبة ذات السماء الناقصة');
+  await cards.first().getByRole('link',{name:'افتح الفقرة'}).tap();
+  await expect(page.locator('#site-soundtrack')).toHaveJSProperty('muted',true);
+  await expect(frame.locator('html')).toHaveAttribute('dir','rtl');
+  await frame.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await expect(page).toHaveURL(home+'late-night/festival-chair.html?lang=ar#programme');
+  await expect(cards.first().locator('h3')).toHaveText('فنجان بحجم عمارة');
+  await expect(second.locator('h3')).toHaveText('القبة ذات السماء الناقصة');
+
+  await cards.first().getByRole('link',{name:'افتح الفقرة'}).tap();
+  const tool = id => frame.locator('[data-illusion="'+id+'"]');
+  await tool('cup').fill('80');
+  await tool('tower').fill('480');
+  await tool('capture').tap();
+  await expect(frame.locator('.il-result strong')).toHaveText('تلامس السقف والحافة');
+  await frame.locator('#as-language').tap();
+  await expect(frame.locator('.il-result strong')).toHaveText('Rim and roof align');
+  await expect(frame.locator('html')).toHaveAttribute('dir','ltr');
+  await page.reload();
+  const next = frame.getByRole('link',{name:'Second activity · The incomplete sky'});
+  await expect(frame.locator('.il-result strong')).toHaveText('Rim and roof align');
+  await next.tap();
+  const sky = id => page.locator('[data-game="'+id+'"]');
+  await expect(page).toHaveURL(home+'late-night/dome-sky.html?from=festival-chair&lang=en');
+  for(const id of ['A-plus','B-plus','B-plus','check']) await sky(id).tap();
+  await expect(page.locator('.game-readout')).toHaveText('The illuminated cells match the constellation card.');
+  await sky('keep').tap();
+  await expect(page.locator('.night-notice')).toContainText('Saved on this device');
+  await page.getByRole('link',{name:'Return to my programme'}).tap();
+  await expect(page).toHaveURL(home+'late-night/festival-chair.html?lang=en#programme');
+  await expect(page.getByLabel('Mood')).toHaveValue('play');
+  await expect(page.getByLabel('Sound')).toHaveValue('off');
+  await expect(cards.first().locator('h3')).toHaveText('A building-sized cup');
+  await expect(second.locator('h3')).toHaveText('The incomplete sky');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await second.getByRole('link',{name:'Open activity'}).tap();
+  await page.getByRole('button',{name:'العربية'}).tap();
+  await page.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await expect(page.getByLabel('الجو')).toHaveValue('play');
+
+  // A normal workshop deep link retains the existing related activities.
+  await page.goto(home+'after-show/?activity=forced-scale&lang=en');
+  await expect(frame.getByRole('link',{name:'All activities',exact:true})).toBeVisible();
+  await expect(frame.getByRole('link',{name:'Return to my programme'})).toHaveCount(0);
 });

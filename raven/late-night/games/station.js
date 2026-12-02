@@ -63,8 +63,22 @@ function render(ui){
     const label=[platformLabel,player&&t('موقعك ','Your position, ')+describe(player)+'.',
       ghost&&t('موقع الظل ','Shadow, ')+describe(ghost)+'.',door?t('الباب مفتوح.','Gate open.'):t('الباب مغلق.','Gate closed.')].filter(Boolean).join(' ');
     if(view.getAttribute('aria-label')!==label)view.setAttribute('aria-label',label);
-    const msg=phase==='record'?t('يجري التسجيل. اصعد خطًا واحدًا ثم تحرّك يمينًا خانتين إلى الدواسة.','Recording. Move up one lane, then right two spaces to the pedal.'):phase==='play'?t('اعبر الخط الأوسط إلى اليمين عندما يقف الظل على الدواسة.','Cross the middle lane to the right when the shadow reaches the pedal.'):phase==='won'?t('وصلت الحقيبة عبر الباب في ','The mailbag crossed in ')+(crossedAt/1000).toFixed(1)+t(' ث.',' s.'):phase==='watch'?t('مراجعة حركة الظل المسجّلة.','Reviewing the recorded shadow.'):outcome==='timeout'?t('انتهت العشر ثوانٍ والحقيبة في المحطة. أعد العبور أو غيّر التسجيل.','Ten seconds passed with the bag still on the platform. Retry the crossing or replace the recording.'):trace.length?t('تسجيلك جاهز. اعبر بالحقيبة أو افحص الخط الزمني.','Your recording is ready. Cross with the bag or inspect the timeline.'):t('ابدأ تسجيل عشر ثوانٍ. الدواسة في الصف البعيد، والباب عند نهاية الصف الأوسط.','Record ten seconds. The pedal is on the far lane and the door ends the middle lane.');
+    const msg=instruction();
     if(read.textContent!==msg)read.textContent=msg;
+  }
+  function instruction(){
+    if(phase==='record'){
+      return onPlate(runner)
+        ? t('وصلت إلى الدواسة. ابقَ هنا حتى ينتهي التسجيل.','You reached the pedal. Stay here until recording ends.')
+        : t('يجري التسجيل. من نقطة البداية اصعد خانة ثم تحرّك يمينًا خانتين إلى الدواسة.','Recording. From the start, move up once and right twice to the pedal.');
+    }
+    if(phase==='play')return t('اعبر الصف الأوسط إلى اليمين عندما يقف الظل على الدواسة.','Cross the middle lane to the right when the shadow reaches the pedal.');
+    if(phase==='won')return t('وصلت الحقيبة عبر الباب في ','The mailbag crossed in ')+(crossedAt/1000).toFixed(1)+t(' ث.',' s.');
+    if(phase==='watch')return t('مراجعة حركة الظل المسجّلة.','Reviewing the recorded shadow.');
+    if(!trace.length)return t('بالأسهم على الشاشة أو لوحة المفاتيح، اصعد خانة ثم تحرّك يمينًا خانتين. ابقَ على الدواسة حتى تنتهي ثواني التسجيل العشر. عند العبور، تحرّك بالحقيبة يمينًا في الصف الأوسط بينما يفتح ظلك الباب.','Use the on-screen or keyboard arrows. Move up once and right twice, then stay on the pedal until the ten-second recording ends. On the crossing, carry the bag right along the middle lane while your shadow holds the gate open.');
+    if(firstOpening(trace)===null)return t('لم يصل ظلك إلى الدواسة، فبقي الباب مغلقًا. في التسجيل الجديد، اصعد خانة ثم تحرّك يمينًا خانتين وابقَ هناك.','Your shadow missed the pedal, so the gate stayed closed. Replace the recording. Move up once and right twice, then stay there.');
+    if(outcome==='timeout')return t('انتهت العشر ثوانٍ والحقيبة في المحطة. أعد العبور أو غيّر التسجيل.','Ten seconds passed with the bag still on the platform. Retry the crossing or replace the recording.');
+    return t('تسجيلك جاهز. اعبر بالحقيبة أو افحص الخط الزمني.','Your recording is ready. Cross with the bag or inspect the timeline.');
   }
   function controls(){
     row.replaceChildren();details.replaceChildren();directions.hidden=!['play','record'].includes(phase);
