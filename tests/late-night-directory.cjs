@@ -9,7 +9,7 @@ const {chromium} = require('playwright');
 
 const site = path.resolve(__dirname, '..');
 const prefix = '/abdulrhman/';
-const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.webp':'image/webp',
+const types = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.webp':'image/webp',
   '.png':'image/png', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.json':'application/json'};
 const activities = [
   'station-shadow', 'reel-run', 'last-minute-auction', 'lost-and-found', 'dome-sky', 'echo-two',
@@ -241,7 +241,7 @@ test('Late Night public directory, both languages, real paths, recovery and navi
     await ctx.route(script, route => route.abort('failed'));
     await entry(page,'fabric-wind').click();
     await page.getByRole('button', {name:'Retry loading'}).waitFor();
-    assert.match(await page.getByRole('status').innerText(), /could not be loaded/);
+    assert.match(await page.locator('#night-app').getByRole('status').innerText(), /could not be loaded/);
     assert.equal(new URL(await page.getByRole('link', {name:'All experiences'}).getAttribute('href'),base).pathname,base.pathname);
     await ctx.unroute(script);
     await page.getByRole('button', {name:'Retry loading'}).press('Enter');

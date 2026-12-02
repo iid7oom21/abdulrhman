@@ -2,6 +2,7 @@ import {mount,element as el,action,link} from './night-shell.js';
 import {deletePiece,download,loadDraft,readPortfolio,saveDraft,writePiece} from './night-store.js';
 import {activities,extras} from './catalog.js';
 import {items as inkActivities} from './ink/catalog.js';
+import {festivalChoices,secondActivityPath} from './festival.js';
 const id=document.querySelector('#night-app').dataset.room;
 const labels=extras.find(a=>a[0]===id) || ['coast-map','خريطة الساحل والسينما القديمة','The coast and the old cinema'];
 const isImage=value=>typeof value==='string' && /^data:image\/(png|jpeg|webp);base64,/.test(value);
@@ -107,16 +108,6 @@ function portfolio(ui) {
   return ()=>{active=false;request++;window.removeEventListener('storage',changed);};
 }
 
-const festivalChoices=[
-  {group:'old',id:'titles',name:['الاسم يعبر الشاشة','A title crosses the screen'],min:5,mood:'quiet'},
-  {group:'old',id:'forced-scale',name:['فنجان بحجم عمارة','A building-sized cup'],min:3,mood:'play'},
-  {group:'old',id:'duo',name:['المخرج والمونتير','Director and editor'],min:5,mood:'play',two:true},
-  ...['dome-sky','echo-two','seven-windows','station-shadow','darkroom-minute'].map(slug=>{
-    const a=activities.find(r=>r[0]===slug);
-    return {group:'new',id:slug,name:a.slice(1,3),min:a[3],mood:['dome-sky','darkroom-minute','seven-windows'].includes(slug)?'quiet':'play',two:slug==='echo-two'};
-  })
-];
-const oldUrl=(ui,activity)=>ui.url('../after-show/?activity='+activity);
 let program;
 function plan(ui) {
   program??=loadDraft('festival-chair') || {};
@@ -140,12 +131,14 @@ function plan(ui) {
     [...options(group)].sort((a,b)=>rank(b)-rank(a))[0];
   const rank=a=>(a.mood===mood?2:0)+(isDuo&&a.two?3:0);
   const old=pick('old'),fresh=pick('new');
-  root.append(el('h2',t('برنامجك','Your programme')),el('p',t('نشاط من «بعد العرض» وآخر من «آخر الليل». المجموع التقريبي ','One After the Show workshop and one Late Night activity. About ')+(old.min+fresh.min)+t(' من ١٥ دقيقة.',' of 15 minutes.')+' '+(program.sound==='on'?t('تقدر تترك الصوت مكتومًا.','Sound is optional.'):t('الفقرتان تكتملان بالصورة والنص.','Both can be completed visually.'))));
+  const heading=el('h2',t('برنامجك','Your programme'));heading.id='programme';
+  root.append(heading,el('p',t('نشاط من «بعد العرض» وآخر من «آخر الليل». المجموع التقريبي ','One After the Show workshop and one Late Night activity. About ')+(old.min+fresh.min)+t(' من ١٥ دقيقة.',' of 15 minutes.')+' '+(program.sound==='on'?t('تقدر تترك الصوت مكتومًا.','Sound is optional.'):t('الفقرتان تكتملان بالصورة والنص.','Both can be completed visually.'))));
   for(const item of [old,fresh]){
     const box=el('article',null,'night-chapter'),siblings=options(item.group);
     box.append(el('h3',t(...item.name)),el('p',item.min+' '+t('دقائق','min')+' · '+(item.two?t('تبادل الأدوار على جهاز واحد','Pass one device between players'):item.mood==='quiet'?t('اختيارات هادئة ووقت للمراجعة','Quiet decisions with time to review'):t('قرار يتبعه أثر مرئي','A decision with a visible result'))));
     const row=el('div',null,'night-row');
-    row.append(link(t('افتح الفقرة','Open activity'),item.group==='old'?oldUrl(ui,item.id):ui.url(item.id+'.html'),'night-cta'),action(t('استبدل الفقرة','Swap activity'),()=>{
+    const path=item.group==='old' ? '../after-show/?activity='+item.id+'&festivalNext='+fresh.id : secondActivityPath(item);
+    row.append(link(t('افتح الفقرة','Open activity'),ui.url(path),'night-cta'),action(t('استبدل الفقرة','Swap activity'),()=>{
       program={...program,[item.group]:siblings[(siblings.indexOf(item)+1)%siblings.length].id};
       saveDraft('festival-chair',program);plan(ui);
     }));box.append(row);root.append(box);
