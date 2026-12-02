@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "created": "2026-12-02",
+  "source": "AI-generated original decorative artwork for the owner-approved RAVEN microcases",
+  "evidencePolicy": "Images are atmosphere only. Bilingual written observations inside each game are authoritative puzzle evidence; these are independent fictional games, not scenes from The Deleted Name.",
+  "images": [
+    {"id":"floor-13","full":"../assets/photo/floor-13.webp","thumbnail":"../thumbs/floor-13.webp","subject":"Empty elevator cabin with an intercom"},
+    {"id":"instant-camera","full":"../assets/photo/instant-camera.webp","thumbnail":"../thumbs/instant-camera.webp","subject":"Instant camera and blank prints on an archive table"},
+    {"id":"lying-detective","full":"../assets/photo/lying-detective.webp","thumbnail":"../thumbs/lying-detective.webp","subject":"Official report folder and evidence tabs"},
+    {"id":"torn-confession","full":"../assets/photo/torn-confession.webp","thumbnail":"../thumbs/torn-confession.webp","subject":"Torn paper fragments on an archive table"}
+  ]
+}
