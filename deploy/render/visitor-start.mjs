@@ -3,12 +3,15 @@ import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createVisitorAssistant, visitorAssistantFromEnv} from '../../server/ai-dialogue/src/visitor-assistant.js';
+import {createCaseInterrogator, caseInterrogateFromEnv} from '../../server/ai-dialogue/src/case-interrogate.js';
 
 // Visitor-only service: no public export, case pack, checkpoint key, disk or preview sessions.
 // The explicit provider argument exists for in-process stub tests; production uses env-only Gemini credentials.
-export function createVisitorOnlyServer({env = process.env, provider = undefined} = {}) {
+export function createVisitorOnlyServer({env = process.env, provider = undefined, caseProvider = undefined} = {}) {
   const configuration = visitorAssistantFromEnv(env);
   const visitor = createVisitorAssistant({...configuration, ...(provider ? {provider} : {})});
+  const caseConfiguration = caseInterrogateFromEnv(env);
+  const caseInterrogator = createCaseInterrogator({...caseConfiguration, ...(caseProvider ? {provider: caseProvider} : {})});
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -21,17 +24,19 @@ export function createVisitorOnlyServer({env = process.env, provider = undefined
     };
     try {
       const raw = (req.url || '').split('?')[0];
-      if (!['/healthz', '/api/visitor/status', '/api/visitor/chat'].includes(raw)) return json(404, {error: 'not_found'});
+      if (!['/healthz', '/api/visitor/status', '/api/visitor/chat',
+        '/api/case/interrogate/status', '/api/case/interrogate'].includes(raw)) return json(404, {error: 'not_found'});
       const url = new URL(req.url, 'http://visitor.local');
       if (url.pathname === '/healthz') {
         if (req.method !== 'GET' || url.search) return json(404, {error: 'not_found'});
         return json(200, {status: 'ok'}); // Liveness only, not a claim of provider availability.
       }
       if (await visitor.handle(req, res, url)) return;
+      if (await caseInterrogator.handle(req, res, url)) return;
       json(404, {error: 'not_found'});
     } catch { json(500, {error: 'visitor_unavailable'}); }
   });
-  server.on('close', () => visitor.close());
+  server.on('close', () => { visitor.close(); caseInterrogator.close(); });
   server.headersTimeout = 10000;
   server.requestTimeout = 10000;
   return server;

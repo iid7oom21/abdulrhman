@@ -52,7 +52,9 @@ export function createVisitorGeminiProvider({apiKey, model = VISITOR_MODEL, fetc
       contents.push({role: 'user', parts: [{text: visitorInput(input.message)}]});
       const generationConfig = {temperature: 0.2, candidateCount: 1,
         maxOutputTokens: limits.outputTokens, responseMimeType: 'text/plain'};
-      if (model === 'gemini-3.1-flash-lite') generationConfig.thinkingConfig = {thinkingLevel: 'MINIMAL'};
+      if (model === 'gemini-3.1-flash-lite' || model === 'gemini-3.5-flash-lite') {
+        generationConfig.thinkingConfig = {thinkingLevel: 'MINIMAL'};
+      }
       const response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': apiKey}, signal,
         body: JSON.stringify({systemInstruction: {parts: [{text: SYSTEM + '\nRequested language: ' +
