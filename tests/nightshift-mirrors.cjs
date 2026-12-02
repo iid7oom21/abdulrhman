@@ -168,7 +168,7 @@ test('a module retry and denied storage keep the puzzle playable in memory',asyn
   await page.route('**/ink/art/beacon-night.webp',route => { blockedImage = true;return route.abort(); });
   await page.route('**/nightshift/mirrors.js',route => route.abort());
   await page.goto(new URL('late-night/' + filename + '?lang=en',home).href);
-  await expect(page.getByRole('status')).toContainText('could not be loaded');
+  await expect(page.locator('#night-app').getByRole('status')).toContainText('could not be loaded');
   await page.unroute('**/nightshift/mirrors.js');
   await page.getByRole('button',{name:'Retry loading'}).tap();
   const tap = locator => locator.tap();
