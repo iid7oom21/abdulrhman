@@ -125,6 +125,9 @@ export function mount({id,title,intro=['',''],render}) {
     tongue.dataset.nightLanguage='';
     all.textContent=t('كل التجارب','All experiences'); all.href=url('./#catalog');
     home.textContent=t('العودة إلى RAVEN','Return to RAVEN');home.href=url('../');
+    if(params.get('nightFestival')==='1'){
+      home.textContent=t('العودة إلى برنامج الأمسية','Return to the evening programme');home.href=url('festival-chair.html');
+    }
     if(lastIssue)showIssue(lastIssue);else if(lastSaved)showSaved(lastSaved);
     bench.replaceChildren(); clean=render(ui);
   }

@@ -33,3 +33,5 @@ img,video,canvas,svg{max-width:100%}fieldset{min-width:0;border:1px solid var(--
 .night-foot {flex-wrap:wrap;gap:.25rem 1rem}
 html[lang=en] .night-heading h1 {font-family:Georgia,serif;font-weight:400}
 @media(max-width:550px) {.night-bar {min-height:3.25rem}}
+/* Let the footer scroll clear of the fixed archive launcher and soundtrack dock. */
+body:has([data-raven-visitor-widget]) .night-foot {padding-block-end:calc(152px + env(safe-area-inset-bottom))}

@@ -48,6 +48,9 @@ function routeUrl(id, language=lang) {
     const incoming=new URLSearchParams(location.search);
     for(const key of ['nightEvening','nightPiece'])if(incoming.has(key))target.searchParams.set(key,incoming.get(key));
   }
+  if(id!=='hub' && id===route && new URLSearchParams(location.search).get('nightFestival')==='1'){
+    target.searchParams.set('nightFestival','1');
+  }
   target.searchParams.set('lang',language);
   return target;
 }
@@ -87,6 +90,11 @@ function updateShell() {
   const home=new URL('../',location.href);home.searchParams.set('lang',lang);
   for(const id of ['as-back','as-home']) document.getElementById(id).href=home.href;
   document.getElementById('as-back').textContent=t('العودة إلى RAVEN','Return to RAVEN');
+  if(route!=='hub' && new URLSearchParams(location.search).get('nightFestival')==='1'){
+    const programme=new URL('../late-night/festival-chair.html',location.href);programme.searchParams.set('lang',lang);
+    const back=document.getElementById('as-back');
+    back.textContent=t('العودة إلى برنامج الأمسية','Return to the evening programme');back.href=programme.href;
+  }
   const all=document.getElementById('as-all');all.textContent=t('بعد العرض','After the Show');all.href=routeUrl('hub').href;all.dataset.asRoute='hub';
   const language=document.getElementById('as-language');
   language.textContent=t('EN','عربي');language.lang=t('en','ar');language.setAttribute('aria-label',t('Switch to English','اعرض بالعربية'));

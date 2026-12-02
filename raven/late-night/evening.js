@@ -140,12 +140,14 @@ function plan(ui) {
     [...options(group)].sort((a,b)=>rank(b)-rank(a))[0];
   const rank=a=>(a.mood===mood?2:0)+(isDuo&&a.two?3:0);
   const old=pick('old'),fresh=pick('new');
-  root.append(el('h2',t('برنامجك','Your programme')),el('p',t('نشاط من «بعد العرض» وآخر من «آخر الليل». المجموع التقريبي ','One After the Show workshop and one Late Night activity. About ')+(old.min+fresh.min)+t(' من ١٥ دقيقة.',' of 15 minutes.')+' '+(program.sound==='on'?t('تقدر تترك الصوت مكتومًا.','Sound is optional.'):t('الفقرتان تكتملان بالصورة والنص.','Both can be completed visually.'))));
-  for(const item of [old,fresh]){
+  root.append(el('h2',t('برنامجك','Your programme')),el('p',t('أمسية قصيرة مرنة: نشاط من «بعد العرض» وآخر من «آخر الليل». نحو ','A short, flexible mini-evening: one After the Show workshop and one Late Night activity. Allow about ')+(old.min+fresh.min)+t(' دقائق للفقرتين؛ تقدير يتغيّر مع القراءة والتجربة والإعادة، وليس موعدًا مضمونًا.',' minutes for both; reading, experimenting and retries can take longer, so this is not a time limit.')+' '+(program.sound==='on'?t('تقدر تترك الصوت مكتومًا.','Sound is optional.'):t('الفقرتان تكتملان بالصورة والنص.','Both can be completed visually.'))),el('p',t('ابدأ بالفقرة الأولى، ثم استخدم «العودة إلى برنامج الأمسية» في أسفل التجربة لتفتح الفقرة الثانية هنا. يمكنك الرجوع للمراجعة في أي وقت دون إنهاء الفقرة؛ البرنامج لا يتتبع الإنجاز.','Start with part 1, then use “Return to the evening programme” at the foot of the activity to open part 2 here. You can return to review at any time without finishing; the programme does not track completion.')));
+  for(const [index,item] of [old,fresh].entries()){
     const box=el('article',null,'night-chapter'),siblings=options(item.group);
-    box.append(el('h3',t(...item.name)),el('p',item.min+' '+t('دقائق','min')+' · '+(item.two?t('تبادل الأدوار على جهاز واحد','Pass one device between players'):item.mood==='quiet'?t('اختيارات هادئة ووقت للمراجعة','Quiet decisions with time to review'):t('قرار يتبعه أثر مرئي','A decision with a visible result'))));
+    box.append(el('h3',t(index===0?'الفقرة الأولى · ':'الفقرة الثانية · ',index===0?'Part 1 · ':'Part 2 · ')+t(...item.name)),el('p',t('نحو ','About ')+item.min+' '+t('دقائق','min')+' · '+(item.two?t('تبادل الأدوار على جهاز واحد','Pass one device between players'):item.mood==='quiet'?t('اختيارات هادئة ووقت للمراجعة','Quiet decisions with time to review'):t('قرار يتبعه أثر مرئي','A decision with a visible result'))));
     const row=el('div',null,'night-row');
-    row.append(link(t('افتح الفقرة','Open activity'),item.group==='old'?oldUrl(ui,item.id):ui.url(item.id+'.html'),'night-cta'),action(t('استبدل الفقرة','Swap activity'),()=>{
+    const target=new URL(item.group==='old'?oldUrl(ui,item.id):ui.url(item.id+'.html'));
+    target.searchParams.set('nightFestival','1');
+    row.append(link(t('افتح الفقرة','Open activity'),target.href,'night-cta'),action(t('استبدل الفقرة','Swap activity'),()=>{
       program={...program,[item.group]:siblings[(siblings.indexOf(item)+1)%siblings.length].id};
       saveDraft('festival-chair',program);plan(ui);
     }));box.append(row);root.append(box);
