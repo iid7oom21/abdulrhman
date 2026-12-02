@@ -55,7 +55,9 @@ export function createVisitorGeminiProvider({apiKey, model = VISITOR_MODEL, fetc
       try { data = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)); }
       catch { throw new VisitorError('visitor_provider_unavailable', 502); }
       const candidate = data?.candidates?.[0];
-      if (data?.candidates?.length !== 1 || candidate?.finishReason !== 'STOP' ||
+      // Token-limited text is usable only through the same strict guards below;
+      // keep the generation budget unchanged rather than spending more to force STOP.
+      if (data?.candidates?.length !== 1 || !['STOP', 'MAX_TOKENS'].includes(candidate?.finishReason) ||
         !Array.isArray(candidate.content?.parts) || !candidate.content.parts.length ||
         !candidate.content.parts.every(part => part && typeof part.text === 'string' &&
           Object.keys(part).every(key => key === 'text' || key === 'thoughtSignature') &&
