@@ -12,12 +12,30 @@ export const festivalChoices=[
 
 export const secondActivityPath = item => item.id+'.html?from=festival-chair';
 
-export function showWorkshopLinks(nav, workshop, nextId, lang, t) {
+export function readFestivalPlan(value) {
+  if(!value)return null;
+  const fields=value.split('.');
+  const [mood,party,sound,first,second]=fields;
+  const allows=(group,id)=>festivalChoices.some(item=>item.group===group && item.id===id && (!item.two || party==='two'));
+  if(fields.length!==5 || !['quiet','play'].includes(mood) || !['one','two'].includes(party) ||
+    !['off','on'].includes(sound) || !allows('old',first) || !allows('new',second))return null;
+  return {mood,party,sound,old:first,new:second};
+}
+
+export function festivalURL(path,snapshot) {
+  const url=new URL(path,import.meta.url);
+  if(snapshot)url.searchParams.set('festivalPlan',snapshot);
+  return url;
+}
+
+export function showWorkshopLinks(nav, workshop, nextId, lang, t, snapshot) {
   const second=festivalChoices.find(item=>item.group==='new' && item.id===nextId);
   if(!second || !festivalChoices.some(item=>item.group==='old' && item.id===workshop))return;
+  const plan=readFestivalPlan(snapshot);
+  const visit=plan?.old===workshop && plan.new===nextId ? snapshot : null;
 
   function destination(label,path) {
-    const anchor=document.createElement('a'),url=new URL(path,import.meta.url);
+    const anchor=document.createElement('a'),url=festivalURL(path,visit);
     url.searchParams.set('lang',lang);
     anchor.href=url.href;anchor.target='_top';anchor.textContent=label;
     return anchor;
