@@ -13,13 +13,16 @@ const base = process.env.RAVEN_LEGACY_URL || 'http://127.0.0.1:8786/raven/';
 const galleryPath = new URL('episodes/', base).pathname;
 const work = mkdtempSync(join(tmpdir(), 'raven-legacy-episodes-'));
 const fixture = join(work, 'playback.mp4');
-execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=160x90:r=2', '-t', '180', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', fixture]);
+execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error',
+  '-f', 'lavfi', '-i', 'color=c=black:s=160x90:r=2',
+  '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=22050',
+  '-t', '180', '-c:a', 'aac', '-b:a', '24k', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', fixture]);
 const filmBody = readFileSync(fixture);
 async function interceptFilms(context, onFilm = () => {}) {
-  await context.route('**/*', route => {
+  await context.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (/\/episode-\d\.mp4$/.test(url.pathname)) {
-      if (onFilm(url.pathname) === false) {
+      if (await onFilm(url.pathname) === false) {
         return route.fulfill({status:503, contentType:'text/plain', body:'Fixture film temporarily unavailable'});
       }
       const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range || '');
@@ -106,16 +109,21 @@ try {
       const later = frame.locator('#rvnAfterLater');
       const laterCard = frame.locator(`[data-film-later="${id+1}"]`);
       await expect(later).toHaveAttribute('aria-pressed','false');
+      await expect(later).toHaveText(`الحلقة ${id+1} — للمشاهدة لاحقًا`);
       const requestsBefore = [...requestedFilms];
       await later.focus(); await page.keyboard.press('Enter');
       await expect(later).toBeFocused();
       await expect(later).toHaveAttribute('aria-pressed','true');
+      const savedLabel = `الحلقة ${id+1} — محفوظة للمشاهدة لاحقًا`;
+      await expect(later).toHaveText(savedLabel);
+      await expect(later).toHaveAccessibleName(savedLabel);
       await expect(laterCard).toHaveAttribute('aria-pressed','true');
       assert.equal(await video.evaluate(v=>v.ended),true);
       assert.equal(new URL(page.url()).searchParams.get('episode'),String(id));
       assert.deepEqual(requestedFilms,requestsBefore);
       await assertStorage(frame);
       await frame.locator('#rvnAfterNext').click();
+      await expect(video).toBeFocused();
     } else {
       await expect(frame.locator('#rvnNextEpisode')).toBeDisabled();
       await expect(frame.locator('#rvnAfterNext')).toBeHidden();
@@ -138,6 +146,7 @@ try {
     await expect(linked.locator('#ravenEpisodePlayer')).toHaveAttribute('src', new RegExp(`episode-${id}\\.mp4$`));
     await expect(linked.locator('#rvnEndNote')).toHaveValue(expectedNotes[id]);
     await expect(linked.locator('#rvnEpisodeStatus')).toHaveText(`Episode ${id}`);
+    await expect(linked.getByRole('dialog').getByRole('heading',{name:'RAVEN 17',exact:true})).toBeVisible();
     await expect(linked.locator('[data-rvn-i18n="filmsIntro"]')).toHaveText('Three episodes. Begin with episode one.');
     assert.equal(new URL(page.url()).pathname, galleryPath, 'Legacy and current episode links resolve to the gallery');
     await expect(linked.locator('[data-screening-gallery] [data-visual-episode]')).toHaveCount(3);
@@ -155,16 +164,38 @@ try {
   // Revisit the film cards with another tab, without opening a film or consuming its bookmark.
   const shelf = await context.newPage();
   await shelf.goto(new URL('?lang=en#films',base).href);
-  const shelfFrame = await (await shelf.locator('#site-content').elementHandle()).contentFrame();
   await shelf.waitForURL(url=>url.pathname===galleryPath);
-  const mark = shelfFrame.locator('[data-film-later="2"]');
-  await expect(mark).toHaveAccessibleName('Episode 2 — Watch later');
+  const mark = shelf.frameLocator('#site-content').locator('[data-film-later="2"]');
+  await expect(mark).toHaveAccessibleName('Episode 2 — Saved for later');
+  await expect(mark).toHaveText('Saved for later');
   await expect(mark).toHaveAttribute('aria-pressed','true');
+  const contrast = await mark.evaluate(button => {
+    const luminance = rgb => {
+      const [r,g,b] = rgb.match(/\d+/g).map(channel => {
+        const c=Number(channel)/255;
+        return c<=0.04045 ? c/12.92 : ((c+0.055)/1.055)**2.4;
+      });
+      return 0.2126*r+0.7152*g+0.0722*b;
+    };
+    let surface=button;
+    while(surface.parentElement && getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+    const fg=luminance(getComputedStyle(button).color);
+    const bg=luminance(getComputedStyle(surface).backgroundColor);
+    return (Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+  });
+  assert.ok(contrast>=4.5,`Saved label contrast is ${contrast.toFixed(2)}:1`);
+  await shelf.reload();
+  const shelfFrame = await (await shelf.locator('#site-content').elementHandle()).contentFrame();
+  await expect(mark).toHaveText('Saved for later');
+  await expect(mark).toHaveAccessibleName('Episode 2 — Saved for later');
   const beforeToggle = [...requestedFilms];
   await mark.focus(); await shelf.keyboard.press('Enter');
   await expect(mark).toHaveAttribute('aria-pressed','false');
+  await expect(mark).toHaveAccessibleName('Episode 2 — Watch later');
+  await expect(mark).toHaveText('Watch later');
   const sourceTab=await (await page.locator('#site-content').elementHandle()).contentFrame();
   await expect(sourceTab.locator('[data-film-later="2"]')).toHaveAttribute('aria-pressed','false');
+  await expect(sourceTab.locator('[data-film-later="2"]')).toHaveText('Watch later');
   await expect(shelfFrame.locator('[data-film-later="3"]')).toHaveAttribute('aria-pressed','true');
   await expect(shelfFrame.locator('#episodeModal')).toBeHidden();
   assert.deepEqual(requestedFilms,beforeToggle);
@@ -177,10 +208,15 @@ try {
     proto.removeItem=function(key){if(!key.startsWith('raven17_watch_later_'))return remove.call(this,key);};
   });
   await mark.click(); await expect(mark).toHaveAttribute('aria-pressed','false');
+  await expect(mark).toHaveText('Watch later');
   await expect(shelfFrame.locator('.rvnWatchLaterFeedback:visible').first()).toHaveText(/could not confirm/i);
   const third=shelfFrame.locator('[data-film-later="3"]');
   await third.click(); await expect(third).toHaveAttribute('aria-pressed','true');
   await shelfFrame.locator('[data-raven-language="ar"]:visible').first().click();
+  await expect(third).toHaveText('محفوظة للمشاهدة لاحقًا');
+  await expect(third).toHaveAccessibleName('الحلقة 3 — محفوظة للمشاهدة لاحقًا');
+  await expect(mark).toHaveText('للمشاهدة لاحقًا');
+  await expect(mark).toHaveAccessibleName('الحلقة 2 — للمشاهدة لاحقًا');
   await expect(shelfFrame.locator('.rvnWatchLaterFeedback:visible').first()).toHaveText(/تعذّر تأكيد/);
   await shelfFrame.evaluate(()=>{
     const get=Storage.prototype.getItem;
@@ -223,6 +259,11 @@ try {
       await home.tap();
       await tab.waitForURL(url=>url.pathname===galleryPath&&!url.searchParams.has('episode'));
       await expect(scope.locator('[data-screening-gallery] [data-visual-episode]')).toHaveCount(3);
+      for (const [index, runtime] of ['1:22','1:56','3:58'].entries()) {
+        const time = scope.locator(`[data-visual-episode="${index+1}"] time`);
+        await expect(time).toBeVisible();
+        await expect(time).toHaveText(runtime);
+      }
       await expect(scope.locator('#episodeModal')).toBeHidden();
       assert.equal(await scope.locator('html').getAttribute('lang'),language);
       await expect(scope.locator('[data-film-resume="1"]')).toBeHidden();
@@ -252,6 +293,68 @@ try {
   }
   console.log('PASS: home → library, no film request while browsing, explicit restart/resume, browser Back, close and return home at 320 and 390px.');
 
+  const screening = await browser.newContext({viewport:{width:390,height:844}, reducedMotion:'reduce'});
+  try {
+    await interceptFilms(screening);
+    const tab = await screening.newPage();
+    await tab.goto(new URL('episodes/?episode=1&lang=en',base).href);
+    const theater = tab.frameLocator('#site-content');
+    const video = theater.locator('#ravenEpisodePlayer');
+    const music = tab.locator('#site-soundtrack'), toggle = tab.locator('#music-toggle');
+    const musicStatus = tab.locator('#music-status');
+    await music.evaluate(m => {
+      m.addEventListener('playing',() => { m.dataset.testPlayPosition=String(m.currentTime); });
+    });
+    const checkMusicResumed = async from => {
+      await expect.poll(() => music.evaluate((m,time) => !m.paused && m.currentTime>time,from)).toBe(true);
+      await expect(music).toHaveAttribute('data-test-play-position',/.+/);
+      const resumedAt = Number(await music.getAttribute('data-test-play-position'));
+      assert.ok(Math.abs(resumedAt-from)<0.2,`Music paused at ${from}s and resumed at ${resumedAt}s`);
+    };
+    const checkMusicSuspended = async () => {
+      await expect(musicStatus).toHaveAttribute('data-phase','suspended');
+      await expect.poll(() => music.evaluate(m => m.paused)).toBe(true);
+      return music.evaluate(m => { delete m.dataset.testPlayPosition; return m.currentTime; });
+    };
+    await expect(theater.locator('#rvnEpisodeStatus')).toHaveText('Episode 1');
+    await toggle.click();
+    await expect.poll(() => music.evaluate(m => !m.paused && m.currentTime>0.3)).toBe(true);
+    await theater.locator('[data-rvn-episode="1"]').click();
+    await expect.poll(() => video.evaluate(v => !v.paused && !v.muted && v.currentTime>0)).toBe(true);
+    const firstPause = await checkMusicSuspended();
+    await video.evaluate(v => { v.muted=true; });
+    await checkMusicResumed(firstPause);
+    await video.evaluate(v => { v.muted=false; });
+    const beforeEnd = await checkMusicSuspended();
+    await video.evaluate(v => { v.currentTime=v.duration-0.1; });
+    await expect(theater.locator('#rvnAfterNext')).toBeVisible();
+    await checkMusicResumed(beforeEnd);
+    await theater.locator('#rvnAfterNext').press('Enter');
+    await expect(theater.locator('#rvnEpisodeStatus')).toHaveText('Episode 2');
+    await expect.poll(() => video.evaluate(v => !v.paused && v.currentTime>0)).toBe(true);
+    const beforeClose = await checkMusicSuspended();
+    await video.press('Escape');
+    await expect(theater.locator('#episodeModal')).toBeHidden();
+    await tab.waitForURL(url => url.pathname===galleryPath && !url.searchParams.has('episode'));
+    await checkMusicResumed(beforeClose);
+    await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
+
+    await theater.locator('[data-visual-episode="2"]').click();
+    await theater.locator('[data-rvn-episode="2"]').click();
+    await checkMusicSuspended();
+    await toggle.click(); // The visitor disables the song during the film.
+    await expect(toggle).toHaveAttribute('aria-pressed','false');
+    await video.evaluate(v => { v.currentTime=v.duration-0.1; });
+    await expect(theater.locator('#rvnAfterBack')).toBeVisible();
+    await theater.locator('#rvnAfterBack').press('Enter');
+    await expect(theater.locator('#ep-programme-title')).toBeFocused();
+    await tab.waitForURL(url => url.pathname===galleryPath && !url.searchParams.has('episode'));
+    await expect(theater.locator('#episodeModal')).toBeHidden();
+    await expect(musicStatus).toHaveAttribute('data-phase','paused');
+    assert.equal(await music.evaluate(m => m.paused),true);
+    console.log('PASS: audible episode suspends music, mute/end/close resume from position, explicit music pause survives returning to the gallery.');
+  } finally { await screening.close(); }
+
   // Fail the actual MP4 response before metadata arrives. At this point a native
   // player's currentTime is zero even when this episode has a saved position.
   for (const savedTime of [42, 0]) {
@@ -264,29 +367,44 @@ try {
         if (time) localStorage.setItem('raven17_episode_2_progress', String(time));
       }, savedTime);
       const requests = [];
-      let available = false;
+      let releaseResponse;
+      let response = new Promise(resolve => { releaseResponse=resolve; });
       await interceptFilms(offline, path => {
         requests.push(path);
-        return available;
+        return response;
       });
       const page = await offline.newPage();
       await page.goto(new URL('?episode=2&lang=en', base).href, {waitUntil:'domcontentloaded'});
       const film = page.frameLocator('#site-content');
       const video = film.locator('#ravenEpisodePlayer'), resume = film.locator('#rvnResumeNote');
       const retry = film.locator('#rvnRetryVideo'), next = film.locator('#rvnNextEpisode');
+      const loading = film.locator('#rvnVideoLoading');
       await expect(film.locator('#rvnEpisodeStatus')).toHaveText('Episode 2');
       assert.equal(await video.evaluate(v => v.paused), true, 'A direct link opens the viewer paused');
+      await expect(loading).toBeHidden();
       await film.locator('[data-rvn-episode="2"]').click();
+      await expect(loading).toBeVisible();
+      await expect(loading).toHaveText('Loading episode…');
+      await expect(retry).toBeHidden();
+      await film.locator('#episodeModal [data-rvn-lang="ar"]').click();
+      await expect(loading).toHaveText('جارٍ تحميل الحلقة…');
+      await film.locator('#episodeModal [data-rvn-lang="en"]').click();
+      releaseResponse(false);
       await expect(retry).toBeVisible();
+      await expect(loading).toBeHidden();
       await expect(next).toBeEnabled();
       await expect(film.locator('.episodeClose')).toBeEnabled();
       await expect(film.locator('#rvnAfterCredits')).toBeHidden();
       if (savedTime) await expect(resume).toContainText('Resume');
       else await expect(resume).toBeEmpty();
       assert.ok(requests.length > 0 && requests.every(path => path.endsWith('/episode-2.mp4')));
-      available = true;
+      response = new Promise(resolve => { releaseResponse=resolve; });
       await retry.press('Enter');
+      await expect(loading).toBeVisible();
+      await expect(retry).toBeHidden();
+      releaseResponse(true);
       await expect.poll(() => video.evaluate(v => v.readyState >= 2 && !v.paused)).toBe(true);
+      await expect(loading).toBeHidden();
       const position = await video.evaluate(v => { v.pause(); return v.currentTime; });
       assert.ok(position >= savedTime && position < savedTime + 4, `Expected ${savedTime}s after retry, got ${position}s`);
       if (!savedTime) await expect(resume).toBeEmpty();
@@ -296,9 +414,10 @@ try {
 
       // Choose a different episode explicitly; it must also be possible to leave
       // the theater while its file is unavailable.
-      available = false;
+      response = false;
       await next.click();
       await expect(retry).toBeVisible();
+      await expect(film.locator('#rvnDuration')).toHaveText('—');
       await expect(resume).toBeEmpty();
       await film.locator('.episodeClose').click();
       await expect(film.locator('#episodeModal')).toBeHidden();

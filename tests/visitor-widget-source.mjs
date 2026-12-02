@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { webcrypto } from 'node:crypto';
 import {
   LIMITS, VisitorError, language, validateConfig, statusEndpoint, publicPath,
-  buildPayload, requestJSON, availableStatus, readReply, hasParentWidget, mountWidget,
+  buildPayload, requestJSON, requestWithRetry, availableStatus, readReply, hasParentWidget, mountWidget,
+  createRequestKey, createVisitorQuota, QUOTA_STORAGE_KEY,
 } from '../raven/assistant/widget.js';
 
 const source = readFileSync(new URL('../raven/assistant/widget.js', import.meta.url), 'utf8');
@@ -122,7 +124,8 @@ test('real loopback HTTP transport sends exact status/chat requests without refe
   const server = createServer(async (request, response) => {
     let body = '';
     for await (const chunk of request) body += chunk;
-    requests.push({ method: request.method, path: request.url, body, referrer: request.headers.referer });
+    requests.push({ method: request.method, path: request.url, body, referrer: request.headers.referer,
+      requestKey: request.headers['idempotency-key'] });
     response.setHeader('content-type', 'application/json');
     response.end(JSON.stringify(request.url.endsWith('/status') ? { enabled: true } : { reply: 'Local fixture reply' }));
   });
@@ -131,12 +134,16 @@ test('real loopback HTTP transport sends exact status/chat requests without refe
     const origin = `http://127.0.0.1:${server.address().port}`;
     assert.equal(availableStatus(await requestJSON(origin + '/api/visitor/status')), true);
     const payload = buildPayload('أخبرني عن RAVEN', [], 'ar', base + 'raven/?token=secret', base);
-    assert.equal(readReply(await requestJSON(origin + '/api/visitor/chat', { method: 'POST', body: payload })), 'Local fixture reply');
+    assert.equal(readReply(await requestJSON(origin + '/api/visitor/chat', {
+      method: 'POST', body: payload, requestKey: 'loopback_request_key_123',
+    })), 'Local fixture reply');
     assert.equal(requests[0].method, 'GET');
     assert.equal(requests[0].body, '');
     assert.equal(requests[1].method, 'POST');
     assert.equal(requests[1].path, '/api/visitor/chat');
     assert.deepEqual(JSON.parse(requests[1].body), payload);
+    assert.equal(requests[0].requestKey, undefined);
+    assert.equal(requests[1].requestKey, 'loopback_request_key_123');
     assert.ok(requests.every(request => request.referrer === undefined));
     assert.ok(!requests[1].body.includes('secret'));
   } finally {
@@ -166,8 +173,8 @@ test('rejects HTML, malformed JSON and oversized declared or streamed replies', 
   }
 });
 
-test('25s default, bounded timeout even when fetch ignores cancellation, and manual abort', async () => {
-  assert.equal(LIMITS.timeout, 25000);
+test('45s per-attempt default, bounded timeout even when fetch ignores cancellation, and manual abort', async () => {
+  assert.equal(LIMITS.timeout, 45000);
   let requestSignal;
   await assert.rejects(requestJSON(endpoint, { timeout: 10, fetchImpl: (_, options) => {
     requestSignal = options.signal;
@@ -212,8 +219,10 @@ test('scoped assets exist, source has native modal, text-only rendering, labels,
   for (const asset of ['../raven/assets/favicon.svg', '../raven/terminal-preview/assets/ibm-plex-arabic.woff2']) {
     assert.ok(existsSync(new URL(asset, import.meta.url)), asset);
   }
-  assert.doesNotMatch(source, /\b(?:localStorage|sessionStorage|indexedDB|navigator\.sendBeacon|innerHTML|outerHTML|insertAdjacentHTML|eval)\b/);
-  assert.doesNotMatch(source, /generativelanguage\.googleapis|GEMINI_API_KEY|\/api\/(?:case|dialogue)|savePiece|\.snapshot\(/);
+  assert.doesNotMatch(source, /\b(?:sessionStorage|indexedDB|navigator\.sendBeacon|innerHTML|outerHTML|insertAdjacentHTML|eval)\b/);
+  assert.match(source, /storage\.getItem\(QUOTA_STORAGE_KEY\)/);
+  assert.match(source, /storage\.setItem\(QUOTA_STORAGE_KEY, JSON\.stringify\(timestamps\)\)/);
+  assert.doesNotMatch(source, /generativelanguage\.googleapis|GEMINI_API_KEY|\/api\/(?:case|dialogue)|savePiece|(?<!quota)\.snapshot\(/);
   assert.match(source, /node\('dialog'/);
   assert.match(source, /dialog\.showModal\(\)/);
   assert.match(source, /'cancel', event => \{ event\.preventDefault\(\); closeDialog\(\)/);
@@ -250,15 +259,23 @@ class ElementDouble extends EventTarget {
   close() { this.open = false; this.dispatchEvent(new Event('close')); }
   getBoundingClientRect() { return { left: 0, top: 0, right: 500, bottom: 500 }; }
 }
-function fakeView() {
+function memoryStorage() {
+  const data = new Map();
+  return { data, getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value) };
+}
+function fakeView(storage = memoryStorage()) {
   const view = new EventTarget();
   view.location = { origin: 'https://site.example', href: 'https://site.example/raven/?session=secret' };
   view.parent = view;
+  view.crypto = webcrypto;
+  view.localStorage = storage;
   const doc = {
     activeElement: null,
     documentElement: { lang: 'ar' },
     createElement: tag => new ElementDouble(tag, doc),
-    querySelector: () => null,
+    querySelector: selector => selector === '[data-raven-visitor-widget]' ?
+      doc.body.children.find(element => element.isConnected && Object.hasOwn(element.attrs, 'data-raven-visitor-widget')) || null : null,
+    querySelectorAll: () => [],
   };
   doc.body = new ElementDouble('body', doc);
   doc.head = new ElementDouble('head', doc);
@@ -288,10 +305,14 @@ test('Node lifecycle: empty config disables sending, mounts immediately, and tra
   try {
     mounted = mountWidget(view);
     assert.ok(mounted.root.attrs['data-raven-visitor-widget'] === '');
-    assert.equal(calls.length, 0, 'No config or backend request before opening');
+    assert.equal(calls.length, 1, 'Proactive config GET starts without opening');
     assert.equal(view.document.body.children[0], mounted.root, 'Root mounted synchronously');
     const launcher = byClass(mounted.root, 'rvw-launcher');
     const dialog = byClass(mounted.root, 'rvw-dialog');
+    assert.equal(dialog.open, false, 'Warmup does not open the dialog');
+    assert.equal(view.document.activeElement, view.document.body, 'Warmup does not steal focus');
+    assert.equal(launcher.children[1].textContent, 'الأرشيف يستيقظ، قد يستغرق حتى ٣٠ ثانية');
+    assert.equal(launcher.children[1].attrs['aria-live'], 'polite');
     launcher.focus();
     launcher.dispatchEvent(new Event('click'));
     await flush();
@@ -409,6 +430,7 @@ test('Node lifecycle: unavailable status recovers and malformed replies remain r
     await flush();
     assert.equal(input.value, 'Retry this question');
     assert.equal(find('rvw-error').hidden, false);
+    assert.equal(chats, 1, 'A malformed semantic reply is never automatically retried');
     assert.equal(find('rvw-retry').hidden, false);
     assert.equal(find('rvw-assistant'), null, 'Malformed response is not presented as an answer');
     find('rvw-retry').dispatchEvent(new Event('click'));
@@ -423,6 +445,9 @@ test('Node lifecycle: unavailable status recovers and malformed replies remain r
 
 test('Node lifecycle: 12-turn cap, recent 8-message history, and reset restores composer', async () => {
   const originalFetch = globalThis.fetch;
+  const originalNow = Date.now;
+  let time = originalNow();
+  Date.now = () => time;
   const posts = [];
   const view = fakeView();
   let mounted;
@@ -438,6 +463,7 @@ test('Node lifecycle: 12-turn cap, recent 8-message history, and reset restores 
     find('rvw-launcher').dispatchEvent(new Event('click'));
     await flush();
     for (let turn = 1; turn <= 12; turn++) {
+      if (turn === 11) time += LIMITS.visitorWindow + 1;
       find('rvw-input').value = 'Question ' + turn;
       find('rvw-input').dispatchEvent(new Event('input'));
       find('rvw-form').dispatchEvent(new Event('submit', { cancelable: true }));
@@ -460,7 +486,7 @@ test('Node lifecycle: 12-turn cap, recent 8-message history, and reset restores 
     await flush();
     assert.deepEqual(posts[12].history, []);
   } finally {
-    mounted?.destroy(); globalThis.fetch = originalFetch;
+    mounted?.destroy(); globalThis.fetch = originalFetch; Date.now = originalNow;
   }
 });
 
@@ -521,4 +547,516 @@ test('backend-compatible history character budget keeps whole safe pairs', () =>
     assert.throws(() => buildPayload(message, [], 'ar', base, base), code('input'));
   }
   assert.equal(buildPayload('Emoji is safe: 😀\nSecond line', [], 'en', base, base).message, 'Emoji is safe: 😀\nSecond line');
+});
+
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function waitFor(predicate, message = 'Expected state was not reached') {
+  for (let i = 0; i < 200; i++) {
+    if (predicate()) return;
+    await delay(5);
+  }
+  assert.ok(predicate(), message);
+}
+function submit(root, message) {
+  const input = byClass(root, 'rvw-input');
+  input.value = message;
+  input.dispatchEvent(new Event('input'));
+  byClass(root, 'rvw-form').dispatchEvent(new Event('submit', { cancelable: true }));
+}
+function storedTimes(view) { return JSON.parse(view.localStorage.getItem(QUOTA_STORAGE_KEY) || '[]'); }
+
+test('request keys use secure random bytes, meet the backend contract, and never fall back to weak randomness', () => {
+  const keys = new Set(Array.from({ length: 100 }, () => createRequestKey(webcrypto)));
+  assert.equal(keys.size, 100);
+  for (const key of keys) assert.match(key, /^[A-Za-z0-9_-]{16,96}$/);
+  for (const crypto of [null, {}, { getRandomValues() { throw new Error('denied'); } }]) {
+    assert.throws(() => createRequestKey(crypto), code('secure'));
+  }
+  assert.doesNotMatch(source, /Math\.random/);
+});
+
+test('requestJSON exposes only validated Idempotency-Key, not arbitrary custom headers', async () => {
+  for (const requestKey of ['a'.repeat(16), 'z_-'.repeat(32)]) {
+    await requestJSON(endpoint, { method: 'POST', body: {}, requestKey,
+      headers: { Authorization: 'must-not-be-forwarded', 'X-Other': 'unsafe' },
+      fetchImpl: async (_, options) => {
+        assert.deepEqual(options.headers, { Accept: 'application/json', 'Content-Type': 'application/json', 'Idempotency-Key': requestKey });
+        return json({ reply: 'Safe' });
+      } });
+  }
+  let calls = 0;
+  for (const requestKey of ['', 'short', 'x'.repeat(97), 'x'.repeat(16) + '\r\nInjected: yes', {}, null]) {
+    await assert.rejects(requestJSON(endpoint, { method: 'POST', requestKey,
+      fetchImpl: async () => { calls++; return json({}); } }), code('input'));
+  }
+  await assert.rejects(requestJSON(endpoint, { requestKey: 'a'.repeat(16) }), code('input'));
+  assert.equal(calls, 0);
+});
+
+test('one automatic retry only for transient network, 502/503/504, and a fresh timeout per attempt', async () => {
+  for (const mode of ['network', 502, 503, 504, 'timeout']) {
+    const calls = [];
+    const result = await requestWithRetry(endpoint, {
+      method: 'POST', requestKey: 'stable_request_key_123', body: { message: 'Same question' }, timeout: 8, retryDelay: 0,
+      fetchImpl: async (_, options) => {
+        calls.push(options);
+        if (calls.length > 1) return json({ reply: 'Recovered' });
+        if (mode === 'network') throw new TypeError('Network interrupted');
+        if (mode === 'timeout') return new Promise(() => {});
+        return json({ private: 'must not be shown' }, mode);
+      },
+    });
+    assert.equal(result.reply, 'Recovered', String(mode));
+    assert.equal(calls.length, 2, String(mode));
+    assert.equal(calls[0].headers['Idempotency-Key'], calls[1].headers['Idempotency-Key']);
+    assert.equal(calls[0].body, calls[1].body);
+    assert.notEqual(calls[0].signal, calls[1].signal, 'Each attempt has a fresh cancellation/timeout controller');
+    assert.equal(calls[0].signal.aborted, true);
+  }
+  for (const mode of ['network', 502, 503, 504, 'timeout']) {
+    let calls = 0;
+    await assert.rejects(requestWithRetry(endpoint, {
+      method: 'POST', requestKey: 'stable_request_key_123', timeout: 5, retryDelay: 0,
+      fetchImpl: async () => {
+        calls++;
+        if (mode === 'network') throw new TypeError('Offline');
+        if (mode === 'timeout') return new Promise(() => {});
+        return json({}, mode);
+      },
+    }), error => error instanceof VisitorError && error.retryable);
+    assert.equal(calls, 2, 'Exactly two total attempts for ' + mode);
+  }
+});
+
+test('automatic retry excludes 429, validation, authorization/not-found, other HTTP failures, and malformed responses', async () => {
+  for (const status of [400, 401, 403, 404, 408, 422, 429, 500]) {
+    let calls = 0;
+    await assert.rejects(requestWithRetry(endpoint, {
+      method: 'POST', requestKey: 'stable_request_key_123', retryDelay: 0,
+      fetchImpl: async () => { calls++; return json({ error: 'private detail' }, status); },
+    }), error => error instanceof VisitorError && !error.retryable);
+    assert.equal(calls, 1, 'No automatic replay for HTTP ' + status);
+  }
+  for (const response of [new Response('<html>bad</html>'),
+    new Response('{bad', { headers: { 'content-type': 'application/json' } }),
+    json({ reply: 'x'.repeat(70000) })]) {
+    let calls = 0;
+    await assert.rejects(requestWithRetry(endpoint, {
+      method: 'POST', requestKey: 'stable_request_key_123', retryDelay: 0,
+      fetchImpl: async () => { calls++; return response; },
+    }), code('response'));
+    assert.equal(calls, 1);
+  }
+  let unsafePosts = 0;
+  await assert.rejects(requestWithRetry(endpoint, { method: 'POST', retryDelay: 0,
+    fetchImpl: async () => { unsafePosts++; throw new TypeError('offline'); } }), code('network'));
+  assert.equal(unsafePosts, 1, 'An unkeyed POST must never auto-replay');
+  let gets = 0;
+  await assert.rejects(requestWithRetry(endpoint, { retryDelay: 0,
+    fetchImpl: async () => { gets++; return json({}, 503); } }), code('unavailable'));
+  assert.equal(gets, 2, 'A lightweight GET can retry once without a key');
+});
+
+test('abort races are bounded: synchronous fetch abort, stalled body read, and cancellation between attempts', async () => {
+  const synchronous = new AbortController();
+  await assert.rejects(requestJSON(endpoint, { signal: synchronous.signal, fetchImpl: async () => {
+    synchronous.abort();
+    return json({ reply: 'Already stale' });
+  } }), code('cancelled'));
+  const bodyController = new AbortController();
+  let reading = false;
+  const readingRequest = requestJSON(endpoint, { signal: bodyController.signal, fetchImpl: async () => ({
+    ok: true, headers: new Headers({ 'content-type': 'application/json' }),
+    text() { reading = true; return new Promise(() => {}); },
+  }) });
+  await waitFor(() => reading);
+  bodyController.abort();
+  await assert.rejects(readingRequest, code('cancelled'));
+  const between = new AbortController();
+  let calls = 0;
+  const retrying = requestWithRetry(endpoint, { method: 'POST', requestKey: 'stable_request_key_123',
+    signal: between.signal, retryDelay: 50,
+    fetchImpl: async () => { calls++; return json({}, 503); },
+  });
+  await flush();
+  between.abort();
+  await assert.rejects(retrying, code('cancelled'));
+  await delay(60);
+  assert.equal(calls, 1, 'Cancelling the retry pause prevents the second POST');
+  const preAborted = new AbortController(); preAborted.abort();
+  await assert.rejects(requestWithRetry(endpoint, { signal: preAborted.signal,
+    fetchImpl: async () => { calls++; return json({}); } }), code('cancelled'));
+  assert.equal(calls, 1);
+});
+
+test('Node proactive warmup: config and status GET before opening, no provider claim, and no host/child duplicates', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  const view = fakeView();
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return json(url.endsWith('/config.json') ? { schemaVersion: 1, endpoint } : { enabled: true });
+  };
+  try {
+    mounted = mountWidget(view);
+    const child = fakeView(); child.parent = view;
+    assert.equal(mountWidget(child), null, 'A child delegates to its already mounted host');
+    assert.equal(mountWidget(view), null, 'Repeated initialization does not warm up twice');
+    await flush();
+    assert.equal(calls.length, 2);
+    assert.ok(calls[0].url.endsWith('/config.json'));
+    assert.equal(calls[1].url, statusEndpoint(endpoint));
+    assert.ok(calls.every(({ options }) => options.method === 'GET' && !Object.hasOwn(options, 'body') && !options.headers['Idempotency-Key']));
+    assert.equal(byClass(mounted.root, 'rvw-dialog').open, false);
+    assert.equal(view.document.activeElement, view.document.body);
+    assert.match(byClass(mounted.root, 'rvw-status').textContent, /لا يؤكد جاهزية مزوّد الرد/);
+    byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(calls.length, 2, 'Opening does not repeat a completed warmup');
+    view.document.documentElement.lang = 'en'; view.changeLanguage();
+    assert.match(byClass(mounted.root, 'rvw-status').textContent, /does not confirm reply-provider health/);
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('Node proactive warmup: failed status retries once while closed and retains honest English waking copy', async () => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView();
+  let checks = 0;
+  let posts = 0;
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    if (options.method === 'POST') posts++;
+    if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
+    checks++;
+    return json({}, 503);
+  };
+  try {
+    mounted = mountWidget(view);
+    view.document.documentElement.lang = 'en'; view.changeLanguage();
+    assert.equal(byClass(mounted.root, 'rvw-launcher').children[1].textContent,
+      'The archive is waking up; this may take up to 30 seconds');
+    await waitFor(() => checks === 2);
+    await flush();
+    assert.equal(checks, 2);
+    assert.equal(posts, 0);
+    assert.equal(byClass(mounted.root, 'rvw-dialog').open, false);
+    assert.equal(byClass(mounted.root, 'rvw-retry').textContent, 'Try again');
+    assert.match(byClass(mounted.root, 'rvw-error').textContent, /unavailable/);
+    byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(checks, 2, 'No hidden extra retry on opening after a failed proactive check');
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('Node lifecycle: pagehide aborts proactive GET even with closed dialog; late config cannot start status', async () => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView();
+  const calls = [];
+  let release;
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url, options });
+    return new Promise(resolve => { release = resolve; });
+  };
+  try {
+    mounted = mountWidget(view);
+    assert.equal(calls.length, 1);
+    const event = new Event('pagehide');
+    Object.defineProperty(event, 'persisted', { value: true });
+    view.dispatchEvent(event);
+    assert.equal(calls[0].options.signal.aborted, true);
+    release(json({ schemaVersion: 1, endpoint }));
+    await flush();
+    assert.equal(calls.length, 1, 'A stale config must not initiate a status GET');
+    assert.equal(byClass(mounted.root, 'rvw-dialog').open, false);
+    assert.equal(mounted.root.isConnected, true);
+    view.dispatchEvent(new Event('pageshow'));
+    await flush();
+    assert.equal(calls.length, 1, 'bfcache restoration never auto-submits');
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('Node lifecycle: automatic and identical manual retry reuse one key and quota slot; new prompt/history gets new keys', async () => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView();
+  const posts = [];
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
+    if (url.endsWith('/status')) return json({ enabled: true });
+    posts.push({ body: JSON.parse(options.body), key: options.headers['Idempotency-Key'] });
+    return posts.length <= 4 ? json({ error: 'PRIVATE_BACKEND_DETAIL' }, 503) : json({ reply: 'Answered safely' });
+  };
+  try {
+    mounted = mountWidget(view);
+    const find = name => byClass(mounted.root, name);
+    await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+    submit(mounted.root, 'Original question');
+    await waitFor(() => posts.length === 2 && !find('rvw-retry').hidden);
+    assert.equal(find('rvw-retry').textContent, 'حاول مرة أخرى');
+    assert.equal(find('rvw-error').hidden, false);
+    assert.ok(!find('rvw-error').textContent.includes('PRIVATE_BACKEND_DETAIL'));
+    assert.equal(storedTimes(view).length, 1);
+    find('rvw-retry').dispatchEvent(new Event('click'));
+    await waitFor(() => posts.length === 4 && !find('rvw-retry').hidden);
+    assert.equal(new Set(posts.map(post => post.key)).size, 1);
+    assert.ok(posts.every(post => JSON.stringify(post.body) === JSON.stringify(posts[0].body)));
+    assert.equal(storedTimes(view).length, 1, 'All automatic and identical manual attempts count once');
+    submit(mounted.root, 'Changed question');
+    await flush();
+    assert.equal(posts.length, 5);
+    assert.notEqual(posts[4].key, posts[0].key);
+    assert.equal(storedTimes(view).length, 2);
+    submit(mounted.root, 'Original question');
+    await flush();
+    assert.equal(posts.length, 6);
+    assert.notEqual(posts[5].key, posts[0].key, 'The same text with changed history is a new logical question');
+    assert.equal(posts[5].body.history.length, 2);
+    assert.equal(storedTimes(view).length, 3);
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('Node lifecycle: cancel, close, and pagehide stop a queued automatic POST retry', async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    for (const action of ['cancel', 'close', 'pagehide']) {
+      const view = fakeView();
+      let mounted;
+      let posts = 0;
+      globalThis.fetch = async url => {
+        if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
+        if (url.endsWith('/status')) return json({ enabled: true });
+        posts++;
+        return json({}, 503);
+      };
+      try {
+        mounted = mountWidget(view);
+        const find = name => byClass(mounted.root, name);
+        await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+        submit(mounted.root, 'Do not resend after ' + action);
+        await flush();
+        assert.equal(posts, 1);
+        if (action === 'pagehide') {
+          const event = new Event('pagehide'); Object.defineProperty(event, 'persisted', { value: true });
+          view.dispatchEvent(event);
+        } else find('rvw-' + action).dispatchEvent(new Event('click'));
+        await delay(340);
+        assert.equal(posts, 1, action + ' prevents the second POST');
+        assert.equal(find('rvw-assistant'), null);
+        assert.equal(storedTimes(view).length, 1);
+        if (action === 'pagehide') view.dispatchEvent(new Event('pageshow'));
+        if (!find('rvw-dialog').open) find('rvw-launcher').dispatchEvent(new Event('click'));
+        await flush();
+        assert.equal(posts, 1, 'Reopening/restoring never submits a question');
+      } finally { mounted?.destroy(); }
+    }
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('Node lifecycle: unavailable secure crypto fails closed before POST or quota consumption, in both languages', async () => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView(); view.crypto = null;
+  let posts = 0;
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    if (options.method === 'POST') posts++;
+    return json(url.endsWith('/config.json') ? { schemaVersion: 1, endpoint } : { enabled: true });
+  };
+  try {
+    mounted = mountWidget(view);
+    const find = name => byClass(mounted.root, name);
+    await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+    submit(mounted.root, 'Do not spend without secure randomness');
+    await flush();
+    assert.equal(posts, 0);
+    assert.equal(storedTimes(view).length, 0);
+    assert.match(find('rvw-error').textContent, /لم يُرسل السؤال/);
+    assert.equal(find('rvw-retry').textContent, 'حاول مرة أخرى');
+    view.document.documentElement.lang = 'en'; view.changeLanguage();
+    assert.match(find('rvw-error').textContent, /question was not sent/);
+    find('rvw-retry').dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(posts, 0);
+    view.crypto = webcrypto;
+    find('rvw-retry').dispatchEvent(new Event('click'));
+    await flush();
+    assert.equal(posts, 1, 'An explicit retry after restoring secure crypto may send');
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('rolling visitor quota stores only timestamps in its own key, survives a new view, and expires one question at a time', () => {
+  const storage = memoryStorage();
+  storage.setItem('personal-notebook', 'DO_NOT_READ_NOTEBOOK');
+  const getItem = storage.getItem;
+  const setItem = storage.setItem;
+  storage.getItem = key => { assert.equal(key, QUOTA_STORAGE_KEY); return getItem(key); };
+  storage.setItem = (key, value) => { assert.equal(key, QUOTA_STORAGE_KEY); setItem(key, value); };
+  let now = 10000000;
+  const view = { localStorage: storage };
+  const quota = createVisitorQuota(view, () => now);
+  const first = now;
+  for (let i = 0; i < 10; i++) { assert.equal(quota.consume(), true); now += 1000; }
+  assert.equal(quota.consume(), false);
+  assert.equal(quota.snapshot().remaining, 0);
+  const timestamps = JSON.parse(getItem(QUOTA_STORAGE_KEY));
+  assert.equal(timestamps.length, 10);
+  assert.ok(timestamps.every(value => typeof value === 'number'));
+  assert.equal(getItem('personal-notebook'), 'DO_NOT_READ_NOTEBOOK');
+  const reloaded = createVisitorQuota({ localStorage: storage }, () => now);
+  assert.equal(reloaded.snapshot().remaining, 0);
+  now = first + LIMITS.visitorWindow;
+  assert.equal(reloaded.snapshot().remaining, 1, 'Only the oldest timestamp expires at the rolling boundary');
+  assert.equal(reloaded.consume(), true);
+  assert.equal(reloaded.snapshot().remaining, 0);
+});
+
+test('quota handles denied storage getter/read/write and corrupt values with an honest memory fallback', () => {
+  const views = [
+    Object.defineProperty({}, 'localStorage', { get() { throw new Error('denied getter'); } }),
+    { localStorage: { getItem() { throw new Error('denied read'); }, setItem() { throw new Error('not reached'); } } },
+    { localStorage: { getItem() { return null; }, setItem() { throw new Error('denied write'); } } },
+    { localStorage: { getItem() { return '{broken'; }, setItem() { throw new Error('not reached'); } } },
+    { localStorage: { getItem() { return '["not a timestamp"]'; }, setItem() { throw new Error('not reached'); } } },
+  ];
+  for (const view of views) {
+    const quota = createVisitorQuota(view);
+    for (let i = 0; i < 10; i++) assert.equal(quota.consume(), true);
+    assert.equal(quota.consume(), false);
+    assert.equal(quota.snapshot().persistent, false);
+    assert.equal(quota.snapshot().remaining, 0);
+    assert.equal(createVisitorQuota(view).snapshot().remaining, 0, 'Same page memory still enforces the quota');
+  }
+});
+
+test('Node local quota: 10 questions, disabled send and readable copy, clear/reload preserve quota, expiry restores sending', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalNow = Date.now;
+  let time = originalNow(); Date.now = () => time;
+  const storage = memoryStorage();
+  const view = fakeView(storage);
+  let posts = 0;
+  let mounted;
+  let reloaded;
+  globalThis.fetch = async url => {
+    if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
+    if (url.endsWith('/status')) return json({ enabled: true });
+    posts++;
+    return json({ reply: 'Public answer' });
+  };
+  try {
+    mounted = mountWidget(view);
+    let find = name => byClass(mounted.root, name);
+    await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+    for (let i = 0; i < 10; i++) { submit(mounted.root, 'Question ' + i); await flush(); }
+    assert.equal(posts, 10);
+    assert.equal(find('rvw-send').disabled, true);
+    assert.match(find('rvw-status').textContent, /١٠ أسئلة خلال ١٠ دقائق/);
+    submit(mounted.root, 'Eleventh question'); await flush();
+    assert.equal(posts, 10);
+    find('rvw-clear').dispatchEvent(new Event('click'));
+    find('rvw-confirm-yes').dispatchEvent(new Event('click'));
+    submit(mounted.root, 'Clear must not bypass quota'); await flush();
+    assert.equal(posts, 10);
+    assert.equal(storedTimes(view).length, 10);
+    assert.deepEqual([...storage.data.keys()], [QUOTA_STORAGE_KEY]);
+    assert.ok(!storage.getItem(QUOTA_STORAGE_KEY).includes('Question'));
+    mounted.destroy();
+    const nextView = fakeView(storage);
+    reloaded = mountWidget(nextView);
+    find = name => byClass(reloaded.root, name);
+    await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+    assert.match(find('rvw-privacy').textContent, /توقيت الأسئلة فقط/);
+    nextView.document.documentElement.lang = 'en'; nextView.changeLanguage();
+    submit(reloaded.root, 'Reload must not bypass quota'); await flush();
+    assert.equal(posts, 10);
+    assert.equal(find('rvw-send').disabled, true);
+    assert.match(find('rvw-status').textContent, /10 questions in 10 minutes/);
+    assert.match(find('rvw-privacy').textContent, /Only question timestamps/);
+    time += LIMITS.visitorWindow + 1;
+    find('rvw-input').dispatchEvent(new Event('input'));
+    assert.equal(find('rvw-send').disabled, false);
+    submit(reloaded.root, 'After rolling expiry'); await flush();
+    assert.equal(posts, 11);
+    assert.equal(storedTimes(nextView).length, 1);
+  } finally {
+    mounted?.destroy(); reloaded?.destroy(); globalThis.fetch = originalFetch; Date.now = originalNow;
+  }
+});
+
+test('Node quota memory fallback is disclosed bilingually and clearing chat cannot reset its counter', async () => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView();
+  Object.defineProperty(view, 'localStorage', { get() { throw new Error('denied'); } });
+  let mounted;
+  globalThis.fetch = async url => json(url.endsWith('/config.json') ? { schemaVersion: 1, endpoint } :
+    url.endsWith('/status') ? { enabled: true } : { reply: 'Answer' });
+  try {
+    mounted = mountWidget(view);
+    const find = name => byClass(mounted.root, name);
+    await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+    assert.match(find('rvw-privacy').textContent, /تخزين المتصفح غير متاح/);
+    assert.match(find('rvw-privacy').textContent, /حد عنوان IP على الخادم/);
+    submit(mounted.root, 'Only in memory'); await flush();
+    assert.match(find('rvw-count').textContent, /9 \/ 10/);
+    find('rvw-clear').dispatchEvent(new Event('click'));
+    find('rvw-confirm-yes').dispatchEvent(new Event('click'));
+    assert.match(find('rvw-count').textContent, /9 \/ 10/);
+    view.document.documentElement.lang = 'en'; view.changeLanguage();
+    assert.match(find('rvw-privacy').textContent, /local limit may reset on reload/);
+    assert.match(find('rvw-privacy').textContent, /server IP limit is the authoritative protection/);
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('Node HTML-safe rendering keeps prompt and provider text literal without creating HTML elements', async () => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView();
+  let mounted;
+  const prompt = '<script>prompt()</script><a href="javascript:bad()">link</a>';
+  const reply = '<svg onload="reply()"><foreignObject>HTML</foreignObject></svg>';
+  const tags = [];
+  const create = view.document.createElement;
+  view.document.createElement = tag => { tags.push(tag); return create(tag); };
+  globalThis.fetch = async url => json(url.endsWith('/config.json') ? { schemaVersion: 1, endpoint } :
+    url.endsWith('/status') ? { enabled: true } : { reply });
+  try {
+    mounted = mountWidget(view);
+    await flush(); byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
+    submit(mounted.root, prompt); await flush();
+    assert.equal(byClass(mounted.root, 'rvw-user').children[1].textContent, prompt);
+    assert.equal(byClass(mounted.root, 'rvw-assistant').children[1].textContent, reply);
+    assert.equal(byClass(mounted.root, 'rvw-assistant').children[1].children.length, 0);
+    assert.ok(tags.every(tag => !['script', 'svg', 'foreignObject', 'a'].includes(tag)));
+    assert.ok(storedTimes(view).every(value => typeof value === 'number'));
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
+});
+
+test('Node quota boundary: an identical failed tenth question can retry with the same key without an eleventh quota charge', async () => {
+  const originalFetch = globalThis.fetch;
+  const view = fakeView();
+  view.localStorage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(Array(9).fill(Date.now())));
+  const keys = [];
+  let mounted;
+  globalThis.fetch = async (url, options) => {
+    if (url.endsWith('/config.json')) return json({ schemaVersion: 1, endpoint });
+    if (url.endsWith('/status')) return json({ enabled: true });
+    keys.push(options.headers['Idempotency-Key']);
+    return json(keys.length === 1 ? { reply: { malformed: true } } : { reply: 'Recovered tenth answer' });
+  };
+  try {
+    mounted = mountWidget(view);
+    const find = name => byClass(mounted.root, name);
+    await flush(); find('rvw-launcher').dispatchEvent(new Event('click'));
+    submit(mounted.root, 'Tenth logical question'); await flush();
+    assert.equal(keys.length, 1);
+    assert.equal(storedTimes(view).length, 10);
+    assert.equal(find('rvw-retry').disabled, false);
+    find('rvw-retry').dispatchEvent(new Event('click')); await flush();
+    assert.equal(keys.length, 2);
+    assert.equal(keys[0], keys[1]);
+    assert.equal(storedTimes(view).length, 10);
+    submit(mounted.root, 'New eleventh question'); await flush();
+    assert.equal(keys.length, 2);
+    assert.equal(find('rvw-send').disabled, true);
+  } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
 });

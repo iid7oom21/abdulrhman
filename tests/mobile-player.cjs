@@ -39,7 +39,7 @@ test('mobile player leaves episode and case controls reachable in both orientati
       localStorage.setItem('other_app_preferences','mobile-player-keep');
     });
     const page=await context.newPage(),errors=[];page.setDefaultTimeout(12000);
-    page.on('pageerror',error=>errors.push(error.message));
+    page.on('pageerror',error=>errors.push(error.stack || error.message));
     await page.route('**/*',route=>{
       if(/\/episode-\d\.mp4(?:\?|$)/.test(route.request().url()))return route.fulfill({contentType:'video/mp4',body:video});
       return route.request().url().startsWith(base+'/')?route.continue():route.abort();
@@ -57,6 +57,9 @@ test('mobile player leaves episode and case controls reachable in both orientati
     if(size.width<=390){
       assert.ok(Math.max(...controls.map(c=>c.y))-Math.min(...controls.map(c=>c.y))<2,'the compact controls stay on one row');
       assert.ok((await page.locator('.site-player').boundingBox()).height<=46,'closed portrait dock stays compact');
+      const launcher=await page.locator('.rvw-launcher').boundingBox();
+      const content=await page.locator('#site-content').boundingBox();
+      assert.equal(intersects(launcher,content),0,'the launcher leaves the reading frame unobstructed');
     }
     assert.equal(await page.locator('#music-track-picker option').count(),13);
     assert.equal(await frame.locator('[data-rvn-episode]').count(), 0, 'the homepage leads to the episode library');
@@ -71,6 +74,7 @@ test('mobile player leaves episode and case controls reachable in both orientati
     }
     await reachable('[data-dn-k="enter"]');
     await page.locator('#music-settings > summary').click();
+    assert.equal(await page.locator('.rvw-launcher').isHidden(),true,'the archive launcher yields space to sound settings');
     // Expanded settings intentionally use reading space. Their close control must
     // remain operable before the player returns to the compact dock.
     await page.locator('#music-settings > summary').click({trial:true});
@@ -84,6 +88,7 @@ test('mobile player leaves episode and case controls reachable in both orientati
     assert.equal(await page.locator('html').evaluate(el=>el.scrollWidth<=innerWidth+1),true);
     assert.ok((await page.locator('#music-mute').boundingBox()).height>=44);
     await page.locator('#music-settings > summary').click();
+    assert.equal(await page.locator('.rvw-launcher').isVisible(),true,'closing sound settings restores the archive launcher');
     await (await reachable('.rvnHeroWatch')).click();
     await page.waitForURL(url => url.pathname.endsWith('/raven/episodes/'));
     await (await reachable('[data-visual-episode="1"]')).click();

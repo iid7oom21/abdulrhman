@@ -44,9 +44,10 @@ function routeUrl(id, language=lang) {
     const room = workshops[route]?.[8] || new URLSearchParams(location.search).get('room');
     if (Object.hasOwn(rooms, room)) target.searchParams.set('room',room);
   }
-  if(id==='titles' && route==='titles'){
+  if(id===route){
     const incoming=new URLSearchParams(location.search);
-    for(const key of ['nightEvening','nightPiece'])if(incoming.has(key))target.searchParams.set(key,incoming.get(key));
+    const keys=id==='titles'?['nightEvening','nightPiece','festivalNext']:['festivalNext'];
+    for(const key of keys)if(incoming.has(key))target.searchParams.set(key,incoming.get(key));
   }
   target.searchParams.set('lang',language);
   return target;
@@ -224,7 +225,8 @@ async function draw(force=false) {
   if(!isArOrEn(language)) {try {language=localStorage.getItem('raven_language');}catch{}}
   if(!isArOrEn(language))language='ar';
   const room = params.get('room');
-  const next=id+'/'+language+(id==='hub' && Object.hasOwn(rooms,room) ? '/'+room : '');
+  const next=id+'/'+language+(id==='hub' && Object.hasOwn(rooms,room) ? '/'+room : '')+
+    (params.has('festivalNext') ? '/festival/'+params.get('festivalNext') : '');
   if(next===signature&&!force)return;
   const sameRoute=id===route&&signature!=='',scroll=window.scrollY;
   const keepFocus=document.activeElement?.id;
@@ -267,6 +269,11 @@ async function draw(force=false) {
         : {edit:'light',light:'sound',sound:'festival',projection:'budget',festival:'free'}[id] || 'edit';
       related.setAttribute('aria-label',t('تجارب أخرى','Other activities'));
       related.append(link('hub',t('كل التجارب','All activities')),node('span','·'),link(nextActivity,t(...catalog[nextActivity].slice(4,6))));related.hidden=false;
+      if(params.has('festivalNext')){
+        const festival=await import('../late-night/festival.js').catch(()=>null);
+        if(renderId!==revision)return;
+        festival?.showWorkshopLinks(related,id,params.get('festivalNext'),lang,t);
+      }
     }catch(error){
       if(renderId!==revision)return;
       const retry=button(t('أعد فتح التجربة','Retry activity'),()=>draw(true));

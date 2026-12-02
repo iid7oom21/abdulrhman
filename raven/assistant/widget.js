@@ -1,7 +1,11 @@
 // Public visitor assistance only. This module never reads game state or owns audio.
-export const LIMITS = Object.freeze({ prompt: 1200, reply: 2400, history: 8, historyChars: 9600, turns: 12, timeout: 25000 });
+export const LIMITS = Object.freeze({ prompt: 1200, reply: 2400, history: 8, historyChars: 9600, turns: 12,
+  timeout: 45000, visitorQuestions: 10, visitorWindow: 10 * 60 * 1000 });
+export const QUOTA_STORAGE_KEY = 'raven_visitor_question_timestamps_v1';
 const ROOT_SELECTOR = '[data-raven-visitor-widget]';
 const SITE_ROOT = new URL('../../', import.meta.url);
+const REQUEST_KEY = /^[A-Za-z0-9_-]{16,96}$/;
+const memoryQuotas = new WeakMap();
 
 export function language(value) {
   return typeof value === 'string' && /^en(?:-|$)/i.test(value) ? 'en' : 'ar';
@@ -81,33 +85,99 @@ export function buildPayload(message, history, lang, page, base = SITE_ROOT.href
 }
 
 export class VisitorError extends Error {
-  constructor(code) {
+  constructor(code, retryable = code === 'network' || code === 'timeout') {
     super('Visitor assistant request failed');
     this.name = 'VisitorError';
     this.code = code;
+    this.retryable = retryable;
   }
+}
+
+export function createRequestKey(cryptoImpl = globalThis.crypto) {
+  try {
+    const bytes = new Uint8Array(24);
+    cryptoImpl.getRandomValues(bytes);
+    return [...bytes].map(value => value.toString(16).padStart(2, '0')).join('');
+  } catch { throw new VisitorError('secure'); }
+}
+
+// This is a visitor convenience, not an anti-abuse boundary. The server's IP
+// limit is authoritative; browser storage can be denied, cleared or modified.
+export function createVisitorQuota(view, now = () => Date.now()) {
+  let storage;
+  let persistent = true;
+  try {
+    storage = view.localStorage;
+    if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') throw new Error();
+  } catch { persistent = false; }
+  function read() {
+    let timestamps = memoryQuotas.get(view) || [];
+    if (persistent) {
+      try {
+        const raw = storage.getItem(QUOTA_STORAGE_KEY);
+        if (raw !== null) {
+          if (raw.length > 65536) throw new Error();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.some(value => !Number.isFinite(value) || value < 0)) throw new Error();
+          timestamps = parsed;
+        }
+      } catch { persistent = false; }
+    }
+    timestamps = timestamps.filter(value => value > now() - LIMITS.visitorWindow && value <= now()).sort((a, b) => a - b)
+      .slice(-LIMITS.visitorQuestions);
+    memoryQuotas.set(view, timestamps);
+    return timestamps;
+  }
+  return {
+    snapshot() {
+      const timestamps = read();
+      return { remaining: LIMITS.visitorQuestions - timestamps.length, persistent,
+        resetAt: timestamps.length ? timestamps[0] + LIMITS.visitorWindow : 0 };
+    },
+    consume() {
+      const timestamps = read();
+      if (timestamps.length >= LIMITS.visitorQuestions) return false;
+      timestamps.push(now());
+      memoryQuotas.set(view, timestamps);
+      if (persistent) {
+        try { storage.setItem(QUOTA_STORAGE_KEY, JSON.stringify(timestamps)); }
+        catch { persistent = false; }
+      }
+      return true;
+    },
+  };
 }
 
 // Injectable fetch and timeout permit offline Node tests. No provider SDK or secrets.
 export async function requestJSON(url, { method = 'GET', body, signal, timeout = LIMITS.timeout,
-  fetchImpl = globalThis.fetch } = {}) {
+  requestKey, fetchImpl = globalThis.fetch } = {}) {
+  if (signal?.aborted) throw new VisitorError('cancelled');
+  if (requestKey !== undefined && (method !== 'POST' || typeof requestKey !== 'string' || !REQUEST_KEY.test(requestKey))) {
+    throw new VisitorError('input');
+  }
   const controller = new AbortController();
-  let timedOut = false;
+  let abortCode = '';
   let timer;
   let rejectAbort;
   const aborted = new Promise((_, reject) => { rejectAbort = reject; });
-  const onAbort = () => {
+  const abort = code => {
+    if (abortCode) return;
+    abortCode = code;
+    // Settle our race before native fetch can reject from controller.abort().
+    rejectAbort(new VisitorError(code));
     controller.abort();
-    rejectAbort(new VisitorError(timedOut ? 'timeout' : 'cancelled'));
   };
+  const onAbort = () => abort('cancelled');
   signal?.addEventListener('abort', onAbort, { once: true });
-  timer = setTimeout(() => { timedOut = true; onAbort(); }, timeout);
+  if (signal?.aborted) onAbort();
+  timer = setTimeout(() => abort('timeout'), timeout);
   try {
-    if (signal?.aborted) throw new VisitorError('cancelled');
     const operation = (async () => {
+      if (abortCode) throw new VisitorError(abortCode);
       const response = await fetchImpl(url, {
         method,
-        headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        headers: { Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(requestKey === undefined ? {} : { 'Idempotency-Key': requestKey }) },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         signal: controller.signal,
         credentials: 'omit',
@@ -116,9 +186,11 @@ export async function requestJSON(url, { method = 'GET', body, signal, timeout =
         referrerPolicy: 'no-referrer',
       });
       if (!response.ok) {
+        const retryable = [502, 503, 504].includes(response.status);
         throw new VisitorError(response.status === 429 ? 'rate-limit' :
+          [400, 422].includes(response.status) ? 'input' :
           [408, 504].includes(response.status) ? 'timeout' :
-          [403, 404, 503].includes(response.status) ? 'unavailable' : 'network');
+          [401, 403, 404, 502, 503].includes(response.status) ? 'unavailable' : 'network', retryable);
       }
       if (!/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) {
         throw new VisitorError('response');
@@ -150,14 +222,47 @@ export async function requestJSON(url, { method = 'GET', body, signal, timeout =
       }
       try { return JSON.parse(raw); } catch { throw new VisitorError('response'); }
     })();
-    return await Promise.race([operation, aborted]);
+    const result = await Promise.race([operation, aborted]);
+    if (abortCode || signal?.aborted) throw new VisitorError(abortCode || 'cancelled');
+    return result;
   } catch (error) {
+    if (abortCode || signal?.aborted) throw new VisitorError(abortCode || 'cancelled');
     if (error instanceof VisitorError) throw error;
-    throw new VisitorError(timedOut ? 'timeout' : signal?.aborted ? 'cancelled' : 'network');
+    throw new VisitorError('network');
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', onAbort);
     controller.abort();
+  }
+}
+
+function retryPause(signal, delay) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(new VisitorError('cancelled')); return; }
+    const finish = error => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      if (error) reject(error); else resolve();
+    };
+    const onAbort = () => finish(new VisitorError('cancelled'));
+    const timer = setTimeout(() => finish(), delay);
+    signal?.addEventListener('abort', onAbort, { once: true });
+    if (signal?.aborted) onAbort();
+  });
+}
+
+export async function requestWithRetry(url, { retryDelay = 300, ...options } = {}) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (options.signal?.aborted) throw new VisitorError('cancelled');
+    try { return await requestJSON(url, options); }
+    catch (failure) {
+      // Never replay a paid POST without a validated, stable deduplication key.
+      const replaySafe = (options.method || 'GET') === 'GET' ||
+        (options.method === 'POST' && typeof options.requestKey === 'string' && REQUEST_KEY.test(options.requestKey));
+      if (options.signal?.aborted) throw new VisitorError('cancelled');
+      if (attempt || !failure.retryable || !replaySafe) throw failure;
+      await retryPause(options.signal, retryDelay);
+    }
   }
 }
 
@@ -197,13 +302,16 @@ const COPY = {
   ar: {
     launcher: 'اسأل الأرشيف', title: 'اسأل الأرشيف', kicker: 'مساعد RAVEN للزائر', close: 'إغلاق المساعد',
     intro: 'اسأل عن المشروع أو اختر تجربة تناسب وقتك. هذا مساعد آلي، وقد يخطئ؛ ليس مصدرًا لحلول القضايا.',
-    privacy: 'لا يقرأ المساعد دفترك أو تقدمك. عند الإرسال، يُرسل سؤالك وسياق المحادثة الأخير ومسار الصفحة العام إلى الخادم ومزوّد الذكاء الاصطناعي. لا تُدخل معلومات شخصية. تبقى المحادثة في ذاكرة هذه الزيارة فقط، ولا يحفظها المتصفح.',
+    privacy: 'لا يقرأ المساعد دفترك أو تقدمك. عند الإرسال، يُرسل سؤالك وسياق المحادثة الأخير ومسار الصفحة العام إلى الخادم ومزوّد الذكاء الاصطناعي. لا تُدخل معلومات شخصية. تبقى نصوص المحادثة في ذاكرة هذه الزيارة فقط ولا تُحفظ في تخزين المتصفح.',
+    quotaPrivacy: 'يُحفظ محليًا توقيت الأسئلة فقط لحد ١٠ أسئلة خلال ١٠ دقائق، دون نصوص أو دفتر. مسح المحادثة لا يصفّر هذا الحد. حد عنوان IP على الخادم هو الحماية المعتمدة.',
+    quotaMemory: 'تخزين المتصفح غير متاح؛ تُحفظ أوقات الأسئلة في ذاكرة هذه الصفحة فقط وقد يزول الحد المحلي عند إعادة التحميل. مسح المحادثة لا يصفّره. حد عنوان IP على الخادم هو الحماية المعتمدة.',
     empty: 'لا توجد محادثة بعد. ابدأ بسؤال عن RAVEN أو تجاربه.',
     label: 'سؤالك للأرشيف', placeholder: 'مثلًا: أي تجربة تناسب خمس دقائق؟', send: 'أرسل السؤال',
     clear: 'مسح المحادثة', clearConfirm: 'مسح هذه المحادثة من ذاكرة الزيارة؟', confirm: 'امسح المحادثة', keep: 'احتفظ بها',
     log: 'المحادثة', user: 'أنت', assistant: 'الأرشيف · رد آلي', pending: 'لم يكتمل الإرسال',
-    check: 'تحقق من التوفر', retry: 'أعد إرسال السؤال', cancel: 'إلغاء الطلب',
-    checking: 'جارٍ التحقق من توفر المساعد…', ready: 'المساعد متاح. اكتب سؤالك.', sending: 'جارٍ انتظار رد الأرشيف…',
+    check: 'تحقق من التوفر', retry: 'حاول مرة أخرى', cancel: 'إلغاء الطلب',
+    checking: 'الأرشيف يستيقظ، قد يستغرق حتى ٣٠ ثانية',
+    ready: 'خادم الأرشيف متاح لاستقبال السؤال؛ هذا الفحص لا يؤكد جاهزية مزوّد الرد.', sending: 'جارٍ انتظار رد الأرشيف…',
     unconfigured: 'المساعد غير مفعّل بعد: لم يُضبط عنوان الخادم. لا تُرسل الأسئلة ولا تُنشأ ردود تجريبية.',
     unavailable: 'المساعد غير متاح الآن. يمكنك متابعة الموقع أو التحقق مرة أخرى.',
     config: 'تعذّر تحميل إعدادات المساعد. لم يُرسل سؤالك؛ يمكنك إعادة التحقق.',
@@ -212,19 +320,25 @@ const COPY = {
     network: 'تعذّر الحصول على رد. بقي سؤالك هنا؛ تحقق من اتصالك وأعد المحاولة.',
     response: 'وصل رد غير صالح للعرض. بقي سؤالك هنا؛ يمكنك إعادة المحاولة.',
     rate: 'بلغ المساعد حد الاستخدام المؤقت. انتظر قليلًا قبل المحاولة مرة أخرى.',
+    localRate: 'بلغت حد هذا الزائر: ١٠ أسئلة خلال ١٠ دقائق. انتظر انتهاء النافذة؛ مسح المحادثة لا يصفّر الحد.',
+    quotaCount: 'أسئلة متبقية في نافذة ١٠ دقائق',
+    secure: 'تعذّر إنشاء مفتاح طلب آمن في هذا المتصفح. لم يُرسل السؤال لتجنب طلبات مكررة. استخدم HTTPS ومتصفحًا حديثًا ثم حاول مجددًا.',
     input: 'اكتب سؤالًا من 1 إلى 1200 حرف.', limit: 'بلغت هذه المحادثة 12 سؤالًا. امسحها لبدء محادثة جديدة.',
     done: 'وصل رد الأرشيف.', count: 'حرف من 1200', unsupported: 'متصفحك لا يدعم نافذة المساعد. جرّب متصفحًا حديثًا.',
   },
   en: {
     launcher: 'Ask the archive', title: 'Ask the archive', kicker: 'RAVEN visitor assistant', close: 'Close assistant',
     intro: 'Ask about the project or find an experience for your time. This AI assistant can make mistakes; it is not a source of case solutions.',
-    privacy: 'The assistant does not read your notebook or progress. Sending shares your question, recent conversation and public page path with the server and AI provider. Do not enter personal information. The conversation stays only in memory for this visit; your browser does not save it.',
+    privacy: 'The assistant does not read your notebook or progress. Sending shares your question, recent conversation and public page path with the server and AI provider. Do not enter personal information. Conversation text stays only in memory for this visit and is not saved in browser storage.',
+    quotaPrivacy: 'Only question timestamps are saved locally for the 10-question rolling 10-minute limit, never text or notebook contents. Clearing the conversation does not reset it. The server IP limit is the authoritative protection.',
+    quotaMemory: 'Browser storage is unavailable; question timestamps stay only in page memory and the local limit may reset on reload. Clearing the conversation does not reset it. The server IP limit is the authoritative protection.',
     empty: 'No conversation yet. Start with a question about RAVEN or its experiences.',
     label: 'Your question for the archive', placeholder: 'For example: what can I play in five minutes?', send: 'Send question',
     clear: 'Clear conversation', clearConfirm: 'Clear this conversation from this visit’s memory?', confirm: 'Clear conversation', keep: 'Keep it',
     log: 'Conversation', user: 'You', assistant: 'Archive · AI reply', pending: 'Send not completed',
-    check: 'Check availability', retry: 'Resend question', cancel: 'Cancel request',
-    checking: 'Checking assistant availability…', ready: 'The assistant is available. Write your question.', sending: 'Waiting for the archive’s reply…',
+    check: 'Check availability', retry: 'Try again', cancel: 'Cancel request',
+    checking: 'The archive is waking up; this may take up to 30 seconds',
+    ready: 'The archive server can receive a question; this check does not confirm reply-provider health.', sending: 'Waiting for the archive’s reply…',
     unconfigured: 'The assistant is not enabled yet: no server address is configured. Questions are not sent and no demo replies are generated.',
     unavailable: 'The assistant is unavailable right now. Continue exploring or check again.',
     config: 'Could not load the assistant settings. Your question was not sent; you can check again.',
@@ -233,6 +347,9 @@ const COPY = {
     network: 'Could not get a reply. Your question is still here; check your connection and retry.',
     response: 'The reply could not be safely displayed. Your question is still here; you can retry.',
     rate: 'The assistant has reached a temporary usage limit. Wait a little before trying again.',
+    localRate: 'This visitor has reached 10 questions in 10 minutes. Wait for the rolling window; clearing the conversation does not reset it.',
+    quotaCount: 'questions remaining in the rolling 10-minute window',
+    secure: 'This browser could not create a secure request key. Your question was not sent, to avoid duplicate requests. Use HTTPS and a current browser, then try again.',
     input: 'Write a question between 1 and 1200 characters.', limit: 'This conversation has reached 12 questions. Clear it to start a new conversation.',
     done: 'The archive replied.', count: 'characters of 1200', unsupported: 'Your browser does not support the assistant dialog. Try a current browser.',
   },
@@ -268,6 +385,9 @@ export function mountWidget(view = window) {
   mark.width = 24;
   mark.height = 24;
   const launcherText = node('span');
+  launcherText.setAttribute('role', 'status');
+  launcherText.setAttribute('aria-live', 'polite');
+  launcherText.setAttribute('aria-atomic', 'true');
   launcher.append(mark, launcherText);
   launcher.setAttribute('aria-haspopup', 'dialog');
   launcher.setAttribute('aria-controls', 'raven-visitor-dialog');
@@ -346,6 +466,9 @@ export function mountWidget(view = window) {
   let task = null;
   let generation = 0;
   let disposed = false;
+  let pageHidden = false;
+  const quota = createVisitorQuota(view);
+  let quotaTimer;
   let returnFocus = launcher;
   let confirming = false;
   const listeners = [];
@@ -355,6 +478,12 @@ export function mountWidget(view = window) {
   };
   const t = key => COPY[lang][key];
   const errorCopy = code => ({ 'rate-limit': 'rate', history: 'input' })[code] || code;
+
+  function samePendingPayload() {
+    if (!pending?.requestKey) return false;
+    try { return pending.signature === JSON.stringify(buildPayload(input.value, history, lang, view.location.href)); }
+    catch { return false; }
+  }
 
   function renderLog() {
     const scrollBottom = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 64;
@@ -379,18 +508,24 @@ export function mountWidget(view = window) {
 
   function sync() {
     if (disposed) return;
+    clearTimeout(quotaTimer);
+    const allowance = quota.snapshot();
+    if (allowance.resetAt && !pageHidden) {
+      quotaTimer = setTimeout(sync, Math.max(1, allowance.resetAt - Date.now() + 10));
+    }
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    launcherText.textContent = t('launcher');
+    launcherText.textContent = t(task?.type === 'status' ? 'checking' : 'launcher');
+    launcher.setAttribute('aria-label', t('launcher') + (task?.type === 'status' ? ' — ' + t('checking') : ''));
     kicker.textContent = t('kicker');
     title.textContent = t('title');
     close.textContent = t('close');
     intro.textContent = t('intro');
-    privacy.textContent = t('privacy');
+    privacy.textContent = t('privacy') + ' ' + t(allowance.persistent ? 'quotaPrivacy' : 'quotaMemory');
     transcript.setAttribute('aria-label', t('log'));
     label.textContent = t('label');
     input.placeholder = t('placeholder');
-    count.textContent = `${input.value.length} / 1200 — ${t('count')}`;
+    count.textContent = `${input.value.length} / 1200 — ${t('count')} · ${allowance.remaining} / 10 ${t('quotaCount')}`;
     send.textContent = t('send');
     cancel.textContent = t('cancel');
     clear.textContent = t('clear');
@@ -399,20 +534,22 @@ export function mountWidget(view = window) {
     keep.textContent = t('keep');
     const full = history.length / 2 >= LIMITS.turns;
     const ready = service === 'ready' && !full && !confirming;
+    const quotaBlocked = !allowance.remaining && !samePendingPayload();
     input.disabled = !ready;
     input.readOnly = Boolean(task);
-    send.disabled = !ready || Boolean(task) || !input.value.trim() || input.value.trim().length > LIMITS.prompt;
+    send.disabled = !ready || Boolean(task) || quotaBlocked || !input.value.trim() || input.value.trim().length > LIMITS.prompt;
     clear.disabled = Boolean(task) || (!history.length && !pending && !input.value);
     retry.hidden = Boolean(task) || (service === 'ready' && !pending && !errorKey);
-    retry.disabled = full || confirming;
+    retry.disabled = full || confirming || (service === 'ready' && Boolean(pending) && quotaBlocked);
     confirm.disabled = Boolean(task);
     keep.disabled = Boolean(task);
-    retry.textContent = t(pending && service === 'ready' ? 'retry' : 'check');
+    retry.textContent = t('retry');
     cancel.hidden = !task;
     confirmation.hidden = !confirming;
     clear.hidden = confirming;
     form.setAttribute('aria-busy', task ? 'true' : 'false');
     status.textContent = t(task?.type === 'chat' ? 'sending' : task ? 'checking' : full ? 'limit' :
+      quotaBlocked ? 'localRate' :
       note || ({ unchecked: 'checking', ready: 'ready', unconfigured: 'unconfigured', unavailable: 'unavailable', 'config-error': 'config' })[service] || 'checking');
     error.textContent = errorKey ? t(errorKey) || t('network') : '';
     error.hidden = !errorKey;
@@ -437,8 +574,8 @@ export function mountWidget(view = window) {
     dialog.close();
   }
 
-  async function checkAvailability() {
-    if (task || disposed || !dialog.open) return;
+  async function checkAvailability(proactive = false) {
+    if (task || disposed || pageHidden || (!proactive && !dialog.open)) return;
     const id = ++generation;
     task = { type: 'status', controller: new AbortController() };
     const signal = task.controller.signal;
@@ -448,14 +585,14 @@ export function mountWidget(view = window) {
     sync();
     try {
       if (!config || !config.endpoint) {
-        const data = await requestJSON(new URL('./config.json', import.meta.url).href, { signal });
+        const data = await requestWithRetry(new URL('./config.json', import.meta.url).href, { signal });
         if (id !== generation || disposed) return;
         config = validateConfig(data);
       }
       if (!config.endpoint) {
         service = 'unconfigured';
       } else {
-        const data = await requestJSON(statusEndpoint(config.endpoint), { signal });
+        const data = await requestWithRetry(statusEndpoint(config.endpoint), { signal });
         if (id !== generation || disposed) return;
         service = availableStatus(data) ? 'ready' : 'unavailable';
       }
@@ -472,7 +609,7 @@ export function mountWidget(view = window) {
   }
 
   async function sendMessage(message) {
-    if (task || service !== 'ready' || history.length / 2 >= LIMITS.turns || disposed || !dialog.open) return;
+    if (task || service !== 'ready' || history.length / 2 >= LIMITS.turns || disposed || pageHidden || !dialog.open) return;
     let payload;
     try {
       payload = buildPayload(message, history, lang, view.location.href);
@@ -482,16 +619,33 @@ export function mountWidget(view = window) {
       input.focus({ preventScroll: true });
       return;
     }
+    const signature = JSON.stringify(payload);
+    const reuse = pending?.signature === signature && pending.requestKey;
+    let requestKey;
+    try { requestKey = reuse || createRequestKey(view.crypto ?? null); }
+    catch {
+      errorKey = 'secure';
+      sync();
+      return;
+    }
+    if (!reuse && !quota.consume()) {
+      note = 'localRate';
+      errorKey = '';
+      sync();
+      return;
+    }
     const id = ++generation;
     task = { type: 'chat', controller: new AbortController() };
-    pending = { text: payload.message, lang };
+    pending = { text: payload.message, lang, signature, requestKey };
     input.value = payload.message;
     note = '';
     errorKey = '';
     sync();
     renderLog();
     try {
-      const data = await requestJSON(config.endpoint, { method: 'POST', body: payload, signal: task.controller.signal });
+      const data = await requestWithRetry(config.endpoint, {
+        method: 'POST', body: payload, requestKey, signal: task.controller.signal,
+      });
       const reply = readReply(data);
       if (id !== generation || disposed) return;
       history.push({ role: 'user', text: pending.text, lang: pending.lang }, { role: 'assistant', text: reply, lang: payload.lang });
@@ -501,7 +655,6 @@ export function mountWidget(view = window) {
     } catch (failure) {
       if (id !== generation || disposed) return;
       errorKey = errorCopy(failure.code);
-      if (failure.code === 'unavailable') service = 'unavailable';
     } finally {
       if (id === generation && !disposed) {
         task = null;
@@ -526,7 +679,7 @@ export function mountWidget(view = window) {
     try { dialog.showModal(); } catch { return; }
     launcher.setAttribute('aria-expanded', 'true');
     close.focus({ preventScroll: true });
-    if (service !== 'ready') void checkAvailability();
+    if (service === 'unchecked') void checkAvailability();
   });
   listen(close, 'click', closeDialog);
   listen(dialog, 'cancel', event => { event.preventDefault(); closeDialog(); });
@@ -546,7 +699,7 @@ export function mountWidget(view = window) {
   // Enter creates a newline in the textarea; submission uses the native form.
   listen(form, 'submit', event => { event.preventDefault(); void sendMessage(input.value); });
   listen(retry, 'click', () => {
-    if (pending && service === 'ready') void sendMessage(pending.text);
+    if (service === 'ready' && (pending || errorKey === 'secure')) void sendMessage(input.value);
     else void checkAvailability();
   });
   listen(cancel, 'click', () => {
@@ -582,6 +735,7 @@ export function mountWidget(view = window) {
     if (disposed) return;
     stopRequest();
     disposed = true;
+    clearTimeout(quotaTimer);
     if (dialog.open) dialog.close();
     observer.disconnect();
     listeners.splice(0).forEach(remove => remove());
@@ -592,9 +746,18 @@ export function mountWidget(view = window) {
     sheet.remove();
   }
   // bfcache keeps the in-memory conversation, but no network request runs hidden.
-  listen(view, 'pagehide', event => { closeDialog(); if (!event.persisted) destroy(); });
+  listen(view, 'pagehide', event => {
+    pageHidden = true;
+    stopRequest(); // Also cancels proactive GETs while the dialog is still closed.
+    clearTimeout(quotaTimer);
+    closeDialog();
+    if (!event.persisted) destroy();
+  });
+  listen(view, 'pageshow', () => { pageHidden = false; sync(); });
+  listen(view, 'storage', event => { if (event.key === QUOTA_STORAGE_KEY || event.key === null) sync(); });
   sync();
   renderLog();
+  void checkAvailability(true);
   return { root, destroy };
 }
 

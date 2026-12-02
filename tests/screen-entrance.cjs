@@ -29,7 +29,7 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
       await page.goto(origin+'/abdulrhman/raven/?lang='+lang,{waitUntil:'domcontentloaded'});
       const entry=page.locator('dialog[open] #archive-episodes');
       await entry.waitFor();
-      assert.equal(await page.locator('dialog').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
+      assert.equal(await page.locator('#archive-entry-gate').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
       assert.equal(await entry.getAttribute('href'),origin+'/abdulrhman/raven/episodes/?lang='+lang);
       assert.equal(await page.locator('#archive-case').getAttribute('href'),origin+'/abdulrhman/raven/deleted-name/?lang='+lang);
       assert.equal(await page.locator('.archive-intro').getAttribute('src'),null);
@@ -39,7 +39,7 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
         await page.locator('dialog.art-unavailable').waitFor();
         assert.equal(await page.locator('.archive-screen').isVisible(), false);
         await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-        assert.equal(await page.locator('dialog').evaluate(d => d.scrollWidth === d.clientWidth), true);
+        assert.equal(await page.locator('#archive-entry-gate').evaluate(d => d.scrollWidth === d.clientWidth), true);
         assert.equal(await destinations.evaluateAll(links => links.every(link => link.getClientRects().length)), true);
         await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
       }

@@ -30,6 +30,8 @@ export function mount({id,title,intro=['',''],render}) {
   const heading=element('h1'), lead=element('p',null,'night-intro'), bench=element('div',null,'night-bench');
   const notice=element('aside',null,'night-notice'); notice.hidden=true; notice.setAttribute('role','status');
   const foot=element('footer',null,'night-wrap night-foot'), all=link('','./'), home=link('','../');
+  const programme=params.get('from')==='festival-chair' ? link('','festival-chair.html') : null;
+  if(programme)foot.append(programme);
   foot.append(all,home); shell.after(foot);
   const header=element('header',null,'night-heading');
   header.append(heading,lead);
@@ -123,6 +125,7 @@ export function mount({id,title,intro=['',''],render}) {
     wing.textContent=t('آخر الليل','Late Night'); wing.href=url('./'); brand.href=url('../');
     tongue.textContent=t('EN','عربي'); tongue.lang=t('en','ar'); tongue.setAttribute('aria-label',t('English','العربية'));
     tongue.dataset.nightLanguage='';
+    if(programme){programme.textContent=t('العودة إلى برنامجي','Return to my programme');programme.href=url('festival-chair.html#programme');}
     all.textContent=t('كل التجارب','All experiences'); all.href=url('./#catalog');
     home.textContent=t('العودة إلى RAVEN','Return to RAVEN');home.href=url('../');
     if(lastIssue)showIssue(lastIssue);else if(lastSaved)showSaved(lastSaved);
