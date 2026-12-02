@@ -44,7 +44,8 @@ export const LATE_NIGHT_ACTIVITIES = [
   'floor-13', 'instant-camera', 'lying-detective', 'torn-confession',
 ];
 
-export const LATE_NIGHT_NIGHTSHIFT = ['nightshift-post', 'nightshift-paper', 'nightshift-window', 'nightshift-seat', 'nightshift-mirrors'];
+export const LATE_NIGHT_NIGHTSHIFT = ['nightshift-post', 'nightshift-paper', 'nightshift-window', 'nightshift-seat', 'nightshift-mirrors',
+  'nightshift-held', 'nightshift-rivals', 'nightshift-ending'];
 export const INK_PROGRAMME_PAGES = ['studio', 'beacon', 'cut', 'camera', 'ferry', 'page', 'courier', 'lines', 'letters', 'apology', 'paint-room',
   'room03', 'recordings', 'stars', 'alley'];
 export const INK_FOLIO_WORKSHOPS = ['apology', 'paint-room'];
@@ -82,6 +83,8 @@ export const LATE_NIGHT_FILES = [
     'mirrors.js', 'mirrors.css', 'mirror-rules.js',
     'seat-script.js', 'seat-story.js', 'seat-rules.js', 'seat-audio.js', 'seat.css',
     'art/seat-assets.json', 'art/salma-booth.webp', 'art/seat-auditorium.webp', 'art/seat-passage.ogg',
+    ...['held', 'rivals', 'ending'].flatMap(name => [name + '.js', name + '.css', name + '-rules.js',
+      name + '-script.js', 'art/' + name + '-assets.json']),
     'art/window-assets.json', ...['room', 'wait', 'gaze', 'curtain', 'boat', 'cover'].map(id => 'art/window-' + id + '.webp')
   ].map(file => 'nightshift/' + file),
   ...LATE_NIGHT_ACTIVITIES.flatMap(id => [id + '.html', 'thumbs/' + id + '.webp', 'assets/photo/' + id + '.webp']),
