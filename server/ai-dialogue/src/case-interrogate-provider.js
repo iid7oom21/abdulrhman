@@ -1,4 +1,7 @@
-import {CASE_MODEL, CASE_LIMITS, VisitorError, safeText} from './case-interrogate-rules.js';
+import {CASE_MODEL, CASE_LIMITS, VisitorError} from './case-interrogate-rules.js';
+import {readGeminiText, thinkingConfigFor} from './gemini-response.js';
+
+const CODES = Object.freeze({providerCode: 'case_provider_unavailable', timeoutCode: 'case_timeout'});
 
 const CANONICAL_BACKDROP = `Canonical setting — RAVEN: The Deleted Name (الاسم المحذوف):
 - The player is a record restorer (مرمّم سجلات) who worked before with Victor (فيكتور) on an incomplete record.
@@ -88,31 +91,6 @@ function escapeTag(text, tag) {
   return `<${tag}>${escaped}</${tag}>`;
 }
 
-async function responseBytes(response, max, signal) {
-  const declared = response.headers?.get('content-length');
-  if (declared && (!/^\d+$/u.test(declared) || Number(declared) > max)) {
-    await response.body?.cancel().catch(() => {});
-    throw new VisitorError('case_provider_unavailable', 502);
-  }
-  if (!response.body?.getReader) throw new VisitorError('case_provider_unavailable', 502);
-  const reader = response.body.getReader(), chunks = [];
-  let total = 0;
-  try {
-    for (;;) {
-      if (signal.aborted) throw new VisitorError('case_timeout', 504);
-      const {done, value} = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > max) throw new VisitorError('case_provider_unavailable', 502);
-      chunks.push(Buffer.from(value));
-    }
-    return Buffer.concat(chunks, total);
-  } catch (error) {
-    void reader.cancel().catch(() => {});
-    throw error;
-  } finally { reader.releaseLock(); }
-}
-
 export function buildCaseSystemInstruction(input) {
   const persona = PERSONAS[input.character];
   return [
@@ -141,10 +119,8 @@ export function createCaseGeminiProvider({apiKey, model = CASE_MODEL, fetchImpl 
         candidateCount: 1,
         maxOutputTokens: limits.outputTokens,
         responseMimeType: 'text/plain',
+        ...thinkingConfigFor(model),
       };
-      if (model === 'gemini-3.1-flash-lite' || model === 'gemini-3.5-flash-lite') {
-        generationConfig.thinkingConfig = {thinkingLevel: 'MINIMAL'};
-      }
 
       const response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: 'POST',
@@ -160,23 +136,7 @@ export function createCaseGeminiProvider({apiKey, model = CASE_MODEL, fetchImpl 
         void response.body?.cancel().catch(() => {});
         throw new VisitorError('case_provider_unavailable', 502);
       }
-      const bytes = await responseBytes(response, limits.providerResponseBytes, signal);
-      let data;
-      try { data = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)); }
-      catch { throw new VisitorError('case_provider_unavailable', 502); }
-
-      const candidate = data?.candidates?.[0];
-      if (data?.candidates?.length !== 1 || !['STOP', 'MAX_TOKENS'].includes(candidate?.finishReason) ||
-        !Array.isArray(candidate.content?.parts) || !candidate.content.parts.length ||
-        !candidate.content.parts.every(part => part && typeof part.text === 'string' &&
-          Object.keys(part).every(key => key === 'text' || key === 'thoughtSignature') &&
-          (part.thoughtSignature === undefined || (typeof part.thoughtSignature === 'string' &&
-            part.thoughtSignature.length > 0 && part.thoughtSignature.length <= limits.providerResponseBytes)))) {
-        throw new VisitorError('case_provider_unavailable', 502);
-      }
-      const text = candidate.content.parts.map(part => part.text).join('').trim();
-      if (!safeText(text, limits.replyChars)) throw new VisitorError('case_provider_unavailable', 502);
-      return {character: input.character, text};
+      return {character: input.character, text: await readGeminiText(response, limits, CODES, signal)};
     } catch (error) {
       if (signal.aborted) throw new VisitorError('case_timeout', 504);
       if (error instanceof VisitorError) throw error;
