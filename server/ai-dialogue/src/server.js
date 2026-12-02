@@ -11,6 +11,7 @@ import {runtimeControls} from './runtime-controls.js';
 import {createSiteMount, HOSTED_DIALOGUE_PATHS, siteRequestPath, serveSiteFile} from './site-mount.js';
 import {createCaseService, DEFAULT_CASE_STORAGE_PATH} from './case-service.js';
 import {createLog, errorFields} from './log.js';
+import {createVisitorAssistant, visitorAssistantFromEnv} from './visitor-assistant.js';
 
 // Memory bounds for the in-memory preview. All can be overridden through createPreviewServer options.
 export const SESSION_IDLE_MS = 6 * 60 * 60 * 1000;
@@ -69,6 +70,8 @@ export function createPreviewServer({
   interrogationPolicy = null,
   interrogationProvider = null,
   onInterrogationTrace = null,
+  // Independent public visitor helper; embedded callers never enable it from ambient environment.
+  visitorAssistant = null,
   // Unset keeps embedded callers (tests, in-process harnesses) silent; an entry point passes createLog().
   log = null,
 } = {}) {
@@ -139,6 +142,8 @@ export function createPreviewServer({
   };
   const roomStyles = '/raven/dialogue/preview-room.css';
   const hasRoomStyles = hasRoomAsset(roomStyles);
+  const hasVisitorAssets = ['/raven/assistant/widget.js', '/raven/assistant/widget.css',
+    '/raven/assistant/config.json'].every(hasRoomAsset);
   let roomHtml = html.toString();
   for (const character of ['jonas','claire']) {
     const portrait = '/raven/assets/images/deleted-name/' + character + '.jpg';
@@ -148,6 +153,8 @@ export function createPreviewServer({
   if (hasRoomStyles) roomHtml = roomHtml
     .replace(/<style id="room-standalone-styles">[\s\S]*?<\/style>/, '')
     .replace('</head>', '<link rel="stylesheet" href="' + roomStyles + '">\n</head>');
+  if (hasVisitorAssets) roomHtml = roomHtml.replace('</head>',
+    '<script type="module" data-raven-visitor-loader src="/raven/assistant/widget.js"></script>\n</head>');
   // Use the server UI, which understands disk saveStatus and provider configuration.
   // Never transplant the static browser simulator or its local operation history.
   const hostedHtml = english => Buffer.from(roomHtml
@@ -158,6 +165,7 @@ export function createPreviewServer({
     .replace('<main class="rvnRoomMain">', '<main class="rvnRoomMain">' + (english ? '<p role="note" lang="en" dir="ltr">This technical server preview is currently available in Arabic. Your opening choices are not transferred here.</p>' : '')));
   const scriptHashesFor = page => [...page.toString().matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
   const scriptHashes = scriptHashesFor(html), hostedScriptHashes = scriptHashesFor(hostedHtml(false));
+  const visitor = createVisitorAssistant(visitorAssistant);
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -182,6 +190,7 @@ export function createPreviewServer({
       // The URL parser normalizes dot segments; reject unsafe raw targets first.
       if (site && siteRequestPath(req.url) === null) return json(404, {error:'not_found'});
       const url = new URL(req.url, 'http://preview.local');
+      if (await visitor.handle(req, res, url)) return;
       if (hostedRootRedirect && ['GET','HEAD'].includes(req.method) && ['/', '/index.html'].includes(url.pathname)) {
         res.writeHead(307, {'Location':hostedRootRedirect + url.search,'Cache-Control':'no-store'});
         return res.end();
@@ -229,7 +238,8 @@ export function createPreviewServer({
           res.setHeader('X-Frame-Options', 'SAMEORIGIN');
           res.setHeader('Content-Security-Policy', res.getHeader('Content-Security-Policy')
             .replace(scriptHashes, hostedScriptHashes).replace("frame-ancestors 'none'", "frame-ancestors 'self'")
-            .replace("style-src 'unsafe-inline'", hasRoomStyles ? "style-src 'self' 'unsafe-inline'" : "style-src 'unsafe-inline'"));
+            .replace("style-src 'unsafe-inline'", hasRoomStyles || hasVisitorAssets ? "style-src 'self' 'unsafe-inline'" : "style-src 'unsafe-inline'")
+            + (hasVisitorAssets ? "; font-src 'self'" : ''));
         }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end(hostedDialogue ? hostedHtml(url.searchParams.get('lang') === 'en') : html);
@@ -313,7 +323,7 @@ export function createPreviewServer({
   // Session activity is checkpointed independently; GET/poll never mutates operation outcomes.
   const checkpoint = disk ? setInterval(persistSafely, 60000) : null;
   checkpoint?.unref();
-  server.on('close', () => clearInterval(checkpoint));
+  server.on('close', () => { clearInterval(checkpoint); visitor.close(); });
   return server;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -321,6 +331,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const host = process.env.HOST || (process.env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1');
   const server = createPreviewServer({storeFile:storagePathFromEnv(),generate,providerInfo:info,siteRoot:process.env.RAVEN_SITE_ROOT || null,log:createLog(),
     caseContentPath:process.env.RAVEN_CASE_CONTENT_PATH || null,
+    visitorAssistant:visitorAssistantFromEnv(),
     caseStoragePath:process.env.RAVEN_CASE_STORAGE_PATH || (process.env.RAVEN_CASE_CONTENT_PATH ? DEFAULT_CASE_STORAGE_PATH : null)});
   server.listen(process.env.PORT || 10000, host, () => {
     const address = server.address();

@@ -9,7 +9,13 @@ This directory prepares a **single-instance, written-case service**. The free co
 - Public website: **only** the exact `SITE_COMMIT` and `PUBLIC_RELEASE` pinned in [`build.mjs`](./build.mjs). The source tree is never the web root. A browser-recovery deployment needs the public player that understands checkpoints; review that player with the server before changing the pin.
 - Private story: supplied separately through a Render secret file or secret environment variable. It must never be committed, included in a frontend build, or served as a static file.
 - Player progress: choose one of the two modes below and keep a single instance. Sessions are anonymous; this does not provide cross-device accounts.
-- AI: deterministic simulation only. The launcher explicitly disables provider calls, regardless of inherited model environment variables. No OpenAI key is needed.
+- Written-case/dialogue AI: deterministic simulation only. The launcher explicitly disables their provider calls, regardless of inherited model environment variables. No OpenAI key is needed. An isolated visitor assistant is separately opt-in; it never reads the private case or player state.
+
+## Optional visitor-only service (no private case pack)
+
+If no approved private case pack is available, use `node deploy/render/visitor-start.mjs`, not the written-case launcher. It exposes only `/healthz`, `/api/visitor/status` and `/api/visitor/chat` plus visitor OPTIONS, requires no public export, story, checkpoint key or disk, and leaves other APIs unavailable. [`render-visitor.yaml`](./render-visitor.yaml) is a free/no-disk **review template**, disabled by default; it does not deploy or install a key. Prefer a suitable existing service, and obtain actual deployment authorization and hosting access before applying it.
+
+The existing written-case launcher also passes `visitorAssistantFromEnv(env)` independently into `createPreviewServer`; missing visitor configuration does not break case startup, and valid visitor configuration does not enable case/dialogue providers. See the bilingual [visitor runtime and HTTP contract](../../server/ai-dialogue/VISITOR-ASSISTANT.md) for exact origins, secrets, request/history validation, timeouts and rate limits. Visitor quotas are **in memory per process, reset on restart, and multiply across instances**. Production needs a provider-project spending/usage cap or equivalent hard spending cutoff; alerts alone are insufficient. No live provider test or deployment is implied by the local stub tests.
 
 ## Deployment configuration
 

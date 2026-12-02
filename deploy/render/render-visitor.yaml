@@ -1,0 +1,42 @@
+# Review template only; applying it creates hosting resources and needs operator approval.
+# Prefer the existing suitable service when possible. No private case pack or disk is required.
+services:
+  - type: web
+    name: raven-visitor-assistant
+    runtime: node
+    repo: https://github.com/iid7oom21/abdulrhman
+    branch: main
+    plan: free
+    numInstances: 1
+    autoDeploy: false
+    buildCommand: node --check deploy/render/visitor-start.mjs
+    startCommand: node deploy/render/visitor-start.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: VISITOR_AI_ENABLED
+        value: "false"
+      - key: VISITOR_GEMINI_API_KEY
+        sync: false
+      - key: VISITOR_GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      # Add the exact service HTTPS origin for same-origin widgets, after verifying its URL.
+      # GitHub Pages https://iid7oom21.github.io is included by default.
+      - key: VISITOR_AI_ALLOWED_ORIGINS
+        sync: false
+      - key: VISITOR_AI_MAX_DAILY_REQUESTS
+        value: "100"
+      - key: VISITOR_AI_MAX_CONCURRENT
+        value: "2"
+      - key: VISITOR_AI_IP_PER_MINUTE
+        value: "6"
+      - key: VISITOR_AI_IP_PER_HOUR
+        value: "30"
+      - key: VISITOR_AI_TIMEOUT_MS
+        value: "20000"
+      # Leave forwarding headers untrusted until the real proxy chain is verified.
+      - key: VISITOR_AI_TRUST_PROXY_HOPS
+        value: "0"

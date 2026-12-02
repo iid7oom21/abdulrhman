@@ -41,6 +41,7 @@ export const LATE_NIGHT_ACTIVITIES = [
   'echo-last-seat', 'darkroom-minute', 'weightless-cam', 'tide-harbor', 'fabric-wind', 'harbour-watch',
   'director-sentence', 'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller',
   'memory-lift', 'seven-windows', 'curtain-party', 'sound-museum',
+  'floor-13', 'instant-camera', 'lying-detective', 'torn-confession',
 ];
 
 export const LATE_NIGHT_NIGHTSHIFT = ['nightshift-post', 'nightshift-paper', 'nightshift-window', 'nightshift-seat', 'nightshift-mirrors'];
@@ -73,6 +74,9 @@ export const INK_GAME_ASSETS = [...INK_ROOM03_ASSETS, ...INK_RECORDINGS_ASSETS, 
 export const LATE_NIGHT_FILES = [
   'index.html', 'boot.js', 'catalog.js', 'hub.js', 'hub.css', 'night-store.js', 'night-shell.js', 'night-shell.css',
   'evening.js', 'evening-programme.js', 'work-file.js', 'connect.js', 'connect.css', 'night-tests.html', 'coast-map.html',
+  'microcases/common.js', 'microcases/session-rules.mjs', 'microcases/games.css', 'microcases/art-credits.json',
+  ...['floor-13', 'instant-camera', 'lying-detective', 'torn-confession']
+    .flatMap(id => ['microcases/' + id + '.js', 'microcases/' + id + '-rules.mjs', 'microcases/' + id + '.css']),
   ...LATE_NIGHT_NIGHTSHIFT.flatMap(id => [id + '.html', 'thumbs/' + id + '.webp']),
   ...['post.js', 'post.css', 'post-rules.js', 'paper.js', 'paper.css', 'paper-rules.js', 'window.js', 'window.css',
     'mirrors.js', 'mirrors.css', 'mirror-rules.js',
@@ -122,6 +126,7 @@ export const EPISODE_GALLERY_FILES = ['index.html', 'content.html', 'gallery.js'
 // the export and the checks together.
 export const SITE_FILES = [
   ...AFTER_SHOW_FILES, ...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES, ...EPISODE_GALLERY_FILES,
+  'raven/assistant/widget.js', 'raven/assistant/widget.css', 'raven/assistant/config.json',
   // Local visual-review assets. No private content or new API surface.
   'raven/assets/raven-visual-home.css',
   'raven/assets/raven-visual-home.js',
@@ -225,6 +230,7 @@ for (const [route, file] of [...routes]) if (route.startsWith('/studio/')) route
 // so native links and imports resolve against the same base as a direct visit.
 const pagesSections = ['/raven/deleted-name', '/raven/deleted-name/play', '/raven/after-show', '/raven/after-show-25', '/raven/late-night', '/raven/raven-17-preview', '/raven/episodes'];
 const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8',
+  '.mjs':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.png':'image/png',
   '.woff2':'font/woff2', '.ttf':'font/ttf', '.mp3':'audio/mpeg', '.wav':'audio/wav', '.ogg':'audio/ogg', '.mp4':'video/mp4', '.bin':'application/octet-stream'};
 export const HOSTED_DIALOGUE_PATHS = new Set(['/raven/dialogue/', '/raven/dialogue/index.html']);

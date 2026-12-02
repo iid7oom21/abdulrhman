@@ -296,3 +296,34 @@ test('browser checkpoint survives a real process restart and loss of all ephemer
   const rejectedRestore=await wrong.request('/api/case/restore',{body:{checkpoint},cookie:resumedCookie});assert.equal(rejectedRestore.status,400);assert.equal(rejectedRestore.body.error,'checkpoint_invalid');
   assert.equal(rejectedRestore.headers.get('set-cookie'),null);
 });
+
+test('visitor env opt-in is isolated from Render written-case controls and status never generates', async t => {
+  const f = fixture(t);
+  Object.assign(f.env, {VISITOR_AI_ENABLED: 'true', VISITOR_GEMINI_API_KEY: 'FICTIONAL_VISITOR_SECRET_SENTINEL',
+    VISITOR_GEMINI_MODEL: 'gemini-3.1-flash-lite'});
+  const {server} = createRenderServer(f.options);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
+  const root = 'http://127.0.0.1:' + server.address().port;
+  const visitor = await fetch(root + '/api/visitor/status', {headers: {Origin: 'https://iid7oom21.github.io'}});
+  assert.equal(visitor.status, 200); assert.equal(visitor.headers.get('set-cookie'), null);
+  assert.equal(visitor.headers.get('access-control-allow-origin'), 'https://iid7oom21.github.io');
+  const body = await visitor.json(); assert.equal(body.enabled, true); assert.equal(body.available, true);
+  assert.doesNotMatch(JSON.stringify(body), /FICTIONAL_VISITOR_SECRET_SENTINEL|gemini|checkpoint/);
+  const config = await (await fetch(root + '/api/config')).json();
+  assert.equal(config.provider, 'simulation'); assert.equal(config.controls.providerCallsEnabled, false);
+  const preflight = await fetch(root + '/api/visitor/chat', {method: 'OPTIONS', headers: {
+    Origin: 'https://iid7oom21.github.io', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type',
+  }});
+  assert.equal(preflight.status, 204);
+});
+
+test('missing visitor key disables only visitor on the existing written-case Render server', async t => {
+  const f = fixture(t); f.env.VISITOR_AI_ENABLED = 'true';
+  const {server} = createRenderServer(f.options);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
+  const root = 'http://127.0.0.1:' + server.address().port;
+  assert.equal((await (await fetch(root + '/api/visitor/status')).json()).enabled, false);
+  assert.equal((await (await fetch(root + '/api/case/config')).json()).enabled, true);
+});

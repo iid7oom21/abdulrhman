@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES, STUDIO_ENTRY_ASSETS} from '../../server/ai-dialogue/src/site-mount.js';
 
-export const SITE_COMMIT = '16df475320c7737d871a6c4a7d4f8ea50c3b85a1';
+export const SITE_COMMIT = 'fa11c2996d4f23df75e4214699c62c75197a5d01';
 export const PUBLIC_RELEASE = '2026-11-29-stars-readers-1';
 export const EXPORT_MARKER = '.raven-render-export.json';
 // Render builds from a shallow, single-branch checkout and removes its Git
@@ -57,6 +57,12 @@ export function validateStudioBundle(root, {files=fs, expectedEntries} = {}) {
     if (!script && !/\srel=["']stylesheet["']/i.test(tag)) continue;
     const field=script ? /\ssrc=["']([^"']+)["']/i : /\shref=["']([^"']+)["']/i;
     const relative=tag.match(field)?.[1];
+    // The reviewed site-wide visitor widget is not a Vite bundle entry. Its files
+    // are independently validated through CORE_FILES; no other helper is exempt.
+    if (script && /\sdata-raven-visitor-loader(?:\s|>)/i.test(tag)) {
+      check(relative === '../raven/assistant/widget.js' && /\stype=["']module["']/i.test(tag), 'studio_entry_mismatch');
+      continue;
+    }
     const valid=script ? /^\.\/assets\/index-[\w-]+\.js$/ : /^\.\/assets\/index-[\w-]+\.css$/;
     check(relative && valid.test(relative) && (!script || /\stype=["']module["']/i.test(tag)),'studio_entry_mismatch');
     entries.push(relative.slice(2));
