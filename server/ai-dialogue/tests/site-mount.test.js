@@ -102,6 +102,8 @@ test('hosted dialogue includes reviewed visitor loader and local font policy onl
     assert.match(policy, /font-src 'self'/);
     assert.match(policy, /style-src 'self' 'unsafe-inline'/);
     assert.match(policy, /connect-src 'self'/);
+    assert.ok(policy.split('connect-src ')[1].split(';')[0].includes('https://raven-visitor-assistant.onrender.com'));
+    assert.doesNotMatch(policy.split('connect-src ')[1].split(';')[0], /generativelanguage|\*/);
     assert.doesNotMatch(policy, /script-src[^;]*'unsafe-inline'/);
   }
   assert.doesNotMatch(await (await fetch(s.root + '/')).text(), /data-raven-visitor-loader/);
@@ -235,6 +237,8 @@ test('mounted public files are read-only, media ranges work, and only dialogue G
   const csp = page.headers.get('content-security-policy');
   assert.match(csp, /script-src 'self' 'sha256-/); assert.match(csp, /frame-src 'self'/);
   assert.match(csp, /frame-ancestors 'self'/); assert.match(csp, /script-src-attr 'unsafe-hashes' 'sha256-/);
+  assert.ok(csp.split('connect-src ')[1].split(';')[0].includes('https://raven-visitor-assistant.onrender.com'));
+  assert.doesNotMatch(csp.split('connect-src ')[1].split(';')[0], /generativelanguage|\*/);
   assert.doesNotMatch(csp.split('script-src ')[1].split(';')[0], /unsafe-inline/);
   assert.equal((await fetch(s.root + '/site-player.js')).headers.get('content-type'), 'text/javascript; charset=utf-8');
   const audio = await fetch(s.root + '/assets/audio/raven/01.mp3', {headers:{range:'bytes=2-5'}});
