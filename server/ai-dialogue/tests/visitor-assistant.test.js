@@ -185,6 +185,41 @@ test('global daily budget charges failures, status never generates and UTC day r
   assert.equal((await s.post()).status, 502); assert.equal(calls, 2);
 });
 
+test('status stays unavailable at UTC rollover while the last generation is still in flight', {timeout: 5000}, async t => {
+  let time = Date.UTC(2026, 11, 2, 23, 59, 59, 999);
+  let calls = 0;
+  const started = Promise.withResolvers();
+  const finish = Promise.withResolvers();
+  const s = await setup(t, {enabled: true, now: () => time, limits: {daily: 1, concurrent: 1},
+    provider: async () => {
+      calls++;
+      started.resolve();
+      await finish.promise;
+      throw new Error('Test provider unavailable');
+    }});
+  async function available() {
+    const response = await fetch(s.root + '/api/visitor/status');
+    assert.equal(response.status, 200);
+    const status = await response.json();
+    assert.equal(status.enabled, true);
+    return status.available;
+  }
+  assert.equal(await available(), true);
+  assert.equal(calls, 0);
+  const pending = s.post();
+  await started.promise;
+  try {
+    assert.equal(await available(), false);
+    time += 1;
+    assert.equal(await available(), false);
+  } finally {
+    finish.resolve();
+  }
+  assert.equal((await pending).status, 502);
+  assert.equal(await available(), true);
+  assert.equal(calls, 1);
+});
+
 test('concurrency is enforced globally while a stub generation is in progress', async t => {
   let finish, started;
   const gate = new Promise(resolve => { finish = resolve; });
