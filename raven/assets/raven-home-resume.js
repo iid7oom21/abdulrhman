@@ -13,6 +13,7 @@
     stored:['آخر موضع محفوظ على هذا الجهاز: ','Last position stored on this device: '],
     unavailable:['تعذر تأكيد حفظ موضع المشاهدة على هذا الجهاز.','The viewing position could not be confirmed as saved on this device.'],
     later:['للمشاهدة لاحقًا','Watch later'],
+    laterSaved:['محفوظة للمشاهدة','Saved to watch'],
     laterFailed:['تعذّر تأكيد تغيير قائمة المشاهدة على هذا الجهاز.','Could not confirm the watch-later change on this device.'],
     backstage:['خلف الكادر','Behind the Frame'],back:['العودة للحلقات','Back to episodes']
   };
@@ -46,13 +47,13 @@
   }
   function paintLater(button,feedback,id,inCredits){
     const episode=english()?'Episode '+id:'الحلقة '+id;
-    const label=inCredits ? (english()?'Watch episode '+id+' later':'الحلقة '+id+' للمشاهدة لاحقًا') : text('later');
     const saved=readLater(id);
+    const label=saved===true ? (inCredits?episode+' — ':'')+text('laterSaved') : inCredits ? (english()?'Watch episode '+id+' later':'الحلقة '+id+' للمشاهدة لاحقًا') : text('later');
     button.textContent=label;
     button.setAttribute('aria-label',inCredits ? label : episode+' — '+label);
     if(saved===null)button.removeAttribute('aria-pressed');
     else button.setAttribute('aria-pressed',String(saved));
-    feedback.hidden=!laterFailed.has(id);
+    feedback.hidden=saved!==null&&!laterFailed.has(id);
     feedback.textContent=feedback.hidden?'':text('laterFailed');
   }
   function renderLater(){

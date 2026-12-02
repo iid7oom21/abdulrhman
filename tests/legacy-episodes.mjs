@@ -111,6 +111,8 @@ try {
       await expect(later).toBeFocused();
       await expect(later).toHaveAttribute('aria-pressed','true');
       await expect(laterCard).toHaveAttribute('aria-pressed','true');
+      await expect(later).toHaveText(`الحلقة ${id+1} — محفوظة للمشاهدة`);
+      await expect(laterCard).toHaveText('محفوظة للمشاهدة');
       assert.equal(await video.evaluate(v=>v.ended),true);
       assert.equal(new URL(page.url()).searchParams.get('episode'),String(id));
       assert.deepEqual(requestedFilms,requestsBefore);
@@ -137,6 +139,7 @@ try {
     await linked.waitForFunction(() => document.documentElement.dataset.ravenRefinement === '2');
     await expect(linked.locator('#ravenEpisodePlayer')).toHaveAttribute('src', new RegExp(`episode-${id}\\.mp4$`));
     await expect(linked.locator('#rvnEndNote')).toHaveValue(expectedNotes[id]);
+    await expect(linked.locator('#rvnNowEpisode')).toHaveText(`RAVEN 17 — Episode ${id}`);
     await expect(linked.locator('#rvnEpisodeStatus')).toHaveText(`Episode ${id}`);
     await expect(linked.locator('[data-rvn-i18n="filmsIntro"]')).toHaveText('Three episodes. Begin with episode one.');
     assert.equal(new URL(page.url()).pathname, galleryPath, 'Legacy and current episode links resolve to the gallery');
@@ -158,11 +161,14 @@ try {
   const shelfFrame = await (await shelf.locator('#site-content').elementHandle()).contentFrame();
   await shelf.waitForURL(url=>url.pathname===galleryPath);
   const mark = shelfFrame.locator('[data-film-later="2"]');
-  await expect(mark).toHaveAccessibleName('Episode 2 — Watch later');
+  await expect(mark).toHaveAccessibleName('Episode 2 — Saved to watch');
+  await expect(mark).toHaveText('Saved to watch');
   await expect(mark).toHaveAttribute('aria-pressed','true');
   const beforeToggle = [...requestedFilms];
   await mark.focus(); await shelf.keyboard.press('Enter');
   await expect(mark).toHaveAttribute('aria-pressed','false');
+  await expect(mark).toHaveText('Watch later');
+  await expect(mark).toHaveAccessibleName('Episode 2 — Watch later');
   const sourceTab=await (await page.locator('#site-content').elementHandle()).contentFrame();
   await expect(sourceTab.locator('[data-film-later="2"]')).toHaveAttribute('aria-pressed','false');
   await expect(shelfFrame.locator('[data-film-later="3"]')).toHaveAttribute('aria-pressed','true');
@@ -357,7 +363,8 @@ try {
       }, {mode});
       const requests = [];
       notesContext.on('request', request => requests.push(request.url() + '\n' + (request.postData() || '')));
-      await interceptFilms(notesContext);
+      let notesMediaAvailable = true;
+      await interceptFilms(notesContext, () => notesMediaAvailable);
       const notesPage = await notesContext.newPage(), pageErrors = [];
       notesPage.on('pageerror', error => pageErrors.push(error.message));
       await notesPage.goto(new URL('?episode=1&lang=en', base).href, {waitUntil:'domcontentloaded'});
@@ -405,9 +412,16 @@ try {
       await expect(note).toHaveValue(text1);
       await expect(status).toHaveText(expectedStatus('en'));
 
-      // Failure/retry uses the existing error control and reloads only the video.
+      // A synthetic event with no MediaError must not claim a broken film.
       await noteVideo.dispatchEvent('error');
+      await expect(noteFrame.locator('#rvnRetryVideo')).toBeHidden();
+      // A real failed media request exposes the existing retry control and
+      // reloads only this film, without changing the private note or source.
+      notesMediaAvailable = false;
+      await noteVideo.evaluate(v => { v.load(); return v.play().catch(() => {}); });
+      assert.ok(await noteVideo.evaluate(v => Boolean(v.error)), '503 produces a real MediaError');
       await expect(noteFrame.locator('#rvnRetryVideo')).toBeVisible();
+      notesMediaAvailable = true;
       await noteFrame.locator('#rvnRetryVideo').click();
       await revealNote();
       await expect(note).toHaveValue(text1);
