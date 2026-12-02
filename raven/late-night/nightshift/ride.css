@@ -1,0 +1,43 @@
+/* Builds on seat.css: the same brass rule, stills and reading column. */
+.ride-reader{--sea:#80c1bd;--warn:#f0a98a}
+.ride-need{font-weight:600}
+.ride-brief{padding:.75rem 1rem;border:1px solid var(--brass);border-radius:4px;background:#1f2321}
+/* No letter-spacing here: it would break the joins between Arabic letters. */
+.ride-progress{margin:1.1rem 0 0;color:var(--brass);font-size:.92rem}
+.ride-progress+h2{margin-top:.25rem}
+.ride-seen{color:#e7ddd0}
+.ride-choice,.ride-log,.ride-needs{margin:1.3rem 0}
+.ride-choice h3,.ride-log h3,.ride-needs h3{margin:0 0 .45rem;font-size:1.06em}
+.ride-options{display:grid;gap:.5rem}
+.ride-options button{margin:0;width:100%;text-align:start;padding:.65rem .9rem;line-height:1.55;overflow-wrap:anywhere}
+.ride-kind{display:block;font-size:.82em;color:var(--brass)}
+.ride-options button:hover .ride-kind,.ride-options button:focus-visible .ride-kind{color:inherit}
+.ride-log ol{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.ride-log li{padding:.6rem .8rem;border-inline-start:2px solid #55554d;background:#1b1f20}
+.ride-exchange{display:grid;gap:.25rem}
+.ride-time{color:var(--brass);font:normal .88rem/1.6 monospace;justify-self:start}
+.ride-mine{margin:0;color:#e7ddd0}
+.ride-his{margin:0;padding:.55rem .85rem;border-inline-start:3px solid var(--gold,#efb487);background:#202426}
+.ride-speaker{display:block;font-size:.82em;color:var(--brass)}
+.ride-back{margin:.5rem 0 0;min-height:40px;padding:.3rem .8rem;font-size:.92em}
+.ride-back[aria-disabled=true]{border-style:dashed;background:transparent;color:#cfc7bb;cursor:help}
+.ride-why{display:block;font-size:.88em;color:var(--warn)}
+.ride-learned{padding:.5rem .8rem;border-radius:4px;background:#1e302e;box-shadow:inset 3px 0 var(--sea);font-weight:600}
+.ride-note{font-size:.92em;color:#cfc7bb}
+.ride-needs ul,.ride-known ul,.ride-briefs ul{list-style:none;margin:.3rem 0;padding:0;display:grid;gap:.45rem}
+.ride-needs li,.ride-known li,.ride-briefs li{display:grid;gap:.05rem;padding-inline-start:.7rem;border-inline-start:2px solid #55554d}
+.ride-needs li[data-known=true],.ride-known li:not([data-how=unknown]),.ride-briefs li[data-now=true]{border-color:var(--sea)}
+.ride-needs li[data-known=true] .ride-note,.ride-briefs li[data-found=true] .ride-note,.ride-briefs li[data-now=true] .ride-note{color:var(--sea)}
+.ride-known li[data-how=unknown]{border-color:var(--warn)}
+.ride-cost{color:#f4d9b5}
+.ride-missed p[data-recovered=false]{color:#f4d9b5}
+.ride-full li{background:transparent;padding:.4rem .6rem}
+.ride-files{border-block-start:1px solid #55554d;margin-block:1.4rem 1rem;padding-block-start:.9rem}
+.ride-files h3{font-size:1.02em;margin:0 0 .6rem}
+.ride-file-row{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.ride-file-row button{margin:0}
+/* A file input reports a wide intrinsic size; the track must be allowed to shrink below it. */
+.ride-pick{display:grid;grid-template-columns:minmax(0,1fr);gap:.3rem;flex:1 1 15rem;min-width:0}
+.ride-pick input{box-sizing:border-box;width:100%;max-width:100%;min-height:44px}
+.ride-reader .seat-row button{margin:0}
+@media(max-width:560px){.ride-options button{padding:.6rem .75rem}.ride-log li{padding:.5rem .65rem}.ride-his{padding:.5rem .7rem}}
