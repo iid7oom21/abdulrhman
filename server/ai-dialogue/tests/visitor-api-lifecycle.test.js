@@ -6,7 +6,7 @@ import {createVisitorAssistant} from '../src/visitor-assistant.js';
 import {createVisitorGeminiProvider} from '../src/visitor-provider.js';
 import {VISITOR_ORIGIN, VISITOR_LIMITS} from '../src/visitor-rules.js';
 
-// Exercise the handler without scheduling any network or wall-clock timeouts.
+// Supply the same request events as HTTP without opening a listening socket.
 async function chat(assistant, headers = {}) {
   const path = '/api/visitor/chat';
   const body = {message: 'Where are the activities?', history: [], lang: 'en', page: '/raven/'};
@@ -68,4 +68,20 @@ test('the fake deadline aborts Gemini fetch and frees its slot once the transpor
   assert.deepEqual(await pending, {status: 504, data: {error: 'visitor_timeout'}});
   assert.deepEqual(await chat(assistant), {status: 200, data: {text: 'Ready'}});
   assert.equal(calls, 2);
+});
+
+test('close completes a keyed pending request even while its provider is still settling', async t => {
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const started = Promise.withResolvers(), late = Promise.withResolvers();
+  const assistant = createVisitorAssistant({enabled: true, now: () => 0, provider: () => {
+    started.resolve();
+    return late.promise;
+  }});
+  t.after(() => { assistant.close(); late.resolve({text: 'Late reply'}); });
+  const pending = chat(assistant, {'idempotency-key': 'pending_request_01'});
+  await started.promise;
+  assistant.close();
+  // If shutdown leaves the claim waiting, its deadline would return 504.
+  t.mock.timers.tick(VISITOR_LIMITS.timeoutMs);
+  assert.deepEqual(await pending, {status: 503, data: {error: 'visitor_unavailable'}});
 });

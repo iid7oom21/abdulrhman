@@ -37,7 +37,11 @@ test('real HTTP hard ten-request rolling ten-minute cap survives minute rollover
   let time = start, calls = 0;
   const s = await setup(t, {now: () => time, provider: async () => { calls++; return {text: 'Public help.'}; }});
   for (let i = 0; i < 6; i++) assert.equal((await s.post()).status, 200);
-  assert.equal((await s.post()).status, 429); // Existing stricter minute limit still applies.
+  const seventh = await s.post();
+  assert.equal(seventh.status, 429);
+  assert.deepEqual(seventh.data, {error: 'visitor_rate_limited'});
+  assert.equal(seventh.headers['retry-after'], '60');
+  assert.equal((await s.post(payload(), {}, '127.0.0.2')).status, 200);
   time = start + 60000;
   for (let i = 0; i < 4; i++) assert.equal((await s.post(payload(), {'X-Forwarded-For': '192.0.2.' + i})).status, 200);
   const limited = await s.post(payload(), {'X-Forwarded-For': '198.51.100.99'});
@@ -45,7 +49,52 @@ test('real HTTP hard ten-request rolling ten-minute cap survives minute rollover
   assert.equal(limited.headers['retry-after'], '60');
   time = start + 599999; assert.equal((await s.post()).status, 429);
   time = start + 600000; assert.equal((await s.post()).status, 200);
-  assert.equal(calls, 11);
+  assert.equal(calls, 12);
+});
+
+test('the default hourly limit admits 30 starts and reopens exactly one hour after the first batch', async t => {
+  const start = Date.UTC(2026, 11, 2);
+  let time = start, calls = 0;
+  const s = await setup(t, {now: () => time, provider: async () => ({text: 'Reply ' + ++calls})});
+  for (let batch = 0; batch < 5; batch++) {
+    time = start + batch * 600000;
+    for (let i = 0; i < 6; i++) assert.equal((await s.post()).status, 200);
+  }
+  time = start + 3600000 - 1;
+  const limited = await s.post();
+  assert.equal(limited.status, 429);
+  assert.deepEqual(limited.data, {error: 'visitor_rate_limited'});
+  assert.equal(calls, 30);
+  time++;
+  assert.equal((await s.post()).status, 200);
+  assert.equal(calls, 31);
+});
+
+test('two concurrent provider starts are admitted by default and the third receives visitor_busy', async t => {
+  const bothStarted = deferred(), release = deferred();
+  let calls = 0;
+  const s = await setup(t, {now: () => 0, provider: async () => {
+    calls++;
+    if (calls === 2) bothStarted.resolve();
+    if (calls <= 2) await release.promise;
+    return {text: 'Public help.'};
+  }});
+  const first = s.post(), second = s.post();
+  try {
+    // An early response also wakes the test if the configured ceiling regresses below two.
+    await Promise.race([bothStarted.promise, first, second]);
+    assert.equal(calls, 2);
+    const third = await s.post();
+    assert.equal(third.status, 503);
+    assert.deepEqual(third.data, {error: 'visitor_busy'});
+    assert.equal(calls, 2);
+  } finally {
+    release.resolve();
+    await Promise.all([first, second]);
+  }
+  assert.equal((await first).status, 200);
+  assert.equal((await second).status, 200);
+  assert.equal((await s.post()).status, 200);
 });
 
 test('concurrent normalized duplicates share one pending call and one IP/daily/concurrency charge', async t => {
@@ -58,11 +107,13 @@ test('concurrent normalized duplicates share one pending call and one IP/daily/c
   const first = s.post(payload({message: '  Public help?  ', page: '/abdulrhman/raven/'}), keyed(1));
   await began.promise;
   let duplicateFinished = false;
+  const duplicateRead = deferred();
+  s.server.once('request', req => req.once('end', duplicateRead.resolve));
   const second = s.post({page: '/raven/', lang: 'en', history: [], message: 'Public help?'}, keyed(1))
     .then(response => { duplicateFinished = true; return response; });
+  await duplicateRead.promise;
   const conflict = await s.post(payload({message: 'Different payload'}), keyed(1));
   assert.equal(conflict.status, 409); assert.deepEqual(conflict.data, {error: 'visitor_idempotency_conflict'});
-  await new Promise(resolve => setTimeout(resolve, 20));
   assert.equal(duplicateFinished, false); assert.equal(calls, 1);
   gate.resolve();
   const [one, two] = await Promise.all([first, second]);
@@ -193,6 +244,10 @@ test('key syntax is closed, body validation still applies to hits, and no-key le
   for (const invalid of ['', 'a'.repeat(15), 'a'.repeat(97), 'contains spaces here', 'has.dot.in.this.key', [key(1), key(2)]]) {
     assert.equal((await s.post(payload(), {'Idempotency-Key': invalid})).status, 400);
   }
+  const limited = await s.post(payload(), keyed(1));
+  assert.equal(limited.status, 429);
+  assert.deepEqual(limited.data, {error: 'visitor_rate_limited'});
+  assert.equal(calls, 0);
   time += 600000;
   assert.equal((await s.post(payload(), {'Idempotency-Key': 'a'.repeat(16)})).status, 200);
   assert.equal((await s.post(payload(), {'Idempotency-Key': 'Z_-'.repeat(32)})).status, 200);
@@ -263,4 +318,7 @@ test('default global daily ceiling is 100 provider starts, while replay of an ad
   assert.equal(exhausted.status, 429); assert.deepEqual(exhausted.data, {error: 'visitor_budget_exhausted'});
   assert.equal(exhausted.headers['retry-after'], '86400'); assert.equal(calls, 100);
   assert.equal((await s.post(payload(), keyed(99))).status, 200); assert.equal(calls, 100);
+  time = Date.UTC(2026, 11, 3);
+  assert.equal((await s.post(payload(), keyed(101))).status, 200);
+  assert.equal(calls, 101);
 });

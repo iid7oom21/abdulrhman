@@ -126,6 +126,15 @@ test('forwarded IP is ignored by default and selected from the verified right-ha
   assert.equal(visitorIP(req), '192.0.2.2');
   assert.equal(visitorIP(req, 1), '203.0.113.4');
   assert.equal(visitorIP(req, 2), '198.51.100.3');
-  req.headers['x-forwarded-for'] = 'forged-not-ip';
-  assert.equal(visitorIP(req, 1), '192.0.2.2');
+  const eight = Array.from({length: 8}, (_, i) => '203.0.113.' + (i + 1)).join(', ');
+  req.headers['x-forwarded-for'] = eight;
+  assert.equal(visitorIP(req, 1), '203.0.113.8');
+  for (const [forwarded, hops] of [
+    ['forged-not-ip, 203.0.113.4', 1], // A valid final hop cannot rescue an invalid chain.
+    [eight + ', 198.51.100.9', 1],
+    ['198.51.100.3', 2],
+  ]) {
+    req.headers['x-forwarded-for'] = forwarded;
+    assert.equal(visitorIP(req, hops), '192.0.2.2');
+  }
 });
