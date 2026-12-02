@@ -183,6 +183,8 @@ test('chat returns invalid_request for invalid fields and accepts the inclusive 
     ['extra key', {state: {}}], ['missing key', {history: undefined}],
     ['empty message', {message: ''}], ['message length', {message: 'a'.repeat(1201)}],
     ['control character', {message: 'hello\u0000'}], ['unpaired surrogate', {message: 'hello\ud800'}],
+    ...['\t', '\n', '\r', '\u0085', '\u009f'].map(char =>
+      ['message control U+' + char.codePointAt(0).toString(16), {message: 'first' + char + 'second'}]),
     ['odd number of turns', {history: [user]}], ['repeated role', {history: [user, user]}],
     ['turn count', {history: Array.from({length: 7}, () => [{role: 'user', text: 'u'}, {role: 'assistant', text: 'a'}]).flat()}],
     ['history text length', {history: [{...user, text: user.text + 'u'}, ...fullHistory.slice(1)]}],
