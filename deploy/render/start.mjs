@@ -10,6 +10,7 @@ import {loadCaseContent} from '../../server/ai-dialogue/src/case-service.js';
 import {validateCasePack} from '../../server/ai-dialogue/src/case-engine.js';
 import {simulateReply} from '../../server/ai-dialogue/src/dialogue.js';
 import {createLog} from '../../server/ai-dialogue/src/log.js';
+import {visitorAssistantFromEnv} from '../../server/ai-dialogue/src/visitor-assistant.js';
 import {SITE_COMMIT, PUBLIC_RELEASE, EXPORT_MARKER, validatePublicExport} from './build.mjs';
 
 export const MAX_CONTENT_BYTES = 8 * 1024 * 1024;
@@ -181,6 +182,7 @@ export function createRenderServer(options = {}) {
     const server = createPreviewServer({siteRoot:runtime.siteRoot,caseContentPath:runtime.caseContentPath,
       caseStoragePath:runtime.caseStoragePath,storeFile:runtime.storeFile,hostedRootRedirect:'/raven/',
       caseCheckpointKey:runtime.storageMode === 'browser-checkpoint' ? (options.env || process.env).RAVEN_CASE_CHECKPOINT_KEY : null,
+      visitorAssistant:visitorAssistantFromEnv(options.env || process.env),
       secureCookie:true,generate:simulateReply,providerInfo:{provider:'simulation',model:null},
       readControls:() => ({providerCallsEnabled:false,controlAvailable:true,purchasesEnabled:false,
         entitlementUseEnabled:false,writtenDialogueAvailable:true}),
@@ -202,7 +204,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const {server,runtime} = await startRenderServer();
     const storageLabel = runtime.storageMode === 'browser-checkpoint' ? 'browser recovery checkpoints; server memory is temporary' : 'private disk storage';
-    console.log(`RAVEN written case listening on port ${runtime.port}; ${storageLabel}; model calls disabled.`);
+    console.log(`RAVEN written case listening on port ${runtime.port}; ${storageLabel}; written-case model calls disabled; visitor assistant separately opt-in.`);
     const close = () => server.close(() => process.exit(0));
     process.once('SIGINT',close); process.once('SIGTERM',close);
   } catch (error) {

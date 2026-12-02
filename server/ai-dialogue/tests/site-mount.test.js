@@ -88,6 +88,28 @@ test('dialogue room uses only available reviewed presentation assets and limits 
   assert.match(config.headers.get('content-security-policy'), /style-src 'unsafe-inline';/);
 });
 
+test('hosted dialogue includes reviewed visitor loader and local font policy only when all widget assets exist', async t => {
+  const f = fixture(t);
+  for (const name of ['widget.js','widget.css','config.json']) f.write('raven/assistant/' + name, 'PUBLIC_WIDGET');
+  const s = await start(t, {siteRoot:f.root});
+  for (const target of ['/raven/dialogue/', '/raven/dialogue/index.html?lang=en']) {
+    const response = await fetch(s.root + target);
+    const html = await response.text();
+    assert.equal((html.match(/data-raven-visitor-loader/g) || []).length, 1);
+    assert.match(html, /src="\/raven\/assistant\/widget.js"/);
+    assert.match(html, /raven-dialogue-transport/);
+    const policy = response.headers.get('content-security-policy');
+    assert.match(policy, /font-src 'self'/);
+    assert.match(policy, /style-src 'self' 'unsafe-inline'/);
+    assert.match(policy, /connect-src 'self'/);
+    assert.doesNotMatch(policy, /script-src[^;]*'unsafe-inline'/);
+  }
+  assert.doesNotMatch(await (await fetch(s.root + '/')).text(), /data-raven-visitor-loader/);
+  fs.unlinkSync(path.join(f.root, 'raven/assistant/config.json'));
+  const partial = await start(t, {siteRoot:f.root});
+  assert.doesNotMatch(await (await fetch(partial.root + '/raven/dialogue/')).text(), /data-raven-visitor-loader/);
+});
+
 test('partial or symlinked exports keep the dialogue room baseline without referencing an unavailable stylesheet', async t => {
   const f = fixture(t);
   const outside = path.join(f.dir, 'outside.css');
