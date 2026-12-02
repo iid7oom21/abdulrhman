@@ -33,7 +33,7 @@ Object.assign(TEXT,{languageGroup:['اختيار لغة الموقع','Choose si
 const bindings=[
  ['.refArabic','hero',true],['#films .eyebrow','filmsEyebrow'],['#films .sectionHead h2','filmsTitle'],['#films .sectionHead > p','filmsIntro'],
  ['.film.raven .status','now'],['.film.raven p','ravenStory'],['.film.raven .filmLink','watchEpisodes',true],['.film.next .status','classified'],['.film.next h3','nextTitle'],['.film.next p','nextStory'],['.film.next .filmLink','updates',true],
- ['.modalTitle > span','series'],['.modalTitle h2','episodes'],['.modalTitle p','episodesIntro'],['.manifesto .eyebrow','method'],['.quote','quote',true],
+ ['.modalTitle > span','series'],['.modalTitle p','episodesIntro'],['.manifesto .eyebrow','method'],['.quote','quote',true],
  ['.metaItem:nth-child(1) span:first-child','role'],['.metaItem:nth-child(1) span:last-child','roleValue'],['.metaItem:nth-child(2) span:first-child','focus'],['.metaItem:nth-child(2) span:last-child','focusValue'],['.metaItem:nth-child(3) span:first-child','language'],['.metaItem:nth-child(3) span:last-child','languageValue'],
  ['#watch .sectionHead .eyebrow','follow'],['#watch .sectionHead h2','contactTitle'],['#watch .sectionHead > p','contactAccounts'],['.finalCard .eyebrow','archive'],['.finalCard p','archiveStory'],['.finalCard .btn','start',true],['.foot > span:last-of-type','footer'],
  ['.rvnStudioRailInner a:nth-child(1) small','railNow'],['#vault .eyebrow','vaultLabel'],['.rvnVaultGrid a:nth-child(1) strong','masterArtwork'],['.rvnVaultGrid a:nth-child(2) strong','mobileArtwork'],['.rvnVaultGrid a:nth-child(3) strong','filmArtwork'],['#press-creators .eyebrow','pressLabel'],['.rvnPressAssets a:nth-child(1) strong','monogram'],['.rvnPressAssets a:nth-child(2) strong','filmArtwork'],['.rvnPressAssets a:nth-child(3) strong','heroArtwork'],['#drops .eyebrow','dropLabel'],['.rvnDropCard small','dropAvailable'],['.rvnDropCard strong','dropWallpaper'],['label[for="rvnWebsite"]','honeypot']
@@ -187,7 +187,9 @@ window.ravenSelectEpisode=selectEpisode;window.openEpisodes=openEpisodes;window.
 window.ravenStartEpisode=(event,n)=>{
  n=Number(n);if(!sourceEpisodeId(n))return false;
  openEpisodes(event,n);clearProgress(n);resumeApplied=false;retryAt=0;lastProgressWrite=0;
- if(theaterPlayer?.readyState>=1){theaterPlayer.currentTime=0;resumeApplied=true;retryAt=null;}
+ // A paused native player can still have a resume seek in flight.
+ // An explicit restart discards that seek along with the saved position.
+ theaterPlayer?.load();
  const playing=theaterPlayer?.play();playing?.catch(()=>{});return true;
 };
 window.ravenResumeEpisode=(event,n)=>{

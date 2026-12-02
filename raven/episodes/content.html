@@ -19,14 +19,14 @@
   <link rel="stylesheet" href="../assets/raven-homepage-v6.css?v=night-studio-v1">
   <link rel="stylesheet" href="../assets/raven-home-resume.css?v=watch-later-1">
   <link rel="stylesheet" href="../assets/raven-media-fallback.css?v=1">
-  <link rel="stylesheet" href="./gallery.css?v=midnight-programme-1">
+  <link rel="stylesheet" href="./gallery.css?v=episode-journey-1">
   <script src="../../site-bridge.js?v=screening-room-1"></script>
   <script defer src="../assets/raven-i18n.js?v=screening-room-1"></script>
-  <script defer src="../assets/raven-enhancements-v1.js?v=screening-room-1"></script>
-  <script defer src="../assets/raven-refinement-v2.js?v=screening-room-1"></script>
+  <script defer src="../assets/raven-enhancements-v1.js?v=episode-journey-1"></script>
+  <script defer src="../assets/raven-refinement-v2.js?v=episode-journey-1"></script>
   <script defer src="../assets/raven-media-fallback.js?v=screening-room-1"></script>
-  <script defer src="../assets/raven-home-resume.js?v=screening-room-1"></script>
-  <script defer src="./gallery.js"></script>
+  <script defer src="../assets/raven-home-resume.js?v=episode-journey-1"></script>
+  <script defer src="./gallery.js?v=episode-journey-1"></script>
 <script type="module" data-raven-visitor-loader src="../assistant/widget.js"></script>
 </head>
 <body data-screening-gallery>
@@ -66,6 +66,7 @@
             <div class="ep-entry-copy">
               <span class="ep-number" aria-hidden="true">01</span>
               <h3 data-gallery-copy="ep1">الحلقة الأولى</h3>
+              <time datetime="PT1M22S" dir="ltr">1:22</time>
               <span class="ep-open" aria-hidden="true"></span>
             </div>
           </a>
@@ -76,6 +77,7 @@
             <div class="ep-entry-copy">
               <span class="ep-number" aria-hidden="true">02</span>
               <h3 data-gallery-copy="ep2">الحلقة الثانية</h3>
+              <time datetime="PT1M56S" dir="ltr">1:56</time>
               <span class="ep-open" aria-hidden="true"></span>
             </div>
           </a>
@@ -86,6 +88,7 @@
             <div class="ep-entry-copy">
               <span class="ep-number" aria-hidden="true">03</span>
               <h3 data-gallery-copy="ep3">الحلقة الثالثة</h3>
+              <time datetime="PT3M58S" dir="ltr">3:58</time>
               <span class="ep-open" aria-hidden="true"></span>
             </div>
           </a>
@@ -97,7 +100,7 @@
 <div aria-hidden="true" class="episodeModal rvnTheater" id="episodeModal" onclick="closeEpisodesOutside(event)">
 <div aria-label="حلقات RAVEN 17" aria-modal="true" class="episodeDialog rvnTheaterDialog" role="dialog">
 <button aria-label="إغلاق" class="episodeClose" onclick="closeEpisodes()" type="button">×</button>
-<div class="modalTitle rvnTheaterTitle"><span data-rvn-i18n="series">سلسلة RAVEN الأصلية</span><h2 data-rvn-i18n="episodes">الحلقات</h2><p data-rvn-i18n="episodesIntro" id="rvnEpisodeStatus">اختر الحلقة وشاهدها مباشرة.</p>
+<div class="modalTitle rvnTheaterTitle"><span data-rvn-i18n="series">سلسلة RAVEN الأصلية</span><h2 lang="en" dir="ltr">RAVEN 17</h2><p data-rvn-i18n="episodesIntro" id="rvnEpisodeStatus">اختر الحلقة وشاهدها مباشرة.</p>
 <div aria-label="اختيار لغة الموقع" class="rvnLanguage rvnEpisodeLanguage" role="group" translate="no">
 <a aria-current="page" aria-label="اقرأ بالعربية" data-rvn-lang="ar" href="./" hreflang="ar" lang="ar">AR</a>
 <span aria-hidden="true">/</span>
@@ -105,13 +108,14 @@
 </div>
 </div>
 <div aria-label="اختيار الحلقة" class="rvnEpisodeTabs" role="group">
-<button aria-pressed="true" data-rvn-episode="1" type="button"><small>FILE</small><strong>01</strong></button>
-<button aria-pressed="false" data-rvn-episode="2" type="button"><small>FILE</small><strong>02</strong></button>
-<button aria-pressed="false" data-rvn-episode="3" type="button"><small>FILE</small><strong>03</strong></button>
+<button aria-pressed="true" data-rvn-episode="1" type="button"><small data-gallery-copy="episode">الحلقة</small><strong>01</strong></button>
+<button aria-pressed="false" data-rvn-episode="2" type="button"><small data-gallery-copy="episode">الحلقة</small><strong>02</strong></button>
+<button aria-pressed="false" data-rvn-episode="3" type="button"><small data-gallery-copy="episode">الحلقة</small><strong>03</strong></button>
 </div>
 <div class="rvnScreen">
 <video controls="" id="ravenEpisodePlayer" playsinline="" preload="none" src="https://res.cloudinary.com/du88n6b83/video/upload/v1789985712/raven17/episode-1.mp4"></video>
 </div>
+<p class="rvnVideoMessage" hidden id="rvnVideoLoading" role="status" data-gallery-copy="loading">جارٍ تحميل الحلقة…</p>
 <div class="rvnVideoMessage" hidden="" id="rvnVideoError" role="status"><span data-rvn-v2="videoError">تعذر تحميل الفيديو. جرّب مرة أخرى؛ ملاحظاتك وتقدمك لن يتغيرا.</span><button data-rvn-v2="retry" id="rvnRetryVideo" type="button">إعادة المحاولة</button></div>
 <div class="rvnAfterCredits" hidden="" id="rvnAfterCredits"><h3 data-rvn-v2="partComplete" id="rvnAfterTitle">اكتمل الجزء.</h3><div class="rvnAfterActions"><button data-rvn-v2="nextEpisode" id="rvnAfterNext" type="button">شاهد الجزء التالي</button><button id="rvnAfterLater" type="button" hidden></button><button data-rvn-v2="again" id="rvnAfterReplay" type="button">إعادة المشاهدة</button><button id="rvnAfterBackstage" data-home-resume="backstage" type="button">خلف الكادر</button><button id="rvnAfterBack" data-home-resume="back" type="button">العودة للحلقات</button><a data-raven-route="../deleted-name/" data-dn-link="afterEpisode" data-gallery-copy="afterEpisode" data-dn-entry href="../deleted-name/">افتح قضية الاسم المحذوف</a></div><p class="rvnWatchLaterFeedback" id="rvnAfterLaterFeedback" role="status" hidden></p><details><summary data-rvn-v2="endQuestion">ما التفصيل الذي غيّر تفسيرك؟</summary><textarea aria-label="ملاحظتك بعد المشاهدة" dir="auto" id="rvnEndNote" maxlength="1500"></textarea><p data-rvn-v2="endPrivacy">ملاحظتك تُحفظ على جهازك فقط، ولا تُرسل تلقائيًا.</p><p id="rvnEndNoteStatus" role="status"></p></details></div>
 <p class="rvnFilmSaveStatus" id="rvnFilmSaveStatus" role="status" aria-live="polite" hidden></p>
