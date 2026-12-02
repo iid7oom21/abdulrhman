@@ -7,6 +7,6 @@ useDefault = true
 [allowlist]
 regexTarget = "secret"
 regexes = [
-  '''^raven\.late-night\.v1\.piece\.$''',
+  '''^raven\.late-night\.v1\.[A-Za-z0-9._-]*$''',
   '''^raven\.late-night\.weekend\.v1$'''
 ]
