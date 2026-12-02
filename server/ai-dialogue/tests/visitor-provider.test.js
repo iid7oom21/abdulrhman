@@ -4,7 +4,7 @@ import {createVisitorGeminiProvider} from '../src/visitor-provider.js';
 import {VISITOR_LIMITS} from '../src/visitor-rules.js';
 const input = {message: 'Where are activities?', lang: 'en', page: '/raven/',
   history: [{role: 'user', text: 'Hello'}, {role: 'assistant', text: 'Welcome'}]};
-const output = text => ({candidates: [{finishReason: 'STOP', content: {parts: [{text}]}}]});
+const output = (text, finishReason = 'STOP') => ({candidates: [{finishReason, content: {parts: [{text}]}}]});
 const result = data => new Response(JSON.stringify(data), {headers: {'Content-Type': 'application/json'}});
 const signal = () => new AbortController().signal;
 
@@ -71,11 +71,57 @@ test('nonsecret generic errors replace upstream bodies and raw transport failure
   }
 });
 
-test('strict output rejects safety blocks, partial completions, tools, extra parts and overlength responses', async () => {
-  const partial = output('partial'); partial.candidates[0].finishReason = 'MAX_TOKENS';
+for (const finishReason of ['STOP', 'MAX_TOKENS']) {
+  test(`${finishReason} accepts bounded text and preserves trimming, part joining and signature privacy`, async () => {
+    for (const text of ['Visit the public activities.', 'نص عربي محدود', 'x'.repeat(VISITOR_LIMITS.replyChars)]) {
+      const data = output(`  ${text.slice(0, 1)}`, finishReason);
+      data.candidates[0].content.parts.push({text: `${text.slice(1)}  `, thoughtSignature: 'OPAQUE_SIGNATURE_SENTINEL'});
+      const provider = createVisitorGeminiProvider({apiKey: 'stub', fetchImpl: async () => result(data)});
+      assert.deepEqual(await provider(input, {signal: signal()}), {text});
+    }
+  });
+
+  test(`${finishReason} rejects empty, whitespace-only, overlength and unsafe text`, async () => {
+    for (const text of ['', ' \n\t ', 'x'.repeat(VISITOR_LIMITS.replyChars + 1), '\u0000secret', '\ud800', '\udc00']) {
+      const provider = createVisitorGeminiProvider({apiKey: 'stub', fetchImpl: async () => result(output(text, finishReason))});
+      await assert.rejects(provider(input, {signal: signal()}), error =>
+        error.code === 'visitor_provider_unavailable' && error.status === 502);
+    }
+    const provider = createVisitorGeminiProvider({apiKey: 'stub', limits: {...VISITOR_LIMITS, replyChars: 3},
+      fetchImpl: async () => result(output('four', finishReason))});
+    await assert.rejects(provider(input, {signal: signal()}), /visitor_provider_unavailable/);
+  });
+
+  test(`${finishReason} retains strict candidate, text-only part and signature guards`, async () => {
+    const invalidParts = [[], [{text: 'hi'}, {functionCall: {name: 'exfiltrate'}}],
+      [{text: 'hi', thought: true}], [{text: 'hi', inlineData: {data: 'hidden'}}],
+      [{text: 'hi', thoughtSignature: ''}], [{text: 'hi', thoughtSignature: 'x'.repeat(VISITOR_LIMITS.providerResponseBytes + 1)}],
+      [{text: null}], [null]];
+    for (const parts of invalidParts) {
+      const data = output('hi', finishReason); data.candidates[0].content.parts = parts;
+      const provider = createVisitorGeminiProvider({apiKey: 'stub', fetchImpl: async () => result(data)});
+      await assert.rejects(provider(input, {signal: signal()}), /visitor_provider_unavailable/);
+    }
+    const data = output('hi', finishReason); data.candidates.push(...output('second', finishReason).candidates);
+    const provider = createVisitorGeminiProvider({apiKey: 'stub', fetchImpl: async () => result(data)});
+    await assert.rejects(provider(input, {signal: signal()}), /visitor_provider_unavailable/);
+  });
+}
+
+test('all other or missing finish reasons are rejected even with usable text', async () => {
+  for (const finishReason of ['SAFETY', 'RECITATION', 'OTHER', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII',
+    'MALFORMED_FUNCTION_CALL', 'FINISH_REASON_UNSPECIFIED', 'UNEXPECTED_REASON', 'stop', '', null, undefined]) {
+    const data = output('Visit the public activities.'); data.candidates[0].finishReason = finishReason;
+    const provider = createVisitorGeminiProvider({apiKey: 'stub', fetchImpl: async () => result(data)});
+    await assert.rejects(provider(input, {signal: signal()}), error =>
+      error.code === 'visitor_provider_unavailable' && error.status === 502);
+  }
+});
+
+test('strict output rejects safety blocks, tools, extra parts and overlength responses', async () => {
   const tools = output('hi'); tools.candidates[0].content.parts.push({functionCall: {name: 'exfiltrate'}});
   const thought = output('secret thinking'); thought.candidates[0].content.parts[0].thought = true;
-  for (const data of [{}, {promptFeedback: {blockReason: 'SAFETY'}}, partial, tools, thought,
+  for (const data of [{}, {promptFeedback: {blockReason: 'SAFETY'}}, tools, thought,
     {candidates: [...output('one').candidates, ...output('two').candidates]}, output(''), output('x'.repeat(2401)), output('\u0000secret')]) {
     const provider = createVisitorGeminiProvider({apiKey: 'test', fetchImpl: async () => result(data)});
     await assert.rejects(provider(input, {signal: signal()}), /visitor_provider_unavailable/);
