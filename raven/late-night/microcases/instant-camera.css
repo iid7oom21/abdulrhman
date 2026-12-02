@@ -1,0 +1,67 @@
+/* Extension of the approved v0: NightPlex, warm paper prints, gold shutter.
+   All evidence remains fully readable DOM text; illustration filters are decorative. */
+.mc-instant-camera { --ic-ink: var(--night, #0c111b); --ic-sheet: var(--paper, #f3ede4); }
+.mc-instant-camera :is(h2, h3, p, span, small) { overflow-wrap: anywhere; text-wrap: pretty; }
+.mc-instant-camera h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem); font-weight: 500; line-height: 1.4; margin: 0 0 16px; }
+.mc-instant-camera h3 { font-size: 1rem; line-height: 1.65; margin: 0 0 8px; }
+.mc-instant-camera p { margin: 0 0 16px; }
+.mc-instant-camera .ic-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; border-block: 1px solid var(--edge); padding-block: 16px; color: var(--gold); font-size: .82rem; }
+.mc-instant-camera .ic-meta span:last-child { color: var(--muted); }
+.mc-instant-camera .ic-brief { padding-block: 24px; max-width: 88ch; }
+.mc-instant-camera .ic-brief p { color: var(--muted); line-height: 1.85; }
+.mc-instant-camera .ic-workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); border: 1px solid var(--edge); border-radius: 5px; overflow: hidden; }
+.mc-instant-camera .ic-print-table { padding: clamp(16px, 3vw, 32px); min-width: 0; background: var(--night); }
+.mc-instant-camera .ic-album { display: grid; gap: 24px; }
+.mc-instant-camera .ic-empty-print { border: 1px dashed var(--edge); padding: 16px; color: var(--muted); display: flex; align-items: center; gap: 16px; min-height: 88px; }
+.mc-instant-camera .ic-empty-print p { margin: 0; font-size: .9rem; }
+.mc-instant-camera .ic-number { font-family: Cinzel, Georgia, serif; color: var(--gold); font-size: 1.4rem; }
+.mc-instant-camera .ic-print { padding: 16px; background: var(--ic-sheet); color: var(--ic-ink); border-radius: 1px; box-shadow: 0 4px 12px #0003; }
+.mc-instant-camera .ic-print:nth-child(2n) { transform: rotate(.5deg); }
+.mc-instant-camera .ic-print-art { margin: 0 0 16px; background: var(--ic-ink); overflow: hidden; }
+.mc-instant-camera .ic-print-art img { display: block; width: 100%; max-height: 144px; object-fit: cover; filter: brightness(.3) grayscale(1); transition: filter 300ms ease-out; }
+.mc-instant-camera .is-developed .ic-print-art img { filter: brightness(.9) grayscale(1); }
+.mc-instant-camera .ic-print-art figcaption { color: var(--muted); padding: 8px; font-size: .75rem; line-height: 1.6; }
+.mc-instant-camera .ic-print .ic-development-status { color: var(--ic-ink); font-size: .8rem; padding-block-end: 8px; border-block-end: 1px solid var(--edge); }
+.mc-instant-camera .ic-clue { line-height: 1.9; font-size: 1rem; }
+.mc-instant-camera .ic-print button { background: transparent; border-color: var(--edge); color: var(--ic-ink); }
+.mc-instant-camera .ic-print :is(button, h3):focus-visible { outline: 3px solid var(--edge); outline-offset: 3px; }
+.mc-instant-camera .ic-console { padding: clamp(16px, 3vw, 32px); background: var(--surface); min-width: 0; border-inline-start: 1px solid var(--edge); }
+.mc-instant-camera .ic-console > p { color: var(--muted); line-height: 1.85; }
+.mc-instant-camera .ic-film { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 24px 8px; }
+.mc-instant-camera .ic-film span { display: grid; place-items: center; min-width: 44px; height: 44px; padding-inline: 8px; color: var(--gold); border: 1px solid var(--edge); font-size: .82rem; }
+.mc-instant-camera .ic-film span.is-used { color: var(--muted); border-style: dashed; }
+.mc-instant-camera .ic-film-status { font-size: .88rem; color: var(--gold); }
+.mc-instant-camera .ic-viewpoints { display: grid; gap: 8px; margin-block: 24px; }
+.mc-instant-camera .ic-viewpoints button { width: 100%; text-align: start; display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; background: transparent; font-weight: 400; }
+.mc-instant-camera .ic-viewpoints button[aria-pressed=true] { background: var(--gold); color: var(--night); }
+.mc-instant-camera .ic-viewpoints strong { font-size: .98rem; font-weight: 500; }
+.mc-instant-camera .ic-viewpoints small { font-size: .82rem; line-height: 1.75; }
+.mc-instant-camera .ic-taken { font-size: .8rem; text-decoration: underline; text-underline-offset: .25em; }
+.mc-instant-camera .ic-note { color: var(--muted); font-size: .88rem; line-height: 1.8; }
+.mc-instant-camera #ic-shutter-help { margin-block: 16px 0; }
+.mc-instant-camera .ic-conclusion { padding-block: 32px 8px; }
+.mc-instant-camera .ic-conclusion fieldset { padding: 16px; margin: 16px 0 24px; border-radius: 5px; }
+.mc-instant-camera .ic-conclusion legend { color: var(--gold); padding-inline: 8px; }
+.mc-instant-camera .ic-conclusion-choice { min-height: 44px; padding: 12px 8px; display: flex; align-items: start; gap: 12px; cursor: pointer; line-height: 1.8; }
+.mc-instant-camera .ic-conclusion-choice + .ic-conclusion-choice { border-block-start: 1px solid var(--edge); }
+.mc-instant-camera .ic-conclusion-choice input[type=radio] { flex: 0 0 auto; width: 20px; height: 20px; min-height: 20px; padding: 0; margin: 5px 0 0; accent-color: var(--gold); }
+.mc-instant-camera .ic-conclusion-choice:has(input:checked) { background: var(--wood); }
+.mc-instant-camera fieldset:disabled .ic-conclusion-choice { cursor: default; }
+.mc-instant-camera button { min-width: 44px; min-height: 44px; transition: background-color 220ms ease-out, border-color 220ms ease-out; }
+.mc-instant-camera button:not(:disabled):hover { border-color: var(--gold); }
+.mc-instant-camera .ic-print button:not(:disabled):hover { border-color: var(--ic-ink); text-decoration: underline; }
+.mc-instant-camera button:not(:disabled):active { transform: translateY(1px); }
+.mc-instant-camera :is(button, input, summary):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; scroll-margin-block: 16px; }
+.mc-instant-camera button:disabled { opacity: .75; cursor: default; }
+@media (max-width: 760px) {
+  .mc-instant-camera .ic-workspace { display: flex; flex-direction: column; }
+  .mc-instant-camera .ic-console { order: -1; border-inline-start: 0; border-block-end: 1px solid var(--edge); }
+  .mc-instant-camera .ic-print-table { padding: 16px; }
+  .mc-instant-camera .ic-print, .mc-instant-camera .ic-print:nth-child(2n) { transform: none; }
+  .mc-instant-camera .ic-conclusion fieldset { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-instant-camera *, .mc-instant-camera *::before, .mc-instant-camera *::after { transition: none !important; animation: none !important; }
+  .mc-instant-camera .ic-print, .mc-instant-camera .ic-print:nth-child(2n) { transform: none; }
+  .mc-instant-camera button:not(:disabled):active { transform: none; }
+}

@@ -1,0 +1,119 @@
+/* All styles stay within this microcase; existing RAVEN tokens and typography win. */
+.mc-lying-detective {
+  --ld-ink: #27303d;
+  --ld-paper-rule: #aba395;
+  --ld-paper-muted: #615b52;
+  --ld-marked: #ddd5c9;
+  --ld-focus: #6b3820;
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+}
+.mc-lying-detective :is(p, h2, h3, dd, button) { overflow-wrap: anywhere; text-wrap: pretty; }
+.mc-lying-detective .mc-ld-brief { margin-block: 0 24px; max-width: 80ch; }
+.mc-lying-detective .mc-ld-brief > p { margin-block: 8px; line-height: 1.85; }
+.mc-lying-detective .mc-ld-kicker { color: var(--gold); font-size: .82rem; letter-spacing: .04em; }
+.mc-lying-detective .mc-ld-time { color: var(--muted); font-size: .85rem; }
+.mc-lying-detective .mc-ld-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  align-items: stretch;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  /* Focus outlines remain visible: do not clip the report or evidence panel. */
+}
+.mc-lying-detective .mc-ld-paper {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 32px);
+  background: var(--paper);
+  color: var(--night);
+  color-scheme: light;
+  border-start-start-radius: 5px;
+  border-end-start-radius: 5px;
+  box-shadow: inset 0 0 0 8px #ffffff18;
+}
+.mc-lying-detective .mc-ld-topline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block-end: 16px;
+  border-block-end: 1px solid var(--ld-paper-rule);
+  font-size: .72rem;
+}
+.mc-lying-detective .mc-ld-paper h2 { margin-block: 24px 16px; font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.35; font-weight: 500; }
+.mc-lying-detective .mc-ld-instructions { color: var(--ld-ink); font-size: .9rem; line-height: 1.85; margin-block: 0 16px; }
+.mc-lying-detective .mc-ld-count { border-block: 1px solid var(--ld-paper-rule); padding-block: 8px; margin-block: 16px 24px; font-size: .85rem; line-height: 1.7; }
+.mc-lying-detective .mc-ld-paragraph { margin-block-end: 16px; }
+.mc-lying-detective .mc-ld-paragraph-label { display: flex; justify-content: space-between; gap: 8px; color: var(--ld-paper-muted); font-size: .75rem; margin-block-end: 8px; }
+.mc-lying-detective .mc-ld-mark { font-size: .72rem; }
+.mc-lying-detective .mc-ld-sentence { margin: 0; }
+.mc-lying-detective .mc-ld-redact {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid var(--ld-paper-rule);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ld-ink);
+  text-align: start;
+  font-size: 1rem;
+  line-height: 1.85;
+  font-weight: 400;
+}
+.mc-lying-detective .mc-ld-redact[aria-pressed="true"] {
+  color: var(--night);
+  background: var(--ld-marked);
+  border-color: var(--ld-paper-muted);
+  font-weight: 400;
+  /* A fine strike preserves every word, unlike an opaque evidence-hiding bar. */
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--ld-focus);
+}
+.mc-lying-detective .mc-ld-redact:not(:disabled):hover { border-color: var(--ld-focus); background: var(--ld-marked); }
+.mc-lying-detective .mc-ld-redact:focus-visible { outline: 3px solid var(--ld-focus); outline-offset: 3px; }
+.mc-lying-detective .mc-ld-redact:disabled { opacity: 1; cursor: default; border-style: dashed; }
+.mc-lying-detective .mc-ld-paper-end { margin-block: 24px 0; border-block-start: 1px solid var(--ld-paper-rule); padding-block-start: 16px; color: var(--ld-paper-muted); font-size: .72rem; text-align: center; }
+.mc-lying-detective .mc-ld-evidence { min-width: 0; padding: clamp(16px, 3vw, 24px); background: var(--surface); border-start-end-radius: 5px; border-end-end-radius: 5px; }
+.mc-lying-detective .mc-ld-evidence h2 { margin: 0 0 16px; font-weight: 500; font-size: 1.35rem; line-height: 1.4; }
+.mc-lying-detective .mc-ld-evidence-note { color: var(--muted); font-size: .88rem; line-height: 1.85; margin-block: 0 24px; }
+.mc-lying-detective .mc-ld-card { border-block-start: 1px solid var(--edge); padding-block: 16px; }
+.mc-lying-detective .mc-ld-card h3 { display: flex; align-items: baseline; gap: 8px; margin-block: 0 16px; font-size: 1rem; font-weight: 500; }
+.mc-lying-detective .mc-ld-evidence-code { font-family: Cinzel, Georgia, serif; color: var(--gold); font-weight: 400; }
+.mc-lying-detective .mc-ld-record { margin: 0; font-size: .86rem; line-height: 1.8; }
+.mc-lying-detective .mc-ld-record dt { color: var(--gold); font-size: .8rem; margin-block-start: 16px; font-weight: 500; }
+.mc-lying-detective .mc-ld-record dt:first-child { margin-block-start: 0; }
+.mc-lying-detective .mc-ld-record dd { margin: 4px 0 0; color: var(--muted); }
+.mc-lying-detective .mc-ld-atmosphere { margin: 8px 0 0; }
+.mc-lying-detective .mc-ld-atmosphere img { width: 100%; aspect-ratio: 3 / 2; display: block; object-fit: cover; border-radius: 5px; }
+.mc-lying-detective .mc-ld-atmosphere figcaption { color: var(--muted); font-size: .75rem; line-height: 1.7; margin-block-start: 8px; }
+.mc-lying-detective .mc-ld-verdict { padding-block: 32px 8px; }
+.mc-lying-detective .mc-ld-verdict h2 { margin: 0 0 8px; font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 1.4; font-weight: 500; }
+.mc-lying-detective .mc-ld-verdict-note { color: var(--muted); line-height: 1.85; max-width: 85ch; margin-block: 8px 24px; }
+.mc-lying-detective .mc-ld-verdict-choices { display: grid; gap: 8px; }
+.mc-lying-detective .mc-ld-verdict-choice { width: 100%; min-height: 44px; text-align: start; padding: 12px 16px; background: transparent; border-color: var(--edge); font-weight: 400; line-height: 1.8; }
+.mc-lying-detective .mc-ld-verdict-choice[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--night); font-weight: 500; }
+.mc-lying-detective .mc-ld-verdict-choice:not(:disabled):hover { border-color: var(--gold); }
+.mc-lying-detective .mc-ld-verdict-choice:disabled { opacity: 1; cursor: default; border-style: dashed; }
+.mc-lying-detective .mc-ld-verdict-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-block-start: 24px; }
+.mc-lying-detective .mc-ld-readiness { color: var(--muted); flex: 1 1 280px; line-height: 1.8; font-size: .88rem; margin: 0; }
+.mc-lying-detective .mc-ld-submit { min-height: 48px; min-width: 160px; }
+.mc-lying-detective button { transition: background-color 220ms ease-out, border-color 220ms ease-out; scroll-margin-block: 80px; }
+.mc-lying-detective button:not(:disabled):active { transform: translateY(1px); }
+.mc-lying-detective :is(.mc-ld-verdict-choice, .mc-ld-submit):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .mc-lying-detective .mc-ld-layout { grid-template-columns: minmax(0, 1fr); }
+  .mc-lying-detective .mc-ld-paper { border-start-end-radius: 5px; border-end-start-radius: 0; }
+  .mc-lying-detective .mc-ld-evidence { border-start-end-radius: 0; border-end-start-radius: 5px; border-block-start: 1px solid var(--edge); }
+  .mc-lying-detective .mc-ld-atmosphere img { max-height: 240px; }
+}
+@media (max-width: 420px) {
+  .mc-lying-detective .mc-ld-submit { width: 100%; }
+  .mc-lying-detective .mc-ld-redact { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-lying-detective *, .mc-lying-detective *::before, .mc-lying-detective *::after { transition: none !important; animation: none !important; }
+  .mc-lying-detective button:not(:disabled):active { transform: none; }
+}
