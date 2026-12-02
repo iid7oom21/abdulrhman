@@ -1,4 +1,4 @@
 {
   "schemaVersion": 1,
-  "endpoint": ""
+  "endpoint": "https://raven-visitor-assistant.onrender.com/api/visitor/chat"
 }
