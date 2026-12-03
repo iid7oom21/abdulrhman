@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {createPreviewServer} from '../src/server.js';
-import {VISITOR_ORIGIN} from '../src/visitor-rules.js';
+import {VISITOR_LIMITS, VISITOR_ORIGIN} from '../src/visitor-rules.js';
 import {createVisitorReplayCache, visitorIdempotencyKey, VISITOR_REPLAY_LIMITS} from '../src/visitor-idempotency.js';
 
 const payload = extra => ({message: 'Public help?', history: [], lang: 'en', page: '/raven/', ...extra});
@@ -52,6 +52,23 @@ test('real HTTP hard ten-request rolling ten-minute cap survives minute rollover
   time = start + 599999; assert.equal((await s.post()).status, 429);
   time = start + 600000; assert.equal((await s.post()).status, 200);
   assert.equal(calls, 12);
+});
+
+test('a full IP table reports busy without evicting a rate-limited client', async t => {
+  let time = 0, calls = 0;
+  const s = await setup(t, {now: () => time, limits: {trackedIPs: 1, perMinute: 1},
+    provider: async () => { calls++; return {text: 'Ready'}; }});
+  assert.equal((await s.post()).status, 200);
+  const other = await s.post(payload(), {}, '127.0.0.2');
+  assert.equal(other.status, 503);
+  assert.deepEqual(other.data, {error: 'visitor_busy'});
+  const original = await s.post();
+  assert.equal(original.status, 429);
+  assert.deepEqual(original.data, {error: 'visitor_rate_limited'});
+  assert.equal(calls, 1);
+  time += 3600000;
+  assert.equal((await s.post(payload(), {}, '127.0.0.2')).status, 200);
+  assert.equal(calls, 2);
 });
 
 test('the default hourly limit admits 30 starts and reopens exactly one hour after the first batch', async t => {
@@ -160,13 +177,17 @@ test('public provider errors and admission errors are cached with their original
 });
 
 test('a cached timeout cannot start a second call while an abort-ignoring provider still occupies its slot', async t => {
-  const gate = deferred();
-  let calls = 0, signal;
-  const s = await setup(t, {limits: {timeoutMs: 20, concurrent: 1}, provider: async (input, options) => {
-    calls++; signal = options.signal; await gate.promise; return {text: 'Late response.'};
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const started = deferred(), gate = deferred();
+  let calls = 0;
+  const s = await setup(t, {limits: {concurrent: 1}, provider: async (input, {signal}) => {
+    calls++; started.resolve(signal); await gate.promise; return {text: 'Late response.'};
   }});
   t.after(() => gate.resolve());
-  const timeout = await s.post(payload(), keyed(1)); assert.equal(timeout.status, 504);
+  const pending = s.post(payload(), keyed(1));
+  const signal = await started.promise;
+  t.mock.timers.tick(VISITOR_LIMITS.timeoutMs);
+  const timeout = await pending; assert.equal(timeout.status, 504);
   assert.deepEqual(timeout.data, {error: 'visitor_timeout'}); assert.equal(signal.aborted, true);
   const replay = await s.post(payload(), keyed(1)); assert.equal(replay.status, 504);
   assert.deepEqual(replay.data, timeout.data); assert.equal(calls, 1);
@@ -262,17 +283,30 @@ test('key syntax is closed, body validation still applies to hits, and no-key le
   assert.notDeepEqual(legacy1.data, legacy2.data); assert.equal(calls, 4);
 });
 
-test('replay requests retain the hard body/waiter admission cap while sharing a single provider call', async t => {
+test('eight pending requests fill the default body admission cap while sharing a single provider call', async t => {
   const began = deferred(), gate = deferred();
   let calls = 0;
-  const s = await setup(t, {limits: {bodyConcurrent: 1}, provider: async () => {
+  const s = await setup(t, {provider: async () => {
     calls++; began.resolve(); await gate.promise; return {text: 'Public response.'};
   }});
   t.after(() => gate.resolve());
-  const first = s.post(payload(), keyed(1)); await began.promise;
-  const bounded = await s.post(payload(), keyed(1));
-  assert.equal(bounded.status, 503); assert.deepEqual(bounded.data, {error: 'visitor_busy'});
-  gate.resolve(); assert.equal((await first).status, 200);
+  const pending = [s.post(payload(), keyed(1))];
+  await began.promise;
+  let replies;
+  try {
+    for (let i = 1; i < 8; i++) {
+      const read = deferred();
+      s.server.once('request', req => req.once('end', read.resolve));
+      pending.push(s.post(payload(), keyed(1)));
+      await read.promise;
+    }
+    const bounded = await s.post(payload(), keyed(1));
+    assert.equal(bounded.status, 503); assert.deepEqual(bounded.data, {error: 'visitor_busy'});
+  } finally {
+    gate.resolve();
+    replies = await Promise.all(pending);
+  }
+  for (const reply of replies) assert.equal(reply.status, 200);
   assert.equal((await s.post(payload(), keyed(1))).status, 200); assert.equal(calls, 1);
 });
 

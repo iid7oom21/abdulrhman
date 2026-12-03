@@ -21,9 +21,12 @@ async function startChat(t, visitorAssistant, log) {
   });
 }
 
-function captureLogs() {
+function captureLogs(t) {
   const logs = [];
   const record = (...args) => logs.push(args);
+  for (const method of ['debug', 'info', 'log', 'warn', 'error', 'trace', 'dir', 'table']) {
+    t.mock.method(console, method, (...args) => record('console.' + method, ...args));
+  }
   return {logs, log: {info: record, error: record}};
 }
 
@@ -33,6 +36,7 @@ test('Gemini failures return only the public 502 error and keep upstream details
   const candidate = {finishReason: 'STOP', content: {parts: [{text: upstreamDetail}]}};
   const cases = [
     ['HTTP 500', () => new Response(upstreamDetail + apiKey, {status: 500}), true],
+    ['upstream HTTP 429', () => new Response(upstreamDetail + apiKey, {status: 429})],
     ['transport error', () => { throw new Error(upstreamDetail + apiKey); }],
     ['unknown upstream code', () => { throw new VisitorError(upstreamDetail, 418); }],
     ['invalid JSON', () => new Response('{' + upstreamDetail), true],
@@ -42,7 +46,7 @@ test('Gemini failures return only the public 502 error and keep upstream details
     ['non-text part', () => Response.json({candidates: [{...candidate, content: {parts: [{inlineData: {data: upstreamDetail}}]}}]})],
   ];
   const upstreamRequests = [];
-  const {logs, log} = captureLogs();
+  const {logs, log} = captureLogs(t);
   let respond, time = Date.UTC(2026, 11, 2);
   const provider = createVisitorGeminiProvider({apiKey, fetchImpl: async (url, options) => {
     upstreamRequests.push({url, options});
@@ -84,7 +88,7 @@ test('HTTP timeout logs the 504 without exposing credentials or upstream details
   t.mock.timers.enable({apis: ['setTimeout']});
   const timeoutMs = 25;
   const started = Promise.withResolvers();
-  const {logs, log} = captureLogs();
+  const {logs, log} = captureLogs(t);
   const visitorURL = 'https://visitor.example.test/timeout';
   const upstreamDetail = 'PRIVATE_TIMEOUT_DETAIL';
   const provider = createVisitorGeminiProvider({apiKey, fetchImpl: (url, {headers, signal}) => {
@@ -109,6 +113,17 @@ test('HTTP timeout logs the 504 without exposing credentials or upstream details
   }
 });
 
+test('markup in a Gemini text part reaches the visitor as a JSON string', async t => {
+  const text = '<em>Public help</em>';
+  const provider = createVisitorGeminiProvider({apiKey, fetchImpl: async () =>
+    Response.json({candidates: [{finishReason: 'STOP', content: {parts: [{text}]}}]})});
+  const post = await startChat(t, {enabled: true, provider});
+  const reply = await post('Where is the studio?');
+  assert.equal(reply.status, 200);
+  assert.equal(reply.headers.get('content-type'), 'application/json; charset=utf-8');
+  assert.deepEqual(await reply.json(), {text});
+});
+
 test('environment enablement is literal and the visitor credential length limit is inclusive', () => {
   const env = {VISITOR_AI_ENABLED: 'true', VISITOR_GEMINI_API_KEY: apiKey};
   for (const flag of ['TRUE', 'True', ' true', 'true ', true]) {
@@ -118,5 +133,8 @@ test('environment enablement is literal and the visitor credential length limit 
     assert.deepEqual(visitorAssistantFromEnv({...env, VISITOR_GEMINI_API_KEY: key}), {enabled: false});
   }
   assert.equal(visitorAssistantFromEnv({...env, VISITOR_GEMINI_API_KEY: 'x'.repeat(512)}).enabled, true);
-  assert.deepEqual(visitorAssistantFromEnv({...env, VISITOR_GEMINI_MODEL: 'other-model'}), {enabled: false});
+  for (const model of ['other-model', 'gemini-', 'gemini-name_1', 'gemini-' + 'x'.repeat(75)]) {
+    assert.deepEqual(visitorAssistantFromEnv({...env, VISITOR_GEMINI_MODEL: model}), {enabled: false});
+  }
+  assert.equal(visitorAssistantFromEnv({...env, VISITOR_GEMINI_MODEL: 'gemini-' + 'x'.repeat(74)}).enabled, true);
 });
