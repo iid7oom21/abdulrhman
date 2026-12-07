@@ -9,8 +9,8 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const artifacts=process.env.RAVEN_MUSIC_ARTIFACTS;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.mp4':'video/mp4'};
-const OPENING='/assets/audio/raven/14.mp3';
-const SECOND='/assets/audio/raven/15.mp3';
+const OPENING='/assets/audio/raven/15.mp3';
+const SECOND='/assets/audio/raven/14.mp3';
 
 function serve(){
   // Range requests let the media element seek, as GitHub Pages allows.
@@ -39,7 +39,7 @@ const nowPlaying=page=>page.evaluate(()=>{
     download:d&&{href:new URL(d.href).pathname,name:d.getAttribute('download')}};
 });
 
-test('the entry gate opens with Bring Me the Roses Now, then One More Chair',async t=>{
+test('the entry gate opens with One More Chair, then Bring Me the Roses Now',async t=>{
   const server=serve();
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const base=`http://127.0.0.1:${server.address().port}`;
@@ -70,7 +70,7 @@ test('the entry gate opens with Bring Me the Roses Now, then One More Chair',asy
   await t.test('the list leads with the five new songs and keeps the original thirteen',()=>visit({viewport:{width:1280,height:900},seen:true},async page=>{
     const options=await page.locator('#music-track-picker option').allTextContents();
     assert.equal(options.length,18);
-    assert.deepEqual(options.slice(0,5),['1. Bring Me the Roses Now','2. One More Chair','3. They Call It a Living','4. Bring Me the Roses Now (II)','5. One More Chair (II)']);
+    assert.deepEqual(options.slice(0,5),['1. One More Chair','2. Bring Me the Roses Now','3. They Call It a Living','4. Bring Me the Roses Now (II)','5. One More Chair (II)']);
     assert.equal(options[5],'6. Raven: Return of the Shadows');
     assert.equal(options[17],'18. RAVEN — Keep Me Guessing');
     assert.equal(await page.evaluate(()=>document.getElementById('site-soundtrack').paused),true,'pages still start paused');
@@ -80,16 +80,16 @@ test('the entry gate opens with Bring Me the Roses Now, then One More Chair',asy
     assert.deepEqual(fresh.download,{href:OPENING,name:'RAVEN-01.mp3'});
   }));
 
-  await t.test('390px Arabic, touch: entering with music plays the opening song, and it ends into One More Chair',()=>visit({viewport:{width:390,height:844},touch:true},async page=>{
+  await t.test('390px Arabic, touch: entering with music plays One More Chair, and it ends into Bring Me the Roses Now',()=>visit({viewport:{width:390,height:844},touch:true},async page=>{
     await page.locator('#archive-enter').waitFor({state:'visible'});
     assert.equal(await page.locator('#archive-enter').textContent(),'ادخل الرئيسية مع الموسيقى');
     await page.locator('#archive-enter').tap();
     await playing(page);
     const first=await nowPlaying(page);
     assert.equal(first.src,OPENING);
-    assert.equal(first.title,'Bring Me the Roses Now');
+    assert.equal(first.title,'One More Chair');
     assert.equal(first.number,'1 من 18');
-    assert.ok(Math.abs(first.duration-226.4)<0.6,'opening song length '+first.duration);
+    assert.ok(Math.abs(first.duration-234.05)<0.6,'opening song length (3:54) '+first.duration);
     assert.deepEqual(first.download,{href:OPENING,name:'RAVEN-01.mp3'});
     if(artifacts)await page.screenshot({path:path.join(artifacts,'opening-song-ar-390.png')});
     // Let the opening song reach its natural end.
@@ -97,9 +97,9 @@ test('the entry gate opens with Bring Me the Roses Now, then One More Chair',asy
     await page.waitForFunction(src=>new URL(document.getElementById('site-soundtrack').currentSrc).pathname===src,SECOND,{timeout:20000});
     await playing(page);
     const second=await nowPlaying(page);
-    assert.equal(second.title,'One More Chair');
+    assert.equal(second.title,'Bring Me the Roses Now');
     assert.equal(second.number,'2 من 18');
-    assert.ok(Math.abs(second.duration-234.05)<0.6,'One More Chair length '+second.duration);
+    assert.ok(Math.abs(second.duration-226.4)<0.6,'Bring Me the Roses Now length '+second.duration);
     if(artifacts)await page.screenshot({path:path.join(artifacts,'second-song-ar-390.png')});
   }));
 
@@ -112,7 +112,7 @@ test('the entry gate opens with Bring Me the Roses Now, then One More Chair',asy
     const now=await nowPlaying(page);
     assert.equal(now.src,OPENING);
     assert.equal(now.number,'Track 1 of 18');
-    assert.equal(await page.evaluate(()=>localStorage.getItem('raven_music_track_v2')),'assets/audio/raven/14.mp3');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('raven_music_track_v2')),'assets/audio/raven/15.mp3');
     if(artifacts)await page.screenshot({path:path.join(artifacts,'opening-song-en-1280.png')});
   }));
 

@@ -4,8 +4,8 @@ let soundtrack;
 // Play order. Each file sits under the site root; titles come from the files' own tags.
 // The owner's newest songs (14–18) lead the list; the entry gate always opens with the first.
 export const TRACKS = [
-  { title: 'Bring Me the Roses Now', file: 'assets/audio/raven/14.mp3' },
   { title: 'One More Chair', file: 'assets/audio/raven/15.mp3' },
+  { title: 'Bring Me the Roses Now', file: 'assets/audio/raven/14.mp3' },
   { title: 'They Call It a Living', file: 'assets/audio/raven/16.mp3' },
   { title: 'Bring Me the Roses Now (II)', file: 'assets/audio/raven/17.mp3' },
   { title: 'One More Chair (II)', file: 'assets/audio/raven/18.mp3' },
