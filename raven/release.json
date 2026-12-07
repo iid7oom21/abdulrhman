@@ -5,7 +5,7 @@
   "publicMode": "static-site-with-optional-written-case-server",
   "storyIncludedInPublicBundle": false,
   "providerCallsRequired": false,
-  "musicTracks": 13,
+  "musicTracks": 18,
   "raven17Episodes": 3,
   "languages": ["ar", "en"]
 }

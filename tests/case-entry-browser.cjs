@@ -109,7 +109,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       await page.waitForFunction(() => window.RavenSite && document.querySelector('#site-recovery').hidden);
       await page.evaluate(() => { window.__entryDocument = document; window.__entryAudio = document.querySelector('#site-soundtrack'); });
       const before = await audioSnapshot(page);
-      assert.equal(before.audioCount, 1); assert.equal(before.trackCount, 13);
+      assert.equal(before.audioCount, 1); assert.equal(before.trackCount, 18);
       assert.equal(before.muted, true); assert.equal(before.paused, true);
       await run({ api, base, page, frame, networkWrites });
       assert.deepEqual(errors, [], 'no unhandled browser errors');
@@ -165,7 +165,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       await frame.locator('#opening-summary').waitFor();
       assert.equal(await frame.locator('html').getAttribute('lang'), language);
       if (language === 'en') assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
-      assert.deepEqual(await audioSnapshot(page), { sameDocument: true, sameAudio: true, audioCount: 1, trackCount: 13, muted: true, paused: true });
+      assert.deepEqual(await audioSnapshot(page), { sameDocument: true, sameAudio: true, audioCount: 1, trackCount: 18, muted: true, paused: true });
       assert.equal(await frame.locator('audio').count(), 0, 'play does not create another soundtrack');
       const stored = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), KEY);
       assert.deepEqual(stored, expected);
@@ -332,7 +332,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       assert.equal(await frame.locator('#opening-summary').count(), 0);
       assert.equal(await frame.locator('#case-start-without-opening').count(), 0);
       assert.equal(await frame.locator('#case-start').innerText(), language === 'en' ? 'Start or resume my session' : 'ابدأ أو تابع جلستي');
-      assert.deepEqual(await audioSnapshot(page), { sameDocument: true, sameAudio: true, audioCount: 1, trackCount: 13, muted: true, paused: true });
+      assert.deepEqual(await audioSnapshot(page), { sameDocument: true, sameAudio: true, audioCount: 1, trackCount: 18, muted: true, paused: true });
     }));
   }
 
@@ -347,7 +347,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
     await frame.locator('#opening-summary').waitFor();
     assert.equal(await frame.locator('html').getAttribute('lang'), 'en');
     assert.deepEqual(await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), KEY), { version: VERSION, choice: 'precise', recipient: 'both' });
-    assert.deepEqual(await audioSnapshot(page), { sameDocument: true, sameAudio: true, audioCount: 1, trackCount: 13, muted: true, paused: true });
+    assert.deepEqual(await audioSnapshot(page), { sameDocument: true, sameAudio: true, audioCount: 1, trackCount: 18, muted: true, paused: true });
   }));
 
   await t.test('storage failure cannot silently reuse an earlier opening through the fallback link', async () => {

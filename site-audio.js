@@ -2,7 +2,13 @@ import './assets/texts/raven-texts.js?v=mati-1.0.1';
 let soundtrack;
 
 // Play order. Each file sits under the site root; titles come from the files' own tags.
+// The owner's newest songs (14–18) lead the list; the entry gate always opens with the first.
 export const TRACKS = [
+  { title: 'Bring Me the Roses Now', file: 'assets/audio/raven/14.mp3' },
+  { title: 'One More Chair', file: 'assets/audio/raven/15.mp3' },
+  { title: 'They Call It a Living', file: 'assets/audio/raven/16.mp3' },
+  { title: 'Bring Me the Roses Now (II)', file: 'assets/audio/raven/17.mp3' },
+  { title: 'One More Chair (II)', file: 'assets/audio/raven/18.mp3' },
   { title: 'Raven: Return of the Shadows', file: 'assets/audio/raven/01.mp3' },
   { title: 'Raven by Abdulrahman', file: 'assets/audio/raven/02.mp3' },
   { title: 'RAVEN — A Beautiful Alibi', file: 'assets/audio/raven/03.mp3' },
@@ -42,7 +48,9 @@ export function createSoundtrack(rootURL) {
   const download = document.querySelector('.music-download');
   const volumeKey = 'raven_music_volume_v1';
   const cinematicKey = 'raven_music_cinematic_v1';
-  const trackKey = 'raven_music_track_v1';
+  // The track is remembered by file, so adding songs never changes which one comes back.
+  const trackKey = 'raven_music_track_v2';
+  const legacyTrackKey = 'raven_music_track_v1';
   const muteKey = 'raven_music_muted_v1';
   const base = rootURL;
   // The visitor asked for playback. Pages always start paused.
@@ -70,8 +78,17 @@ export function createSoundtrack(rootURL) {
 
   function readTrackIndex() {
     try {
-      const saved = Number(localStorage.getItem(trackKey));
-      if (Number.isInteger(saved) && saved >= 0 && saved < TRACKS.length) return saved;
+      const file = localStorage.getItem(trackKey);
+      const saved = TRACKS.findIndex(track => track.file === file);
+      if (saved >= 0) return saved;
+      // Before December 2026 a position counted the original thirteen songs, 01.mp3 first.
+      // A missing key must not read as position 0.
+      const legacy = localStorage.getItem(legacyTrackKey);
+      if (/^\d+$/.test(legacy ?? '') && Number(legacy) < 13) {
+        const legacyFile = `assets/audio/raven/${String(Number(legacy) + 1).padStart(2, '0')}.mp3`;
+        const moved = TRACKS.findIndex(track => track.file === legacyFile);
+        if (moved >= 0) return moved;
+      }
     } catch {}
     return 0;
   }
@@ -370,11 +387,13 @@ export function createSoundtrack(rootURL) {
     if (enabled) prepareGraph();
   }
 
-  // The entry gate's enter button is an explicit visitor choice, so it starts the list.
+  // The entry gate's enter button is an explicit visitor choice, so it starts the list
+  // from its first song, whichever track an earlier visit left selected.
   function enter(event) {
     if (!event?.isTrusted) return;
     prepareGraph();
     if (!enabled) {
+      if (index !== 0) selectTrack(0);
       enabled = true;
       play();
     }
@@ -399,7 +418,7 @@ export function createSoundtrack(rootURL) {
     const count = TRACKS.length;
     const number = Math.trunc(Number(position));
     index = ((Number.isFinite(number) ? number : 0) % count + count) % count;
-    try { localStorage.setItem(trackKey, String(index)); } catch {}
+    try { localStorage.setItem(trackKey, TRACKS[index].file); } catch {}
     ++attempt; // A play() still waiting on the previous file must not take over.
     audio.pause();
     audio.src = trackURL(index);

@@ -269,7 +269,7 @@ test('message, gate, comparison and response remain usable with images, media an
       assert.equal(await frame.locator('#case-continue-link').count(), 0, 'an unavailable local case backend offers only the explicit cross-origin handoff');
       assert.equal(await handoff.innerText(), language === 'ar' ? 'افتح القضية على خادمها' : 'Open the case on its server');
       const sound = await page.locator('#site-soundtrack').evaluate(audio => ({ paused: audio.paused, time: audio.currentTime })); assert.deepEqual(sound, { paused: true, time: 0 });
-      assert.equal(await page.locator('audio').count(), 1); assert.equal(await page.locator('#music-track-picker option').count(), 13);
+      assert.equal(await page.locator('audio').count(), 1); assert.equal(await page.locator('#music-track-picker option').count(), 18);
       assert.ok(blocked.some(item => item.type === 'image')); assert.deepEqual(writes, []); assert.deepEqual(errors, []);
       const geometry = await frame.evaluate(() => ({ width: innerWidth, document: document.documentElement.scrollWidth })); assert.ok(geometry.document <= geometry.width + 1);
       record.finalState = await state(frame); record.geometry = geometry; record.anchor = { before: comparisonTop, translated: afterLanguageTop }; record.inspections = inspectCalls;

@@ -88,7 +88,7 @@ test('character portraits stay paired with approved names across language and sc
         assert.match(sources[0], /\/raven\/deleted-name\/assets\/characters\/cast-portraits-v1\.webp$/);
         assert.equal(await page.locator('audio').count(), 1);
         assert.equal(await frame.locator('audio').count(), 0);
-        assert.equal(await page.locator('#music-track-picker option').count(), 13);
+        assert.equal(await page.locator('#music-track-picker option').count(), 18);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         if (process.env.RAVEN_PORTRAIT_SCREENSHOT_DIR && step < 2) {
           fs.mkdirSync(process.env.RAVEN_PORTRAIT_SCREENSHOT_DIR, {recursive:true});

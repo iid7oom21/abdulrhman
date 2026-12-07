@@ -14,12 +14,14 @@ const pending = manifest.audio_file_upload_required === true;
 const checkMedia = process.argv.includes('--require-media') || !pending;
 const newFiles = liveFiles.filter(x => x.startsWith('assets/audio/raven-replacement/'));
 const originalFiles = liveFiles.filter(x => x.startsWith('assets/audio/raven/'));
+// The thirteen original MP3s stay referenced for rollback; owner songs may join them in that folder.
+const originalThirteen = Array.from({ length: 13 }, (_, i) => `assets/audio/raven/${String(i + 1).padStart(2, '0')}.mp3`);
 
 assert.equal(manifest.tracks.length, 32, '32 staged source files');
 assert.equal(manifest.removed_exact_duplicates.length, 1, 'one exact byte-duplicate excluded');
 if (pending) {
-  assert.equal(release.musicTracks, 13, 'keep the working original release live until new media is uploaded');
-  assert.equal(originalFiles.length, 13, '13 original MP3 files should be referenced');
+  assert.equal(release.musicTracks, liveFiles.length, 'release.json counts the live player list');
+  assert.deepEqual(originalThirteen.filter(x => !originalFiles.includes(x)), [], 'the 13 original MP3 files should stay referenced');
   assert.equal(newFiles.length, 0, 'incomplete soundtrack must never be published');
 } else {
   assert.equal(release.musicTracks, 32, 'activated soundtrack must contain 32 tracks');
@@ -43,5 +45,5 @@ for (const [index, track] of manifest.tracks.entries()) {
   }
 }
 console.log(pending
- ? 'RAVEN: 13 original tracks live; 32 replacement tracks staged (NOT PUBLISHED)'
+ ? `RAVEN: ${liveFiles.length} tracks live (13 original); 32 replacement tracks staged (NOT PUBLISHED)`
  : 'RAVEN: 32 replacement tracks active and media checked');
