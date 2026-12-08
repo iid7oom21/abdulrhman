@@ -91,7 +91,7 @@ test('retirement preserves the film and case journeys and redirects saved links'
       assert.equal(await frame.locator('#next-premiere,.film.zarqa,.premiereVideo,a[href*="#next-premiere"]').count(), 0, 'promotion is removed, not hidden');
       assert.equal(await frame.locator('html').evaluate(el => el.scrollWidth <= innerWidth + 1), true, 'content fits');
       assert.equal(await page.locator('html').evaluate(el => el.scrollWidth <= innerWidth + 1), true, 'shell fits');
-      assert.equal(await page.locator('#music-track-picker option').count(), 13, 'shared soundtrack is preserved');
+      assert.equal(await page.locator('#music-track-picker option').count(), 18, 'shared soundtrack is preserved');
 
       if (ARTIFACTS && width !== 320) {
         await frame.locator('body').evaluate(() => scrollTo(0, 0));
