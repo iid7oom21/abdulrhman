@@ -6,7 +6,7 @@ import {createVisitorAssistant, visitorAssistantFromEnv} from '../../server/ai-d
 import {createCaseInterrogator, caseInterrogateFromEnv} from '../../server/ai-dialogue/src/case-interrogate.js';
 
 // Visitor-only service: no public export, case pack, checkpoint key, disk or preview sessions.
-// The explicit provider argument exists for in-process stub tests; production uses env-only Gemini credentials.
+// The explicit provider argument exists for in-process stub tests; production uses env-only provider credentials.
 export function createVisitorOnlyServer({env = process.env, provider = undefined, caseProvider = undefined} = {}) {
   const configuration = visitorAssistantFromEnv(env);
   const visitor = createVisitorAssistant({...configuration, ...(provider ? {provider} : {})});

@@ -7,7 +7,8 @@ export function thinkingConfigFor(model) {
   return THINKING_MODELS.has(model) ? {thinkingConfig: {thinkingLevel: 'MINIMAL'}} : {};
 }
 
-async function responseBytes(response, max, {providerCode, timeoutCode}, signal) {
+// Shared with the Claude reader: the same byte cap and deadline apply to every provider body.
+export async function responseBytes(response, max, {providerCode, timeoutCode}, signal) {
   const declared = response.headers?.get('content-length');
   if (declared && (!/^\d+$/u.test(declared) || Number(declared) > max)) {
     await response.body?.cancel().catch(() => {});
