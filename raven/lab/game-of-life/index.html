@@ -248,7 +248,7 @@ function fit() { cs = clampCs(fitCs()); ox = (vw - W * cs) / 2; oy = (vh - H * c
 function homeView() {
   cs = clampCs(Math.min(18, Math.max(7, vw / 80)));
   const L = 40 - vw / cs / 2, T = 26 - vh / cs / 2;
-  ox = -Math.min(L, 2) * cs; oy = -Math.min(T, 6) * cs;
+  ox = -Math.max(0, Math.min(L, 2)) * cs; oy = -Math.max(0, Math.min(T, 6)) * cs;
 }
 function syncZoom() { $('zoomOut').textContent = Math.round(cs / fitCs() * 100) + '%'; }
 const centerCell = () => ({ x: Math.floor((vw / 2 - ox) / cs), y: Math.floor((vh / 2 - oy) / cs) });
