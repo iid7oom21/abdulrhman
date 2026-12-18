@@ -915,6 +915,7 @@ function tick(){
     const sd = stepDur();
     if (!P.cur || P.cur.id !== ch.id){
       P.step = 0;
+      if (P.gstep % 2) P.gstep++; // a chord always starts on a beat, so the waltz phase stays on beats
       const info = chordInfo(ch, st);
       const v = buildVoicing(info, P.prevV, st.smooth);
       P.prevV = v.up; P.cur = { id: ch.id, v };
