@@ -43,14 +43,13 @@ img,svg{display:block}
 .nav a[aria-current=true]{color:#16110a;background:var(--brass)}
 
 /* cover */
-.cover{padding:56px 0 64px;border-bottom:1px solid var(--line)}
+.cover{padding-block:56px 64px;border-bottom:1px solid var(--line)}
 .issue{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;color:var(--mute);font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-block:1px solid var(--line);padding:10px 0;margin-bottom:40px}
 .issue b{color:var(--brass);font-weight:600}
 .issue .sep{width:4px;height:4px;border-radius:50%;background:var(--line)}
 .cover-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:48px;align-items:end}
 h1{margin:0;font:700 clamp(46px,8.4vw,112px)/1.02 var(--serif);letter-spacing:-.01em}
 h1 em{font-style:normal;color:var(--brass);position:relative;white-space:nowrap}
-h1 em::after{content:"";position:absolute;inset-inline:0;bottom:.06em;height:.07em;background:currentColor;opacity:.45;border-radius:2px}
 .dek{margin:0 0 22px;font-size:19px;line-height:1.8;color:color-mix(in oklab,var(--ink) 82%,var(--mute))}
 .sample{display:flex;gap:10px;align-items:flex-start;margin:0;padding:12px 14px;border:1px dashed color-mix(in oklab,var(--brass) 45%,transparent);border-radius:12px;color:var(--mute);font-size:14px;line-height:1.65}
 .sample svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--brass)}
@@ -61,12 +60,12 @@ h1 em::after{content:"";position:absolute;inset-inline:0;bottom:.06em;height:.07
 .stats span{color:var(--mute);font-size:14px}
 
 /* section heads */
-.sec{padding:80px 0}
+.sec{padding-block:80px}
 .sec+.sec{border-top:1px solid var(--line)}
 .sec-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:end;margin-bottom:36px}
 .kicker{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--brass);font-size:13px;letter-spacing:.14em;font-weight:600}
 .kicker::after{content:"";flex:1;height:1px;background:var(--line)}
-.sec-h h2{margin:0;font:700 clamp(36px,5.4vw,64px)/1.05 var(--serif)}
+.sec-h h2{margin:0;padding-top:.2em;font:700 clamp(36px,5.4vw,64px)/1.2 var(--serif)}
 .sec-h p{margin:0;color:var(--mute);max-width:46ch;justify-self:end;font-size:16px}
 
 /* filters */
@@ -245,9 +244,9 @@ form{padding:28px;border-radius:20px;background:var(--panel);border:1px solid va
 @media (max-width:640px){
   body{font-size:16px}
   .wrap{padding-inline:16px}
-  .cover{padding:34px 0 44px}
+  .cover{padding-block:34px 44px}
   .issue{margin-bottom:28px}
-  .sec{padding:60px 0}
+  .sec{padding-block:60px}
   .works{grid-template-columns:minmax(0,1fr);gap:14px}
   .work.feature{grid-column:auto;grid-row:auto;min-height:420px}
   .stats li{padding-inline-start:12px}
