@@ -62,7 +62,10 @@ test('review template defaults disabled, with no disk/private-case settings or h
   assert.match(yaml, /startCommand: node deploy\/render\/visitor-start\.mjs/);
   assert.match(yaml, /VISITOR_AI_ENABLED\s+value: "false"/);
   assert.match(yaml, /VISITOR_GEMINI_API_KEY\s+sync: false/);
-  assert.doesNotMatch(yaml, /disks:|RAVEN_CASE_CONTENT|RAVEN_CASE_CHECKPOINT|AIza/);
+  assert.match(yaml, /CASE_AI_ENABLED\s+value: "false"/);
+  assert.match(yaml, /CASE_AI_PROVIDER\s+value: gemini/);
+  assert.match(yaml, /CASE_ANTHROPIC_API_KEY\s+sync: false/);
+  assert.doesNotMatch(yaml, /disks:|RAVEN_CASE_CONTENT|RAVEN_CASE_CHECKPOINT|AIza|sk-ant-/);
 });
 
 test('visitor-only HTTP supports a keyed retry and exact preflight without auth or cookie expansion', async t => {

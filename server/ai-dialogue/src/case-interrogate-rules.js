@@ -1,6 +1,17 @@
 import {VISITOR_ORIGIN, VisitorError, exactOrigins, safeText, visitorIP, createVisitorBudget} from './visitor-rules.js';
 
 export const CASE_MODEL = 'gemini-3.5-flash-lite';
+// Opt-in alternative to Gemini, chosen with CASE_AI_PROVIDER=anthropic.
+export const CASE_PROVIDER_KINDS = Object.freeze(['gemini', 'anthropic']);
+// Claude models that accept the case request exactly as sent: adaptive thinking by default,
+// output_config.effort, no sampling parameters, and server-side refusal fallbacks.
+export const CASE_CLAUDE_MODELS = Object.freeze(['claude-opus-5-5', 'claude-sonnet-5-5']);
+export const CASE_CLAUDE_MODEL = 'claude-opus-5-5';
+// xhigh and max think too long for the case timeout.
+export const CASE_CLAUDE_EFFORTS = Object.freeze(['low', 'medium', 'high']);
+export const CASE_CLAUDE_EFFORT = 'low';
+// Claude's thinking counts toward max_tokens, so this covers the reasoning and the short reply.
+export const CASE_CLAUDE_MAX_TOKENS = 4096;
 export const CASE_ORIGIN = VISITOR_ORIGIN;
 export const CASE_CHARACTERS = Object.freeze(['claire', 'jonas', 'elena', 'mateo', 'noah']);
 export const CASE_CHOICES = Object.freeze(['precise', 'wait', 'refuse', 'lie']);

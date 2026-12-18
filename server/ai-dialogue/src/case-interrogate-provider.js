@@ -1,5 +1,7 @@
-import {CASE_MODEL, CASE_LIMITS, VisitorError} from './case-interrogate-rules.js';
+import {CASE_MODEL, CASE_LIMITS, CASE_CLAUDE_MODEL, CASE_CLAUDE_MODELS, CASE_CLAUDE_EFFORT,
+  CASE_CLAUDE_EFFORTS, CASE_CLAUDE_MAX_TOKENS, VisitorError} from './case-interrogate-rules.js';
 import {readGeminiText, thinkingConfigFor} from './gemini-response.js';
+import {readClaudeText} from './claude-response.js';
 
 const CODES = Object.freeze({providerCode: 'case_provider_unavailable', timeoutCode: 'case_timeout'});
 
@@ -137,6 +139,55 @@ export function createCaseGeminiProvider({apiKey, model = CASE_MODEL, fetchImpl 
         throw new VisitorError('case_provider_unavailable', 502);
       }
       return {character: input.character, text: await readGeminiText(response, limits, CODES, signal)};
+    } catch (error) {
+      if (signal.aborted) throw new VisitorError('case_timeout', 504);
+      if (error instanceof VisitorError) throw error;
+      throw new VisitorError('case_provider_unavailable', 502);
+    }
+  };
+}
+
+// Same prompt, roles and tag wrapping as the Gemini unit, sent to the Claude Messages API.
+// Thinking stays adaptive (always on for Claude Opus 5.5); effort is the only control.
+// No sampling parameters: Claude Opus 5.5 and API version 2026-10-21 reject them.
+export function createCaseClaudeProvider({apiKey, model = CASE_CLAUDE_MODEL, effort = CASE_CLAUDE_EFFORT,
+  fetchImpl = globalThis.fetch, limits = CASE_LIMITS} = {}) {
+  if (typeof apiKey !== 'string' || !apiKey.trim() || !CASE_CLAUDE_MODELS.includes(model) ||
+    !CASE_CLAUDE_EFFORTS.includes(effort) || typeof fetchImpl !== 'function') {
+    throw new VisitorError('case_configuration_invalid');
+  }
+  return async (input, {signal}) => {
+    try {
+      const messages = input.history.map(turn => ({
+        role: turn.role === 'character' ? 'assistant' : 'user',
+        content: escapeTag(turn.text, turn.role === 'character' ? 'prior_reply' : 'player_input'),
+      }));
+      messages.push({role: 'user', content: escapeTag(input.message, 'player_input')});
+
+      const response = await fetchImpl('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2026-10-21',
+          // A refusal is re-run server-side on the model Anthropic picks for its category.
+          'anthropic-beta': 'server-side-fallback-2026-07-01',
+        },
+        signal,
+        body: JSON.stringify({
+          model,
+          max_tokens: CASE_CLAUDE_MAX_TOKENS,
+          system: buildCaseSystemInstruction(input),
+          messages,
+          output_config: {effort},
+          fallbacks: 'default',
+        }),
+      });
+      if (!response.ok) {
+        void response.body?.cancel().catch(() => {});
+        throw new VisitorError('case_provider_unavailable', 502);
+      }
+      return {character: input.character, text: await readClaudeText(response, limits, CODES, signal)};
     } catch (error) {
       if (signal.aborted) throw new VisitorError('case_timeout', 504);
       if (error instanceof VisitorError) throw error;

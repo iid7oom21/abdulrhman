@@ -47,6 +47,17 @@ services:
         sync: false
       - key: CASE_GEMINI_MODEL
         value: gemini-3.5-flash-lite
+      # Optional Claude unit for the same interrogation: set CASE_AI_PROVIDER to anthropic
+      # and add CASE_ANTHROPIC_API_KEY. Gemini stays the default.
+      - key: CASE_AI_PROVIDER
+        value: gemini
+      - key: CASE_ANTHROPIC_API_KEY
+        sync: false
+      # claude-opus-5-5 or claude-sonnet-5-5; effort low, medium or high.
+      - key: CASE_CLAUDE_MODEL
+        value: claude-opus-5-5
+      - key: CASE_CLAUDE_EFFORT
+        value: low
       - key: CASE_AI_MAX_DAILY_REQUESTS
         value: "250"
       - key: CASE_AI_MAX_CONCURRENT

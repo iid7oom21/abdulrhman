@@ -1,6 +1,7 @@
-import {CASE_MODEL, CASE_ORIGIN, CASE_CHARACTERS, CASE_LIMITS, VisitorError, exactOrigins, safeText,
+import {CASE_MODEL, CASE_ORIGIN, CASE_CHARACTERS, CASE_LIMITS, CASE_PROVIDER_KINDS, CASE_CLAUDE_MODEL,
+  CASE_CLAUDE_MODELS, CASE_CLAUDE_EFFORT, CASE_CLAUDE_EFFORTS, VisitorError, exactOrigins, safeText,
   validateCaseInterrogateRequest} from './case-interrogate-rules.js';
-import {createCaseGeminiProvider} from './case-interrogate-provider.js';
+import {createCaseGeminiProvider, createCaseClaudeProvider} from './case-interrogate-provider.js';
 import {createHttpSurface, sharedLimitsOf} from './visitor-http.js';
 
 const TUNABLE_ENV = {
@@ -27,17 +28,30 @@ function limitsOf(values = {}) {
   return sharedLimitsOf(values, {base: CASE_LIMITS, maxima: MAXIMA, configurationCode: 'case_configuration_invalid'});
 }
 export function caseInterrogateFromEnv(env = process.env) {
-  // Strictly isolated opt-in: never inherits VISITOR_GEMINI_API_KEY.
+  // Strictly isolated opt-in: never inherits VISITOR_GEMINI_API_KEY, and each provider
+  // reads only its own CASE_* key.
   if (env.CASE_AI_ENABLED !== 'true') return {enabled: false};
   try {
-    const apiKey = env.CASE_GEMINI_API_KEY;
+    const providerKind = env.CASE_AI_PROVIDER === undefined ? 'gemini' : env.CASE_AI_PROVIDER;
+    if (!CASE_PROVIDER_KINDS.includes(providerKind)) throw new VisitorError('case_configuration_invalid');
+    const claude = providerKind === 'anthropic';
+    const apiKey = claude ? env.CASE_ANTHROPIC_API_KEY : env.CASE_GEMINI_API_KEY;
     if (typeof apiKey !== 'string' || !apiKey.trim() || apiKey !== apiKey.trim() ||
       apiKey.length > 512 || /\s/u.test(apiKey)) {
       throw new VisitorError('case_configuration_invalid');
     }
-    const model = env.CASE_GEMINI_MODEL === undefined ? CASE_MODEL : env.CASE_GEMINI_MODEL;
-    if (typeof model !== 'string' || !/^gemini-[A-Za-z0-9.-]{1,74}$/u.test(model)) {
-      throw new VisitorError('case_configuration_invalid');
+    let model, effort;
+    if (claude) {
+      model = env.CASE_CLAUDE_MODEL === undefined ? CASE_CLAUDE_MODEL : env.CASE_CLAUDE_MODEL;
+      effort = env.CASE_CLAUDE_EFFORT === undefined ? CASE_CLAUDE_EFFORT : env.CASE_CLAUDE_EFFORT;
+      if (!CASE_CLAUDE_MODELS.includes(model) || !CASE_CLAUDE_EFFORTS.includes(effort)) {
+        throw new VisitorError('case_configuration_invalid');
+      }
+    } else {
+      model = env.CASE_GEMINI_MODEL === undefined ? CASE_MODEL : env.CASE_GEMINI_MODEL;
+      if (typeof model !== 'string' || !/^gemini-[A-Za-z0-9.-]{1,74}$/u.test(model)) {
+        throw new VisitorError('case_configuration_invalid');
+      }
     }
     const allowedOrigins = [CASE_ORIGIN];
     const originEnv = env.CASE_AI_ALLOWED_ORIGINS !== undefined
@@ -63,7 +77,8 @@ export function caseInterrogateFromEnv(env = process.env) {
     if (typeof hops !== 'string' || !/^[0-3]$/u.test(hops)) {
       throw new VisitorError('case_configuration_invalid');
     }
-    return {enabled: true, apiKey, model, allowedOrigins, limits, trustProxyHops: Number(hops)};
+    return {enabled: true, providerKind, apiKey, model, ...(claude ? {effort} : {}),
+      allowedOrigins, limits, trustProxyHops: Number(hops)};
   } catch {
     return {enabled: false};
   }
@@ -82,11 +97,20 @@ export function createCaseInterrogator(options = null) {
         throw new VisitorError('case_configuration_invalid');
       }
       now = options.now || Date.now;
-      provider = options.provider || createCaseGeminiProvider({
-        apiKey: options.apiKey,
-        model: options.model ?? CASE_MODEL,
-        limits,
-      });
+      const providerKind = options.providerKind ?? 'gemini';
+      if (!CASE_PROVIDER_KINDS.includes(providerKind)) throw new VisitorError('case_configuration_invalid');
+      provider = options.provider || (providerKind === 'anthropic'
+        ? createCaseClaudeProvider({
+          apiKey: options.apiKey,
+          model: options.model ?? CASE_CLAUDE_MODEL,
+          effort: options.effort ?? CASE_CLAUDE_EFFORT,
+          limits,
+        })
+        : createCaseGeminiProvider({
+          apiKey: options.apiKey,
+          model: options.model ?? CASE_MODEL,
+          limits,
+        }));
       if (typeof provider !== 'function') throw new VisitorError('case_configuration_invalid');
       enabled = true;
     }
