@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لعبة الحياة — مختبر RAVEN</title>
+<meta name="claude:search" content="لعبة الحياة لكونواي: شبكة خلايا تعيش وتموت جيلًا بعد جيل وفق ثلاث قواعد بسيطة. ترسم الخلايا بالماوس أو اللمس، وتشغّل المحاكاة أو توقفها، وتتقدم خطوة بخطوة، وتتحكم بالسرعة والتكبير، وتضع أنماطًا جاهزة مثل المنزلق ومدفع غوسبر. أوتوماتا خلوية بواجهة عربية على لوحة ليلية داكنة بخلايا عاجية ومواليد ذهبية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080a;--ink:#eee9df;--dim:#a59c8c;--panel:#0d0f12;--soft:rgba(255,255,255,.04);--line:rgba(213,177,126,.22);--accent:#d5b17e;--board:#0c0e11;--around:#050607}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:flex-end;flex-wrap:wrap;gap:4px 18px;padding:14px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:radial-gradient(ellipse 60% 140% at 85% 0%,rgba(120,80,40,.22),transparent 70%),var(--bg)}
+header a{font-family:Cinzel,serif;font-weight:600;font-size:12px;letter-spacing:.18em;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;min-height:24px}
+h1{margin:0;font-size:clamp(26px,3vw,36px);line-height:1.05;font-weight:700}
+header p{margin:0;color:var(--dim);font-size:15px}
+.app{display:grid;grid-template-columns:320px minmax(0,1fr);min-height:0}
+.panel{background:var(--panel);border-inline-end:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px;display:flex;flex-direction:column;gap:22px}
+.stage{position:relative;min-height:0;overflow:hidden;background:var(--around);touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:crosshair}
+.stage.pan canvas{cursor:grab}.stage.grabbing canvas{cursor:grabbing}
+h2,.lab{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--dim);display:flex;justify-content:space-between;align-items:baseline}
+.lab output{color:var(--ink);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>button{flex:1 1 0}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover:not(:disabled){border-color:rgba(213,177,126,.6)}
+button:disabled{opacity:.45;cursor:default}
+button svg{width:16px;height:16px;flex:none}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.play{flex:2 1 0!important;background:var(--accent);border-color:var(--accent);color:#16120c;font-weight:700;font-size:17px;min-height:52px}
+.play:hover:not(:disabled){background:#e3c494}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft)}
+.seg button{border:0;border-radius:0;background:none;color:var(--dim)}
+.seg button[aria-pressed=true]{background:rgba(213,177,126,.18);color:var(--ink);font-weight:600}
+input[type=range]{width:100%;height:32px;accent-color:var(--accent);margin:0}
+.note{margin:8px 0 0;font-size:13px;color:var(--dim);line-height:1.5}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.preset{flex-direction:column;align-items:stretch;padding:9px 10px;min-height:0;text-align:start;gap:6px}
+.preset svg{width:100%;height:42px;color:var(--ink)}
+.preset b{font-size:14px;font-weight:600;line-height:1.25}
+.preset small{font-size:13px;color:var(--dim);line-height:1.35}
+.preset[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:rgba(213,177,126,.1)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;margin-top:6px}
+.check input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details ul{margin:10px 0 0;padding-inline-start:18px;font-size:14px;color:var(--dim)}
+details li{margin:4px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent);vertical-align:middle;margin-inline-end:4px}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--ink)}
+.chip{position:absolute;top:12px;inset-inline-start:12px;display:flex;gap:20px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(10,11,13,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font-variant-numeric:tabular-nums}
+.chip span{display:block;font-size:13px;color:var(--dim)}
+.chip b{display:block;font-size:26px;line-height:1.1;direction:ltr;text-align:right}
+.hint{position:absolute;top:84px;inset-inline:12px;margin-inline:auto;max-width:520px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(213,177,126,.55);background:rgba(10,11,13,.9);font-size:14px}
+.hint span{flex:1 1 200px}
+.hint button{min-height:38px;font-size:14px}
+.zoom{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));inset-inline-end:12px;display:flex;align-items:center;gap:6px;padding:4px;border-radius:12px;border:1px solid var(--line);background:rgba(10,11,13,.82)}
+.zoom button{width:44px;padding:0;font-size:20px;background:none;border-color:transparent}
+.zoom button.fit{width:auto;padding:0 12px;font-size:14px}
+.zoom output{min-width:52px;text-align:center;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ html,body{height:auto}
+ body{display:block}
+ .app{grid-template-columns:minmax(0,1fr)}
+ .stage{order:-1;height:min(64vh,620px);min-height:340px}
+ .panel{border:0;border-top:1px solid var(--line);overflow:visible}
+ .chip b{font-size:22px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><a href="../../">RAVEN</a><h1>لعبة الحياة</h1></div>
+  <p>ارسم خلايا، ثم شغّل وراقب كيف تعيش وتموت وفق قواعد كونواي.</p>
+</header>
+<main class="app">
+  <aside class="panel" aria-label="أدوات التحكم">
+    <section>
+      <div class="row">
+        <button id="play" class="play" aria-pressed="false"><svg id="playIcon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg><span id="playLabel">تشغيل</span></button>
+        <button id="step" title="جيل واحد (N)"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3v10l7-5zM11 3h2v10h-2z"/></svg>خطوة</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="undo" title="تراجع (Ctrl+Z)" disabled>تراجع</button>
+        <button id="clear" title="مسح (C)">مسح</button>
+        <button id="random" title="عشوائي (R)">عشوائي</button>
+      </div>
+    </section>
+    <section>
+      <label class="lab" for="speed">السرعة <output id="speedOut">12 جيل/ث</output></label>
+      <input type="range" id="speed" min="0" max="11" step="1" value="5">
+    </section>
+    <section>
+      <h2>الأداة</h2>
+      <div class="seg" role="group" aria-label="أداة الرسم">
+        <button data-tool="draw" aria-pressed="true" title="D">رسم</button>
+        <button data-tool="erase" aria-pressed="false" title="E">ممحاة</button>
+        <button data-tool="pan" aria-pressed="false" title="H">تحريك</button>
+      </div>
+      <p class="note">بالماوس: اسحب للرسم، والزر الأيمن يحرّك اللوحة، والعجلة تكبّر. باللمس: إصبع للرسم، وإصبعان للتكبير والتحريك.</p>
+    </section>
+    <section>
+      <h2>أنماط جاهزة</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+    <section>
+      <h2>اللوحة</h2>
+      <label class="check"><input type="checkbox" id="wrap"> عالم ملتف: الحواف متصلة ببعضها</label>
+    </section>
+    <details>
+      <summary>القواعد والاختصارات</summary>
+      <ul>
+        <li>خلية حية لها جاران أو ثلاثة تبقى حية.</li>
+        <li>أقل من جارين تموت من العزلة، وأكثر من ثلاثة تموت من الازدحام.</li>
+        <li>خلية ميتة لها ثلاثة جيران بالضبط تولد.</li>
+        <li><span class="dot"></span>الذهبي: خلايا وُلدت في آخر جيل.</li>
+      </ul>
+      <ul>
+        <li><kbd>مسافة</kbd> تشغيل أو إيقاف · <kbd>N</kbd> خطوة</li>
+        <li><kbd>D</kbd> رسم · <kbd>E</kbd> ممحاة · <kbd>H</kbd> تحريك</li>
+        <li><kbd>R</kbd> عشوائي · <kbd>C</kbd> مسح · <kbd>Ctrl+Z</kbd> تراجع</li>
+        <li><kbd>+</kbd> <kbd>−</kbd> تكبير · <kbd>0</kbd> ملاءمة · <kbd>Esc</kbd> إلغاء وضع النمط</li>
+      </ul>
+    </details>
+  </aside>
+  <section class="stage" id="stage" aria-label="لوحة الخلايا">
+    <canvas id="cv" role="img" aria-label="شبكة لعبة الحياة"></canvas>
+    <div class="chip"><div><span>الجيل</span><b id="gen">0</b></div><div><span>خلايا حية</span><b id="pop">0</b></div></div>
+    <div class="hint" id="hint" hidden><span id="hintText"></span><button id="hintCenter">ضعه في المنتصف</button><button id="hintCancel">إلغاء</button></div>
+    <div class="zoom"><button id="zout" aria-label="تصغير">−</button><output id="zoomOut">100%</output><button id="zin" aria-label="تكبير">+</button><button id="zfit" class="fit">ملاءمة</button></div>
+  </section>
+</main>
+<script>
+{
+const W = 200, H = 140, N = W * H;
+let cells = new Uint8Array(N), nextB = new Uint8Array(N);
+const born = new Uint8Array(N);
+let gen = 0, pop = 0, running = false, wrap = false, tool = 'draw', speedIdx = 5;
+const SPEEDS = [1, 2, 3, 5, 8, 12, 20, 30, 45, 60, 90, 120];
+const MAXCS = 64;
+const COL = { board: '#0c0e11', around: '#050607', cell: '#eee9df', born: '#d5b17e', accent: '#d5b17e' };
+let cs = 10, ox = 0, oy = 0, vw = 0, vh = 0, dpr = 1, sized = false, dirty = true;
+let hover = null, ghost = null, ghostAt = null, pendingCam = null;
+const undoStack = [];
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = n => n.toLocaleString('en-US');
+
+const PRESETS = [
+  { id: 'glider', ar: 'المنزلق', note: 'يتحرك قطريًا كل 4 أجيال', rows: ['.O.', '..O', 'OOO'] },
+  { id: 'gosper', ar: 'مدفع غوسبر', note: 'يطلق منزلقًا كل 30 جيلًا', rows: [
+    '........................O...........',
+    '......................O.O...........',
+    '............OO......OO............OO',
+    '...........O...O....OO............OO',
+    'OO........O.....O...OO..............',
+    'OO........O...O.OO....O.O...........',
+    '..........O.....O.......O...........',
+    '...........O...O....................',
+    '............OO......................'] },
+  { id: 'lwss', ar: 'سفينة فضاء خفيفة', note: 'تسير أفقيًا', rows: ['.O..O', 'O....', 'O...O', 'OOOO.'] },
+  { id: 'pulsar', ar: 'النابض', note: 'يتذبذب بدورة من 3 أجيال', rows: [
+    '..OOO...OOO..', '.............', 'O....O.O....O', 'O....O.O....O', 'O....O.O....O', '..OOO...OOO..', '.............',
+    '..OOO...OOO..', 'O....O.O....O', 'O....O.O....O', 'O....O.O....O', '.............', '..OOO...OOO..'] },
+  { id: 'penta', ar: 'بنتاديكاثلون', note: 'يتذبذب بدورة من 15 جيلًا', rows: ['..O....O..', 'OO.OOOO.OO', '..O....O..'] },
+  { id: 'rpent', ar: 'آر-بنتومينو', note: '5 خلايا تبقى مضطربة 1103 أجيال', rows: ['.OO', 'OO.', '.O.'] },
+  { id: 'acorn', ar: 'البلّوطة', note: '7 خلايا تنمو 5206 أجيال', rows: ['.O.....', '...O...', 'OO..OOO'] },
+  { id: 'diehard', ar: 'داي هارد', note: 'تختفي تمامًا بعد 130 جيلًا', rows: ['......O.', 'OO......', '.O...OOO'] }
+];
+for (const p of PRESETS) {
+  p.w = Math.max(...p.rows.map(r => r.length)); p.h = p.rows.length; p.pts = [];
+  p.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === 'O') p.pts.push([x, y]); }));
+}
+
+const inB = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+const count = () => { let n = 0; for (let i = 0; i < N; i++) n += cells[i]; return n; };
+
+function step() {
+  const c = cells, nx = nextB, b = born;
+  let p = 0;
+  for (let y = 0; y < H; y++) {
+    const rU = y > 0 ? (y - 1) * W : (wrap ? (H - 1) * W : -1);
+    const rD = y < H - 1 ? (y + 1) * W : (wrap ? 0 : -1);
+    const r0 = y * W;
+    for (let x = 0; x < W; x++) {
+      const xl = x > 0 ? x - 1 : (wrap ? W - 1 : -1);
+      const xr = x < W - 1 ? x + 1 : (wrap ? 0 : -1);
+      let n = 0;
+      if (rU >= 0) { if (xl >= 0) n += c[rU + xl]; n += c[rU + x]; if (xr >= 0) n += c[rU + xr]; }
+      if (xl >= 0) n += c[r0 + xl];
+      if (xr >= 0) n += c[r0 + xr];
+      if (rD >= 0) { if (xl >= 0) n += c[rD + xl]; n += c[rD + x]; if (xr >= 0) n += c[rD + xr]; }
+      const i = r0 + x, a = c[i];
+      const v = (n === 3 || (a && n === 2)) ? 1 : 0;
+      nx[i] = v; b[i] = v && !a ? 1 : 0; p += v;
+    }
+  }
+  nextB = cells; cells = nx; gen++; pop = p; dirty = true;
+}
+
+function pushUndo() { undoStack.push({ c: cells.slice(), g: gen }); if (undoStack.length > 40) undoStack.shift(); $('undo').disabled = false; }
+function undo() {
+  const s = undoStack.pop(); if (!s) return;
+  cells.set(s.c); born.fill(0); gen = s.g; pop = count(); dirty = true; updStats();
+  $('undo').disabled = !undoStack.length;
+}
+function setRunning(v) {
+  running = v;
+  $('play').setAttribute('aria-pressed', v);
+  $('playLabel').textContent = v ? 'إيقاف مؤقت' : 'تشغيل';
+  $('playIcon').innerHTML = v ? '<path fill="currentColor" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>' : '<path fill="currentColor" d="M4 2.5v11l9-5.5z"/>';
+}
+function stepOnce() { if (running) setRunning(false); step(); updStats(); }
+function clearAll() { pushUndo(); cells.fill(0); born.fill(0); gen = 0; pop = 0; setRunning(false); dirty = true; updStats(); }
+function randomize() { pushUndo(); for (let i = 0; i < N; i++) cells[i] = Math.random() < 0.22 ? 1 : 0; born.fill(0); gen = 0; pop = count(); dirty = true; updStats(); }
+function updStats() { $('gen').textContent = fmt(gen); $('pop').textContent = fmt(pop); }
+
+function stamp(p, gx, gy) {
+  for (const [px, py] of p.pts) {
+    let x = gx + px, y = gy + py;
+    if (wrap) { x = (x % W + W) % W; y = (y % H + H) % H; } else if (!inB(x, y)) continue;
+    cells[y * W + x] = 1; born[y * W + x] = 0;
+  }
+}
+
+/* camera */
+const fitCs = () => Math.min((vw - 24) / W, (vh - 24) / H);
+const minCs = () => Math.max(0.5, fitCs() * 0.85);
+const clampCs = v => Math.min(MAXCS, Math.max(minCs(), v));
+function clampCam() {
+  const ww = W * cs, wh = H * cs;
+  ox = Math.min(vw * 0.5, Math.max(vw * 0.5 - ww, ox));
+  oy = Math.min(vh * 0.5, Math.max(vh * 0.5 - wh, oy));
+}
+function zoomAt(px, py, ncs) {
+  ncs = clampCs(ncs);
+  const wx = (px - ox) / cs, wy = (py - oy) / cs;
+  cs = ncs; ox = px - wx * cs; oy = py - wy * cs;
+  clampCam(); syncZoom(); dirty = true;
+}
+function fit() { cs = clampCs(fitCs()); ox = (vw - W * cs) / 2; oy = (vh - H * cs) / 2; syncZoom(); dirty = true; }
+function homeView() {
+  cs = clampCs(Math.min(18, Math.max(7, vw / 80)));
+  const L = 40 - vw / cs / 2, T = 26 - vh / cs / 2;
+  ox = -Math.min(L, 2) * cs; oy = -Math.min(T, 6) * cs;
+}
+function syncZoom() { $('zoomOut').textContent = Math.round(cs / fitCs() * 100) + '%'; }
+const centerCell = () => ({ x: Math.floor((vw / 2 - ox) / cs), y: Math.floor((vh / 2 - oy) / cs) });
+
+/* drawing */
+function draw() {
+  dirty = false;
+  const D = dpr, Wd = cv.width, Hd = cv.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  ctx.fillStyle = COL.around; ctx.fillRect(0, 0, Wd, Hd);
+  const X = x => Math.round((ox + x * cs) * D), Y = y => Math.round((oy + y * cs) * D);
+  const bx0 = X(0), by0 = Y(0), bx1 = X(W), by1 = Y(H);
+  ctx.fillStyle = COL.board; ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+  const x0 = Math.max(0, Math.floor(-ox / cs)), x1 = Math.min(W, Math.ceil((vw - ox) / cs));
+  const y0 = Math.max(0, Math.floor(-oy / cs)), y1 = Math.min(H, Math.ceil((vh - oy) / cs));
+  if (x1 > x0 && y1 > y0) {
+    const xs = new Int32Array(x1 - x0 + 1), ys = new Int32Array(y1 - y0 + 1);
+    for (let x = x0; x <= x1; x++) xs[x - x0] = X(x);
+    for (let y = y0; y <= y1; y++) ys[y - y0] = Y(y);
+    const top = Math.max(0, ys[0]), bot = Math.min(Hd, ys[ys.length - 1]);
+    const lft = Math.max(0, xs[0]), rgt = Math.min(Wd, xs[xs.length - 1]);
+    ctx.fillStyle = COL.cell;
+    if (cs >= 4) {
+      ctx.globalAlpha = Math.min(0.12, 0.035 + (cs - 4) * 0.007);
+      for (let i = 0; i < xs.length; i++) if ((x0 + i) % 10) ctx.fillRect(xs[i], top, 1, bot - top);
+      for (let i = 0; i < ys.length; i++) if ((y0 + i) % 10) ctx.fillRect(lft, ys[i], rgt - lft, 1);
+    }
+    if (cs >= 1.4) {
+      ctx.globalAlpha = cs >= 4 ? 0.22 : 0.12;
+      const lw = cs >= 16 ? Math.max(1, Math.round(D * 1.5)) : 1;
+      for (let i = 0; i < xs.length; i++) if ((x0 + i) % 10 === 0) ctx.fillRect(xs[i], top, lw, bot - top);
+      for (let i = 0; i < ys.length; i++) if ((y0 + i) % 10 === 0) ctx.fillRect(lft, ys[i], rgt - lft, lw);
+    }
+    ctx.globalAlpha = 1;
+    const g0 = cs >= 6 ? 1 : 0, g1 = cs >= 14 ? Math.max(1, Math.round(D)) : 0;
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.fillStyle = pass ? COL.born : COL.cell;
+      for (let y = y0; y < y1; y++) {
+        const r = y * W, py = ys[y - y0], ph = ys[y - y0 + 1] - py;
+        for (let x = x0; x < x1; x++) {
+          const i = r + x;
+          if (!cells[i] || born[i] !== pass) continue;
+          const px = xs[x - x0], pw = xs[x - x0 + 1] - px;
+          ctx.fillRect(px + g0 + g1, py + g0 + g1, Math.max(1, pw - g0 - 2 * g1), Math.max(1, ph - g0 - 2 * g1));
+        }
+      }
+    }
+  }
+  ctx.globalAlpha = 0.5; ctx.strokeStyle = COL.accent; ctx.lineWidth = Math.max(1, Math.round(D));
+  ctx.strokeRect(bx0 + 0.5, by0 + 0.5, bx1 - bx0 - 1, by1 - by0 - 1);
+  ctx.globalAlpha = 1;
+  if (ghost && ghostAt) {
+    ctx.globalAlpha = 0.6; ctx.fillStyle = COL.accent;
+    const gx = ghostAt.x - (ghost.w >> 1), gy = ghostAt.y - (ghost.h >> 1);
+    for (const [px, py] of ghost.pts) {
+      let x = gx + px, y = gy + py;
+      if (wrap) { x = (x % W + W) % W; y = (y % H + H) % H; } else if (!inB(x, y)) continue;
+      const a = X(x), b = Y(y);
+      ctx.fillRect(a + 1, b + 1, Math.max(1, X(x + 1) - a - 1), Math.max(1, Y(y + 1) - b - 1));
+    }
+    ctx.globalAlpha = 1;
+  } else if (hover && tool !== 'pan' && cs >= 4 && inB(hover.x, hover.y)) {
+    const lw = Math.max(2, Math.round(D * 1.5));
+    ctx.strokeStyle = COL.accent; ctx.lineWidth = lw; ctx.globalAlpha = 0.9;
+    const a = X(hover.x), b = Y(hover.y);
+    ctx.strokeRect(a + lw / 2, b + lw / 2, X(hover.x + 1) - a - lw, Y(hover.y + 1) - b - lw);
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* loop */
+let last = performance.now(), acc = 0;
+function frame(t) {
+  const dt = Math.min(100, t - last); last = t;
+  if (running) {
+    acc += dt;
+    const per = 1000 / SPEEDS[speedIdx];
+    let n = 0;
+    while (acc >= per && n < 8) { step(); acc -= per; n++; }
+    if (n === 8) acc = 0;
+    if (n) updStats();
+  } else acc = 0;
+  if (dirty && sized) draw();
+  requestAnimationFrame(frame);
+}
+
+/* pointer input */
+const pts = new Map();
+let stroke = null, pan = null, pinch = null, downAt = null;
+function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+const cellAt = p => ({ x: Math.floor((p.x - ox) / cs), y: Math.floor((p.y - oy) / cs) });
+function paint(x, y) {
+  if (!inB(x, y)) return;
+  const i = y * W + x;
+  if (cells[i] === stroke.val) return;
+  stroke.changed.push(i, cells[i]);
+  cells[i] = stroke.val; born[i] = 0; pop += stroke.val ? 1 : -1; dirty = true;
+}
+function line(a, b, fn) {
+  let x = a.x, y = a.y;
+  const dx = Math.abs(b.x - x), dy = -Math.abs(b.y - y), sx = x < b.x ? 1 : -1, sy = y < b.y ? 1 : -1;
+  let err = dx + dy;
+  for (let k = 0; k < 2000; k++) {
+    fn(x, y);
+    if (x === b.x && y === b.y) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x += sx; }
+    if (e2 <= dx) { err += dx; y += sy; }
+  }
+}
+function revertStroke() {
+  for (let k = stroke.changed.length - 2; k >= 0; k -= 2) cells[stroke.changed[k]] = stroke.changed[k + 1];
+  stroke = null; undoStack.pop(); $('undo').disabled = !undoStack.length;
+  pop = count(); dirty = true; updStats();
+}
+function startPinch() {
+  const [a, b] = [...pts.values()];
+  pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, cs, ox, oy };
+}
+function movePinch() {
+  const [a, b] = [...pts.values()];
+  const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const wx = (pinch.mx - pinch.ox) / pinch.cs, wy = (pinch.my - pinch.oy) / pinch.cs;
+  cs = clampCs(pinch.cs * d / pinch.d); ox = mx - wx * cs; oy = my - wy * cs;
+  clampCam(); syncZoom(); dirty = true;
+}
+cv.addEventListener('pointerdown', e => {
+  const p = pos(e);
+  pts.set(e.pointerId, p);
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (pts.size === 2) { if (stroke) revertStroke(); pan = null; downAt = null; startPinch(); return; }
+  if (pts.size > 2) return;
+  if (e.button === 1 || e.button === 2) { pan = { sx: p.x, sy: p.y, ox, oy }; stage.classList.add('grabbing'); return; }
+  if (e.button !== 0) return;
+  if (ghost) { downAt = p; ghostAt = cellAt(p); dirty = true; return; }
+  if (tool === 'pan') { pan = { sx: p.x, sy: p.y, ox, oy }; stage.classList.add('grabbing'); return; }
+  const c = cellAt(p);
+  pushUndo();
+  const val = tool === 'erase' ? 0 : (inB(c.x, c.y) && cells[c.y * W + c.x] ? 0 : 1);
+  stroke = { val, last: c, changed: [] };
+  paint(c.x, c.y); updStats();
+  hover = c;
+});
+cv.addEventListener('pointermove', e => {
+  const p = pos(e);
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, p);
+  if (pinch && pts.size >= 2) { movePinch(); return; }
+  if (ghost) {
+    ghostAt = cellAt(p); dirty = true;
+    if (downAt && !pan && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 8) pan = { sx: downAt.x, sy: downAt.y, ox, oy };
+  }
+  if (pan) { ox = pan.ox + p.x - pan.sx; oy = pan.oy + p.y - pan.sy; clampCam(); dirty = true; return; }
+  const c = cellAt(p);
+  if (stroke) { line(stroke.last, c, paint); stroke.last = c; updStats(); }
+  if (e.pointerType === 'mouse' && (!hover || hover.x !== c.x || hover.y !== c.y)) { hover = c; dirty = true; }
+});
+function up(e) {
+  pts.delete(e.pointerId);
+  if (pinch) { if (pts.size < 2) pinch = null; return; }
+  if (ghost && downAt && !pan && e.type === 'pointerup') placeAt(ghostAt);
+  downAt = null;
+  if (pan) { pan = null; stage.classList.remove('grabbing'); }
+  if (stroke) { if (!stroke.changed.length) { undoStack.pop(); $('undo').disabled = !undoStack.length; } stroke = null; }
+  if (e.pointerType !== 'mouse') { hover = null; dirty = true; }
+}
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pts.size) { hover = null; dirty = true; } });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const p = pos(e), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  zoomAt(p.x, p.y, cs * Math.exp(-dy * 0.0015));
+}, { passive: false });
+
+/* presets */
+const presetBox = $('presets');
+presetBox.innerHTML = PRESETS.map(p => {
+  const rects = p.pts.map(([x, y]) => `<rect x="${x + 0.07}" y="${y + 0.07}" width=".86" height=".86"/>`).join('');
+  return `<button class="preset" data-id="${p.id}" aria-pressed="false"><svg viewBox="-0.5 -0.5 ${p.w + 1} ${p.h + 1}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" fill="currentColor">${rects}</svg><b>${p.ar}</b><small>${p.note}</small></button>`;
+}).join('');
+function startGhost(p) {
+  ghost = p; ghostAt = centerCell();
+  $('hintText').textContent = `انقر على اللوحة لوضع «${p.ar}»، أو اسحب لتحريك اللوحة.`;
+  $('hint').hidden = false;
+  for (const b of presetBox.children) b.setAttribute('aria-pressed', b.dataset.id === p.id);
+  dirty = true;
+}
+function endGhost() {
+  ghost = null; ghostAt = null; $('hint').hidden = true;
+  for (const b of presetBox.children) b.setAttribute('aria-pressed', 'false');
+  dirty = true;
+}
+function placeAt(c) {
+  if (!ghost || !c) return;
+  pushUndo();
+  stamp(ghost, c.x - (ghost.w >> 1), c.y - (ghost.h >> 1));
+  pop = count(); endGhost(); updStats();
+}
+presetBox.addEventListener('click', e => {
+  const b = e.target.closest('.preset'); if (!b) return;
+  const p = PRESETS.find(q => q.id === b.dataset.id);
+  if (ghost === p) endGhost(); else startGhost(p);
+});
+$('hintCenter').onclick = () => placeAt(centerCell());
+$('hintCancel').onclick = endGhost;
+
+/* controls */
+function setTool(t) {
+  tool = t;
+  for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', b.dataset.tool === t);
+  stage.classList.toggle('pan', t === 'pan'); dirty = true; save();
+}
+for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => setTool(b.dataset.tool);
+function setSpeed(i) { speedIdx = i; $('speed').value = i; $('speedOut').textContent = SPEEDS[i] + ' جيل/ث'; save(); }
+$('speed').oninput = e => setSpeed(+e.target.value);
+$('play').onclick = () => setRunning(!running);
+$('step').onclick = stepOnce;
+$('undo').onclick = undo;
+$('clear').onclick = clearAll;
+$('random').onclick = randomize;
+$('wrap').onchange = e => { wrap = e.target.checked; save(); };
+$('zin').onclick = () => zoomAt(vw / 2, vh / 2, cs * 1.25);
+$('zout').onclick = () => zoomAt(vw / 2, vh / 2, cs / 1.25);
+$('zfit').onclick = fit;
+function save() { try { localStorage.setItem('raven_life_settings_v1', JSON.stringify({ speedIdx, wrap, tool })); } catch (_) {} }
+
+addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.closest && t.closest('input,textarea,select')) return;
+  const onButton = t.closest && t.closest('button,summary');
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); undo(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  switch (e.code) {
+    case 'Space': if (onButton) return; e.preventDefault(); setRunning(!running); break;
+    case 'KeyN': case 'Period': stepOnce(); break;
+    case 'KeyC': clearAll(); break;
+    case 'KeyR': randomize(); break;
+    case 'KeyD': setTool('draw'); break;
+    case 'KeyE': setTool('erase'); break;
+    case 'KeyH': setTool('pan'); break;
+    case 'Equal': case 'NumpadAdd': zoomAt(vw / 2, vh / 2, cs * 1.25); break;
+    case 'Minus': case 'NumpadSubtract': zoomAt(vw / 2, vh / 2, cs / 1.25); break;
+    case 'Digit0': case 'Numpad0': fit(); break;
+    case 'Escape': if (ghost) endGhost(); break;
+  }
+});
+
+/* sizing */
+function resize() {
+  const nw = stage.clientWidth, nh = stage.clientHeight;
+  if (!nw || !nh) return;
+  dpr = Math.min(3, window.devicePixelRatio || 1);
+  if (sized) { ox += (nw - vw) / 2; oy += (nh - vh) / 2; }
+  vw = nw; vh = nh;
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
+  if (!sized) {
+    sized = true;
+    if (pendingCam) { cs = pendingCam.cs; ox = pendingCam.ox; oy = pendingCam.oy; } else homeView();
+  }
+  cs = clampCs(cs); clampCam(); syncZoom(); dirty = true;
+}
+const ro = new ResizeObserver(resize);
+
+function start(data) {
+  data = data || {};
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem('raven_life_settings_v1') || '{}') || {}; } catch (_) {}
+  const si = data.speedIdx ?? s.speedIdx;
+  setSpeed(Number.isInteger(si) && si >= 0 && si < SPEEDS.length ? si : 5);
+  wrap = !!(data.wrap ?? s.wrap); $('wrap').checked = wrap;
+  setTool(['draw', 'erase', 'pan'].includes(data.tool ?? s.tool) ? (data.tool ?? s.tool) : 'draw');
+  if (Array.isArray(data.live)) {
+    for (const i of data.live) if (i >= 0 && i < N) cells[i] = 1;
+    gen = data.gen | 0;
+    if (data.cam && isFinite(data.cam.cs)) pendingCam = data.cam;
+    setRunning(!!data.running);
+  } else {
+    stamp(PRESETS[1], 6, 10);
+    setRunning(!reduce);
+  }
+  pop = count(); updStats();
+  ro.observe(stage);
+  requestAnimationFrame(frame);
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => {
+  const live = []; for (let i = 0; i < N; i++) if (cells[i]) live.push(i);
+  return { live, gen, speedIdx, wrap, tool, running, cam: { cs, ox, oy } };
+});
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+</body>
+</html>
