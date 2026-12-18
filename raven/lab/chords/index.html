@@ -601,7 +601,8 @@ const SOUNDS = [
 
 /* returns hits for 8th-step k of a chord lasting `beats` beats.
    voices: { bass, up:[...] }  hit: { notes:[midi], vel, len (steps), strum } */
-function patternHits(id, k, beats, v){
+function patternHits(id, k, beats, v, gk){
+  if (gk === undefined) gk = k;
   const up = v.up, top = up[0] + 12, total = beats * 2;
   const n = (m, vel, len, strum=0) => ({ notes: Array.isArray(m) ? m : [m], vel, len, strum });
   const out = [];
@@ -660,7 +661,7 @@ function patternHits(id, k, beats, v){
     }
     case 'waltz':
       if (k % 2 === 0){
-        const b = (k / 2) % 3;
+        const b = (gk / 2) % 3;
         if (b === 0) out.push(n(v.bass, .95, 2));
         else out.push(n(up, .6, 2, .008));
       }
@@ -873,7 +874,7 @@ function playHits(dest, hits, v, t, stepDur){
 }
 
 /* ---------- transport / scheduler ---------- */
-const P = { playing:false, idx:0, step:0, next:0, timer:0, prevV:null, cur:null, queue:[], stopAt:0, beatCount:0, raf:0 };
+const P = { playing:false, idx:0, step:0, gstep:0, next:0, timer:0, prevV:null, cur:null, queue:[], stopAt:0, beatCount:0, raf:0 };
 function stepDur(){ return 60 / st.bpm / 2; }
 function play(fromIdx){
   if (!st.prog.length) return;
@@ -881,7 +882,7 @@ function play(fromIdx){
   if (P.playing) stop(true);
   bus = newBus();
   P.playing = true; P.idx = clamp(fromIdx || 0, 0, st.prog.length - 1); P.step = 0; P.prevV = null; P.cur = null;
-  P.next = ctx.currentTime + .08; P.queue = []; P.stopAt = 0; P.beatCount = 0;
+  P.next = ctx.currentTime + .08; P.queue = []; P.stopAt = 0; P.beatCount = 0; P.gstep = 0;
   P.timer = setInterval(tick, 25); tick();
   cancelAnimationFrame(P.raf); P.raf = requestAnimationFrame(frame);
   renderTransport();
@@ -903,30 +904,36 @@ function tick(){
   while (P.next < horizon){
     if (P.stopAt) break;
     if (!st.prog.length){ stop(); return; }
+    // keep the scheduler on the chord that is sounding, even after edits
+    if (P.cur){
+      const fi = st.prog.findIndex(c => c.id === P.cur.id);
+      if (fi >= 0) P.idx = fi; else { P.cur = null; P.step = 0; }
+    }
     if (P.idx >= st.prog.length) P.idx = 0;
     let ch = st.prog[P.idx];
     if (P.step >= ch.beats * 2){ advanceChord(); if (P.stopAt) break; ch = st.prog[P.idx]; }
     const sd = stepDur();
-    if (P.step === 0 || !P.cur || P.cur.id !== ch.id){
+    if (!P.cur || P.cur.id !== ch.id){
+      P.step = 0;
       const info = chordInfo(ch, st);
       const v = buildVoicing(info, P.prevV, st.smooth);
       P.prevV = v.up; P.cur = { id: ch.id, v };
       P.queue.push({ t: P.next, type:'chord', id: ch.id, idx: P.idx, v, beats: ch.beats });
     }
     const v = P.cur.v;
-    playHits(bus, patternHits(st.pattern, P.step, ch.beats, v), v, P.next, sd);
+    playHits(bus, patternHits(st.pattern, P.step, ch.beats, v, P.gstep), v, P.next, sd);
     if (P.step % 2 === 0){
-      if (st.click) clickSound(bus, P.next, P.beatCount % 4 === 0);
+      if (st.click) clickSound(bus, P.next, P.beatCount % (st.pattern === 'waltz' ? 3 : 4) === 0);
       P.queue.push({ t: P.next, type:'beat', id: ch.id, beat: P.step / 2, beats: ch.beats });
       P.beatCount++;
     }
     P.next += sd;
-    P.step++;
+    P.step++; P.gstep++;
     if (P.step >= ch.beats * 2) advanceChord();
   }
 }
 function advanceChord(){
-  P.step = 0; P.idx++;
+  P.step = 0; P.idx++; P.cur = null;
   if (P.idx >= st.prog.length){
     if (st.loop) P.idx = 0;
     else { P.stopAt = P.next; }
@@ -1112,7 +1119,7 @@ function renderEditor(){
   [[-1,'♭'],[0,'♮'],[1,'♯']].forEach(([a, l]) => acc.appendChild(h('button', { type:'button', 'aria-pressed': String(ch.acc === a),
     'aria-label': a < 0 ? 'منخفض' : a > 0 ? 'مرتفع' : 'طبيعي', onclick: () => { ch.acc = a; changed(ch); } }, l)));
   const len = $('lenSeg'); len.innerHTML = '';
-  [1,2,4,8].forEach(b => len.appendChild(h('button', { type:'button', 'aria-pressed': String(ch.beats === b), onclick: () => { ch.beats = b; changed(ch, true); } }, String(b))));
+  [1,2,3,4,6,8].forEach(b => len.appendChild(h('button', { type:'button', 'aria-pressed': String(ch.beats === b), onclick: () => { ch.beats = b; changed(ch, true); } }, String(b))));
   const qs = $('quals'); qs.innerHTML = '';
   QUAL_ORDER.forEach(q => {
     const label = q === 'auto' ? 'تلقائي' : QUAL_LABEL[q];
@@ -1186,7 +1193,7 @@ function renderAll(){
 
 /* ---------- actions ---------- */
 function addChord(c){
-  const ch = { id: newId(), deg: c.deg, acc: c.acc || 0, q: c.q || 'auto', beats: 4 };
+  const ch = { id: newId(), deg: c.deg, acc: c.acc || 0, q: c.q || 'auto', beats: st.pattern === 'waltz' ? 3 : 4 };
   st.prog.push(ch); st.tpl = null;
   renderSeq(); renderTemplates(); renderNow(); save();
   previewChord(ch);
