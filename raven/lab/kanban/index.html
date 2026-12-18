@@ -253,6 +253,7 @@ function render() {
   updateCounts();
 }
 
+const cardsWord = n => n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : n <= 10 ? `${n} بطاقات` : `${n} بطاقة`;
 let lastCounts = {};
 function updateCounts() {
   let total = 0, done = 0;
@@ -267,7 +268,7 @@ function updateCounts() {
     total += n;
     if (k === 'done') done = n;
   }
-  $('#sum').textContent = total ? `${total} بطاقة، اكتمل منها ${done}` : 'اللوحة فارغة. ابدأ ببطاقة جديدة.';
+  $('#sum').textContent = total ? `${cardsWord(total)}، اكتمل منها ${done}` : 'اللوحة فارغة. ابدأ ببطاقة جديدة.';
   $('#prog').style.width = total ? (done / total * 100) + '%' : '0';
 }
 
