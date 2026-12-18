@@ -481,7 +481,16 @@ function remove(id) {
   showToast(`حُذفت «${c.t}»`);
   announce('حُذفت البطاقة');
 }
+function showToastInfo(msg) {
+  undoBuf = null;
+  $('#undo').hidden = true;
+  $('#toast-msg').textContent = msg;
+  $('#toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 7000);
+}
 function showToast(msg) {
+  $('#undo').hidden = false;
   $('#toast-msg').textContent = msg;
   $('#toast').hidden = false;
   clearTimeout(toastTimer);
@@ -526,6 +535,9 @@ $('#form').addEventListener('submit', e => {
   const col = $('#f-col').value;
   if (!t) { $('#f-err').hidden = false; $('#f-title').focus(); return; }
   let id = editing;
+  // The card may have been deleted in another tab while this dialog was open: keep the draft as a new card.
+  const lost = !!id && !findCard(id);
+  if (lost) { editing = null; id = null; }
   if (id) {
     const k = colOfId(id), c = findCard(id);
     c.t = t; c.d = d;
@@ -541,10 +553,11 @@ $('#form').addEventListener('submit', e => {
   if (isNew && $('#q').value) { $('#q').value = ''; applyFilter(); }
   const li = els.get(id);
   if (li) { li.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' }); flash(id); if (isNew) li.focus({ preventScroll: true }); }
-  announce(isNew ? 'أُضيفت البطاقة' : 'حُفظت التعديلات');
+  announce(lost ? 'حُذفت البطاقة من نافذة ثانية، فحُفظت كبطاقة جديدة' : isNew ? 'أُضيفت البطاقة' : 'حُفظت التعديلات');
+  if (lost) showToastInfo('البطاقة حُذفت من نافذة ثانية، فحفظت تعديلك كبطاقة جديدة.');
 });
 $('#cancel').addEventListener('click', closeModal);
-$('#m-del').addEventListener('click', () => { const id = editing; closeModal(); remove(id); });
+$('#m-del').addEventListener('click', () => { const id = editing; closeModal(); if (findCard(id)) remove(id); });
 $('#modal').addEventListener('pointerdown', e => { if (e.target === $('#modal')) closeModal(); });
 $('#f-desc').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#form').requestSubmit(); });
 document.addEventListener('keydown', e => {
