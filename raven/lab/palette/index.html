@@ -116,14 +116,14 @@ pre.css .v{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertica
 @media (max-width:900px){
   .pal{grid-template-columns:minmax(0,1fr);min-height:0;gap:8px}
   .sw{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h mid" "codes codes" "cx cx";align-items:center;gap:8px 12px;min-height:0;padding:10px 12px}
-  .sw-h{grid-area:h;flex-direction:column;gap:0}
+  .sw-h{grid-area:h;gap:0}
   .sw-h .sp{display:none}
   .mid{grid-area:mid}
-  .hex{text-align:start;font-size:22px}
+  .hex{text-align:right;font-size:22px}
   .name{text-align:start}
   .codes{grid-area:codes;grid-template-columns:repeat(3,minmax(0,1fr))}
   .code{flex-direction:column;align-items:flex-start;gap:0;min-height:44px}
-  .code span{width:100%;font-size:11.5px}
+  .code span{width:100%;font-size:11px;white-space:normal;overflow:visible;line-height:1.35}
   .cx{grid-area:cx;justify-content:flex-start}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .exp{grid-template-columns:minmax(0,1fr)}
@@ -282,10 +282,13 @@ const fmt = {
   hsl: c => { const [h, s, l] = rgbToHsl(...hexToRgb(c)); return 'hsl(' + Math.round(h) % 360 + ', ' + Math.round(s * 100) + '%, ' + Math.round(l * 100) + '%)'; }
 };
 const INK = '#efe7da', VOID = '#0b0c10';
-const fgFor = c => contrast(c, INK) >= contrast(c, VOID) ? INK : VOID;
+const FGS = [INK, VOID, '#ffffff', '#000000'];
+const fgFor = c => { const brand = contrast(c, INK) >= contrast(c, VOID) ? INK : VOID; if (contrast(c, brand) >= 4.5) return brand; return FGS.reduce((b, f) => contrast(c, f) > contrast(c, b) ? f : b, brand); };
 function toneName(c){
   const [h, s, l] = rgbToHsl(...hexToRgb(c));
   const light = l < 0.2 ? 'داكن جدًا' : l < 0.4 ? 'داكن' : l > 0.85 ? 'فاتح جدًا' : l > 0.65 ? 'فاتح' : '';
+  if (l < 0.12 || (l < 0.2 && s < 0.3)) return 'أسود تقريبًا';
+  if (l > 0.94 || (l > 0.88 && s < 0.45)) return l > 0.97 ? 'أبيض' : 'عاجي';
   if (s < 0.1) return l < 0.15 ? 'أسود تقريبًا' : l > 0.92 ? 'أبيض تقريبًا' : 'رمادي ' + (light || 'متوسط');
   const names = [[15,'أحمر'],[40,'برتقالي'],[52,'ذهبي'],[68,'أصفر'],[95,'ليموني'],[150,'أخضر'],[180,'زمردي'],[200,'فيروزي'],[230,'أزرق سماوي'],[255,'أزرق'],[280,'نيلي'],[310,'بنفسجي'],[335,'أرجواني'],[350,'وردي'],[361,'أحمر']];
   const n = names.find(([m]) => h < m)[1];
