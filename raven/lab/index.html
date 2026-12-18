@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مختبر RAVEN — تسع تجارب تفاعلية</title>
+<meta name="description" content="مختبر RAVEN: تسع تجارب تفاعلية تعمل في المتصفح، من حقل نجوم ثلاثي الأبعاد وحقل جسيمات ولعبة الحياة إلى ملعب فيزياء ومحاكي احتمالات ومشغل أوتار ومولّد ألوان ولوحة مهام ومعرض أعمال.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080a;--ink:#eee9df;--dim:#a59c8c;--gold:#d5b17e;--line:rgba(213,177,126,.22);--card:rgba(255,255,255,.025)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;background:radial-gradient(ellipse 70% 45% at 80% 0%,rgba(120,80,40,.2),transparent 70%),radial-gradient(ellipse 60% 40% at 10% 100%,rgba(30,70,90,.14),transparent 70%),var(--bg)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:10px}
+.wrap{max-width:1120px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 22px max(40px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{font-family:Cinzel,serif;font-weight:600;letter-spacing:.22em;color:var(--gold);text-decoration:none;font-size:15px;display:inline-flex;align-items:center;min-height:44px}
+.back{color:var(--dim);text-decoration:none;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.back:hover{color:var(--ink)}
+.intro{padding:44px 0 30px}
+.kicker{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.3em;font-size:12px;margin:0 0 10px;direction:ltr;text-align:right}
+h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1.15;font-weight:700}
+.lead{margin:14px 0 0;color:var(--dim);max-width:640px}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;height:100%;padding:20px 20px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-decoration:none;transition:border-color .2s,background .2s,transform .2s}
+.card:hover{border-color:rgba(213,177,126,.6);background:rgba(213,177,126,.06);transform:translateY(-2px)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.num{font-family:Cinzel,serif;color:var(--dim);font-size:12px;letter-spacing:.15em;direction:ltr}
+.glyph{width:44px;height:44px;color:var(--gold)}
+.card h2{margin:0 0 6px;font-size:19px;font-weight:700}
+.card p{margin:0 0 16px;color:var(--dim);font-size:14.5px;flex:1}
+.go{font-size:13.5px;color:var(--gold);font-weight:600}
+.go::after{content:" ←"}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--gold);text-decoration:none}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="../" translate="no" aria-label="RAVEN — الصفحة الرئيسية">RAVEN</a>
+  <a class="back" href="../">العودة إلى رايفن</a>
+</header>
+
+<main>
+<section class="intro" aria-labelledby="lab-title">
+  <p class="kicker" translate="no">RAVEN LAB</p>
+  <h1 id="lab-title">مختبر رايفن</h1>
+  <p class="lead">تسع تجارب تفاعلية تعمل مباشرة في متصفحك، بالماوس أو بإصبعك. اختر واحدة وابدأ.</p>
+</section>
+
+<ul class="grid">
+  <li><a class="card" href="warp/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M22 22L6 8M22 22l16-14M22 22L6 36M22 22l16 14M22 22H4M22 22h18M22 22V4M22 22v18"/><circle cx="22" cy="22" r="2.4" fill="currentColor"/></svg><span class="num">01</span></div>
+    <h2>قفزة ضوئية</h2>
+    <p>حقل نجوم ثلاثي الأبعاد تطير فيه بسرعة خارقة وتوجّهه بحركة يدك.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="particles/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="currentColor"><circle cx="22" cy="22" r="3"/><circle cx="12" cy="14" r="1.6"/><circle cx="33" cy="12" r="1.4"/><circle cx="35" cy="28" r="1.8"/><circle cx="14" cy="32" r="1.4"/><circle cx="24" cy="8" r="1.1"/><circle cx="8" cy="24" r="1.1"/><circle cx="26" cy="36" r="1.2"/><path d="M12 14Q18 19 22 22M35 28Q28 25 22 22" stroke="currentColor" stroke-width="1" fill="none" opacity=".5"/></svg><span class="num">02</span></div>
+    <h2>حقل الجسيمات</h2>
+    <p>آلاف الجسيمات تلتف حول المؤشر وتترك خلفها مسارات مضيئة.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="game-of-life/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="6" y="6" width="32" height="32" rx="3" opacity=".35"/><rect x="18" y="8" width="8" height="8" fill="currentColor"/><rect x="28" y="18" width="8" height="8" fill="currentColor"/><rect x="8" y="28" width="8" height="8" fill="currentColor"/><rect x="18" y="28" width="8" height="8" fill="currentColor"/><rect x="28" y="28" width="8" height="8" fill="currentColor"/></svg><span class="num">03</span></div>
+    <h2>لعبة الحياة</h2>
+    <p>خلايا تعيش وتموت جيلًا بعد جيل وفق ثلاث قواعد بسيطة. ارسمها وشاهدها تتطور.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="physics/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 38h36"/><rect x="8" y="24" width="14" height="14"/><circle cx="30" cy="31" r="7"/><path d="M15 6v10M11 12l4 4 4-4" stroke-linecap="round"/></svg><span class="num">04</span></div>
+    <h2>ملعب الفيزياء</h2>
+    <p>كرات ومكعبات تتراكم وترتد تحت الجاذبية في مشهد ثلاثي الأبعاد تتحكم فيه.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="probability/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="20" height="20" rx="4"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/><circle cx="20" cy="20" r="1.8" fill="currentColor"/><path d="M28 38V30M33 38V24M38 38V32" stroke-linecap="round" stroke-width="2.4"/></svg><span class="num">05</span></div>
+    <h2>محاكي الاحتمالات</h2>
+    <p>ارمِ النرد والعملة آلاف المرات وشاهد النتائج تقترب من الاحتمال النظري.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="chords/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M16 32V10l20-4v22"/><circle cx="12" cy="32" r="4.5"/><circle cx="32" cy="28" r="4.5"/></svg><span class="num">06</span></div>
+    <h2>مشغل تقدم الأوتار</h2>
+    <p>اختر المفتاح والقالب، عدّل تسلسل الأوتار، واسمعه بإيقاعات مختلفة.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="palette/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" stroke="currentColor" stroke-width="1.2"><rect x="4" y="12" width="7" height="20" rx="2" fill="currentColor" opacity=".25"/><rect x="12" y="12" width="7" height="20" rx="2" fill="currentColor" opacity=".45"/><rect x="20" y="12" width="7" height="20" rx="2" fill="currentColor" opacity=".65"/><rect x="28" y="12" width="7" height="20" rx="2" fill="currentColor" opacity=".85"/><rect x="36" y="12" width="5" height="20" rx="2" fill="currentColor"/></svg><span class="num">07</span></div>
+    <h2>مولّد لوحات الألوان</h2>
+    <p>خمسة ألوان متناسقة بضغطة، تثبّت ما يعجبك وتنسخ قيمه أو تصدّره.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="kanban/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="6" width="10" height="32" rx="2" opacity=".4"/><rect x="17" y="6" width="10" height="32" rx="2" opacity=".4"/><rect x="30" y="6" width="10" height="32" rx="2" opacity=".4"/><rect x="5.5" y="9" width="7" height="6" rx="1" fill="currentColor"/><rect x="5.5" y="17" width="7" height="6" rx="1" fill="currentColor"/><rect x="18.5" y="9" width="7" height="6" rx="1" fill="currentColor"/><rect x="31.5" y="9" width="7" height="6" rx="1" fill="currentColor"/></svg><span class="num">08</span></div>
+    <h2>لوحة المهام</h2>
+    <p>ثلاثة أعمدة تسحب بينها البطاقات، وتبقى محفوظة في متصفحك.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+  <li><a class="card" href="portfolio/">
+    <div class="top"><svg class="glyph" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="32" height="32" rx="2"/><path d="M6 15h32M22 15v23"/><path d="M26 21h8M26 26h8M26 31h5" stroke-linecap="round"/><rect x="9.5" y="19" width="9" height="15" fill="currentColor" opacity=".35" stroke="none"/></svg><span class="num">09</span></div>
+    <h2>معرض الأعمال</h2>
+    <p>صفحة أعمال شخصية بأسلوب المجلات، بمشاريع تُفلتر حسب التصنيف.</p>
+    <span class="go">افتح التجربة</span>
+  </a></li>
+</ul>
+</main>
+
+<footer>
+  <span>مختبر رايفن · تسع تجارب تفاعلية</span>
+  <a href="../">RAVEN</a>
+</footer>
+</div>
+</body>
+</html>
