@@ -140,7 +140,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
   <footer class="foot">
     <span id="status"></span>
     <span id="sample-note" hidden>البطاقات الموجودة أمثلة، عدّلها أو احذفها.</span>
-    <span class="keys">لوحة المفاتيح: الأسهم تنقل البطاقة المحددة، Enter للتعديل، Delete للحذف.</span>
+    <span class="keys">لوحة المفاتيح: الأسهم تنقل البطاقة المحددة، Enter للتعديل، Delete للحذف، Esc يلغي السحب.</span>
   </footer>
 </div>
 
@@ -335,6 +335,15 @@ addEventListener('pointermove', e => {
 addEventListener('pointerup', e => { if (drag && e.pointerId === drag.pid) finish(); });
 addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) finish(); });
 addEventListener('blur', () => { if (drag) finish(); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !drag || !drag.on) return;
+  // Put the card back where it started, then drop it there.
+  e.preventDefault();
+  const { li, home } = drag;
+  flip(() => { if (home.next && home.next.parentNode === home.list) home.list.insertBefore(li, home.next); else home.list.appendChild(li); });
+  drag.cancelled = true;
+  finish();
+});
 document.addEventListener('touchmove', e => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
 
 function begin() {
@@ -342,6 +351,7 @@ function begin() {
   drag.on = true;
   drag.ox = drag.sx - r.left; drag.oy = drag.sy - r.top;
   drag.from = li.closest('.col').dataset.col;
+  drag.home = { list: li.parentNode, next: li.nextElementSibling };
   const g = li.cloneNode(true);
   g.classList.add('ghost');
   g.removeAttribute('tabindex'); g.removeAttribute('data-id');
@@ -408,6 +418,8 @@ function finish() {
     li.classList.remove('placeholder');
     document.body.classList.remove('dragging');
     commitFromDOM();
+    updateCounts();
+    if (d.cancelled) { announce('أُلغي السحب'); return; }
     const to = li.closest('.col').dataset.col;
     if (to !== d.from) { announce(`نُقلت إلى «${NAMES[to]}»`); flash(li.dataset.id); }
   };
@@ -450,13 +462,25 @@ document.addEventListener('keydown', e => {
   if (!li || e.target !== li || e.altKey || e.ctrlKey || e.metaKey) return;
   const id = li.dataset.id;
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEdit(id); return; }
-  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(id); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    e.preventDefault();
+    let n = li.nextElementSibling; while (n && n.hidden) n = n.nextElementSibling;
+    let p = li.previousElementSibling; while (p && p.hidden) p = p.previousElementSibling;
+    remove(id);
+    (n || p || $('#undo')).focus();
+    return;
+  }
   const k = colOfId(id), i = state[k].findIndex(c => c.id === id), ci = COLS.indexOf(k);
   let nk = k, ni = i;
   if (e.key === 'ArrowLeft') nk = COLS[Math.min(2, ci + 1)];        // right-to-left board: left is the next column
   else if (e.key === 'ArrowRight') nk = COLS[Math.max(0, ci - 1)];
-  else if (e.key === 'ArrowUp') ni = Math.max(0, i - 1);
-  else if (e.key === 'ArrowDown') ni = Math.min(state[k].length - 1, i + 1);
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    // Step over cards the search is hiding, so a move is always visible.
+    const step = e.key === 'ArrowUp' ? -1 : 1;
+    let j = i + step;
+    while (j >= 0 && j < state[k].length && els.get(state[k][j].id)?.hidden) j += step;
+    ni = j < 0 || j >= state[k].length ? i : j;
+  }
   else return;
   e.preventDefault();
   if (nk === k && ni === i) return;
