@@ -50,7 +50,8 @@ p{margin:0 0 10px}
 fieldset{border:0;margin:0;padding:0}
 legend,.lab{font-weight:500;font-size:15px;margin-bottom:8px;padding:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{flex:1 1 0;min-width:52px;min-height:44px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:3px;font:inherit;font-weight:500;cursor:pointer}
+.seg button{flex:1 1 0;min-width:44px;padding:0 4px;min-height:44px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:3px;font:inherit;font-weight:500;cursor:pointer}
+#presetSeg button{font-size:14px;flex:1 1 auto}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .row{display:flex;gap:8px;align-items:center}
 input[type=number]{width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:3px;background:var(--soft);color:var(--ink);direction:ltr;text-align:right}
@@ -156,10 +157,10 @@ footer{color:var(--muted);font-size:13px}
 
 <section class="band" style="padding-top:0">
  <div class="wrap lessons">
-  <div class="card"><h3>الاحتمال النظري</h3><p>عدد الطرق اللي تعطي النتيجة ÷ عدد كل النتائج الممكنة. وجه النرد الواحد احتماله ١ من ٦، يعني تقريبًا 16.7٪.</p></div>
-  <div class="card"><h3>ليش المجموع ٧ يتكرر؟</h3><p>مع نردين فيه ٣٦ نتيجة متساوية. المجموع ٧ يجي بـ٦ طرق (١+٦، ٢+٥، ...) بينما ٢ يجي بطريقة وحدة بس (١+١).</p></div>
-  <div class="card"><h3>القليل يخدع</h3><p>جرّب ١٠ رميات: الأعمدة بتطلع غريبة ومتفاوتة. هذا طبيعي. العشوائية تحتاج تجارب كثيرة عشان يبان نمطها الحقيقي.</p></div>
-  <div class="card"><h3>العملة ما عندها ذاكرة</h3><p>لو طلعت «صورة» خمس مرات ورا بعض، احتمال المرة الجاية يظل ٥٠٪. الماضي ما يغيّر الرمية الجاية.</p></div>
+  <div class="card"><h3>الاحتمال النظري</h3><p>عدد الطرق اللي تعطي النتيجة ÷ عدد كل النتائج الممكنة. وجه النرد الواحد احتماله 1 من 6، يعني تقريبًا 16.7٪.</p></div>
+  <div class="card"><h3>ليش المجموع 7 يتكرر؟</h3><p>مع نردين فيه 36 نتيجة متساوية. المجموع 7 يجي بـ6 طرق (1+6، 2+5، ...) بينما 2 يجي بطريقة وحدة بس (1+1).</p></div>
+  <div class="card"><h3>القليل يخدع</h3><p>جرّب 10 رميات: الأعمدة بتطلع غريبة ومتفاوتة. هذا طبيعي. العشوائية تحتاج تجارب كثيرة عشان يبان نمطها الحقيقي.</p></div>
+  <div class="card"><h3>العملة ما عندها ذاكرة</h3><p>لو طلعت «صورة» خمس مرات ورا بعض، احتمال المرة الجاية يظل 50٪. الماضي ما يغيّر الرمية الجاية.</p></div>
  </div>
 </section>
 
@@ -298,8 +299,8 @@ function insightText(){
 }
 
 function mathNote(){
- if(S.mode==='dice')return S.nDice===1?'نرد واحد: ٦ أوجه، كل وجه احتماله ١/٦.':`${NF.format(S.nDice)} نرود: نحسب المجموع. عدد النتائج الممكنة ${NF.format(dist.total)} (٦ أس ${NF.format(S.nDice)}).`;
- return S.nCoins===1?'عملة واحدة: صورة أو كتابة، كل وحدة ١/٢.':`${NF.format(S.nCoins)} عملات: نحسب عدد «الصور». الاحتمال يتبع توزيع ذي الحدين، والنتائج الممكنة ${NF.format(dist.total)}.`;
+ if(S.mode==='dice')return S.nDice===1?'نرد واحد: ٦ أوجه، كل وجه احتماله ١/٦.':`${NF.format(S.nDice)} نرود: نحسب المجموع. عدد النتائج الممكنة ${NF.format(dist.total)} (6 أس ${NF.format(S.nDice)}).`;
+ return S.nCoins===1?'عملة واحدة: صورة أو كتابة، كل وحدة 1/2.':`${NF.format(S.nCoins)} عملات: نحسب عدد «الصور». الاحتمال يتبع توزيع ذي الحدين، والنتائج الممكنة ${NF.format(dist.total)}.`;
 }
 
 let pendingDraw=false;
