@@ -97,7 +97,7 @@
     }
   };
   let lang = new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : 'ar';
-  let config = null, state = null, epoch = 0, busy = false, pending = null, corruptPending = null, review = null, openingImport = null, openingInvalid = false, pendingIssue = null;
+  let config = null, state = null, epoch = 0, busy = false, pending = null, corruptPending = null, review = null, openingImport = null, openingInvalid = false, handoffInvalid = false, pendingIssue = null;
   let banner = null;
   let checkpointIssue = null, checkpointSaved = false, checkpointCandidate = null, pendingAcknowledgement = null;
   const browserMode = () => config?.persistence === 'browser-checkpoint';
@@ -291,8 +291,42 @@
       pending = value;
     } catch {corruptPending = raw;}
   }
-  function readOpening() {
+  // The static opening on another origin cannot share storage with this page, so
+  // its hand-off link carries the summary in the fragment as version.choice.recipient
+  // (recipient "none" for a spoken reply). Remove it from the address first, so a
+  // reload, a shared link or the history never replays it; keep a valid summary
+  // for this tab's review only. The player still reviews it before any import.
+  // Removes the hand-off from the address so a reload or a shared link does not
+  // carry it again. Returns the value it removed, or null.
+  function dropOpeningFragment() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    if (!params.has('opening')) return null;
+    const raw = params.get('opening');
+    params.delete('opening');
+    const rest = params.toString();
+    history.replaceState(history.state,'',location.pathname + location.search + (rest ? '#' + rest : ''));
+    return raw;
+  }
+  function takeOpeningHandoff() {
+    const raw = dropOpeningFragment();
+    if (raw === null) return;
+    // The site shell can restore the address it was opened with once this page
+    // is ready; remove the hand-off again then, without reading it a second time.
+    addEventListener('hashchange', dropOpeningFragment);
     if (new URL(location.href).searchParams.get('opening') === 'none') return;
+    const [version,choice,recipient,...extra] = raw.split('.');
+    const written = ['precise','lie'].includes(choice);
+    const valid = extra.length === 0 && version === 'paper-opening-2026-11-05-r2' && ['precise','wait','refuse','lie'].includes(choice)
+      && (written ? ['jonas','both','draft'].includes(recipient) : recipient === 'none');
+    if (!valid) {handoffInvalid = true;return;}
+    const value = {version,choice,recipient:written ? recipient : null};
+    try {sessionStorage.setItem(OPENING_KEY,JSON.stringify(value));} catch {openingImport = value;}
+  }
+  function readOpening() {
+    takeOpeningHandoff();
+    if (new URL(location.href).searchParams.get('opening') === 'none') return;
+    if (handoffInvalid) {openingInvalid = true;return;}
+    if (openingImport) return;
     let raw;try {raw = sessionStorage.getItem(OPENING_KEY);} catch {return;}
     if (!raw) return;
     try {

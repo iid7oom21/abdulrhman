@@ -320,7 +320,7 @@ test('case play browser: fictional API, bilingual mobile reading, explicit actio
       if (openingRaw !== undefined) sessionStorage.setItem('raven.case.opening.v1', openingRaw);
     }, { opening: options.opening, openingRaw: options.openingRaw });
     try {
-      await page.goto(`http://127.0.0.1:${api.server.address().port}${PLAY_PATH}`);
+      await page.goto(`http://127.0.0.1:${api.server.address().port}${PLAY_PATH}${options.suffix || ''}`);
       await run(page, api);
       assert.deepEqual(pageErrors, [], 'the production UI raises no uncaught browser errors');
       assert.deepEqual(await page.evaluate(() => [localStorage.getItem('fixture_unrelated_preference'), sessionStorage.getItem('fixture_unrelated_session'), localStorage.getItem('raven_music_cinematic_v1')]), ['keep-local', 'keep-session', 'off']);
@@ -556,6 +556,52 @@ test('case play browser: fictional API, bilingual mobile reading, explicit actio
       assert.equal(await page.evaluate(key => sessionStorage.getItem(key), OPENING_KEY), storage.openingRaw ?? JSON.stringify(storage.opening));
     }));
   }
+
+  // The static site hands the opening over in the address fragment (storage does
+  // not cross origins). It is read once, removed, and still reviewed before start.
+  const handoff = value => '#opening=' + value;
+  await t.test('a hand-off in the address is reviewed like a local choice, removed from the address and imported only by explicit start', () => check({ requireStart: true, suffix: handoff(OPENING.version + '.precise.jonas') }, async (page, api) => {
+    await page.locator('#opening-summary').waitFor({ state: 'visible' });
+    assert.equal(await page.evaluate(() => location.hash), '', 'the hand-off leaves the address once read');
+    assert.deepEqual(JSON.parse(await page.evaluate(key => sessionStorage.getItem(key), OPENING_KEY)), OPENING);
+    assert.equal(startRequests(api).length, 0, 'arriving does not start or import anything');
+    await page.reload();
+    await page.locator('#opening-summary').waitFor({ state: 'visible' });
+    assert.equal(startRequests(api).length, 0);
+    await page.locator('#case-start').click();
+    await ready(page);
+    assert.deepEqual(startRequests(api)[0].body, { contentVersion: VERSION, opening: OPENING });
+  }));
+  await t.test('a newer hand-off replaces an older local choice on this origin', () => check({ requireStart: true, opening: OPENING, suffix: handoff(OPENING.version + '.wait.none') }, async (page, api) => {
+    await page.locator('#opening-summary').waitFor({ state: 'visible' });
+    assert.deepEqual(JSON.parse(await page.evaluate(key => sessionStorage.getItem(key), OPENING_KEY)), { version: OPENING.version, choice: 'wait', recipient: null });
+    await page.locator('#case-start').click();
+    await ready(page);
+    assert.deepEqual(startRequests(api)[0].body, { contentVersion: VERSION, opening: { version: OPENING.version, choice: 'wait', recipient: null } });
+  }));
+  for (const [reason, value] of [
+    ['extra parts', OPENING.version + '.precise.jonas.' + FORBIDDEN],
+    ['an unknown version', 'fictional-obsolete-opening.precise.jonas'],
+    ['an unknown choice', OPENING.version + '.fictional.none'],
+    ['a recipient on an unwritten choice', OPENING.version + '.wait.jonas'],
+    ['no recipient on a written choice', OPENING.version + '.lie.none'],
+  ]) {
+    await t.test(`a hand-off with ${reason} is refused, removed and never stored`, () => check({ requireStart: true, suffix: handoff(value) }, async (page, api) => {
+      await page.locator('#opening-warning').waitFor({ state: 'visible' });
+      assert.equal(await page.locator('#opening-summary').count(), 0);
+      assert.equal(await page.evaluate(() => location.hash), '');
+      assert.equal(await page.evaluate(key => sessionStorage.getItem(key), OPENING_KEY), null);
+      await page.locator('#case-start').click();
+      await ready(page);
+      assert.deepEqual(startRequests(api)[0].body, { contentVersion: VERSION });
+    }));
+  }
+  await t.test('choosing to start without the opening also ignores a hand-off in the address', () => check({ requireStart: true, suffix: '?opening=none' + handoff(OPENING.version + '.precise.jonas') }, async (page, api) => {
+    await page.locator('#case-start').waitFor();
+    assert.equal(await page.locator('#opening-summary, #opening-warning').count(), 0);
+    assert.equal(await page.evaluate(() => location.hash), '');
+    assert.equal(await page.evaluate(key => sessionStorage.getItem(key), OPENING_KEY), null);
+  }));
 
   await t.test('an existing server session resumes without importing local opening knowledge', () => check({ opening: { ...OPENING, materials: [FORBIDDEN] } }, async (page, api) => {
     await ready(page);

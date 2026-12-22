@@ -1,7 +1,7 @@
 /* Extension of the approved v0: cream scraps, quiet dark archive, existing tokens. */
 .mc-torn-confession {
-  --tc-ink: var(--night, #0c111b);
-  --tc-paper: var(--paper, #f3ede4);
+  --tc-ink: var(--night, #07080a);
+  --tc-paper: #efe8db;
   text-wrap: pretty;
 }
 .mc-torn-confession .tc-evidence {
@@ -29,16 +29,16 @@
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(240px, 1fr);
   align-items: start;
-  border: 1px solid var(--edge);
-  border-radius: 5px;
+  border: 1px solid var(--edge-brass, rgba(212, 166, 106, 0.24));
+  border-radius: 3px;
   background: var(--surface);
 }
 .mc-torn-confession .tc-table {
   min-width: 0;
   padding: clamp(16px, 3vw, 32px);
   background: var(--wood);
-  border-start-start-radius: 5px;
-  border-end-start-radius: 5px;
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
 }
 .mc-torn-confession fieldset {
   padding: 0;

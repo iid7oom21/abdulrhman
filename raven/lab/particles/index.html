@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حقل الجسيمات — مختبر RAVEN</title>
+<meta name="description" content="حقل جسيمات تفاعلي تلتف فيه آلاف الجسيمات حول المؤشر أو الإصبع، تترك مسارات مضيئة وتتغير ألوانها، مع التحكم بالعدد وقوة الانجذاب ولون الخلفية وتنزيل لقطة من المشهد.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#eee9df;--dim:#a59c8c;--panel:rgba(10,11,13,.76);--line:rgba(213,177,126,.22);--accent:#d5b17e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#07080a;color:var(--ink);font:15px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.title{position:fixed;top:max(14px,env(safe-area-inset-top));right:18px;pointer-events:none}
+.title a{pointer-events:auto;font-family:Cinzel,serif;font-weight:600;font-size:12px;letter-spacing:.18em;color:var(--accent);text-decoration:none;display:inline-block;margin-bottom:4px;min-height:24px}
+.title h1{margin:0;font-size:22px;font-weight:700;line-height:1.1;text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.title p{margin:4px 0 0;font-size:13px;color:var(--dim);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:18px;font-size:13px;color:var(--dim);pointer-events:none;direction:ltr;text-align:left;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.hud b{color:var(--ink);font-weight:600}
+.panel{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));width:min(320px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:opacity .25s,transform .25s;touch-action:pan-y}
+.panel.hidden{opacity:0;transform:translateY(12px);pointer-events:none}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr) 44px;align-items:center;gap:10px;margin:4px 0}
+.row label{font-size:14px}
+.row output{font-size:13px;color:var(--dim);text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;direction:ltr;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--p,50%),rgba(255,255,255,.14) var(--p,50%))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.14)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 4px rgba(213,177,126,.28)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.lbl{font-size:12px;color:var(--dim);margin:10px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{flex:1 1 auto;min-height:38px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);font:inherit;font-size:13px;cursor:pointer;padding:0 10px}
+.chip[aria-pressed=true]{background:rgba(213,177,126,.16);color:var(--ink);border-color:rgba(213,177,126,.6)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);cursor:pointer;padding:0;position:relative}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px #07080a,0 0 0 4px var(--accent)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{min-height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;padding:0 10px}
+.btn.primary{grid-column:1/-1;background:linear-gradient(180deg,rgba(213,177,126,.32),rgba(213,177,126,.16));border-color:rgba(213,177,126,.7);font-weight:600}
+.btn:active{transform:scale(.98)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--dim)}
+.foot button{background:none;border:0;color:var(--dim);font:inherit;font-size:13px;cursor:pointer;min-height:36px;padding:0 4px;white-space:nowrap}
+.show{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;display:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.show.on{display:block}
+.toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translate(-50%,-8px);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hint{position:fixed;right:18px;bottom:max(20px,env(safe-area-inset-bottom));font-size:13px;color:var(--dim);pointer-events:none;transition:opacity 1s;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+body.light{color-scheme:light;--ink:#1d1a15;--dim:#6b6253;--panel:rgba(246,241,231,.84);--line:rgba(120,90,50,.28);--accent:#8a6330}
+body.light .title h1,body.light .title p,body.light .hud,body.light .hint{text-shadow:0 0 6px #f1ebdf,0 0 12px #f1ebdf}
+body.light .sw[aria-pressed=true]{box-shadow:0 0 0 2px #f1ebdf,0 0 0 4px var(--accent)}
+body.light .chip,body.light .btn{background:rgba(0,0,0,.03)}
+body.light input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--accent) var(--p,50%),rgba(0,0,0,.14) var(--p,50%))}
+body.light input[type=range]::-webkit-slider-thumb{background:#1d1a15;box-shadow:0 0 0 4px rgba(138,99,48,.25)}
+@media(max-width:600px){.title h1{font-size:18px}.hint{display:none}.panel{max-height:min(58dvh,calc(100dvh - 110px))}}
+@media(prefers-reduced-motion:reduce){.panel,.toast,.hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="field" aria-label="حقل جسيمات متحرك يلتف حول المؤشر"></canvas>
+
+<div class="title"><a href="../../">RAVEN</a><h1>حقل الجسيمات</h1><p>حرّك المؤشر أو إصبعك، وانقر لتفجير الحقل</p></div>
+<div class="hud" aria-live="off"><span id="fps">60</span> fps · <b id="cnt">0</b></div>
+
+<div class="panel" id="panel" role="region" aria-label="أدوات حقل الجسيمات">
+  <div class="row"><label for="count">العدد</label><input id="count" type="range" min="200" max="8000" step="100"><output id="countOut"></output></div>
+  <div class="row"><label for="pull">الانجذاب</label><input id="pull" type="range" min="0" max="100"><output id="pullOut"></output></div>
+  <div class="row"><label for="swirl">الالتفاف</label><input id="swirl" type="range" min="0" max="100"><output id="swirlOut"></output></div>
+  <div class="row"><label for="trail">المسار</label><input id="trail" type="range" min="0" max="100"><output id="trailOut"></output></div>
+
+  <div class="lbl" id="colorLbl">الألوان</div>
+  <div class="chips" role="group" aria-labelledby="colorLbl">
+    <button class="chip" data-color="gold">ذهبي</button>
+    <button class="chip" data-color="spectrum">طيف</button>
+    <button class="chip" data-color="speed">حسب السرعة</button>
+    <button class="chip" data-color="ember">جمر وجليد</button>
+  </div>
+
+  <div class="lbl" id="bgLbl">الخلفية</div>
+  <div class="swatches" role="group" aria-labelledby="bgLbl" id="swatches"></div>
+
+  <div class="lbl" id="modeLbl">الحركة</div>
+  <div class="chips" role="group" aria-labelledby="modeLbl">
+    <button class="chip" id="repel" aria-pressed="false">عكس الجذب</button>
+    <button class="chip" id="freeze" aria-pressed="false">إيقاف مؤقت</button>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="clear">مسح الأثر</button>
+    <button class="btn" id="reset">إعادة التعيين</button>
+    <button class="btn primary" id="snap">تنزيل لقطة PNG</button>
+  </div>
+  <div class="foot"><span>C مسح · R إعادة · S لقطة · H إخفاء</span><button id="hide">إخفاء الأدوات</button></div>
+</div>
+<button class="show" id="show">إظهار الأدوات</button>
+<div class="hint" id="hint">انقر لتفجير الحقل · مسافة للإيقاف المؤقت</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const cv = document.getElementById('field');
+const ctx = cv.getContext('2d', { alpha: false });
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = matchMedia('(max-width: 600px)').matches;
+
+const BGS = [
+  { id: 'ink',   name: 'أسود حبري', c: '#07080a', rgb: [7, 8, 10],     light: false },
+  { id: 'navy',  name: 'كحلي ليلي', c: '#0a1220', rgb: [10, 18, 32],   light: false },
+  { id: 'wine',  name: 'نبيذي',     c: '#1a0a10', rgb: [26, 10, 16],   light: false },
+  { id: 'olive', name: 'زيتي داكن', c: '#0d140e', rgb: [13, 20, 14],   light: false },
+  { id: 'ivory', name: 'عاجي',      c: '#f1ebdf', rgb: [241, 235, 223], light: true }
+];
+
+const DEFAULTS = { count: narrow ? 2200 : 4000, pull: 55, swirl: 60, trail: 72, color: 'gold', bg: 'ink', repel: false, panel: !narrow };
+const state = { ...DEFAULTS };
+if (reduce) { state.trail = 40; state.swirl = 35; }
+
+const MAX = 8000;
+const PX = new Float32Array(MAX), PY = new Float32Array(MAX), VX = new Float32Array(MAX), VY = new Float32Array(MAX);
+const OX = new Float32Array(MAX), OY = new Float32Array(MAX), SEED = new Float32Array(MAX), BK = new Uint8Array(MAX);
+const NB = 32;
+const buckets = Array.from({ length: NB }, () => new Uint16Array(MAX));
+const bLen = new Uint16Array(NB);
+
+let W = 0, H = 0, dpr = 1, maxDpr = Math.min(2, window.devicePixelRatio || 1);
+let paused = false, t0 = performance.now();
+
+function scatter(i) {
+  PX[i] = OX[i] = Math.random() * W; PY[i] = OY[i] = Math.random() * H;
+  VX[i] = (Math.random() - .5) * 1.5; VY[i] = (Math.random() - .5) * 1.5;
+  SEED[i] = Math.random();
+}
+function scatterAll() { for (let i = 0; i < MAX; i++) scatter(i); }
+
+function bg() { return BGS.find(b => b.id === state.bg) || BGS[0]; }
+function paintBg() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = bg().c;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+}
+function resize() {
+  const oldW = W, oldH = H;
+  dpr = maxDpr; W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (oldW && oldH) for (let i = 0; i < MAX; i++) { PX[i] = OX[i] = PX[i] / oldW * W; PY[i] = OY[i] = PY[i] / oldH * H; }
+  paintBg();
+}
+addEventListener('resize', resize);
+
+/* ---------- pointers ---------- */
+const pts = new Map();            // pointerId -> {x,y,down,t,sx,sy}
+let mouse = null, lastInput = 0;
+function local(e) { return { x: e.clientX, y: e.clientY }; }
+cv.addEventListener('pointermove', e => {
+  const p = local(e); lastInput = performance.now();
+  if (e.pointerType === 'mouse') { mouse = p; return; }
+  const q = pts.get(e.pointerId); if (q) { q.x = p.x; q.y = p.y; }
+});
+cv.addEventListener('pointerdown', e => {
+  const p = local(e); lastInput = performance.now();
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (e.pointerType === 'mouse') { mouse = p; burst(p.x, p.y); return; }
+  pts.set(e.pointerId, { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now() });
+  $('hint').style.opacity = 0;
+});
+function up(e) {
+  const q = pts.get(e.pointerId);
+  if (q) {
+    if (performance.now() - q.t < 230 && Math.hypot(q.x - q.sx, q.y - q.sy) < 12) burst(q.x, q.y);
+    pts.delete(e.pointerId);
+  }
+}
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', e => pts.delete(e.pointerId));
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') mouse = null; });
+document.addEventListener('mouseleave', () => { mouse = null; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+const shock = [];
+function burst(x, y) { shock.push({ x, y, life: 1 }); if (shock.length > 6) shock.shift(); }
+
+/* ---------- colours ---------- */
+const palette = new Array(NB);
+function hsl(h, s, l, a) { return 'hsla(' + (h % 360 + 360) % 360 + ',' + s + '%,' + l + '%,' + a + ')'; }
+function buildPalette(t) {
+  const light = bg().light;
+  const a = light ? 0.8 : 0.34;
+  for (let k = 0; k < NB; k++) {
+    const u = k / (NB - 1);
+    switch (state.color) {
+      case 'spectrum': palette[k] = hsl(u * 360 + t * 40, light ? 75 : 85, light ? 42 : 62, a); break;
+      case 'speed':    palette[k] = hsl(230 - u * 230 + Math.sin(t * .6) * 10, light ? 80 : 90, light ? 30 + u * 15 : 45 + u * 25, a); break;
+      case 'ember':    palette[k] = u < .5 ? hsl(190 + u * 40 + Math.sin(t * .5) * 8, 85, light ? 36 : 55 + u * 30, a)
+                                           : hsl(10 + (u - .5) * 70 + Math.sin(t * .7) * 6, 92, light ? 40 : 48 + (u - .5) * 40, a); break;
+      default:         palette[k] = hsl(28 + u * 22 + Math.sin(t * .4 + u * 3) * 6, light ? 70 : 62 - u * 10, light ? 26 + u * 16 : 46 + u * 34, a);
+    }
+  }
+}
+
+/* ---------- UI ---------- */
+function paintRange(el) { el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%'); }
+const sw = $('swatches');
+BGS.forEach(b => {
+  const btn = document.createElement('button');
+  btn.className = 'sw'; btn.style.background = b.c; btn.dataset.bg = b.id;
+  btn.setAttribute('aria-label', b.name); btn.title = b.name;
+  btn.addEventListener('click', () => { state.bg = b.id; syncUI(); paintBg(); save(); });
+  sw.appendChild(btn);
+});
+document.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => { state.color = b.dataset.color; syncUI(); save(); }));
+
+function syncUI() {
+  for (const k of ['count', 'pull', 'swirl', 'trail']) { $(k).value = state[k]; $(k + 'Out').textContent = state[k]; paintRange($(k)); }
+  document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === state.color));
+  document.querySelectorAll('[data-bg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === state.bg));
+  $('repel').setAttribute('aria-pressed', state.repel);
+  $('freeze').setAttribute('aria-pressed', paused);
+  $('panel').classList.toggle('hidden', !state.panel);
+  $('show').classList.toggle('on', !state.panel);
+  document.body.classList.toggle('light', bg().light);
+  $('cnt').textContent = state.count.toLocaleString('en');
+}
+function save() { try { localStorage.setItem('raven-lab-particles', JSON.stringify(state)); } catch (e) {} }
+['count', 'pull', 'swirl', 'trail'].forEach(k => $(k).addEventListener('input', e => { state[k] = +e.target.value; syncUI(); save(); }));
+$('repel').addEventListener('click', () => { state.repel = !state.repel; syncUI(); save(); });
+$('freeze').addEventListener('click', () => { paused = !paused; syncUI(); });
+$('hide').addEventListener('click', () => { state.panel = false; syncUI(); save(); });
+$('show').addEventListener('click', () => { state.panel = true; syncUI(); save(); });
+$('clear').addEventListener('click', clearTrails);
+$('reset').addEventListener('click', resetAll);
+$('snap').addEventListener('click', snapshot);
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'c' || k === 'ؤ') clearTrails();
+  else if (k === 'r' || k === 'ق') resetAll();
+  else if (k === 's' || k === 'س') snapshot();
+  else if (k === 'h' || k === 'ا') { state.panel = !state.panel; syncUI(); save(); }
+  else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); paused = !paused; syncUI(); }
+});
+
+let toastT = 0;
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
+function clearTrails() { paintBg(); toast('مُسح الأثر'); }
+function resetAll() {
+  Object.assign(state, DEFAULTS, { panel: state.panel });
+  if (reduce) { state.trail = 40; state.swirl = 35; }
+  paused = false; shock.length = 0; scatterAll(); paintBg(); syncUI(); save(); toast('أُعيد تعيين الحقل');
+}
+function snapshot() {
+  const out = document.createElement('canvas');
+  out.width = cv.width; out.height = cv.height;
+  const o = out.getContext('2d');
+  o.drawImage(cv, 0, 0);
+  const s = Math.max(1, dpr);
+  o.font = '600 ' + Math.round(13 * s) + 'px Cinzel, serif';
+  o.fillStyle = bg().light ? 'rgba(138,99,48,.85)' : 'rgba(213,177,126,.8)';
+  o.textBaseline = 'bottom'; o.textAlign = 'left';
+  o.fillText('RAVEN · LAB', Math.round(16 * s), out.height - Math.round(14 * s));
+  const name = 'raven-particles-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.png';
+  const done = blob => {
+    if (!blob) { toast('تعذّر حفظ اللقطة'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('حُفظت اللقطة');
+  };
+  if (out.toBlob) out.toBlob(done, 'image/png'); else { fetch(out.toDataURL('image/png')).then(r => r.blob()).then(done); }
+}
+
+/* ---------- simulation ---------- */
+const att = [];  // reused attractor list
+function attractors(t) {
+  att.length = 0;
+  if (mouse) att.push(mouse.x, mouse.y, 1);
+  for (const q of pts.values()) att.push(q.x, q.y, 1);
+  if (!att.length) {
+    // idle: a slow wandering vortex so the field is never dead
+    const idle = Math.min(1, Math.max(0, (performance.now() - lastInput - 1200) / 1500));
+    const r = Math.min(W, H) * .28;
+    att.push(W / 2 + Math.cos(t * .23) * r * 1.3, H / 2 + Math.sin(t * .31) * r, .65 * (lastInput ? idle : 1));
+  }
+  return att;
+}
+
+let last = performance.now(), fpsEMA = 60, slow = 0, tick = 0;
+function frame(now) {
+  let dt = (now - last) / 1000; last = now;
+  if (dt > .05) dt = .05;
+  const k = dt * 60;
+  fpsEMA += (1 / Math.max(dt, 1e-3) - fpsEMA) * .06;
+  if (fpsEMA < 45) { slow += dt; if (slow > 2.5 && maxDpr > 1) { maxDpr = 1; resize(); slow = 0; } } else slow = 0;
+  const t = (now - t0) / 1000;
+  const b = bg();
+
+  if (!paused) {
+    // fade previous frame -> trails
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    const fade = 0.5 - (state.trail / 100) ** .6 * 0.47;   // 0.5 .. 0.03
+    ctx.fillStyle = 'rgba(' + b.rgb.join(',') + ',' + Math.min(1, fade * k).toFixed(3) + ')';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+
+    const A = attractors(t);
+    const n = state.count;
+    const G = (state.pull / 100) ** 1.3 * 2.4 * (state.repel ? -1 : 1);
+    const S = (state.swirl / 100) * 1.6;
+    const fric = Math.pow(state.pull > 0 ? .955 : .985, k);
+    const vmax = 26;
+    const soft = 900;
+    bLen.fill(0);
+
+    for (let s = shock.length - 1; s >= 0; s--) { shock[s].life -= dt * 2.2; if (shock[s].life <= 0) shock.splice(s, 1); }
+
+    for (let i = 0; i < n; i++) {
+      let x = PX[i], y = PY[i], vx = VX[i], vy = VY[i];
+      OX[i] = x; OY[i] = y;
+      let ax = 0, ay = 0;
+      for (let j = 0; j < A.length; j += 3) {
+        const dx = A[j] - x, dy = A[j + 1] - y, w = A[j + 2];
+        const d2 = dx * dx + dy * dy + soft;
+        const inv = 1 / Math.sqrt(d2);
+        const f = G * w * Math.min(1.6, 260 * inv);          // ~1/r, capped near the core
+        const tg = S * w * Math.min(1.8, 320 * inv) * (SEED[i] < .5 ? 1 : .8);
+        ax += (dx * f - dy * tg) * inv;
+        ay += (dy * f + dx * tg) * inv;
+      }
+      for (let s = 0; s < shock.length; s++) {
+        const sh = shock[s], dx = x - sh.x, dy = y - sh.y, d2 = dx * dx + dy * dy + 50;
+        if (d2 < 90000) { const p = sh.life * 900 / d2; ax += dx * p; ay += dy * p; }
+      }
+      // a touch of curl noise for life
+      ax += Math.sin(y * .011 + t * .9 + SEED[i] * 6.28) * .05;
+      ay += Math.cos(x * .011 - t * .7 + SEED[i] * 6.28) * .05;
+
+      vx = (vx + ax * k) * fric; vy = (vy + ay * k) * fric;
+      const sp2 = vx * vx + vy * vy;
+      if (sp2 > vmax * vmax) { const m = vmax / Math.sqrt(sp2); vx *= m; vy *= m; }
+      x += vx * k; y += vy * k;
+
+      if (x < -80 || x > W + 80 || y < -80 || y > H + 80) {
+        // re-enter from a random edge so the field stays full
+        if (Math.random() < .5) { x = Math.random() * W; y = Math.random() < .5 ? -10 : H + 10; }
+        else { x = Math.random() < .5 ? -10 : W + 10; y = Math.random() * H; }
+        vx *= .2; vy *= .2; OX[i] = x; OY[i] = y;
+      }
+      PX[i] = x; PY[i] = y; VX[i] = vx; VY[i] = vy;
+
+      const sp = Math.sqrt(vx * vx + vy * vy);
+      let bk;
+      if (state.color === 'spectrum') bk = ((SEED[i] * NB + sp * .6) | 0) % NB;
+      else bk = Math.min(NB - 1, (Math.sqrt(sp / vmax) * (NB - 1) + SEED[i] * 3) | 0);
+      buckets[bk][bLen[bk]++] = i;
+    }
+
+    // draw: one path per colour bucket
+    buildPalette(t);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = b.light ? 'source-over' : 'lighter';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = b.light ? 1.4 : 1.25;
+    for (let q = 0; q < NB; q++) {
+      const len = bLen[q]; if (!len) continue;
+      const list = buckets[q];
+      ctx.beginPath();
+      for (let m = 0; m < len; m++) {
+        const i = list[m];
+        ctx.moveTo(OX[i], OY[i]);
+        ctx.lineTo(PX[i] + .01, PY[i]);
+      }
+      ctx.strokeStyle = palette[q];
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  if ((tick += dt) > .3) { tick = 0; $('fps').textContent = Math.round(Math.min(fpsEMA, 999)); }
+  requestAnimationFrame(frame);
+}
+
+function start() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('raven-lab-particles') || '{}');
+    for (const key of Object.keys(DEFAULTS)) if (typeof saved[key] === typeof DEFAULTS[key]) state[key] = saved[key];
+  } catch (e) {}
+  state.count = Math.max(200, Math.min(MAX, state.count | 0));
+  resize(); scatterAll(); syncUI();
+  setTimeout(() => $('hint').style.opacity = 0, 8000);
+  requestAnimationFrame(tm => { last = tm; requestAnimationFrame(frame); });
+}
+start();
+}
+</script>
+</body>
+</html>

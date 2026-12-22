@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>مولّد لوحات الألوان — مختبر RAVEN</title>
+<meta name="description" content="مولّد لوحات ألوان عربي من مختبر RAVEN: خمس عينات تثبّت ما يعجبك منها وتولّد الباقي، قيم HEX وRGB وHSL بنقرة نسخ، فحص تباين مع ألوان النص، وتصدير اللوحة كمتغيرات CSS.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--void:#07080a;--bg:#0b0c10;--panel:#14171e;--panel2:#1b1f28;--line:#282c36;--ink:#efe7da;--mute:#a5a9ae;--brass:#d4a66a;--crimson:#e07a70;--good:#7dd5b0;--warn:#e2c16b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--void);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+a{color:var(--brass)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 48px}
+.crumb{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--mute);text-decoration:none;font-size:14px}
+.crumb:hover{color:var(--brass)}
+.crumb b{color:var(--brass);letter-spacing:.08em;font-weight:700}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 28px;margin:6px 0 22px}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700}
+.sum{margin:10px 0 0;color:var(--mute);max-width:60ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:transparent}
+.btn.pri{background:var(--brass);color:#16110a}
+.btn.pri:hover{background:#e2b97f}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--mute)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn kbd{font:600 12px "IBM Plex Mono",monospace;padding:1px 6px;border-radius:5px;background:rgb(0 0 0/.18);direction:ltr}
+.btn.ghost kbd{background:var(--panel2)}
+.sel{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.btn:focus-visible,.sel:focus-visible,.ic:focus-visible,.code:focus-visible,.hex:focus-visible,.fld input:focus-visible,.fld select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* swatches */
+.pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-height:440px}
+.sw{--fg:#0b0c10;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:14px 12px 12px;border-radius:16px;background:var(--c);color:var(--fg);border:1px solid rgb(255 255 255/.06);transition:background-color .45s ease,color .45s ease,box-shadow .2s ease,transform .2s ease;cursor:pointer;outline:none}
+.sw.cur{box-shadow:0 0 0 3px var(--void),0 0 0 5px var(--brass)}
+.sw.pop{animation:pop .45s ease}
+@keyframes pop{30%{transform:scale(.97)}}
+.sw-h{display:flex;align-items:center;gap:6px}
+.num{font:600 13px "IBM Plex Mono",monospace;opacity:.75}
+.sw-h .sp{flex:1}
+.ic{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer;position:relative}
+.ic svg{width:20px;height:20px}
+.ic:hover{background:color-mix(in oklab,currentColor 14%,transparent)}
+.lock[aria-pressed=true]{background:color-mix(in oklab,currentColor 18%,transparent)}
+.ic:has(.pick:focus-visible){outline:2px solid currentColor;outline-offset:1px}
+.pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.mid{display:grid;gap:4px}
+.hex{width:100%;border:0;border-radius:8px;background:transparent;padding:4px 6px;font:600 clamp(19px,2.1vw,26px)/1.2 "IBM Plex Mono",monospace;letter-spacing:.02em;text-transform:uppercase;text-align:center;direction:ltr;cursor:text}
+.hex:hover{background:color-mix(in oklab,currentColor 10%,transparent)}
+.hex:focus{background:color-mix(in oklab,currentColor 14%,transparent)}
+.hex.bad{box-shadow:inset 0 0 0 2px var(--crimson)}
+.name{margin:0;text-align:center;font-size:13px;opacity:.75}
+.codes{display:grid;gap:4px}
+.code{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 8px;border:0;border-radius:8px;background:color-mix(in oklab,currentColor 9%,transparent);cursor:pointer;text-align:start;transition:background .15s}
+.code:hover{background:color-mix(in oklab,currentColor 18%,transparent)}
+.code b{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em;opacity:.7;flex:none;width:30px}
+.code span{flex:1;font:500 12.5px/1.3 "IBM Plex Mono",monospace;direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code.done{background:color-mix(in oklab,currentColor 26%,transparent)}
+.cx{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;min-height:24px}
+.cx .aa{font-size:20px;font-weight:700;line-height:1}
+.badge{font:600 11px "IBM Plex Mono",monospace;padding:2px 7px;border-radius:99px;background:color-mix(in oklab,currentColor 16%,transparent)}
+
+/* sections */
+.sec{margin-top:34px}
+.sec h2{margin:0 0 4px;font-size:22px}
+.sec .hint{margin:0 0 16px;color:var(--mute);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.textc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.chip i{width:16px;height:16px;border-radius:50%;border:1px solid rgb(255 255 255/.25);background:var(--t)}
+.chip[aria-pressed=true]{border-color:var(--brass);background:color-mix(in oklab,var(--brass) 12%,var(--bg))}
+.chip input[type=color]{width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cell{border-radius:12px;padding:12px;background:var(--c);color:var(--t);display:grid;gap:6px;min-height:118px;border:1px solid rgb(255 255 255/.06)}
+.cell .s1{font-size:20px;font-weight:700;line-height:1.2}
+.cell .s2{font-size:13px;line-height:1.4}
+.verdict{display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap}
+.verdict .r{font:600 14px "IBM Plex Mono",monospace;direction:ltr}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.tag.ok{color:var(--good);border-color:color-mix(in oklab,var(--good) 45%,transparent)}
+.tag.mid{color:var(--warn);border-color:color-mix(in oklab,var(--warn) 45%,transparent)}
+.tag.no{color:var(--crimson);border-color:color-mix(in oklab,var(--crimson) 45%,transparent)}
+.pairs{margin:14px 0 0;color:var(--mute);font-size:14px}
+.pairs ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pairs li{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid rgb(255 255 255/.08)}
+.pairs li .r{font:600 12px "IBM Plex Mono",monospace;opacity:.85;direction:ltr}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+.fld{display:grid;gap:6px;margin-bottom:12px}
+.fld label{font-size:14px;color:var(--mute);font-weight:500}
+.fld input,.fld select{height:44px;width:100%;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.fld input{direction:ltr;text-align:left;font-family:"IBM Plex Mono",monospace}
+pre.css{margin:0;padding:16px;min-height:220px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:500 14px/1.7 "IBM Plex Mono",monospace;direction:ltr;text-align:left;overflow:auto;white-space:pre;tab-size:2}
+pre.css .v{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-inline-end:.45em;border:1px solid rgb(255 255 255/.2)}
+.stack{display:grid;gap:10px}
+.stack .btn{justify-content:center}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 18px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.keys li{display:flex;align-items:center;gap:10px}
+.keys kbd{min-width:30px;text-align:center;font:600 12px "IBM Plex Mono",monospace;padding:3px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);direction:ltr}
+.foot{margin-top:28px;color:var(--mute);font-size:13px}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:0 auto;width:max-content;max-width:calc(100% - 32px);z-index:70;display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);box-shadow:0 14px 30px rgb(0 0 0/.5);animation:rise .18s ease}
+.toast[hidden]{display:none}
+.toast i{width:16px;height:16px;border-radius:4px;flex:none;border:1px solid rgb(255 255 255/.2)}
+.toast span{overflow-wrap:anywhere}
+.toast .mono{color:var(--brass)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.dock{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:900px){
+  .pal{grid-template-columns:minmax(0,1fr);min-height:0;gap:8px}
+  .sw{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"h mid" "codes codes" "cx cx";align-items:center;gap:8px 12px;min-height:0;padding:10px 12px}
+  .sw-h{grid-area:h;gap:0}
+  .sw-h .sp{display:none}
+  .mid{grid-area:mid}
+  .hex{text-align:right;font-size:22px}
+  .name{text-align:start}
+  .codes{grid-area:codes;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .code{flex-direction:column;align-items:flex-start;gap:0;min-height:44px}
+  .code span{width:100%;font-size:11px;white-space:normal;overflow:visible;line-height:1.35}
+  .cx{grid-area:cx;justify-content:flex-start}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .exp{grid-template-columns:minmax(0,1fr)}
+  .hide-m{display:none}
+  .dock{display:flex;position:sticky;bottom:0;z-index:40;margin:18px -18px -48px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--void) 30%);gap:10px}
+  .dock .btn{flex:1;justify-content:center;min-height:52px}
+  .dock .btn.ghost{flex:0 0 auto;background:var(--panel)}
+}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.code b{width:auto}}
+@media (hover:none){.keys-sec{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="crumb" href="../../"><b>RAVEN</b> ‹ العودة للموقع</a>
+  <header class="top">
+    <div>
+      <h1>مولّد لوحات الألوان</h1>
+      <p class="sum">خمس عينات. ثبّت ما يعجبك منها وولّد الباقي، وانسخ أي قيمة بنقرة. <span class="hide-m">اضغط <kbd class="mono">Space</kbd> لتوليد لوحة جديدة.</span></p>
+    </div>
+    <div class="tools">
+      <label class="sr" for="mode">نمط التوليد</label>
+      <select class="sel" id="mode" title="نمط التوليد">
+        <option value="auto">نمط مفاجئ</option>
+        <option value="analog">ألوان متجاورة</option>
+        <option value="comp">ألوان متقابلة</option>
+        <option value="split">تقابل منقسم</option>
+        <option value="triad">ثلاثي متوازن</option>
+        <option value="mono">لون واحد بدرجاته</option>
+      </select>
+      <button class="btn ghost" id="undo" type="button" disabled title="تراجع (Ctrl+Z)">تراجع</button>
+      <button class="btn ghost" id="redo" type="button" disabled title="إعادة (Ctrl+Y)">إعادة</button>
+      <button class="btn pri hide-m" id="gen" type="button">لوحة جديدة <kbd>Space</kbd></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="pal" id="pal" aria-label="عينات اللوحة"></section>
+
+    <section class="sec" aria-labelledby="h-cx">
+      <h2 id="h-cx">فحص التباين</h2>
+      <p class="hint">كل عينة كخلفية مع لون النص الذي تختاره، حسب معيار WCAG 2.1: ‏AA يحتاج 4.5:1 للنص العادي و3:1 للنص الكبير، وAAA يحتاج 7:1.</p>
+      <div class="panel">
+        <div class="textc" role="group" aria-label="لون النص">
+          <span style="color:var(--mute);font-size:14px">لون النص:</span>
+          <button class="chip" type="button" data-t="#efe7da" style="--t:#efe7da" aria-pressed="true"><i></i>عاجي RAVEN</button>
+          <button class="chip" type="button" data-t="#ffffff" style="--t:#ffffff" aria-pressed="false"><i></i>أبيض</button>
+          <button class="chip" type="button" data-t="#000000" style="--t:#000000" aria-pressed="false"><i></i>أسود</button>
+          <button class="chip" type="button" data-t="#07080a" style="--t:#07080a" aria-pressed="false"><i></i>أسود RAVEN</button>
+          <label class="chip" id="custom-chip" aria-pressed="false"><input type="color" id="custom-t" value="#d4a66a" aria-label="لون نص مخصص">مخصص <span class="mono" id="custom-v">#D4A66A</span></label>
+        </div>
+        <div class="grid" id="cxgrid"></div>
+        <div class="pairs" id="pairs"></div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-exp">
+      <h2 id="h-exp">التصدير كمتغيرات CSS</h2>
+      <p class="hint">انسخ الكتلة والصقها في ملف الأنماط، ثم استخدمها مثل <span class="mono">var(--palette-1)</span>.</p>
+      <div class="exp">
+        <pre class="css" id="css" aria-label="متغيرات CSS"></pre>
+        <div>
+          <div class="fld"><label for="fmt">صيغة القيم</label>
+            <select id="fmt"><option value="hex">HEX</option><option value="rgb">RGB</option><option value="hsl">HSL</option></select>
+          </div>
+          <div class="fld"><label for="prefix">بادئة الأسماء</label><input id="prefix" value="palette" maxlength="24" autocomplete="off" spellcheck="false"></div>
+          <div class="stack">
+            <button class="btn pri" id="copy-css" type="button">انسخ CSS <kbd>E</kbd></button>
+            <button class="btn ghost" id="dl-css" type="button">نزّل ملف ‎.css</button>
+            <button class="btn ghost" id="copy-link" type="button">انسخ رابط اللوحة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec keys-sec" aria-labelledby="h-keys">
+      <h2 id="h-keys">اختصارات لوحة المفاتيح</h2>
+      <p class="hint">تعمل مع أي تخطيط للوحة المفاتيح، العربي أيضًا.</p>
+      <ul class="keys">
+        <li><kbd>Space</kbd> لوحة جديدة</li>
+        <li><kbd>1</kbd>–<kbd>5</kbd> اختيار عينة</li>
+        <li><kbd>←</kbd> <kbd>→</kbd> التنقل بين العينات</li>
+        <li><kbd>L</kbd> تثبيت العينة المختارة أو فكّها</li>
+        <li><kbd>C</kbd> نسخ HEX</li>
+        <li><kbd>R</kbd> نسخ RGB</li>
+        <li><kbd>H</kbd> نسخ HSL</li>
+        <li><kbd>E</kbd> نسخ متغيرات CSS</li>
+        <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> تراجع</li>
+        <li><kbd>Ctrl</kbd>+<kbd>Y</kbd> إعادة</li>
+      </ul>
+    </section>
+
+    <p class="foot">تُحفظ اللوحة في متصفحك وفي رابط الصفحة، فيفتحها أي أحد ترسل له الرابط كما هي.</p>
+  </main>
+
+  <div class="dock">
+    <button class="btn ghost" id="undo-m" type="button" disabled>تراجع</button>
+    <button class="btn pri" id="gen-m" type="button">لوحة جديدة</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><i id="toast-c"></i><span id="toast-msg"></span></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+{
+const KEY = 'raven-lab-palette-v1';
+const N = 5;
+const $ = s => document.querySelector(s);
+const pal = $('#pal'), cxgrid = $('#cxgrid'), pairsEl = $('#pairs'), cssEl = $('#css');
+
+/* ---------- colour math ---------- */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const isHex = s => /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(s).trim());
+function normHex(s){
+  let h = String(s).trim().replace('#', '').toLowerCase();
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  return '#' + h;
+}
+function hexToRgb(hex){ const h = normHex(hex).slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function rgbToHex(r, g, b){ return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join(''); }
+function hslToRgb(h, s, l){
+  h = ((h % 360) + 360) % 360; s = clamp(s, 0, 1); l = clamp(l, 0, 1);
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+function rgbToHsl(r, g, b){
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (d){
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === r) h = ((g - b) / d) % 6; else if (max === g) h = (b - r) / d + 2; else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return [h, s, l];
+}
+const hexOf = (h, s, l) => rgbToHex(...hslToRgb(h, s, l));
+function lum(hex){
+  return hexToRgb(hex).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+}
+function contrast(a, b){ const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+const fmtRatio = r => (Math.floor(r * 100) / 100).toFixed(2) + ':1';
+function grade(r){
+  if (r >= 7) return { t: 'AAA', c: 'ok' };
+  if (r >= 4.5) return { t: 'AA', c: 'ok' };
+  if (r >= 3) return { t: 'للنص الكبير فقط', c: 'mid' };
+  return { t: 'غير مقروء', c: 'no' };
+}
+const fmt = {
+  hex: c => normHex(c).toUpperCase(),
+  rgb: c => 'rgb(' + hexToRgb(c).join(', ') + ')',
+  hsl: c => { const [h, s, l] = rgbToHsl(...hexToRgb(c)); return 'hsl(' + Math.round(h) % 360 + ', ' + Math.round(s * 100) + '%, ' + Math.round(l * 100) + '%)'; }
+};
+const INK = '#efe7da', VOID = '#0b0c10';
+const FGS = [INK, VOID, '#ffffff', '#000000'];
+const fgFor = c => { const brand = contrast(c, INK) >= contrast(c, VOID) ? INK : VOID; if (contrast(c, brand) >= 4.5) return brand; return FGS.reduce((b, f) => contrast(c, f) > contrast(c, b) ? f : b, brand); };
+function toneName(c){
+  const [h, s, l] = rgbToHsl(...hexToRgb(c));
+  const light = l < 0.2 ? 'داكن جدًا' : l < 0.4 ? 'داكن' : l > 0.85 ? 'فاتح جدًا' : l > 0.65 ? 'فاتح' : '';
+  if (l < 0.12 || (l < 0.2 && s < 0.3)) return 'أسود تقريبًا';
+  if (l > 0.94 || (l > 0.88 && s < 0.45)) return l > 0.97 ? 'أبيض' : 'عاجي';
+  if (s < 0.1) return l < 0.15 ? 'أسود تقريبًا' : l > 0.92 ? 'أبيض تقريبًا' : 'رمادي ' + (light || 'متوسط');
+  const names = [[15,'أحمر'],[40,'برتقالي'],[52,'ذهبي'],[68,'أصفر'],[95,'ليموني'],[150,'أخضر'],[180,'زمردي'],[200,'فيروزي'],[230,'أزرق سماوي'],[255,'أزرق'],[280,'نيلي'],[310,'بنفسجي'],[335,'أرجواني'],[350,'وردي'],[361,'أحمر']];
+  const n = names.find(([m]) => h < m)[1];
+  return light ? n + ' ' + light : n;
+}
+
+/* ---------- generation ---------- */
+const rnd = (a, b) => a + Math.random() * (b - a);
+const MODES = {
+  analog: [-40, -20, 0, 20, 40],
+  comp:   [0, 8, 180, 188, -8],
+  split:  [0, 150, 210, 12, -12],
+  triad:  [0, 120, 240, 10, 130],
+  mono:   [0, 0, 0, 0, 0]
+};
+function generate(colors, locks, mode){
+  if (mode === 'auto') mode = ['analog', 'comp', 'split', 'triad', 'mono', 'analog'][Math.floor(Math.random() * 6)];
+  const anchor = colors.find((c, i) => locks[i]);
+  let base, baseS;
+  if (anchor){ const [h, s] = rgbToHsl(...hexToRgb(anchor)); base = h; baseS = s < 0.08 ? rnd(0.35, 0.7) : s; }
+  else { base = rnd(0, 360); baseS = rnd(0.38, 0.82); }
+  const offs = MODES[mode].slice().sort(() => Math.random() - 0.5);
+  const lo = rnd(0.1, 0.2), hi = rnd(0.84, 0.94);
+  return colors.map((c, i) => {
+    if (locks[i]) return c;
+    const l = lo + (hi - lo) * (i / (N - 1)) + rnd(-0.04, 0.04);
+    const edge = Math.abs(l - 0.5) * 2;
+    const s = clamp(baseS * (1 - edge * 0.45) + rnd(-0.1, 0.1), 0.08, 0.95);
+    const h = base + offs[i] + rnd(-7, 7) + (mode === 'mono' ? rnd(-5, 5) : 0);
+    return hexOf(h, s, clamp(l, 0.06, 0.96));
+  });
+}
+
+/* ---------- state ---------- */
+let colors = [], locks = Array(N).fill(false), cur = 0, mode = 'auto', textC = INK, fmtSel = 'hex', prefix = 'palette';
+const past = [], future = [];
+const snap = () => ({ colors: colors.slice(), locks: locks.slice() });
+function push(){ past.push(snap()); if (past.length > 60) past.shift(); future.length = 0; }
+
+function load(){
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+  if (saved && typeof saved === 'object'){
+    if (MODES[saved.mode] || saved.mode === 'auto') mode = saved.mode;
+    if (['hex', 'rgb', 'hsl'].includes(saved.fmt)) fmtSel = saved.fmt;
+    if (typeof saved.prefix === 'string') prefix = cleanPrefix(saved.prefix) || 'palette';
+    if (typeof saved.text === 'string' && isHex(saved.text)) textC = normHex(saved.text);
+  }
+  const fromHash = location.hash.slice(1).split('-');
+  if (fromHash.length === N && fromHash.every(isHex)){
+    colors = fromHash.map(normHex);
+    locks = Array(N).fill(false);
+    if (saved && Array.isArray(saved.colors) && saved.colors.join() === colors.join() && Array.isArray(saved.locks)) locks = saved.locks.map(Boolean).slice(0, N);
+    return;
+  }
+  if (saved && Array.isArray(saved.colors) && saved.colors.length === N && saved.colors.every(isHex)){
+    colors = saved.colors.map(normHex);
+    if (Array.isArray(saved.locks) && saved.locks.length === N) locks = saved.locks.map(Boolean);
+    return;
+  }
+  colors = ['#07080a', '#1b1f28', '#7a2e2a', '#d4a66a', '#efe7da'];
+}
+let saveWarned = false;
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify({ colors, locks, mode, fmt: fmtSel, prefix, text: textC })); }
+  catch (e) { if (!saveWarned){ saveWarned = true; toast('تعذّر الحفظ في المتصفح، اللوحة محفوظة في الرابط فقط'); } }
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + colors.map(c => c.slice(1)).join('-')); } catch (e) {}
+}
+
+/* ---------- rendering ---------- */
+const ICON = {
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>',
+  open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.6-1.7"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>'
+};
+function build(){
+  pal.innerHTML = '';
+  for (let i = 0; i < N; i++){
+    const el = document.createElement('article');
+    el.className = 'sw'; el.dataset.i = i; el.tabIndex = -1;
+    el.setAttribute('aria-label', 'العينة ' + (i + 1));
+    el.innerHTML =
+      '<div class="sw-h"><span class="num">' + (i + 1) + '</span><span class="sp"></span>' +
+      '<button class="ic lock" type="button" aria-pressed="false"></button>' +
+      '<span class="ic" title="اختر اللون">' + ICON.drop + '<input class="pick" type="color" aria-label="اختر لون العينة ' + (i + 1) + '"></span></div>' +
+      '<div class="mid"><input class="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="قيمة HEX للعينة ' + (i + 1) + '"><p class="name"></p></div>' +
+      '<div class="codes">' +
+        ['hex', 'rgb', 'hsl'].map(k => '<button class="code" type="button" data-k="' + k + '"><b>' + k.toUpperCase() + '</b><span></span></button>').join('') +
+      '</div>' +
+      '<div class="cx"><span class="aa" aria-hidden="true">Aa</span><span class="mono r"></span><span class="badge"></span></div>';
+    pal.appendChild(el);
+  }
+}
+function render(changed){
+  pal.querySelectorAll('.sw').forEach((el, i) => {
+    const c = colors[i], fg = fgFor(c);
+    el.style.setProperty('--c', c); el.style.setProperty('--fg', fg);
+    el.classList.toggle('cur', i === cur);
+    if (changed && changed[i]){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    const lockB = el.querySelector('.lock');
+    lockB.setAttribute('aria-pressed', String(locks[i]));
+    lockB.innerHTML = locks[i] ? ICON.lock : ICON.open;
+    lockB.title = locks[i] ? 'مثبّت، لن يتغيّر. انقر لفكّه (L)' : 'ثبّت هذا اللون (L)';
+    lockB.setAttribute('aria-label', (locks[i] ? 'فك تثبيت' : 'ثبّت') + ' العينة ' + (i + 1));
+    const hexIn = el.querySelector('.hex');
+    if (document.activeElement !== hexIn){ hexIn.value = fmt.hex(c); hexIn.classList.remove('bad'); }
+    el.querySelector('.pick').value = c;
+    el.querySelector('.name').textContent = toneName(c);
+    el.querySelectorAll('.code').forEach(b => {
+      const v = fmt[b.dataset.k](c);
+      b.querySelector('span').textContent = v;
+      b.title = 'انسخ ' + v;
+      b.setAttribute('aria-label', 'انسخ ' + b.dataset.k.toUpperCase() + ' ' + v);
+    });
+    const r = contrast(c, fg);
+    el.querySelector('.cx .r').textContent = fmtRatio(r);
+    el.querySelector('.cx .badge').textContent = r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA كبير' : '—';
+    el.querySelector('.cx').title = 'تباين النص الظاهر على هذه العينة';
+  });
+  renderContrast(); renderCss();
+  $('#undo').disabled = $('#undo-m').disabled = !past.length;
+  $('#redo').disabled = !future.length;
+  $('#mode').value = mode;
+}
+function renderContrast(){
+  cxgrid.innerHTML = '';
+  colors.forEach((c, i) => {
+    const r = contrast(c, textC), g = grade(r);
+    const d = document.createElement('div');
+    d.className = 'cell'; d.style.setProperty('--c', c); d.style.setProperty('--t', textC);
+    d.innerHTML = '<span class="s1">عنوان ' + (i + 1) + '</span><span class="s2">نصٌ عادي بحجم القراءة على هذه الخلفية.</span>';
+    const v = document.createElement('div'); v.className = 'verdict';
+    v.innerHTML = '<span class="r" style="color:' + fgFor(c) + '">' + fmtRatio(r) + '</span><span class="tag ' + g.c + '">' + g.t + '</span>';
+    d.appendChild(v); cxgrid.appendChild(d);
+  });
+  const pairs = [];
+  for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) pairs.push([colors[a], colors[b], contrast(colors[a], colors[b]), a, b]);
+  pairs.sort((x, y) => y[2] - x[2]);
+  const good = pairs.filter(p => p[2] >= 4.5).slice(0, 6);
+  pairsEl.innerHTML = good.length
+    ? 'أزواج من داخل اللوحة تصلح للنص (4.5:1 فأكثر):<ul>' + good.map(p => '<li style="background:' + p[0] + ';color:' + p[1] + '">نص ' + (p[4] + 1) + ' على ' + (p[3] + 1) + ' <span class="r">' + fmtRatio(p[2]) + '</span></li>').join('') + '</ul>'
+    : 'لا يوجد في اللوحة زوج يصل إلى 4.5:1. ثبّت لونًا داكنًا أو فاتحًا وولّد الباقي.';
+  document.querySelectorAll('.chip[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === textC)));
+  const isCustom = !document.querySelector('.chip[data-t="' + textC + '"]');
+  $('#custom-chip').setAttribute('aria-pressed', String(isCustom));
+  if (isCustom) { $('#custom-t').value = textC; $('#custom-v').textContent = textC.toUpperCase(); }
+}
+const cleanPrefix = s => String(s).toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-+|-+$/g, '');
+function cssText(withSwatch){
+  const p = cleanPrefix(prefix) || 'palette';
+  const lines = colors.map((c, i) => '  ' + (withSwatch ? '<i class="v" style="background:' + c + '"></i>' : '') + '--' + p + '-' + (i + 1) + ': ' + fmt[fmtSel](c) + ';');
+  return ':root {\n' + lines.join('\n') + '\n}\n';
+}
+function renderCss(){ cssEl.innerHTML = cssText(true); $('#fmt').value = fmtSel; if (document.activeElement !== $('#prefix')) $('#prefix').value = prefix; }
+
+/* ---------- actions ---------- */
+function setColors(next, opts){
+  const changed = next.map((c, i) => c !== colors[i]);
+  if (!changed.some(Boolean)) return false;
+  if (!opts || !opts.noHistory) push();
+  colors = next; render(changed); save();
+  return true;
+}
+function regenerate(){
+  if (locks.every(Boolean)){ toast('كل العينات مثبّتة. فك تثبيت واحدة لتتغيّر.'); return; }
+  setColors(generate(colors, locks, mode));
+  say('لوحة جديدة: ' + colors.map(fmt.hex).join('، '));
+}
+function toggleLock(i){
+  push(); locks[i] = !locks[i]; render(); save();
+  say((locks[i] ? 'ثُبّتت' : 'فُك تثبيت') + ' العينة ' + (i + 1));
+}
+function select(i, focus){
+  cur = (i + N) % N;
+  pal.querySelectorAll('.sw').forEach((el, j) => el.classList.toggle('cur', j === cur));
+  if (focus) pal.children[cur].querySelector('.lock').focus({ preventScroll: true });
+  say('العينة ' + (cur + 1) + ': ' + fmt.hex(colors[cur]) + (locks[cur] ? '، مثبّتة' : ''));
+}
+function undo(){
+  if (!past.length) return;
+  future.push(snap()); const s = past.pop(); colors = s.colors; locks = s.locks;
+  render(colors.map(() => true)); save(); say('تراجعت');
+}
+function redo(){
+  if (!future.length) return;
+  past.push(snap()); const s = future.pop(); colors = s.colors; locks = s.locks;
+  render(colors.map(() => true)); save(); say('أُعيدت');
+}
+
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (er) { ok = false; }
+    t.remove(); return ok;
+  }
+}
+async function copyVal(i, k, btn){
+  const v = fmt[k](colors[i]);
+  const ok = await copy(v);
+  if (ok){
+    toast('نُسخ <span class="mono">' + v + '</span>', colors[i]);
+    if (btn){ btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 700); }
+  } else toast('تعذّر النسخ. حدّد القيمة وانسخها يدويًا: <span class="mono">' + v + '</span>');
+}
+async function copyCss(){
+  const ok = await copy(cssText(false));
+  toast(ok ? 'نُسخت متغيرات CSS للألوان الخمسة' : 'تعذّر النسخ. حدّد النص في المربع وانسخه يدويًا');
+}
+
+let tt;
+function toast(html, swatch){
+  const t = $('#toast'), c = $('#toast-c');
+  $('#toast-msg').innerHTML = html;
+  c.hidden = !swatch; if (swatch) c.style.background = swatch;
+  t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 1800);
+}
+let st;
+function say(msg){ clearTimeout(st); st = setTimeout(() => { $('#live').textContent = msg; }, 60); }
+
+/* ---------- events ---------- */
+build(); load(); render(); save();
+
+pal.addEventListener('click', e => {
+  const sw = e.target.closest('.sw'); if (!sw) return;
+  const i = +sw.dataset.i;
+  if (i !== cur) select(i);
+  const code = e.target.closest('.code');
+  if (code) return copyVal(i, code.dataset.k, code);
+  if (e.target.closest('.lock')) return toggleLock(i);
+});
+pal.addEventListener('input', e => {
+  if (!e.target.classList.contains('pick')) return;
+  const i = +e.target.closest('.sw').dataset.i;
+  colors[i] = normHex(e.target.value);
+  render(); save();
+});
+let pickBefore = null;
+pal.addEventListener('focusin', e => {
+  const sw = e.target.closest('.sw');
+  if (sw && +sw.dataset.i !== cur){ cur = +sw.dataset.i; pal.querySelectorAll('.sw').forEach((el, j) => el.classList.toggle('cur', j === cur)); }
+  if (e.target.classList.contains('pick')) pickBefore = snap();
+});
+pal.addEventListener('change', e => {
+  if (!e.target.classList.contains('pick') || !pickBefore) return;
+  if (pickBefore.colors.join() !== colors.join()){ past.push(pickBefore); if (past.length > 60) past.shift(); future.length = 0; render(); }
+  pickBefore = null;
+});
+function commitHex(input){
+  const i = +input.closest('.sw').dataset.i;
+  const v = input.value.trim();
+  if (!isHex(v)){ input.classList.add('bad'); toast('اكتب قيمة HEX من 3 أو 6 خانات، مثل #D4A66A'); return; }
+  input.classList.remove('bad');
+  const next = colors.slice(); next[i] = normHex(v);
+  if (!setColors(next)) input.value = fmt.hex(colors[i]);
+}
+pal.addEventListener('keydown', e => {
+  if (!e.target.classList.contains('hex')) return;
+  if (e.key === 'Enter'){ e.preventDefault(); commitHex(e.target); if (!e.target.classList.contains('bad')) e.target.blur(); }
+  if (e.key === 'Escape'){ e.target.value = fmt.hex(colors[+e.target.closest('.sw').dataset.i]); e.target.classList.remove('bad'); e.target.blur(); }
+});
+pal.addEventListener('focusout', e => { if (e.target.classList.contains('hex')) commitHex(e.target); });
+
+$('#gen').addEventListener('click', regenerate);
+$('#gen-m').addEventListener('click', regenerate);
+$('#undo').addEventListener('click', undo);
+$('#undo-m').addEventListener('click', undo);
+$('#redo').addEventListener('click', redo);
+$('#mode').addEventListener('change', e => { mode = e.target.value; save(); regenerate(); });
+document.querySelectorAll('.chip[data-t]').forEach(b => b.addEventListener('click', () => { textC = b.dataset.t; renderContrast(); save(); }));
+$('#custom-t').addEventListener('input', e => { textC = normHex(e.target.value); renderContrast(); save(); });
+$('#fmt').addEventListener('change', e => { fmtSel = e.target.value; renderCss(); save(); });
+$('#prefix').addEventListener('input', e => { prefix = e.target.value; renderCss(); save(); });
+$('#prefix').addEventListener('change', e => { prefix = cleanPrefix(e.target.value) || 'palette'; e.target.value = prefix; renderCss(); save(); });
+$('#copy-css').addEventListener('click', copyCss);
+$('#dl-css').addEventListener('click', () => {
+  const blob = new Blob(['/* لوحة من مختبر RAVEN */\n' + cssText(false)], { type: 'text/css' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = (cleanPrefix(prefix) || 'palette') + '.css';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('نُزّل الملف ' + a.download);
+});
+$('#copy-link').addEventListener('click', async () => {
+  const ok = await copy(location.href);
+  toast(ok ? 'نُسخ رابط اللوحة، من يفتحه يرى الألوان نفسها' : 'تعذّر النسخ. انسخ الرابط من شريط العنوان');
+});
+
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  const typing = t.matches && t.matches('input:not([type=color]), textarea, select, [contenteditable]');
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.code === 'KeyZ' && !typing){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && e.code === 'KeyY' && !typing){ e.preventDefault(); redo(); return; }
+  if (typing || mod || e.altKey) return;
+  const rtl = getComputedStyle(pal).direction === 'rtl';
+  switch (e.code){
+    case 'Space': e.preventDefault(); if (!e.repeat) regenerate(); break;
+    case 'KeyL': e.preventDefault(); toggleLock(cur); break;
+    case 'KeyC': e.preventDefault(); copyVal(cur, 'hex', pal.children[cur].querySelector('[data-k=hex]')); break;
+    case 'KeyR': e.preventDefault(); copyVal(cur, 'rgb', pal.children[cur].querySelector('[data-k=rgb]')); break;
+    case 'KeyH': e.preventDefault(); copyVal(cur, 'hsl', pal.children[cur].querySelector('[data-k=hsl]')); break;
+    case 'KeyE': e.preventDefault(); copyCss(); break;
+    case 'ArrowLeft': case 'ArrowRight': {
+      if (t.closest && t.closest('.textc')) return;
+      e.preventDefault();
+      const fwd = (e.code === 'ArrowLeft') === rtl;
+      select(cur + (fwd ? 1 : -1), true); break;
+    }
+    case 'ArrowDown': case 'ArrowUp': {
+      if (getComputedStyle(pal).gridTemplateColumns.split(' ').length !== 1) return;
+      e.preventDefault(); select(cur + (e.code === 'ArrowDown' ? 1 : -1), true); break;
+    }
+    default: {
+      const m = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+      if (m){ e.preventDefault(); select(+m[1] - 1, true); }
+    }
+  }
+});
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1).split('-');
+  if (h.length === N && h.every(isHex)) setColors(h.map(normHex));
+});
+}
+</script>
+</body>
+</html>

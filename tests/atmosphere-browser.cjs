@@ -105,7 +105,7 @@ test('atmosphere gallery remains optional, silent and independent of case state'
     await withPage({width,language},async({page,scope,fixture})=>{
       await localized(scope,language);await fits(scope,width);
       assert.equal(await scope.locator('[data-atmosphere-video]').count(),3);
-      assert.equal(await page.locator('#music-track-picker option').count(),13);
+      assert.equal(await page.locator('#music-track-picker option').count(),18);
       assert.equal(await scope.locator('#ravenHeroMotion').getAttribute('poster'),'./terminal-preview/assets/hero-poster.jpg');
       assert.equal(await scope.locator('#raven-atmosphere').evaluate(el=>Boolean(document.querySelector('#dialogue-preview').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(el.compareDocumentPosition(document.querySelector('#archive-experience'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
       await scope.locator('#raven-atmosphere').scrollIntoViewIfNeeded();

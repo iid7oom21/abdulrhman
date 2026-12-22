@@ -88,6 +88,15 @@ function serve(t) {
   });
   return new Promise(ready => server.listen(0, '127.0.0.1', () => { t.after(() => server.close()); ready('http://127.0.0.1:' + server.address().port + basePath); }));
 }
+// Every page loads the visitor assistant, which asks its own server for status. The games are tested
+// without that server: its requests are refused here, and only its own failures are left out of the errors.
+const assistant = new URL(require('../raven/assistant/config.json').endpoint).origin;
+const fromAssistant = message => (message.location().url + message.text()).includes(assistant);
+const context = async (browser, options) => {
+  const ctx = await browser.newContext(options);
+  await ctx.route(url => url.origin === assistant, r => r.abort());
+  return ctx;
+};
 const launch = () => chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--no-sandbox']});
 
 test('build, break, mend, find a second explanation, keep, reopen and the file, by touch and keyboard', async t => {
@@ -96,10 +105,10 @@ test('build, break, mend, find a second explanation, keep, reopen and the file, 
   const runs = [['ar', 320, 'touch'], ['en', 390, 'touch'], ['en', 1280, 'keys'], ['ar', 1280, 'keys'], ['en', 320, 'touch'], ['ar', 390, 'touch']];
   for (const [lang, width, input] of runs) await t.test(lang + ' ' + width + ' ' + input, async () => {
     const touch = input === 'touch';
-    const ctx = await browser.newContext({viewport:{width, height:820}, hasTouch:touch, isMobile:touch, acceptDownloads:true, reducedMotion:'reduce'});
+    const ctx = await context(browser, {viewport:{width, height:820}, hasTouch:touch, isMobile:touch, acceptDownloads:true, reducedMotion:'reduce'});
     const page = await ctx.newPage(), problems = [];
     page.on('pageerror', e => problems.push(e.message));
-    page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.location().url + m.text())) problems.push(m.text()); });
+    page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.location().url + m.text()) && !fromAssistant(m)) problems.push(m.text()); });
     const press = async (selector, explain = false) => {
       const target = page.locator(selector);
       if (touch) return target.tap({force:explain});
@@ -207,7 +216,7 @@ test('the chain still checks when storage, artwork or the file module are unavai
     await page.locator('[data-view=result][data-holds=true]').waitFor();
   };
   await t.test('storage refuses every write', async () => {
-    const ctx = await browser.newContext({viewport:{width:1280, height:820}, acceptDownloads:true});
+    const ctx = await context(browser, {viewport:{width:1280, height:820}, acceptDownloads:true});
     try {
       const page = await ctx.newPage();
       await page.addInitScript(() => { Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }; });
@@ -223,7 +232,7 @@ test('the chain still checks when storage, artwork or the file module are unavai
     } finally { await ctx.close(); }
   });
   await t.test('artwork and the file module are offline', async () => {
-    const ctx = await browser.newContext({viewport:{width:390, height:820}, hasTouch:true, isMobile:true});
+    const ctx = await context(browser, {viewport:{width:390, height:820}, hasTouch:true, isMobile:true});
     try {
       const page = await ctx.newPage(), problems = [];
       page.on('pageerror', e => problems.push(e.message));

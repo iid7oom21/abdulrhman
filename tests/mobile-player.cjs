@@ -61,7 +61,7 @@ test('mobile player leaves episode and case controls reachable in both orientati
       const content=await page.locator('#site-content').boundingBox();
       assert.equal(intersects(launcher,content),0,'the launcher leaves the reading frame unobstructed');
     }
-    assert.equal(await page.locator('#music-track-picker option').count(),13);
+    assert.equal(await page.locator('#music-track-picker option').count(),18);
     assert.equal(await frame.locator('[data-rvn-episode]').count(), 0, 'the homepage leads to the episode library');
     async function reachable(selector){
       const target=frame.locator(selector);await target.click({trial:true});

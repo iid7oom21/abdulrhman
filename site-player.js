@@ -121,28 +121,21 @@ function show(url, childState = null, view = null, force = false, focus = false)
   recovery.classList.add('is-loading');
   syncLoading();
   clearTimeout(loadTimer);
-  const started = Date.now();
-  const expire = () => {
-    // On a slow connection the page can be parsed and readable long before its
-    // deferred scripts finish. Keep the small loading note over such a page
-    // instead of covering it with a failure; fail only if it never gets there.
-    let parsed = false;
-    try {
-      const doc = frame.contentDocument;
-      parsed = Boolean(doc) && doc !== departingDocument && doc.readyState !== 'loading' &&
-        route(frame.contentWindow.location.href)?.pathname === url.pathname;
-    } catch { parsed = false; }
-    if (parsed && Date.now() - started < 60000) {
-      loadTimer = setTimeout(expire, 4000);
-      return;
-    }
+  // Readiness comes from the page bridge, not iframe load (which also fires
+  // for HTTP errors). Offer manual recovery after eight seconds, even if the
+  // document parsed but its scripts stalled. A late ready still clears this UI.
+  loadTimer = setTimeout(() => {
     loadFailed = true;
     retry.hidden = false;
     recovery.classList.remove('is-loading');
     syncLoading();
-  };
-  loadTimer = setTimeout(expire, 12000);
-  frame.contentWindow.location.replace(content.href);
+  }, 8000);
+  // Replacing an identical URL with a fragment can be a same-document jump,
+  // even when that document is an HTTP error. A manual retry must fetch it again.
+  let sameContent = false;
+  try { sameContent = frame.contentWindow.location.href === content.href; } catch { /* An error page can be opaque. */ }
+  if (force && sameContent) frame.contentWindow.location.reload();
+  else frame.contentWindow.location.replace(content.href);
 }
 
 // First let the gallery own the child document in the browser's joint history.

@@ -104,7 +104,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       assert.equal(await hero.count(), 1);
       assert.equal(await hero.innerText(), language === 'en' ? 'Play the case opening' : 'العب افتتاح القضية');
       assert.equal(await hero.getAttribute('href'), caseHref);
-      assert.equal(await page.locator('#music-track-picker option').count(), 13);
+      assert.equal(await page.locator('#music-track-picker option').count(), 18);
       assert.equal(await frame.locator('[data-rvn-episode]').count(), 0, 'the homepage leads to the episode library');
       assert.equal(await frame.locator('#rvnDialogueFrame').count(), 0);
       assert.equal(await frame.locator('[data-dn-k="previewLabel"], [data-dn-k="openPreview"]').count(), 0);
@@ -312,7 +312,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       assert.equal(await page.evaluate(() => window.__entryAudio === document.querySelector('#site-soundtrack')), true);
       assert.equal(await page.locator('audio').count(), 1);
       assert.equal(await frame.locator('audio').count(), 0);
-      assert.equal(await page.locator('#music-track-picker option').count(), 13);
+      assert.equal(await page.locator('#music-track-picker option').count(), 18);
     }
     assert.deepEqual(writes, [], 'entering a case never submits an action');
     assert.deepEqual(api, [], 'entry permits only the same-origin read-only resume summary, never the technical preview, local adapter, or other API');

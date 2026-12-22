@@ -1,0 +1,111 @@
+{
+  "story": "Two Stations, One Conversation",
+  "source": "No new artwork. The game reuses eight existing original stills of the fictional harbour town, each already documented where listed.",
+  "usage": "Displayed locally, same origin, without any image service during play. Ghazi and the volunteer are original to this game and are not shown in any still; the stills stand for what passes the train window.",
+  "assets": [
+    {
+      "file": "../../assets/photo/station-shadow.webp",
+      "role": "board: North Station before departure",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "رصيف محطة فارغ تحت سقف معدني ومصابيح، وقطار أخضر داكن بنوافذ مضاءة، وأضواء الميناء في البعد.",
+        "en": "An empty station platform under an iron canopy and lamps, a dark green train with lit windows, and the harbour lights in the distance."
+      },
+      "width": 1439,
+      "height": 810,
+      "bytes": 80328,
+      "sha256": "a865eff3d03c65ecf1ccb24cf8ea828b20bcf06ba270aad31f6a4964dc448498"
+    },
+    {
+      "file": "../../assets/photo/director-sentence.webp",
+      "role": "stretch 1, 21:41",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "رصيف خشبي مبلول عند الغسق، وعبّارة بيضاء مضاءة عند المرسى، وسلال صيد وبراميل وكوخ بنافذة مضاءة.",
+        "en": "A wet wooden pier at dusk, a lit white ferry at the jetty, lobster traps, barrels and a shack with a lit window."
+      },
+      "width": 764,
+      "height": 430,
+      "bytes": 55582,
+      "sha256": "3fdededcaa29a738702b39f88592cebf5fa453125c55ec1d042b5ce0f0275f2c"
+    },
+    {
+      "file": "../../assets/photo/echo-two.webp",
+      "role": "stretch 2, 21:43",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "مركب صيد مربوط على رصيف خشبي تحت المطر، وفانوس على عمود، ونور أخضر على برج صغير في آخر كاسر الموج.",
+        "en": "A fishing boat moored at a wooden quay in the rain, a lantern on a post, and a green light on a small tower at the end of the breakwater."
+      },
+      "width": 800,
+      "height": 400,
+      "bytes": 48482,
+      "sha256": "8128aafb6e982bef6feff621d434db7040cf0f5cb9ef7bcf4a492df097a2f936"
+    },
+    {
+      "file": "../../assets/photo/director-square.webp",
+      "role": "stretch 3, 21:45",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "ساحة حجرية أمام مبنى بأقواس مضاءة تعلوه ساعة برج، والبحر وتلّة خضراء في الخلف.",
+        "en": "A stone square before an arcaded building with lit arches and a clock tower, the sea and a green headland behind."
+      },
+      "width": 764,
+      "height": 430,
+      "bytes": 65258,
+      "sha256": "1976579b90fc89312d9d4cb3a8f24a03c67d0f56d8c4fd5d09da4a5c67c594f4"
+    },
+    {
+      "file": "../../assets/photo/tide-harbor.webp",
+      "role": "stretch 4, 21:47",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "قارب مغطّى بقماش أبيض يمرّ تحت قوس جسر حجري عند الغسق، ومنارة في البعد، ومبانٍ بأقواس مضاءة على الرصيف.",
+        "en": "A boat covered with white canvas passing under a stone bridge arch at dusk, a lighthouse in the distance and arched buildings lit on the quay."
+      },
+      "width": 764,
+      "height": 508,
+      "bytes": 60272,
+      "sha256": "9adf7b8dcda281df294a0a866e73b284ca24c5c093042664e125b0ff0290f510"
+    },
+    {
+      "file": "../../assets/photo/fabric-wind.webp",
+      "role": "stretch 5, 21:49",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "راية حمراء عليها مثلث أبيض مشدودة بالحبال فوق شارع، وتحت طرفها مدخل قديم بمظلة مضاءة وأبواب زجاجية.",
+        "en": "A red banner with a white triangle roped across a street, and under its end an old entrance with a lit canopy and glass doors."
+      },
+      "width": 764,
+      "height": 508,
+      "bytes": 70978,
+      "sha256": "ca0cae40ba165270a3deabd93de3a7d8d50672f497e2f911aa123b751547cdc0"
+    },
+    {
+      "file": "../../assets/photo/seven-windows.webp",
+      "role": "stretch 6, 21:51",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "سبع نوافذ مضاءة في واجهة قديمة: شخص يعزف الكمان، وآخر يطوي طيورًا من الورق، ومسنّ يصلح ساعة، وغرف فيها كتب وغرامافون ونباتات.",
+        "en": "Seven lit windows in an old façade: someone playing the violin, someone folding paper birds, an older person mending a clock, and rooms of books, a gramophone and plants."
+      },
+      "width": 768,
+      "height": 512,
+      "bytes": 67894,
+      "sha256": "af15958cf1ce039c05a2d612fdc8fe39882c9117ab73ae624672ca5eeecb5459"
+    },
+    {
+      "file": "../../assets/photo/harbour-cinema.webp",
+      "role": "result: arrival at the harbour cinema",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "واجهة سينما المرفأ ليلًا تحت المطر، وأضواء المظلة فوق أبوابها الخشبية.",
+        "en": "The harbour cinema at night in the rain, lights glowing under the canopy over its wooden doors."
+      },
+      "width": 1440,
+      "height": 960,
+      "bytes": 206064,
+      "sha256": "f1f14933d311ea0b75791ca64bab2ef73a5dd4ae1deef58f50bb06618274472f"
+    }
+  ]
+}

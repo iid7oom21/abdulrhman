@@ -1,0 +1,46 @@
+{
+  "story": "The Gift That Changed Its Meaning",
+  "source": "No new artwork. The game reuses three existing original stills of the fictional harbour cinema's town, each already documented where listed.",
+  "usage": "Displayed locally, same origin, without any image service during play. Suha, Majid and Afaf are original to this game and are not shown in any still; the brass bell on the sideboard is the interval bell of the story.",
+  "assets": [
+    {
+      "file": "../../assets/photo/sound-museum.webp",
+      "role": "board: the interval bell before the handovers",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "آلة تذاكر قديمة ومجسّم طاحونة وجرس نحاسي معلّق على حامله، فوق خزانة خشبية داكنة.",
+        "en": "An old ticket machine, a model windmill and a brass bell hanging from its stand, on a dark wooden sideboard."
+      },
+      "width": 768,
+      "height": 512,
+      "bytes": 36868,
+      "sha256": "7392147664a420c2118b804d45ad5e7b8aaae21c4d3fa7f09972c02ee723adcd"
+    },
+    {
+      "file": "../../assets/photo/lost-and-found.webp",
+      "role": "the two handovers at the counter",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "وشاح كحلي ومظلة بمقبض خشبي على منضدة، وخلفهما مصباح مكتب وأدراج.",
+        "en": "A navy scarf and an umbrella with a wooden handle on a counter, a desk lamp and drawers behind them."
+      },
+      "width": 800,
+      "height": 400,
+      "bytes": 29530,
+      "sha256": "d28924c04781a73c61f2f3d3363e6b66f8cebb8a72183ebb26a8d734a02121ee"
+    },
+    {
+      "file": "../../assets/photo/seven-windows.webp",
+      "role": "result: where the bell ended up",
+      "documented_in": "docs/late-night-photography.md",
+      "alt": {
+        "ar": "سبع نوافذ مضاءة في واجهة قديمة: شخص يعزف الكمان، وآخر يطوي طيورًا من الورق، ومسنّ يصلح ساعة، وغرف فيها كتب وغرامافون ونباتات.",
+        "en": "Seven lit windows in an old façade: someone playing the violin, someone folding paper birds, an older person mending a clock, and rooms of books, a gramophone and plants."
+      },
+      "width": 768,
+      "height": 512,
+      "bytes": 67894,
+      "sha256": "af15958cf1ce039c05a2d612fdc8fe39882c9117ab73ae624672ca5eeecb5459"
+    }
+  ]
+}

@@ -95,6 +95,10 @@ test('message, gate, comparison and response remain usable with images, media an
     await context.route('**/*', route => {
       const request = route.request();
       if (!['GET', 'HEAD'].includes(request.method())) writes.push({ method: request.method(), url: request.url() });
+      // The case server's public config is answered here (awake, offering the
+      // case); nothing reaches the real server.
+      if (request.url() === 'https://raven-ai-dialogue-preview.onrender.com/api/case/config') return route.fulfill({ status: 200, contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': base, Vary: 'Origin', 'Cache-Control': 'no-store' }, body: JSON.stringify({ enabled: true, contentVersion: 'visual-fixture-v1', locales: ['ar', 'en'], scope: 'written-story' }) });
       if (new URL(request.url()).origin !== base || ['image', 'media', 'font'].includes(request.resourceType())) { blocked.push({ type: request.resourceType(), url: request.url() }); return route.abort(); }
       return route.continue();
     });
@@ -267,9 +271,10 @@ test('message, gate, comparison and response remain usable with images, media an
       const handoff = frame.locator('#case-server-link');
       await handoff.waitFor();
       assert.equal(await frame.locator('#case-continue-link').count(), 0, 'an unavailable local case backend offers only the explicit cross-origin handoff');
-      assert.equal(await handoff.innerText(), language === 'ar' ? 'افتح القضية على خادمها' : 'Open the case on its server');
+      assert.equal(await handoff.innerText(), language === 'ar' ? 'تابع القضية على خادمها' : 'Continue the case on its server');
+      assert.match(await handoff.getAttribute('href'), /#opening=paper-opening-2026-11-05-r2\.[a-z]+\.[a-z]+$/, 'the handoff carries only the choice summary');
       const sound = await page.locator('#site-soundtrack').evaluate(audio => ({ paused: audio.paused, time: audio.currentTime })); assert.deepEqual(sound, { paused: true, time: 0 });
-      assert.equal(await page.locator('audio').count(), 1); assert.equal(await page.locator('#music-track-picker option').count(), 13);
+      assert.equal(await page.locator('audio').count(), 1); assert.equal(await page.locator('#music-track-picker option').count(), 18);
       assert.ok(blocked.some(item => item.type === 'image')); assert.deepEqual(writes, []); assert.deepEqual(errors, []);
       const geometry = await frame.evaluate(() => ({ width: innerWidth, document: document.documentElement.scrollWidth })); assert.ok(geometry.document <= geometry.width + 1);
       record.finalState = await state(frame); record.geometry = geometry; record.anchor = { before: comparisonTop, translated: afterLanguageTop }; record.inspections = inspectCalls;

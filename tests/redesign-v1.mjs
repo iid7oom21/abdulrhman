@@ -70,14 +70,15 @@ try {
       await page.goto(base + 'raven/', { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(1500);
       const picker = await page.locator('#music-track-picker option').count();
-      assert.equal(picker, 13, 'the player must list 13 tracks');
+      assert.equal(picker, 18, 'the player must list 18 tracks');
       const number = (await page.locator('#music-track-number').textContent()) || '';
-      assert.match(number, /^5 /, `saved track index must be honoured, got "${number}"`);
+      // The seeded legacy position 4 is the fifth original song (05.mp3), now tenth behind the five new ones.
+      assert.match(number, /^10 /, `saved track must be honoured at its new position, got "${number}"`);
       await page.locator('#music-next').click({ force: true });
       await page.waitForTimeout(300);
       const after = (await page.locator('#music-track-number').textContent()) || '';
       assert.notEqual(after, number, 'next button must change the track');
-      console.log('PASS: music bar lists 13 tracks, honours the saved track, and "next" works');
+      console.log('PASS: music bar lists 18 tracks, honours the saved track, and "next" works');
     }
     assert.deepEqual(errors, [], `${label}px: uncaught page errors: ${errors.join(' | ')}`);
     await context.close();

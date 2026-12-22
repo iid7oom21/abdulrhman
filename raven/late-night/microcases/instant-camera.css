@@ -1,6 +1,6 @@
 /* Extension of the approved v0: NightPlex, warm paper prints, gold shutter.
    All evidence remains fully readable DOM text; illustration filters are decorative. */
-.mc-instant-camera { --ic-ink: var(--night, #0c111b); --ic-sheet: var(--paper, #f3ede4); }
+.mc-instant-camera { --ic-ink: var(--night, #07080a); --ic-sheet: #efe8db; }
 .mc-instant-camera :is(h2, h3, p, span, small) { overflow-wrap: anywhere; text-wrap: pretty; }
 .mc-instant-camera h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem); font-weight: 500; line-height: 1.4; margin: 0 0 16px; }
 .mc-instant-camera h3 { font-size: 1rem; line-height: 1.65; margin: 0 0 8px; }
@@ -9,7 +9,7 @@
 .mc-instant-camera .ic-meta span:last-child { color: var(--muted); }
 .mc-instant-camera .ic-brief { padding-block: 24px; max-width: 88ch; }
 .mc-instant-camera .ic-brief p { color: var(--muted); line-height: 1.85; }
-.mc-instant-camera .ic-workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); border: 1px solid var(--edge); border-radius: 5px; overflow: hidden; }
+.mc-instant-camera .ic-workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); border: 1px solid var(--edge-brass, rgba(212, 166, 106, 0.24)); border-radius: 3px; overflow: hidden; }
 .mc-instant-camera .ic-print-table { padding: clamp(16px, 3vw, 32px); min-width: 0; background: var(--night); }
 .mc-instant-camera .ic-album { display: grid; gap: 24px; }
 .mc-instant-camera .ic-empty-print { border: 1px dashed var(--edge); padding: 16px; color: var(--muted); display: flex; align-items: center; gap: 16px; min-height: 88px; }

@@ -67,7 +67,7 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
       await entry.tap();await page.waitForURL('**/episodes/?lang='+lang);
       await page.frameLocator('#site-content').locator('main h1').first().waitFor();
       assert.equal(await page.locator('#site-soundtrack').evaluate(a=>a.paused),true);
-      assert.equal(await page.locator('#music-track-picker option').count(),13);
+      assert.equal(await page.locator('#music-track-picker option').count(),18);
       const dock=await page.locator('.site-player').boundingBox();assert.ok(dock.height<=46);
       await page.locator('#music-settings-label').focus();await page.keyboard.press('Enter');
       await page.locator('#music-volume').focus();await page.keyboard.press('Escape');
