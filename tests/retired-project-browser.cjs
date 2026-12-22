@@ -20,6 +20,8 @@ const activeFiles = [
   'docs/raven-music-review/asset-inventory.json', 'docs/raven-music-review/image-references.json'
 ];
 
+// The archive assistant asks its own service one read-only question on load: is it available?
+const isVisitorStatus = request => request.method === 'GET' && request.url === 'https://raven-visitor-assistant.onrender.com/api/visitor/status';
 test('retired title is removed from the current public surface and inventories', () => {
   for (const file of activeFiles) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), RETIRED, file);
   assert.equal(fs.existsSync(path.join(ROOT, 'raven/terminal-preview/assets/zarqa-poster.jpg')), false);
@@ -75,7 +77,7 @@ test('retirement preserves the film and case journeys and redirects saved links'
     try {
       await run({page, requests});
       assert.deepEqual(errors, [], 'no runtime page errors');
-      assert.deepEqual(requests.filter(r => {const pathname=new URL(r.url).pathname;return !['GET','HEAD'].includes(r.method)||(pathname.startsWith('/api/')&&!(pathname==='/api/case/resume-summary'&&r.method==='GET'));}), [], 'no service or story mutations; only the minimal read-only homepage summary is permitted');
+      assert.deepEqual(requests.filter(r => {const pathname=new URL(r.url).pathname;return !['GET','HEAD'].includes(r.method)||(pathname.startsWith('/api/')&&!(pathname==='/api/case/resume-summary'&&r.method==='GET')&&!isVisitorStatus(r));}), [], 'no service or story mutations; only the homepage summary and the assistant availability check are permitted, both read-only');
     } finally { await context.close(); }
   }
 

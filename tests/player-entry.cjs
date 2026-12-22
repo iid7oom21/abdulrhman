@@ -26,6 +26,8 @@ const stored = {
   other_app_preferences: '  keep this byte-for-byte  '
 };
 
+// The archive assistant asks its own service one read-only question on load: is it available?
+const isVisitorStatus = request => request.method === 'GET' && request.url === 'https://raven-visitor-assistant.onrender.com/api/visitor/status';
 test('homepage offers the case directly without starting the dialogue preview', async t => {
   const server = http.createServer((req, res) => {
     let pathname = new URL(req.url, 'http://local').pathname;
@@ -82,8 +84,8 @@ test('homepage offers the case directly without starting the dialogue preview', 
         assert.deepEqual(requests.filter(request => {
           const url = new URL(request.url);
           const resumeSummary = request.method === 'GET' && url.origin === base && url.pathname === '/api/case/resume-summary';
-          return !resumeSummary && /\/raven\/dialogue(?:\/|$)|\/local-api\.js(?:\?|$)|\/api(?:\/|$)/.test(url.pathname);
-        }), [], 'only the same-origin read-only resume summary is allowed; no dialogue page, local API adapter, or other API');
+          return !resumeSummary && !isVisitorStatus(request) && /\/raven\/dialogue(?:\/|$)|\/local-api\.js(?:\?|$)|\/api(?:\/|$)/.test(url.pathname);
+        }), [], 'only the same-origin resume summary and the assistant availability check are allowed, both read-only; no dialogue page, local API adapter, or other API');
         assert.deepEqual(writes, [], 'navigation must never send an automatic network action');
       };
       const assertCase = async () => {
@@ -135,12 +137,11 @@ test('homepage offers the case directly without starting the dialogue preview', 
       const card = frame.locator('#dialogue-preview');
       assert.equal(await card.isVisible(), true);
       assert.match(await card.locator('[data-dn-k="eyebrow"]').innerText(), language === 'en' ? /Playable opening/i : /افتتاح قابل للعب/);
-      const castReference = card.locator('.rvnVisualCastReference');
-      assert.equal(await castReference.evaluate(details => details.open), false, 'the visual reference stays optional at entry');
-      await castReference.locator('summary').click();
-      assert.equal(await castReference.evaluate(details => details.open), true, 'the reader opens the reference using its native summary');
       const portraits = card.locator('[data-dn-entry]');
       assert.equal(await portraits.count(), 6);
+      for (const link of await portraits.all()) assert.equal(await link.isVisible(), true, 'the faces are part of the page, with nothing to open first');
+      assert.equal(await card.locator('.facesNote').isVisible(), true, 'the row always says that it is a visual reference, not evidence');
+      assert.match(await card.locator('.facesNote').innerText(), language === 'en' ? /does not imply presence/ : /لا يعني حضور الشخصية/);
       for (const link of await portraits.all()) assert.equal(await link.getAttribute('href'), caseHref);
       assert.deepEqual(await portraits.locator('strong').allTextContents(), language === 'en'
         ? ['Jonas', 'Claire', 'Elena', 'Mateo', 'Noah', 'Lounge table']
@@ -276,7 +277,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       if (!['GET','HEAD'].includes(request.method())) writes.push(request.method() + ' ' + request.url());
       const url = new URL(request.url());
       const resumeSummary = request.method() === 'GET' && url.origin === base && url.pathname === '/api/case/resume-summary';
-      if (!resumeSummary && /\/api(?:\/|$)|\/raven\/dialogue(?:\/|$)|\/local-api\.js(?:\?|$)/.test(url.pathname)) api.push(request.url());
+      if (!resumeSummary && !isVisitorStatus({method:request.method(), url:request.url()}) && /\/api(?:\/|$)|\/raven\/dialogue(?:\/|$)|\/local-api\.js(?:\?|$)/.test(url.pathname)) api.push(request.url());
       return request.url().startsWith(base + '/') ? route.continue() : route.abort();
     });
     await context.addInitScript(() => {
@@ -301,10 +302,6 @@ test('homepage offers the case directly without starting the dialogue preview', 
         }
       }
       await page.evaluate(() => { window.__entryAudio = document.querySelector('#site-soundtrack'); });
-      const castReference = frame.locator('#dialogue-preview .rvnVisualCastReference');
-      assert.equal(await castReference.evaluate(details => details.open), false);
-      await castReference.locator('summary').click();
-      assert.equal(await castReference.evaluate(details => details.open), true);
       await frame.locator('#dialogue-preview [data-dn-entry]').nth(index).click();
       await page.waitForURL(url => url.pathname === homePath + 'deleted-name/' && url.searchParams.get('lang') === 'en');
       await frame.locator('#hook').waitFor();
@@ -315,7 +312,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       assert.equal(await page.locator('#music-track-picker option').count(), 18);
     }
     assert.deepEqual(writes, [], 'entering a case never submits an action');
-    assert.deepEqual(api, [], 'entry permits only the same-origin read-only resume summary, never the technical preview, local adapter, or other API');
+    assert.deepEqual(api, [], 'entry permits only the read-only resume summary and assistant availability check, never the technical preview, local adapter, or other API');
     assert.deepEqual(errors, []);
   });
 });

@@ -2,7 +2,10 @@
 (() => {
   'use strict';
   const words = {
-    footerNav:['روابط التذييل','Footer navigation'],
+    footerNav:['روابط التذييل','Footer navigation'],worldsNav:['عوالم رايفن','RAVEN worlds'],
+    tagline:['أصيغ الغموض فنيًا، وأبني عوالم خيالية لا تُنسى.','I craft mystery into art, and build worlds you will not forget.'],
+    watchFirst:['شاهد الحلقة الأولى','Watch episode one'],reelAll:['كل الحلقات','All episodes'],
+    episode1:['الحلقة الأولى','Episode one'],episode2:['الحلقة الثانية','Episode two'],episode3:['الحلقة الثالثة','Episode three'],
     watchNav:['المشاهدة والقضية','Screenings and the case'],
     productionNav:['الإنتاج والتواصل','Production and contact'],
     openStudio:['افتح الاستوديو','Open the Studio'],
@@ -12,11 +15,12 @@
     nightPitch:['سجّل مسارك في المحطّة أو اصنع مشهدًا عند الرصيف.','Record your route at the station or stage a scene on the pier.'],enterNight:['ادخل آخر الليل','Enter Late Night'],
     inkTitle:['ليالي الحبر','Ink Nights'],inkPitch:['ركّب مشهد أنمي أو اطبع صفحة مانغا من لقطات المرفأ.','Cut an anime scene or print a manga page from the harbour.'],enterInk:['ادخل ليالي الحبر','Enter Ink Nights'],
     workshops:['ورش وتجارب','Workshops and games'],behind:['خلف الكادر','Behind the frame'],notes:['ملاحظات الإنتاج','Production notes'],explore:['اختر تجربة','Choose an experience'],
-    afterShow:['بعد العرض','After the Show'],
+    afterShow:['بعد العرض','After the Show'],afterShowKind:['مونتاج وورش','Editing and workshops'],
     afterShowPitch:['عندك ١٢ ثانية وثلاث لقطات. بأي لقطة تفتتح المشهد؟','You have twelve seconds and three shots. Which one opens your scene?'],
     afterShowPlay:['العب آخر إرسال','Play Last Transmission'],
-    afterShowAll:['كل التجارب','All activities'],
-    filmType:['سلسلة سينمائية · ثلاث حلقات','Original series · Three episodes'],
+    labName:['مختبر رايفن','RAVEN Lab'],labKind:['تسع تجارب','Nine experiments'],enterLab:['ادخل المختبر','Enter the lab'],
+    labPitch:['حقل جسيمات، وملعب فيزياء، ولعبة الحياة. تسع تجارب تشتغل بإصبعك.','A particle field, a physics playground and the Game of Life. Nine experiments, in Arabic.'],
+    makerRole:['الكاتب والمخرج','Writer and director'],
     episodeList:['تصفّح الحلقات','Browse episodes'],
     openPaperClip:['افتح مقطع «الورق والهاتف»','Open the Paper and phone clip'],
     artCaption:['تصور بصري، ليس دليلًا','Visual concept, not evidence'],
@@ -66,10 +70,6 @@
     });
     if(image.complete && !image.naturalWidth)failed();
   });
-  // Enhancement only: approved local artwork remains visible if a new atmosphere fails.
-  const caseImage=document.querySelector('[data-rvn-visual-enhance="case-entry"]');
-  const mobileCrop=window.matchMedia('(max-width:650px)').matches;
-  if(caseImage){const enhanced=new Image();enhanced.onload=()=>{caseImage.src=enhanced.src;caseImage.width=enhanced.naturalWidth;caseImage.height=enhanced.naturalHeight;};enhanced.src='./assets/visual-20261119/case-entry'+(mobileCrop?'-mobile':'')+'.webp';}
   translate();
   window.RavenI18n?.subscribe?.(translate);
   document.addEventListener('raven:language',translate);

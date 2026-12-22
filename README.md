@@ -44,11 +44,23 @@ On 2026-11-05 the owner had a former 14th track and its files deleted from the s
 
 ## Entry gate
 
-On the first homepage visit in a session, `site-entry.js` opens an entrance to the RAVEN 17 episode gallery, The Deleted Name, Last Transmission and Late Night. Its studio ident plays muted where motion and data settings permit. The same links stay available over a still when the film ends or cannot play. Home dismisses the entrance. Enter home with music also starts the soundtrack. Direct episode and anchor links open their destination immediately.
+On the first homepage visit in a session, `site-entry.js` opens an entrance to the RAVEN 17 episode gallery, The Deleted Name, Last Transmission and Late Night. Its studio ident plays muted where motion and data settings permit: across the whole screen on phones, beside the words from 820px. When the film ends, its last frame stays. When it cannot play, or motion is reduced, the whole gold RAVEN poster is shown instead. The same links stay available in every case. Home dismisses the entrance. Enter home with music also starts the soundtrack. Direct episode and anchor links open their destination immediately.
+
+## Homepage
+
+`raven/content.html` is one page with one page stylesheet, `raven/assets/raven-home-stage.css`, over the shared tokens in `raven-obsidian-noir.css`. The idea is one screen whose light fills the hall: `raven-home-stage.js` reduces the masthead film to a 96×60 canvas about nine times a second and spreads its colour around the poster. A paused film or reduced motion uses the still poster once. The light is decoration only; the poster, words and links never wait for it.
+
+- Order: the poster, one line, the first episode and the six worlds; then RAVEN 17, The Deleted Name, play and create, behind the frame, the maker, contact, and the drawers (search, artwork, press, wallpaper, privacy).
+- One gold button per screen. Sections are separated by space, not by boxes. The masthead always shows the whole 910×512 poster, and the six worlds end inside the first screen on phones, small upright tablets and laptops.
+- `raven-visual-home.js` and `raven-deleted-name-home.js` own the words in both languages. The RAVEN 17 frames show how much of each episode this device has watched, read from the episode library's saved position; the homepage never writes it.
+- `raven/assets/home/` holds smaller copies and crops of artwork already in the project; it contains no new artwork. The page serves its own IBM Plex files (`raven/assets/fonts/`, SIL Open Font License) and contacts no font or icon service.
+- `raven-visual-home.css`, `raven-home-focus.css`, `raven-redesign-v1.css` and `raven-polish-v2.css` are no longer linked. They stay for one release so a homepage still held in a browser cache keeps its styles, and can then be deleted. `raven-homepage-v6.css` still serves the episode library.
+
+`tests/home-stage.cjs` checks the first screen, the light and its fallbacks, 200% text, watched shares, the clips, and the welcome on small screens. `tests/home-programme.cjs` follows every door from the homepage.
 
 ## Silent atmosphere clips
 
-The homepage's `#raven-atmosphere` section contains three owner-selected artistic clips, separate from case evidence and the original RAVEN 17 films/poster. They are 10-second H.264 renditions with no audio track, under `raven/assets/atmosphere-v1/`, and have matching WebP posters. Playback starts only on request; starting another clip pauses the previous one. Native controls remain usable without the enhancement script. Failed playback offers manual reload, and page hiding or navigation pauses playback. The existing bilingual homepage helper owns labels and status messages without writing game state or storage. Keep the 16:9 composition on narrow screens.
+The homepage's `#raven-atmosphere` section contains three owner-selected artistic clips, separate from case evidence and the original RAVEN 17 films/poster. They are 10-second H.264 renditions with no audio track, under `raven/assets/atmosphere-v1/`, and have matching WebP posters. Playback starts only on request; starting another clip pauses the previous one. A clip shows one play button until it is chosen, then opens with its native controls. Native controls remain usable without the enhancement script. Failed playback offers manual reload, and page hiding or navigation pauses playback. The existing bilingual homepage helper owns labels and status messages without writing game state or storage. Keep the 16:9 composition on narrow screens.
 
 ## RAVEN 17 episodes
 
