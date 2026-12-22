@@ -190,7 +190,8 @@ export async function requestJSON(url, { method = 'GET', body, signal, timeout =
         throw new VisitorError(response.status === 429 ? 'rate-limit' :
           [400, 422].includes(response.status) ? 'input' :
           [408, 504].includes(response.status) ? 'timeout' :
-          [401, 403, 404, 502, 503].includes(response.status) ? 'unavailable' : 'network', retryable);
+          [502, 503].includes(response.status) ? 'busy' :
+          [401, 403, 404].includes(response.status) ? 'unavailable' : 'network', retryable);
       }
       if (!/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) {
         throw new VisitorError('response');
@@ -251,7 +252,7 @@ function retryPause(signal, delay) {
   });
 }
 
-export async function requestWithRetry(url, { retryDelay = 300, ...options } = {}) {
+export async function requestWithRetry(url, { retryDelay = 3000, ...options } = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (options.signal?.aborted) throw new VisitorError('cancelled');
     try { return await requestJSON(url, options); }
@@ -313,7 +314,9 @@ const COPY = {
     checking: 'الأرشيف يستيقظ، قد يستغرق حتى ٣٠ ثانية',
     ready: 'خادم الأرشيف متاح لاستقبال السؤال؛ هذا الفحص لا يؤكد جاهزية مزوّد الرد.', sending: 'جارٍ انتظار رد الأرشيف…',
     unconfigured: 'المساعد غير مفعّل بعد: لم يُضبط عنوان الخادم. لا تُرسل الأسئلة ولا تُنشأ ردود تجريبية.',
-    unavailable: 'المساعد غير متاح الآن. يمكنك متابعة الموقع أو التحقق مرة أخرى.',
+    disabled: 'مساعد الأرشيف معطّل حاليًا. يمكنك متابعة الموقع والتحقق لاحقًا.',
+    busy: 'خادم الأرشيف نائم أو مشغول مؤقتًا. انتظر قليلًا ثم حاول مرة أخرى؛ يمكنك متابعة الموقع.',
+    unavailable: 'المساعد غير متاح أو عنوان خدمته غير مفعّل. يمكنك متابعة الموقع أو إعادة التحقق.',
     config: 'تعذّر تحميل إعدادات المساعد. لم يُرسل سؤالك؛ يمكنك إعادة التحقق.',
     timeout: 'انتهت مهلة انتظار الرد. بقي سؤالك هنا؛ أعد المحاولة إذا أردت.',
     cancelled: 'أُلغي الطلب في هذه الصفحة. قد يكون الخادم قد بدأ معالجته؛ لا توجد إعادة إرسال تلقائية.',
@@ -340,7 +343,9 @@ const COPY = {
     checking: 'The archive is waking up; this may take up to 30 seconds',
     ready: 'The archive server can receive a question; this check does not confirm reply-provider health.', sending: 'Waiting for the archive’s reply…',
     unconfigured: 'The assistant is not enabled yet: no server address is configured. Questions are not sent and no demo replies are generated.',
-    unavailable: 'The assistant is unavailable right now. Continue exploring or check again.',
+    disabled: 'The archive assistant is currently disabled. Continue exploring and check again later.',
+    busy: 'The archive server is temporarily asleep or busy. Wait a little, then try again; you can keep exploring.',
+    unavailable: 'The assistant is unavailable or its service address is not enabled. Continue exploring or check again.',
     config: 'Could not load the assistant settings. Your question was not sent; you can check again.',
     timeout: 'The reply timed out. Your question is still here; retry if you wish.',
     cancelled: 'The request was cancelled in this page. The server may already have started processing it; nothing is resent automatically.',
@@ -515,8 +520,9 @@ export function mountWidget(view = window) {
     }
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    launcherText.textContent = t(task?.type === 'status' ? 'checking' : 'launcher');
-    launcher.setAttribute('aria-label', t('launcher') + (task?.type === 'status' ? ' — ' + t('checking') : ''));
+    const visibleCheck = task?.type === 'status' && !task.silent;
+    launcherText.textContent = t(visibleCheck ? 'checking' : 'launcher');
+    launcher.setAttribute('aria-label', t('launcher') + (visibleCheck ? ' — ' + t('checking') : ''));
     kicker.textContent = t('kicker');
     title.textContent = t('title');
     close.textContent = t('close');
@@ -549,8 +555,9 @@ export function mountWidget(view = window) {
     clear.hidden = confirming;
     form.setAttribute('aria-busy', task ? 'true' : 'false');
     status.textContent = t(task?.type === 'chat' ? 'sending' : task ? 'checking' : full ? 'limit' :
-      quotaBlocked ? 'localRate' :
-      note || ({ unchecked: 'checking', ready: 'ready', unconfigured: 'unconfigured', unavailable: 'unavailable', 'config-error': 'config' })[service] || 'checking');
+      quotaBlocked && service === 'ready' ? 'localRate' :
+      note || ({ unchecked: 'checking', ready: 'ready', unconfigured: 'unconfigured', disabled: 'disabled',
+        busy: 'busy', unavailable: 'unavailable', 'config-error': 'config' })[service] || 'checking');
     error.textContent = errorKey ? t(errorKey) || t('network') : '';
     error.hidden = !errorKey;
     input.setAttribute('aria-invalid', errorKey === 'input' ? 'true' : 'false');
@@ -577,7 +584,7 @@ export function mountWidget(view = window) {
   async function checkAvailability(proactive = false) {
     if (task || disposed || pageHidden || (!proactive && !dialog.open)) return;
     const id = ++generation;
-    task = { type: 'status', controller: new AbortController() };
+    task = { type: 'status', silent: proactive, controller: new AbortController() };
     const signal = task.controller.signal;
     service = 'checking';
     note = '';
@@ -592,13 +599,15 @@ export function mountWidget(view = window) {
       if (!config.endpoint) {
         service = 'unconfigured';
       } else {
-        const data = await requestWithRetry(statusEndpoint(config.endpoint), { signal });
+        // Reuse this availability path: one silent load-time GET, not a polling
+        // loop. Only a visitor's explicit availability check may retry a GET.
+        const data = await (proactive ? requestJSON : requestWithRetry)(statusEndpoint(config.endpoint), { signal });
         if (id !== generation || disposed) return;
-        service = availableStatus(data) ? 'ready' : 'unavailable';
+        service = availableStatus(data) ? 'ready' : data?.enabled === false ? 'disabled' : 'unavailable';
       }
     } catch (failure) {
       if (id !== generation || disposed) return;
-      service = config?.endpoint ? 'unavailable' : 'config-error';
+      service = config?.endpoint ? failure.code === 'busy' ? 'busy' : 'unavailable' : 'config-error';
       errorKey = config?.endpoint ? errorCopy(failure.code) : 'config';
     } finally {
       if (id === generation && !disposed) {
