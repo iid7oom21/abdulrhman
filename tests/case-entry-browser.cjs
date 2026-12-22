@@ -14,6 +14,10 @@ const KEY = 'raven.case.opening.v1';
 const VERSION = 'paper-opening-2026-11-05-r2';
 const PRIVATE_SENTINEL = 'PRIVATE-NOTE-DO-NOT-IMPORT';
 const malformedConfigs = {null:null, 'string-disabled':{enabled:'false'}, primitive:true, array:[]};
+// The real case server is never contacted: its config URL is answered here.
+const CASE_SERVER = 'https://raven-ai-dialogue-preview.onrender.com';
+const REMOTE_CONFIG = CASE_SERVER + '/api/case/config';
+const HANDOFF = CASE_SERVER + PLAY_PATH;
 const audioSnapshot = page => page.evaluate(() => ({
   sameDocument: window.__entryDocument === document,
   sameAudio: window.__entryAudio === document.querySelector('#site-soundtrack'),
@@ -69,6 +73,13 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
 
   async function check(options, run) {
     const api = fixture(options.mode);
+    // A remote mode: enabled/disabled JSON with CORS, 'no-cors' (an HTML page such
+    // as a sleeping host's interstitial) or 'abort' (no answer). A list is consumed
+    // one request at a time and its last entry repeats.
+    let remote = options.remote || 'enabled';
+    const remoteRequests = [];
+    api.remoteRequests = remoteRequests;
+    api.setRemote = value => { remote = value; };
     await new Promise(resolve => api.server.listen(0, '127.0.0.1', resolve));
     const base = 'http://127.0.0.1:' + api.server.address().port;
     const context = await browser.newContext({ viewport: { width: options.width || 390, height: 844 }, reducedMotion: 'reduce' });
@@ -100,6 +111,15 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
     await context.route('**/*', route => {
       const request = route.request();
       if (!['GET', 'HEAD'].includes(request.method())) networkWrites.push({ method: request.method(), url: request.url(), body: request.postData() });
+      if (request.url() === REMOTE_CONFIG) {
+        const headers = request.headers();
+        remoteRequests.push({ method: request.method(), origin: headers.origin, cookie: headers.cookie || null });
+        const mode = Array.isArray(remote) ? (remote.length > 1 ? remote.shift() : remote[0]) : remote;
+        if (mode === 'abort') return route.abort();
+        if (mode === 'no-cors') return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Application loading</title>' });
+        return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': base, Vary: 'Origin', 'Cache-Control': 'no-store' },
+          body: JSON.stringify({ enabled: mode === 'enabled', contentVersion: 'remote-fixture-v1', locales: ['ar', 'en'], scope: 'written-story' }) });
+      }
       return request.url().startsWith(base + '/') ? route.continue() : route.abort();
     });
     try {
@@ -115,6 +135,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       assert.deepEqual(errors, [], 'no unhandled browser errors');
       assert.deepEqual(networkWrites, [], 'entry and review do not POST or start a session automatically');
       assert.ok(api.requests.every(request => request.method === 'GET'), 'the availability fixture received only read requests');
+      assert.ok(remoteRequests.every(request => request.method === 'GET' && request.origin === base && request.cookie === null), 'the case server is only read, without cookies');
       const preserved = await page.evaluate(() => ({ other: localStorage.getItem('other_app_preferences'), session: sessionStorage.getItem('other_session_preferences'), privateNote: sessionStorage.getItem('private-notebook-fixture') }));
       assert.deepEqual(preserved, { other: 'keep', session: 'keep-session', privateNote: PRIVATE_SENTINEL });
     } finally {
@@ -183,12 +204,12 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
   }
 
   // An unavailable case used to leave a blank ending. A static host with no case
-  // server (missing/html) now points to the case server; a server that answers
-  // but has the case off says it is unavailable. Neither imports or writes.
-  const CASE_SERVER = 'https://raven-ai-dialogue-preview.onrender.com';
+  // server (missing/html) checks the case server and, once it answers, hands the
+  // player over with the choice summary in the link; a server that answers but has
+  // the case off says it is unavailable. Neither stores, imports or writes here.
   for (const [mode, language] of [['disabled', 'ar'], ['missing', 'ar'], ['html', 'ar'], ['missing', 'en']]) {
     const noServer = mode !== 'disabled';
-    await t.test(language + ': ' + mode + ' availability ' + (noServer ? 'points to the case server' : 'says the case is unavailable') + ' without a continue button or writes', async () => check({ mode, language }, async ({ api, page, frame }) => {
+    await t.test(language + ': ' + mode + ' availability ' + (noServer ? 'hands over to the ready case server' : 'says the case is unavailable') + ' without a continue button or writes', async () => check({ mode, language }, async ({ api, page, frame }) => {
       const response = page.waitForResponse(response => new URL(response.url()).pathname === '/api/case/config');
       await finish({ api, frame }, 'wait', null);
       await (await response).finished();
@@ -197,9 +218,14 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       assert.equal(await frame.locator('#case-continue-link').count(), 0);
       if (noServer) {
         const link = frame.locator('#case-server-link');
-        assert.equal(await link.getAttribute('href'), CASE_SERVER + OPENING_PATH + (language === 'en' ? '?lang=en' : ''));
+        await link.waitFor();
+        assert.equal(await link.getAttribute('href'), HANDOFF + (language === 'en' ? '?lang=en' : '') + '#opening=' + VERSION + '.wait.none');
         assert.equal(await link.getAttribute('target'), '_top', 'the link leaves the site shell frame');
-        assert.equal(await link.innerText(), language === 'en' ? 'Open the case on its server' : 'افتح القضية على خادمها');
+        assert.equal(await link.innerText(), language === 'en' ? 'Continue the case on its server' : 'تابع القضية على خادمها');
+        assert.match(await frame.locator('#case-continuation p').innerText(), language === 'en' ? /only the response and its recipient/ : /الرد والمستلم فقط/);
+        assert.doesNotMatch(await frame.locator('#case-continuation').innerText(), language === 'en' ? /make it again/ : /ستعيده/);
+        assert.equal(await frame.locator('#case-retry-availability').count(), 0, 'a ready server needs no retry');
+        assert.equal(api.remoteRequests.length, 1, 'one read of the case server before the hand-off');
       } else {
         assert.equal(await frame.locator('#case-server-link').count(), 0, 'a server that answers is not sent elsewhere');
         assert.equal(await frame.locator('#case-continuation h3').innerText(), 'القضية المكتوبة غير متاحة الآن');
@@ -208,6 +234,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       assert.equal(await frame.locator('[data-hook-action="replay"]').isVisible(), true);
       assert.equal(await page.evaluate(key => sessionStorage.getItem(key), KEY), null);
       assert.deepEqual(api.requests, [{ method: 'GET', pathname: '/api/case/config' }]);
+      if (!noServer) assert.equal(api.remoteRequests.length, 0, 'a server that answers here is not checked elsewhere');
       assert.equal(new URL(page.url()).pathname, OPENING_PATH);
     }));
   }
@@ -230,10 +257,11 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
 
   for (const options of [
     {mode:'disabled', language:'ar', width:320},
-    {mode:'missing', language:'en', blockSession:true},
     {mode:'broken-json', language:'ar'},
     {mode:'string-disabled', language:'en'},
-    {mode:'unavailable', language:'en'},
+    // From a static host, a failed local read also asks the case server; here
+    // it answers without the case, so the retry stays on screen.
+    {mode:'unavailable', language:'en', remote:'disabled'},
   ]) {
     await t.test(options.language + ': manual retry recovers from ' + options.mode + ' without replaying or transferring the opening', async () => check(options, async ({api, page, frame}) => {
       await finish({api, frame}, 'precise', 'both');
@@ -256,14 +284,14 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
     }));
   }
 
-  await t.test('retry is single-flight, preserves language focus and remains available after repeated failure', async () => check({mode:'unavailable'}, async ({api, page, frame}) => {
+  await t.test('retry is single-flight, preserves language focus and remains available after repeated failure', async () => check({mode:'unavailable', remote:'disabled'}, async ({api, base, page, frame}) => {
     await finish({api, frame}, 'wait', null);
     await frame.locator('#case-continuation h3').waitFor();
     assert.equal(await frame.locator('#case-retry-availability').count(), 1);
     const before = await frame.locator('#hook').evaluate(el => JSON.stringify({...el.dataset}));
     let intercepted = 0, release;
     const hold = new Promise(resolve => { release = resolve; });
-    await page.route('**/api/case/config', async route => {intercepted++;await hold;await route.continue();});
+    await page.route(base + '/api/case/config', async route => {intercepted++;await hold;await route.continue();});
     try {
       await frame.locator('#case-retry-availability').evaluate(button => {button.focus();button.click();button.click();});
       await frame.locator('#case-retry-availability[aria-disabled="true"]').waitFor();
@@ -294,7 +322,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
     assert.equal(api.requests.length, 3, 'only explicit attempts read availability');
   }));
 
-  await t.test('the external gateway keeps keyboard focus and language without transferring the opening', async () => check({ mode:'missing' }, async ({ api, page, frame }) => {
+  await t.test('the external gateway keeps keyboard focus and language, and carries only the choice summary in its link', async () => check({ mode:'missing' }, async ({ api, page, frame }) => {
     await finish({ api, frame }, 'wait', null);
     await frame.locator('#case-server-link').waitFor();
     const choice = await frame.locator('#hook').evaluate(el => el.dataset.layers);
@@ -304,7 +332,7 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
         assert.equal(await frame.locator('#lang-switch').evaluate(el => document.activeElement === el), true, 'rendering must not steal focus from the language switch');
       }
       const link = frame.locator('#case-server-link');
-      assert.equal(await link.getAttribute('href'), CASE_SERVER + OPENING_PATH + (language === 'en' ? '?lang=en' : ''));
+      assert.equal(await link.getAttribute('href'), HANDOFF + (language === 'en' ? '?lang=en' : '') + '#opening=' + VERSION + '.wait.none');
       await link.focus();
       await link.evaluate(() => document.dispatchEvent(new CustomEvent('raven:language', {detail:{language:document.documentElement.lang}})));
       assert.equal(await frame.locator('#case-server-link').evaluate(el => document.activeElement === el), true, 'rebuilding the focused gateway must restore keyboard focus');
@@ -312,6 +340,110 @@ test('opening continuation: explicit import, persistent shell and unavailable-se
       assert.equal(await page.evaluate(key => sessionStorage.getItem(key), KEY), null);
     }
     assert.deepEqual(api.requests, [{ method: 'GET', pathname: '/api/case/config' }]);
+    assert.equal(api.remoteRequests.length, 1, 'a language change does not read the case server again');
+  }));
+
+  for (const [choice, recipient, token] of [['precise','jonas','precise.jonas'],['precise','both','precise.both'],['lie','draft','lie.draft'],['refuse',null,'refuse.none']]) {
+    await t.test('static host: ' + choice + ' / ' + (recipient || 'no recipient') + ' travels as one fragment token and nothing private', async () => check({ mode:'missing' }, async ({ api, page, frame }) => {
+      await finish({ api, frame }, choice, recipient);
+      const link = frame.locator('#case-server-link');
+      await link.waitFor();
+      const href = new URL(await link.getAttribute('href'));
+      assert.equal(href.origin + href.pathname, HANDOFF);
+      assert.equal(href.search, '');
+      assert.equal(href.hash, '#opening=' + VERSION + '.' + token);
+      assert.doesNotMatch(href.href, new RegExp(PRIVATE_SENTINEL));
+      assert.equal(await page.evaluate(key => sessionStorage.getItem(key), KEY), null, 'the static site stores nothing for another origin');
+    }));
+  }
+
+  // Arriving on the case server through the site shell: the summary is read
+  // from the link, removed from both addresses, kept across a reload and only
+  // offered for review. Nothing is started or written.
+  await t.test('arriving with a hand-off: reviewed in the shell, removed from the address, kept on reload', async () => check({ mode:'enabled' }, async ({ base, page }) => {
+    await page.goto(base + PLAY_PATH + '?lang=en#opening=' + VERSION + '.lie.draft', { waitUntil: 'domcontentloaded' });
+    const play = page.frameLocator('#site-content');
+    await play.locator('#opening-summary').waitFor();
+    await page.waitForFunction(() => !location.hash);
+    assert.equal(new URL(page.url()).search, '?lang=en');
+    const child = page.frames().find(frame => frame !== page.mainFrame());
+    await child.waitForFunction(() => !location.hash);
+    assert.deepEqual(JSON.parse(await page.evaluate(key => sessionStorage.getItem(key), KEY)), { version: VERSION, choice: 'lie', recipient: 'draft' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.frameLocator('#site-content').locator('#opening-summary').waitFor();
+    assert.equal(new URL(page.url()).hash, '');
+  }));
+
+  // The free case server sleeps. While it starts, the page says so; it never offers
+  // the hand-off before the server answers, and it tells an offline player apart
+  // from a server that does not answer. The clock is simulated; nothing waits a minute.
+  await t.test('a sleeping case server: waking notice, then the hand-off once it answers', async () => check({ mode:'missing', remote:['no-cors','abort','abort','enabled'] }, async ({ api, page, frame }) => {
+    await page.clock.install();
+    await finish({ api, frame }, 'precise', 'jonas');
+    await frame.locator('#case-continuation h3').waitFor();
+    assert.equal(await frame.locator('#case-server-link').count(), 0, 'no hand-off before the server answers');
+    assert.equal(await frame.locator('#case-continuation').getAttribute('aria-busy'), 'true');
+    assert.equal(await frame.locator('#case-retry-availability').getAttribute('aria-disabled'), 'true');
+    await page.clock.runFor(9000);
+    await frame.locator('#case-continuation h3').getByText('خادم القضية يستيقظ').waitFor();
+    assert.match(await frame.locator('#case-continuation p[role="status"]').innerText(), /حتى دقيقة/);
+    await page.clock.runFor(10000);
+    const link = frame.locator('#case-server-link');
+    await link.waitFor();
+    assert.equal(await link.getAttribute('href'), HANDOFF + '#opening=' + VERSION + '.precise.jonas');
+    assert.equal(api.remoteRequests.length, 4);
+  }));
+
+  await t.test('a case server that never answers: a respectful ending that says only the opening was played', async () => check({ mode:'missing', remote:'abort', language:'en' }, async ({ api, page, frame }) => {
+    await page.clock.install();
+    await finish({ api, frame }, 'wait', null);
+    await frame.locator('#case-continuation h3').waitFor();
+    // Step the simulated clock so each read settles before the next pause.
+    for (let elapsed = 0; elapsed < 80000; elapsed += 2000) { await page.clock.runFor(2000); await page.waitForTimeout(15); }
+    await frame.locator('#case-continuation h3').getByText('The case server is not responding').waitFor();
+    const text = await frame.locator('#case-continuation').innerText();
+    assert.match(text, /opening only; the case itself is unsolved/);
+    assert.match(text, /problem is on the server/);
+    assert.equal(await frame.locator('#case-server-link').count(), 0);
+    assert.equal(await frame.locator('#hook-ending').isVisible(), true);
+    assert.equal(await frame.locator('[data-hook-action="replay"]').isVisible(), true);
+    const reads = api.remoteRequests.length;
+    assert.ok(reads >= 10 && reads <= 25, 'about one read every four seconds for the waking window: ' + reads);
+    const retry = frame.locator('#case-retry-availability');
+    assert.equal(await retry.getAttribute('aria-disabled'), 'false');
+    api.setRemote('enabled');
+    await retry.focus();
+    await retry.click();
+    await frame.locator('#case-server-link').waitFor();
+    assert.equal(await frame.locator('#case-server-link').evaluate(el => document.activeElement === el), true, 'retry focus moves to the hand-off');
+    assert.deepEqual(api.requests, [{ method: 'GET', pathname: '/api/case/config' }, { method: 'GET', pathname: '/api/case/config' }], 'a retry checks this host once more, then the case server');
+  }));
+
+  await t.test('a case server that answers without the case: unavailable, with a retry', async () => check({ mode:'missing', remote:'disabled' }, async ({ api, page, frame }) => {
+    await finish({ api, frame }, 'wait', null);
+    await frame.locator('#case-continuation h3').getByText('القضية المكتوبة غير متاحة الآن').waitFor();
+    assert.match(await frame.locator('#case-continuation p[role="status"]').innerText(), /الافتتاح فقط، والقضية نفسها لم تُحل بعد/);
+    assert.equal(await frame.locator('#case-server-link').count(), 0);
+    api.setRemote('enabled');
+    await frame.locator('#case-retry-availability').click();
+    await frame.locator('#case-server-link').waitFor();
+  }));
+
+  await t.test('an offline player is told so, and the check resumes when the connection returns', async () => check({ mode:'missing', language:'en' }, async ({ api, page, frame }) => {
+    const action = id => frame.locator('[data-hook-action="' + id + '"]');
+    for (const id of ['open', 'enter', 'continue', 'wait']) await action(id).click();
+    // The opening's files are loaded; only the final step happens without a connection.
+    await page.context().setOffline(true);
+    await action('record').click();
+    await frame.locator('#case-continuation h3').getByText('You appear to be offline').waitFor();
+    assert.match(await frame.locator('#case-continuation p[role="status"]').innerText(), /no connection/);
+    assert.doesNotMatch(await frame.locator('#case-continuation').innerText(), /not responding|problem is on the server/, 'offline is not reported as a server failure');
+    assert.equal(api.remoteRequests.length, 0, 'an offline device does not poll the case server');
+    assert.equal(await frame.locator('#case-server-link').count(), 0);
+    await page.context().setOffline(false);
+    await frame.locator('#case-server-link').waitFor();
+    assert.equal(await frame.locator('#case-server-link').getAttribute('href'), HANDOFF + '?lang=en#opening=' + VERSION + '.wait.none');
+    assert.equal(api.remoteRequests.length, 1);
   }));
 
   for (const language of ['ar', 'en']) {
