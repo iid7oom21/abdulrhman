@@ -75,6 +75,12 @@ function projectionMatches(stored, current) {
   return canonical(stored) === canonical(expected);
 }
 
+// The public opening on GitHub Pages reads this config before it offers the
+// hand-off to the case server: it must know the server is awake and offers the
+// case. Only this read-only route answers that origin. It sets no cookie and
+// carries no session, story text or player data.
+export const CASE_CONFIG_ORIGINS = Object.freeze(['https://iid7oom21.github.io']);
+
 export function createCaseService({contentPath = null, storagePath = null, pack:injectedPack = null,
   siteRoot = null, secureCookie = false, openStore = openCaseStore, maxSessions = 10000, maxOperations = 4096, checkpointKey = null,
   interrogationPolicy = null, interrogationProvider = null, onInterrogationTrace = null, interrogationEnableCache = true, log = null} = {}) {
@@ -227,7 +233,11 @@ export function createCaseService({contentPath = null, storagePath = null, pack:
     async handle(req, res, url, json, context = {}) {
       if (!url.pathname.startsWith('/api/case/')) return false;
       try {
-        if (req.method === 'GET' && url.pathname === '/api/case/config') { json(200, config()); return true; }
+        if (req.method === 'GET' && url.pathname === '/api/case/config') {
+          res.setHeader('Vary','Origin');
+          if (CASE_CONFIG_ORIGINS.includes(req.headers.origin)) res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+          json(200, config()); return true;
+        }
         const id = /(?:^|;\s*)raven_case_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
         let session = id ? sessions.get(id) : null;
         if (req.method === 'POST' && url.pathname === '/api/case/restore') {

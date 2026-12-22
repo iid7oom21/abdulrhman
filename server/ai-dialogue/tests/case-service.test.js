@@ -51,6 +51,30 @@ test('case config is opt-in and read-only; its durable anonymous cookie is indep
   assert.equal((await request(s,'/api/history',{cookie:player.cookie})).status,401);
 });
 
+test('only the public opening origin may read case config cross-origin; nothing else is opened to it', async t => {
+  const s = await start(t,{casePack:fixturePack()});
+  const pages = 'https://iid7oom21.github.io';
+  const allowed = await request(s,'/api/case/config',{headers:{origin:pages}});
+  assert.equal(allowed.status,200);
+  assert.equal(allowed.headers.get('access-control-allow-origin'),pages);
+  assert.equal(allowed.headers.get('access-control-allow-credentials'),null,'no cookie is ever read cross-origin');
+  assert.match(allowed.headers.get('vary'),/Origin/);
+  assert.equal(allowed.headers.get('set-cookie'),null);
+  assert.equal(allowed.data.enabled,true);
+  for (const origin of ['https://elsewhere.invalid','https://iid7oom21.github.io.evil.invalid','http://iid7oom21.github.io','null']) {
+    const other = await request(s,'/api/case/config',{headers:{origin}});
+    assert.equal(other.status,200);
+    assert.equal(other.headers.get('access-control-allow-origin'),null,origin + ' is not allowed');
+  }
+  assert.equal((await request(s,'/api/case/config')).headers.get('access-control-allow-origin'),null);
+  // Session routes stay same-origin only, even for the allowed origin.
+  const player = await begin(s);
+  const state = await request(s,'/api/case/state',{cookie:player.cookie,headers:{origin:pages}});
+  assert.equal(state.headers.get('access-control-allow-origin'),null);
+  assert.equal((await request(s,'/api/case/actions',{cookie:player.cookie,body:action(0,'read'),headers:{origin:pages}})).status,403);
+  assert.equal((await request(s,'/api/case/start',{body:{contentVersion:'fixture-v1'},headers:{origin:pages}})).status,403);
+});
+
 test('same-origin JSON enforcement, body size, forged fields and other sessions cannot mutate case state', async t => {
   const s = await start(t,{casePack:fixturePack()}), one = await begin(s), two = await begin(s);
   const extra = {...action(0,'read'),flags:{read:true},target:'end'};
