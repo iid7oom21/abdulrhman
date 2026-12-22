@@ -12,7 +12,7 @@
       heroCopy: 'دعوة بعد العشاء، وسجل ناقص، ومسودة تنتظر مراجعتك. افحص الأوراق واختر ردك.',
       label: 'قضية RAVEN — الاسم المحذوف',
       eyebrow: 'افتتاح قابل للعب',
-      title: 'RAVEN — الاسم المحذوف',
+      title: 'الاسم المحذوف',
       blurb: 'خانة ممسوحة، ودعوة بعد العشاء، ومكتبة ما رجع منها صاحبها. اقرأ الافتتاح وجرّب اختياراته.',
       enter: 'ابدأ الافتتاح',
       jonasName: 'يوناس',
@@ -37,7 +37,7 @@
       heroCopy: 'An invitation after dinner, an incomplete record, and a draft awaiting your review. Examine the papers and choose your reply.',
       label: 'RAVEN — The Deleted Name, interactive case',
       eyebrow: 'Playable opening',
-      title: 'RAVEN — The Deleted Name',
+      title: 'The Deleted Name',
       blurb: 'An erased field, an invitation after dinner, and a library its owner never came back from. Read the opening and try its choices.',
       enter: 'Start the opening',
       jonasName: 'Jonas',
@@ -80,11 +80,21 @@
     card, video:card.querySelector('[data-atmosphere-video]'), play:card.querySelector('[data-atmosphere-play]'),
     retry:card.querySelector('[data-atmosphere-retry]'), status:card.querySelector('[data-atmosphere-status]'), phase:'ready', attempt:0
   })).filter(clip => clip.video && clip.play && clip.retry && clip.status);
+  // A clip shows one button until it is chosen; then it opens with the native controls.
+  function openClip(clip) {
+    for (const other of clips) {
+      const chosen = other === clip;
+      other.card.classList.toggle('is-open',chosen);
+      other.video.controls = chosen;
+    }
+  }
+  clips.forEach(clip => { clip.video.controls = false; });
   function updateClip(clip) {
     const t = ATMOSPHERE[language()];
     const title = clip.card.querySelector('h3').textContent;
     const action = ['loading','playing'].includes(clip.phase) ? t.pause : clip.phase === 'ended' ? t.replay : t.play;
     const active = document.activeElement;
+    clip.card.dataset.phase = clip.phase;
     clip.play.textContent = action;clip.play.setAttribute('aria-label',action + ': ' + title);
     clip.retry.textContent = t.retry;clip.retry.setAttribute('aria-label',t.retry + ': ' + title);
     clip.play.hidden = clip.phase === 'error';clip.retry.hidden = clip.phase !== 'error';
@@ -101,6 +111,7 @@
   }
   function playClip(clip, retry = false) {
     pauseClips(clip);
+    openClip(clip);
     const attempt = ++clip.attempt;
     if (retry) clip.video.load();
     clip.video.muted = true;clip.phase = 'loading';updateClip(clip);

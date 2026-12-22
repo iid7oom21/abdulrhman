@@ -1,6 +1,7 @@
 // A session welcome, independent of the persistent soundtrack and page routing.
-// The silent ident and its still share one entrance. Every destination is
-// available immediately, including when motion or data use is reduced.
+// The silent film fills the entrance and holds its last frame; its still shares
+// the same page. Every destination is available immediately, including when
+// motion or data use is reduced.
 export function createEntryGate({ root, show = false, onEnter, onClose, onLanguage, navigate } = {}) {
   if (!show || typeof HTMLDialogElement === 'undefined') return null;
   let seen = false;
@@ -16,45 +17,35 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   dialog.setAttribute('aria-describedby', 'archive-entry-copy');
   // Only static editorial content is inserted; visitor input never enters HTML.
   dialog.innerHTML = `
+    <div class="archive-screen">
+      <div class="archive-entry-media">
+        <img class="archive-entry-art" alt="" width="910" height="512">
+        <video class="archive-intro" playsinline muted preload="metadata" aria-label="مقدمة رايفن"></video>
+      </div>
+    </div>
     <header class="archive-entry-bar">
       <span class="archive-wordmark" dir="ltr" translate="no">RAVEN</span>
       <div class="archive-bar-actions">
+        <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
         <button id="archive-language" type="button" lang="en">EN</button>
-        <button id="archive-skip" type="button">إلى الرئيسية</button>
       </div>
     </header>
-    <div class="archive-spread">
-      <div class="archive-featured">
-        <div class="archive-screen">
-          <div class="archive-entry-media">
-            <img class="archive-entry-art" alt="" width="910" height="512">
-            <video class="archive-intro" playsinline muted preload="metadata" aria-label="مقدمة رايفن"></video>
-            <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
-          </div>
-        </div>
-        <nav class="archive-story-shortcuts">
-          <a id="archive-episodes">حلقات RAVEN 17</a>
-          <a id="archive-case">افتتاح الاسم المحذوف</a>
-        </nav>
-      </div>
-      <div class="archive-entry-content">
-        <div class="archive-feature">
-          <p id="archive-entry-copy">سينما وألعاب وورش</p>
-          <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
-        </div>
-        <nav class="archive-play">
-          <a id="archive-play-edit">العب آخر إرسال</a>
-        </nav>
-        <nav class="archive-time-shortcuts">
-          <a id="archive-night-short">عندي دقيقتين</a>
-          <a id="archive-night-evening">أبي أمسية كاملة</a>
-        </nav>
+    <div class="archive-entry-content">
+      <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
+      <p id="archive-entry-copy">سينما وألعاب وورش</p>
+      <div class="archive-doors">
         <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
+        <button id="archive-skip" type="button">ادخل بدون موسيقى</button>
       </div>
-      <nav class="archive-night-shortcuts">
+      <nav class="archive-destinations">
+        <a id="archive-episodes">حلقات RAVEN 17</a>
+        <a id="archive-case">افتتاح الاسم المحذوف</a>
+        <a id="archive-play-edit">العب آخر إرسال</a>
         <a id="archive-after-show">بعد العرض</a>
         <a id="archive-night-hub">آخر الليل</a>
         <a id="archive-ink">ليالي الحبر</a>
+        <a id="archive-night-short">عندي دقيقتين</a>
+        <a id="archive-night-evening">أبي أمسية كاملة</a>
         <a id="archive-studio">الاستوديو</a>
         <a id="archive-behind">خلف الكادر</a>
       </nav>
@@ -98,12 +89,9 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     dialog.dir = en ? 'ltr' : 'rtl';
     dialog.querySelector('#archive-entry-title').textContent = en ? 'Where to tonight?' : 'أين تبدأ الليلة؟';
     dialog.querySelector('#archive-entry-copy').textContent = en ? 'Cinema, games and workshops' : 'سينما وألعاب وورش';
-    dialog.querySelector('.archive-story-shortcuts').setAttribute('aria-label',en?'Episodes and case':'الحلقات والقضية');
-    dialog.querySelector('.archive-play').setAttribute('aria-label',en?'Play':'العب');
-    dialog.querySelector('.archive-night-shortcuts').setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
-    dialog.querySelector('.archive-time-shortcuts').setAttribute('aria-label',en?'Choose by time':'اختر بحسب وقتك');
+    dialog.querySelector('.archive-destinations').setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';
-    skipButton.textContent = en ? 'Home' : 'الرئيسية';
+    skipButton.textContent = en ? 'Enter without music' : 'ادخل بدون موسيقى';
     video.setAttribute('aria-label',en?'RAVEN introduction':'مقدمة رايفن');
     soundButton.textContent = en
       ? (video.muted ? 'Unmute intro' : 'Mute intro') : (video.muted ? 'تشغيل صوت المقدمة' : 'كتم المقدمة');
@@ -142,7 +130,12 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     if (!video.muted && video.paused) video.play().catch(() => {});
     sync(dialog.lang);
   });
-  video.addEventListener('ended', showFallback);
+  // The film ends on its own picture. Only its sound control has nothing left to do.
+  video.addEventListener('ended', () => {
+    clearTimeout(stall);
+    if (document.activeElement === soundButton) enterButton.focus();
+    soundButton.hidden = true;
+  });
   video.addEventListener('error', showFallback);
   dialog.addEventListener('close', () => {
     try { sessionStorage.setItem('raven_studio_ident_v1', '1'); } catch {}
@@ -170,5 +163,8 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     if (started?.catch) started.catch(showFallback);
   }
   dialog.querySelector('#archive-episodes').focus({preventScroll:true});
+  // The first focus is placed by the page. Its ring appears once the keyboard is used.
+  dialog.classList.add('is-fresh');
+  dialog.addEventListener('keydown', () => dialog.classList.remove('is-fresh'), { once: true });
   return { sync, get open() { return dialog.open; } };
 }

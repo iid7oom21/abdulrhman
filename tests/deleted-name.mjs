@@ -72,7 +72,7 @@ try {
     await enter.waitFor();
     await page.waitForFunction(() => document.documentElement.lang === 'en');
     assert.equal(await enter.textContent(), 'Start the opening');
-    assert.equal(await frameOf(page).locator('#dialogue-preview h2').textContent(), 'RAVEN — The Deleted Name');
+    assert.equal(await frameOf(page).locator('#dialogue-preview h2').textContent(), 'The Deleted Name');
     assert.equal(await enter.getAttribute('href'), './deleted-name/?lang=en');
     await enter.click();
     await page.waitForURL(/\/raven\/deleted-name\/\?lang=en$/);

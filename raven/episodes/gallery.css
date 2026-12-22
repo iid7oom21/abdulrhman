@@ -177,7 +177,7 @@ body[data-screening-gallery] :focus-visible{outline:2px solid var(--ep-gold-brig
   .ep-entry h3{font-size:1.08rem;line-height:1.35}
   .ep-open{display:none}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*:not(.rvnSkipLink),*::before,*::after{transition:none!important;transform:none!important}}
 
 /* Theater dialog + viewing surfaces unified to Obsidian Archival Noir */
 .ep-breadcrumb { color: var(--ep-paper); }

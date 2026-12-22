@@ -10,6 +10,8 @@ const {chromium} = require('playwright');
 const ROOT = path.resolve(__dirname,'..');
 const ARTIFACTS = process.env.RAVEN_ATMOSPHERE_ARTIFACTS;
 const SLUGS = ['archive-opening','paper-detail','over-shoulder'];
+// The archive assistant asks its own service one read-only question on load: is it available?
+const isVisitorStatus = request => request.method === 'GET' && request.url === 'https://raven-visitor-assistant.onrender.com/api/visitor/status';
 const VIDEO_PATH = /\/raven\/assets\/atmosphere-v1\/([^/]+)\.mp4$/;
 
 async function eventually(predicate,message) {
@@ -77,7 +79,7 @@ test('atmosphere gallery remains optional, silent and independent of case state'
       await page.goto(base+'/abdulrhman/raven/?lang='+(options.language||'ar'),{waitUntil:'load'});
       const scope=page.frameLocator('#site-content');await scope.locator('#raven-atmosphere').waitFor();
       await run({page,scope,fixture,requests});
-      assert.deepEqual(requests.filter(request=>{const pathname=new URL(request.url).pathname;return !['GET','HEAD'].includes(request.method)||(/\/api\//.test(pathname)&&!(pathname==='/api/case/resume-summary'&&request.method==='GET'));}),[],'homepage may read its minimal resume summary; gallery starts no session and performs no other API call or mutation');
+      assert.deepEqual(requests.filter(request=>{const pathname=new URL(request.url).pathname;return !['GET','HEAD'].includes(request.method)||(/\/api\//.test(pathname)&&!(pathname==='/api/case/resume-summary'&&request.method==='GET')&&!isVisitorStatus(request));}),[],'homepage may read its minimal resume summary and the assistant availability; gallery starts no session and performs no other API call or mutation');
       assert.equal(await page.evaluate(()=>localStorage.getItem('other_app_preferences')),'atmosphere-keep');
       assert.equal(await page.evaluate(()=>localStorage.getItem('raven_deleted_name_preview_v2')),'{"synthetic":"keep byte-for-byte"}');
       assert.deepEqual(errors,[],'no runtime page errors');
