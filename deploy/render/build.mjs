@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {AFTER_SHOW_25_FILES, LATE_NIGHT_FILES, RAVEN17_PREVIEW_FILES, EPISODE_GALLERY_FILES, SITE_FILES, STUDIO_ENTRY_ASSETS} from '../../server/ai-dialogue/src/site-mount.js';
 
-export const SITE_COMMIT = '2014220079381612e5f8feec01bbbd04b4f20108';
+export const SITE_COMMIT = 'cc368a71c5bb2e0fb5b1f9e53af6e6b0a5a126f1';
 export const PUBLIC_RELEASE = '2026-11-29-stars-readers-1';
 export const EXPORT_MARKER = '.raven-render-export.json';
 // Render builds from a shallow, single-branch checkout and removes its Git
@@ -15,7 +15,7 @@ const FORMAT = 'raven-render-site-v1';
 const reviewedWings = new Set([...AFTER_SHOW_25_FILES, ...LATE_NIGHT_FILES, ...RAVEN17_PREVIEW_FILES, ...EPISODE_GALLERY_FILES]);
 const withinReviewedWing = name => name.startsWith('raven/after-show-25/') || name.startsWith('raven/late-night/') || name.startsWith('raven/raven-17-preview/') || name.startsWith('raven/episodes/');
 const MODULE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const TRACKS = Array.from({length:13}, (_, index) => `${String(index + 1).padStart(2,'0')}.mp3`);
+const TRACKS = Array.from({length:18}, (_, index) => `${String(index + 1).padStart(2,'0')}.mp3`);
 const EPISODES = ['part-1','part-2','part-3'];
 // Public runtime roots only: do not package historical review documents, tests,
 // repository metadata or any private delivery alongside the website.
@@ -84,7 +84,7 @@ export function validatePublicExport(root, {files=fs, release=PUBLIC_RELEASE} = 
     ]) && metadata.release===release && metadata.interfaceVersion==='case-play-2' &&
       metadata.caseApiVersion===1 && metadata.publicMode==='static-site-with-optional-written-case-server' &&
       metadata.storyIncludedInPublicBundle===false && metadata.providerCallsRequired===false &&
-      metadata.musicTracks===13 && metadata.raven17Episodes===3 &&
+      metadata.musicTracks===18 && metadata.raven17Episodes===3 &&
       Array.isArray(metadata.languages) && sameList(metadata.languages,['ar','en']),'public_release_mismatch');
     for (const relative of CORE_FILES) ordinaryFile(files,root,relative);
     validateStudioBundle(path.join(root,'studio'),{files,expectedEntries:STUDIO_ENTRY_ASSETS});
@@ -206,7 +206,7 @@ export function buildSite({repo=MODULE_ROOT,files=fs,run=command,commit=SITE_COM
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   try {
     const result=buildSite();
-    console.log(`RAVEN public export verified: ${result.commit} (${result.release}), 13 tracks, 3 episodes.`);
+    console.log(`RAVEN public export verified: ${result.commit} (${result.release}), ${TRACKS.length} tracks, 3 episodes.`);
     if(result.cleanupDirectory) console.warn(`Previous build files retained for cleanup: ${result.cleanupDirectory}`);
   } catch(error) {
     console.error(`RAVEN Render build failed: ${error.code || 'public_export_failed'}`);

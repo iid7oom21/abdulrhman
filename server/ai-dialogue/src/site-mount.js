@@ -216,7 +216,7 @@ export const SITE_FILES = [
   'fourth-signature/assets/audio/raven-dark-pop-intimate-revised.mp3',
   'assets/raven-home-share.jpg', 'assets/texts/raven-texts.js',
   ...['raven-intro-wide.mp4', 'raven-intro.jpg', 'raven-intro-poster.jpg', 'raven-intro-wide.jpg', 'raven-intro.mp4'].map(name => 'assets/intro/' + name),
-  ...Array.from({length:13}, (_, n) => `assets/audio/raven/${String(n + 1).padStart(2, '0')}.mp3`),
+  ...Array.from({length:18}, (_, n) => `assets/audio/raven/${String(n + 1).padStart(2, '0')}.mp3`),
 ];
 const routes = new Map(SITE_FILES.map(file => ['/' + file, file]));
 const legacyCaseRoutes = new Map([
