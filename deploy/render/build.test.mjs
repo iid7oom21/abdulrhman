@@ -9,7 +9,7 @@ import {buildSite,validatePublicExport,CORE_FILES,PUBLIC_RELEASE,EXPORT_MARKER} 
 
 const metadata={release:PUBLIC_RELEASE,interfaceVersion:'case-play-2',caseApiVersion:1,
   publicMode:'static-site-with-optional-written-case-server',storyIncludedInPublicBundle:false,
-  providerCallsRequired:false,musicTracks:13,raven17Episodes:3,languages:['ar','en']};
+  providerCallsRequired:false,musicTracks:18,raven17Episodes:3,languages:['ar','en']};
 const run=(program,args,options)=>execFileSync(program,args,{...options,shell:false,stdio:['ignore','pipe','pipe']});
 const git=(repo,args)=>run('git',args,{cwd:repo});
 const fails=code=>error=>error.code===code;
@@ -19,7 +19,7 @@ function publicFiles(root) {
   const [entry,style]=STUDIO_ENTRY_ASSETS.map(name=>name.replace('studio/','./'));
   write(root,'studio/index.html',`<script type="module" src="${entry}"></script><link rel="stylesheet" href="${style}">`);
   write(root,'raven/release.json',JSON.stringify(metadata));
-  const tracks=Array.from({length:13},(_,n)=>`assets/audio/raven/${String(n+1).padStart(2,'0')}.mp3`);
+  const tracks=Array.from({length:18},(_,n)=>`assets/audio/raven/${String(n+1).padStart(2,'0')}.mp3`);
   for(const track of tracks) write(root,track,'AUDIO_FIXTURE');
   write(root,'site-audio.js','export const TRACKS = ['+tracks.map(file=>`{file:'${file}'}`).join(',')+'];');
   for(const n of [1,2,3]) write(root,`raven/terminal-preview/raven-17/part-${n}/index.html`,'EPISODE_FIXTURE');
@@ -52,7 +52,7 @@ function assertPrevious(target) {
 }
 const filesystem=overrides=>new Proxy(fs,{get(object,key){return Object.hasOwn(overrides,key)?overrides[key]:object[key];}});
 
-test('export comes from the exact Git tree, ignores dirty source/untracked secrets, and validates 13 tracks and three episodes',t=>{
+test('export comes from the exact Git tree, ignores dirty source/untracked secrets, and validates 18 tracks and three episodes',t=>{
   const f=fixture(t),old=previousExport(f.repo);
   write(f.repo,'raven/deleted-name/play/app.js','DIRTY_MAIN_SOURCE_SENTINEL');
   write(f.repo,'private-untracked.json','UNTRACKED_SECRET_SENTINEL');
@@ -74,7 +74,7 @@ test('export comes from the exact Git tree, ignores dirty source/untracked secre
       'manga/manga.css', 'ink/art/workshop-lines.webp', 'ink/art/workshop-letters.webp'].map(name => 'raven/late-night/' + name)])
     assert.equal(fs.readFileSync(path.join(old,name),'utf8'),'PUBLIC_FILE');
   assert.equal(fs.existsSync(path.join(old,'original.txt')),false);
-  assert.equal(validatePublicExport(old).musicTracks,13);
+  assert.equal(validatePublicExport(old).musicTracks,18);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(old,EXPORT_MARKER))),{format:'raven-render-site-v1',commit:f.sha,release:PUBLIC_RELEASE});
   assert.equal(calls.filter(call=>call.program==='git' && call.args[1]==='archive').length,1);
   assert.equal(calls.some(call=>call.program==='sh'||call.program==='bash'),false);
@@ -121,13 +121,13 @@ test('Git replacement refs cannot substitute another tree under the pinned commi
   assert.equal(fs.readFileSync(path.join(result.directory,'raven/deleted-name/play/app.js'),'utf8'),'PUBLIC_FILE');
 });
 
-test('wrong release, missing files, fourteen tracks, mismatched playlist and missing episodes fail before publication',t=>{
+test('wrong release, missing files, a nineteenth track, mismatched playlist and missing episodes fail before publication',t=>{
   const mutations=[
     root=>write(root,'raven/release.json',JSON.stringify({...metadata,release:'unreviewed'})),
     root=>fs.rmSync(path.join(root,'raven/deleted-name/play/app.js')),
     root=>fs.rmSync(path.join(root,'raven/terminal-preview/assets/hero-poster.jpg')),
     root=>fs.rmSync(path.join(root,'raven/terminal-preview/assets/hero-loop.mp4')),
-    root=>write(root,'assets/audio/raven/14.mp3','FOURTEENTH'),
+    root=>write(root,'assets/audio/raven/19.mp3','NINETEENTH'),
     root=>write(root,'site-audio.js','export const TRACKS=[];'),
     root=>fs.rmSync(path.join(root,'raven/terminal-preview/raven-17/part-3'),{recursive:true}),
   ];

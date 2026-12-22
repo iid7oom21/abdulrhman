@@ -23,7 +23,7 @@ function fixture(t) {
   write('site-player.js', 'export const loaded = true;');
   write('assets/audio/raven/01.mp3', '0123456789');
   write('assets/audio/raven/13.mp3', 'TRACK THIRTEEN');
-  write('assets/audio/raven/14.mp3', 'NOT PUBLIC');
+  write('assets/audio/raven/19.mp3', 'NOT PUBLIC');
   // A mounted dialogue must use the server UI, never this simulator or its journal.
   write('raven/dialogue/index.html', '<script src="local-api.js">LOCAL_ONLY_SIMULATOR</script>');
   write('raven/dialogue/local-api.js', 'SECRET_LOCAL_OVERRIDE');
@@ -248,7 +248,7 @@ test('mounted public files are read-only, media ranges work, and only dialogue G
   assert.equal((await fetch(s.root + '/assets/audio/raven/01.mp3', {headers:{range:'bytes=99-'}})).status, 416);
   const head = await fetch(s.root + '/assets/audio/raven/13.mp3', {method:'HEAD',headers:{range:'bytes=99-'}});
   assert.equal(head.status, 200); assert.equal(head.headers.get('content-length'), '14'); assert.equal(await head.text(), '');
-  assert.equal((await fetch(s.root + '/assets/audio/raven/14.mp3')).status, 404);
+  assert.equal((await fetch(s.root + '/assets/audio/raven/19.mp3')).status, 404);
   const dialogue = await fetch(s.root + '/raven/dialogue/?mode=local');
   const cookie = dialogue.headers.get('set-cookie');
   assert.match(cookie, /HttpOnly; SameSite=Strict; Path=\/; Secure/);

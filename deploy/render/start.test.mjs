@@ -24,12 +24,12 @@ function fixture(t) {
   for(const file of CORE_FILES)put(file);
   const [entry,style]=STUDIO_ENTRY_ASSETS.map(name=>name.replace('studio/','./'));
   put('studio/index.html',`<script type="module" src="${entry}"></script><link rel="stylesheet" href="${style}">`);
-  put('site-audio.js',Array.from({length:13},(_,i)=>`{file:'assets/audio/raven/${String(i+1).padStart(2,'0')}.mp3'}`).join(','));
+  put('site-audio.js',Array.from({length:18},(_,i)=>`{file:'assets/audio/raven/${String(i+1).padStart(2,'0')}.mp3'}`).join(','));
   for(let n=1;n<=13;n++)put(`assets/audio/raven/${String(n).padStart(2,'0')}.mp3`);
   for(let n=1;n<=3;n++)put(`raven/terminal-preview/raven-17/part-${n}/index.html`);
   put('raven/release.json',JSON.stringify({release:PUBLIC_RELEASE,interfaceVersion:'case-play-2',caseApiVersion:1,
     publicMode:'static-site-with-optional-written-case-server',storyIncludedInPublicBundle:false,
-    providerCallsRequired:false,musicTracks:13,raven17Episodes:3,languages:['ar','en']}));
+    providerCallsRequired:false,musicTracks:18,raven17Episodes:3,languages:['ar','en']}));
   put(EXPORT_MARKER,JSON.stringify({format:'raven-render-site-v1',commit:SITE_COMMIT,release:PUBLIC_RELEASE}));
   const bytes=Buffer.from(JSON.stringify(fixturePack())+'\n'),secret=path.join(secrets,'case.json');fs.writeFileSync(secret,bytes);
   const env={RAVEN_RENDER_DATA_MOUNT:mount,RAVEN_RENDER_DATA_DIR:path.join(mount,'raven'),RAVEN_CASE_CONTENT_FILE:secret};
