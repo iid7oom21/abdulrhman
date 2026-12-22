@@ -1,5 +1,6 @@
 // The static opening remains local. Continuing explicitly offers its small,
-// versioned choice summary to the separate written-case session.
+// versioned choice summary to the separate written-case session, on this origin
+// or, from the static site, through the hand-off link to the case server.
 (() => {
   'use strict';
   const hook = document.getElementById('hook');
@@ -9,8 +10,16 @@
   // The written case needs its server on the same origin. A static host (GitHub
   // Pages) has none, so it hands the player to the case server instead.
   const CASE_SERVER = 'https://raven-ai-dialogue-preview.onrender.com';
+  const VERSION = 'paper-opening-2026-11-05-r2';
+  // The free case server sleeps when idle and can take about a minute to wake.
+  // Before offering the hand-off, ask it directly whether it is awake and offers
+  // the case; keep asking during that window instead of promising a continuation.
+  const WAKE_LIMIT_MS = 75000, WAKE_NOTICE_MS = 8000, PROBE_TIMEOUT_MS = 20000, PROBE_PAUSE_MS = 4000;
   let availability = null;
   let pending = null;
+  // checking | waking | ready | disabled | offline | down; null before the first check.
+  let remote = null;
+  let remoteRun = 0;
   const english = () => document.documentElement.lang === 'en';
   function snapshot() {
     const choice = hook.dataset.choice;
@@ -18,7 +27,18 @@
     const written = ['precise','lie'].includes(choice);
     const recipient = written ? hook.dataset.share : null;
     if (written && !['jonas','both','draft'].includes(recipient)) return null;
-    return {version:'paper-opening-2026-11-05-r2',choice,recipient};
+    return {version:VERSION,choice,recipient};
+  }
+  // Storage belongs to one origin, so the summary travels in the link itself:
+  // the version, the response and the recipient, nothing else. It sits in the
+  // fragment, which the browser does not send to the server; the case page reads
+  // it, removes it from the address and asks the player to review it first.
+  function handoffHref() {
+    const url = new URL('/raven/deleted-name/play/', CASE_SERVER);
+    if (english()) url.searchParams.set('lang', 'en');
+    const value = snapshot();
+    if (value) url.hash = 'opening=' + [value.version, value.choice, value.recipient || 'none'].join('.');
+    return url.href;
   }
   function render() {
     const focusedId = document.activeElement?.id;
@@ -70,20 +90,18 @@
     box.setAttribute('aria-busy', String(Boolean(pending)));
     const title = document.createElement('h3');
     const note = document.createElement('p');
-    // No server answered here at all: this is the static site. Point to the case
-    // server, keeping the language. The opening choice cannot cross origins.
-    if (availability.noServer && location.origin !== CASE_SERVER) {
-      title.textContent = english() ? 'Continue the case' : 'متابعة القضية';
-      note.textContent = english()
-        ? 'The written case runs on its own case server, not on this site. Your opening choice here does not carry across, so you will make it again there before continuing. The server can take up to a minute to wake; if it does not open, it is temporarily unavailable.'
-        : 'القضية المكتوبة تعمل على خادم القضية، لا على هذا الموقع. اختيارك في الافتتاح هنا لا ينتقل بين الموقعين، فستعيده هناك قبل المتابعة. قد يحتاج الخادم حتى دقيقة ليستيقظ، وإن لم يُفتح فهو غير متاح مؤقتًا.';
-      const link = document.createElement('a');
-      link.id = 'case-server-link';
-      link.href = CASE_SERVER + '/raven/deleted-name/' + (english() ? '?lang=en' : '');
-      link.target = '_top'; // This page runs inside the site shell's frame; leave it.
-      link.rel = 'noopener';
-      link.textContent = english() ? 'Open the case on its server' : 'افتح القضية على خادمها';
-      box.append(title, note, link);
+    // No server answered here at all: this is the static site. The case runs on
+    // the case server; check that it answers before sending the player there.
+    const remoteHandoff = Boolean(availability.noServer) && location.origin !== CASE_SERVER;
+    const checking = remoteHandoff && (!remote || ['checking','waking'].includes(remote.state));
+    if (remoteHandoff) {
+      renderRemote(box, title, note);
+      box.setAttribute('aria-busy', String(checking));
+      if (remote?.state === 'ready') {
+        ending.append(box);
+        if (focusedId === 'case-server-link' || focusedId === 'case-retry-availability') box.querySelector('#case-server-link').focus({preventScroll:true});
+        return;
+      }
     } else {
       // A server answered but is not offering the case, or this is the case
       // server itself and it could not be reached: say so instead of going blank.
@@ -97,17 +115,102 @@
     retry.type = 'button';
     retry.id = 'case-retry-availability';
     retry.className = 'hook-secondary';
-    retry.setAttribute('aria-disabled', String(Boolean(pending)));
-    retry.textContent = pending
+    const busy = Boolean(pending) || checking;
+    retry.setAttribute('aria-disabled', String(busy));
+    retry.textContent = busy
       ? (english() ? 'Checking availability…' : 'جارٍ التحقق…')
       : (english() ? 'Try again' : 'أعد المحاولة');
-    retry.addEventListener('click', () => { if (!pending) inspect(true); });
+    retry.addEventListener('click', () => {
+      if (busy) return;
+      // Check this host again first, then the case server if it still has none.
+      if (remoteHandoff) { remoteRun++; remote = null; }
+      inspect(true);
+    });
     const controls = document.createElement('p');
     controls.append(retry);
     box.append(controls);
     ending.append(box);
     if (focusedId === 'case-server-link') box.querySelector('#case-server-link')?.focus({preventScroll:true});
     if (focusedId === 'case-retry-availability') retry.focus({preventScroll:true});
+  }
+  function renderRemote(box, title, note) {
+    const state = remote?.state || 'checking';
+    const en = english();
+    note.setAttribute('role', 'status');
+    if (state === 'ready') {
+      const carries = Boolean(snapshot());
+      title.textContent = en ? 'Continue the case' : 'متابعة القضية';
+      note.textContent = carries
+        ? (en ? 'The case server is ready. Your opening choice, only the response and its recipient, goes with you so you can review it there before you start. Your private notes stay here.'
+              : 'خادم القضية جاهز. ينتقل معك اختيارك من الافتتاح، الرد والمستلم فقط، لتراجعه هناك قبل أن تبدأ. ملاحظاتك الخاصة تبقى هنا.')
+        : (en ? 'The case server is ready. You will choose how to begin there.'
+              : 'خادم القضية جاهز. ستختار طريقة البدء هناك.');
+      const link = document.createElement('a');
+      link.id = 'case-server-link';
+      link.href = handoffHref();
+      link.target = '_top'; // This page runs inside the site shell's frame; leave it.
+      link.rel = 'noopener';
+      link.textContent = en ? 'Continue the case on its server' : 'تابع القضية على خادمها';
+      box.append(title, note, link);
+      return;
+    }
+    const copy = {
+      checking: [en ? 'Continue the case' : 'متابعة القضية',
+        en ? 'Checking that the case server is ready before sending you there…' : 'نتحقق من أن خادم القضية جاهز قبل أن ننقلك إليه…'],
+      waking: [en ? 'The case server is waking up' : 'خادم القضية يستيقظ',
+        en ? 'The case server was asleep and is starting now. This can take up to a minute. Stay on this page; your choice is kept here.'
+           : 'كان خادم القضية نائمًا ويبدأ الآن، وقد يستغرق ذلك حتى دقيقة. ابقَ في هذه الصفحة؛ اختيارك محفوظ فيها.'],
+      offline: [en ? 'You appear to be offline' : 'يبدو أنك غير متصل بالإنترنت',
+        en ? 'Your device seems to have no connection, so the case server could not be checked. The opening ends here for now; your choice stays on this page. Try again once you are back online.'
+           : 'يبدو أن جهازك بلا اتصال، فلم نستطع التحقق من خادم القضية. ينتهي الافتتاح هنا مؤقتًا، واختيارك باقٍ في هذه الصفحة. أعد المحاولة بعد عودة الاتصال.'],
+      down: [en ? 'The case server is not responding' : 'خادم القضية لا يستجيب الآن',
+        en ? 'We waited about a minute and the case server did not answer. Your connection seems fine, so the problem is on the server. What you played is the opening only; the case itself is unsolved. Try again later.'
+           : 'انتظرنا قرابة دقيقة ولم يرد خادم القضية. يبدو أن اتصالك يعمل، فالمشكلة من الخادم لا منك. ما لعبته هو الافتتاح فقط، والقضية نفسها لم تُحل بعد. أعد المحاولة لاحقًا.'],
+      disabled: [en ? 'The written case is not available right now' : 'القضية المكتوبة غير متاحة الآن',
+        en ? 'The opening ends here. The case server answered but is not offering the written case at the moment. What you played is the opening only; the case itself is unsolved. Please try again later.'
+           : 'ينتهي الافتتاح هنا. رد خادم القضية لكنه لا يقدّم القضية المكتوبة في الوقت الحالي. ما لعبته هو الافتتاح فقط، والقضية نفسها لم تُحل بعد. حاول مرة أخرى لاحقًا.'],
+    }[state];
+    title.textContent = copy[0];
+    note.textContent = copy[1];
+    box.append(title, note);
+  }
+  // Answers 'enabled', 'disabled' (the server answered but offers no case) or
+  // 'unreachable' (no readable answer yet: asleep, starting, down or offline).
+  async function readRemoteConfig() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+    try {
+      const response = await fetch(CASE_SERVER + '/api/case/config', {mode:'cors', credentials:'omit', cache:'no-store', signal:controller.signal});
+      // Only the server's own JSON answer counts. An error or a page in front of
+      // it (a host's wake-up page, a proxy error) means it is not ready yet.
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return 'unreachable';
+      let config;
+      try { config = await response.json(); } catch { return 'unreachable'; }
+      return config && typeof config === 'object' && !Array.isArray(config) && config.enabled === true ? 'enabled' : 'disabled';
+    } catch { return 'unreachable'; }
+    finally { clearTimeout(timer); }
+  }
+  async function probeRemote() {
+    const run = ++remoteRun, started = Date.now();
+    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+    remote = {state: navigator.onLine === false ? 'offline' : 'checking'};
+    render();
+    if (remote.state === 'offline') return;
+    const notice = setTimeout(() => {
+      if (run === remoteRun && remote.state === 'checking') { remote = {state:'waking'}; render(); }
+    }, WAKE_NOTICE_MS);
+    try {
+      for (;;) {
+        const result = await readRemoteConfig();
+        if (run !== remoteRun) return;
+        if (result !== 'unreachable') { remote = {state: result === 'enabled' ? 'ready' : 'disabled'}; break; }
+        if (navigator.onLine === false) { remote = {state:'offline'}; break; }
+        if (Date.now() - started + PROBE_PAUSE_MS >= WAKE_LIMIT_MS) { remote = {state:'down'}; break; }
+        await pause(PROBE_PAUSE_MS);
+        if (run !== remoteRun) return;
+      }
+    } finally { clearTimeout(notice); }
+    render();
   }
   function inspect(force = false) {
     if (hook.dataset.phase !== 'done') return;
@@ -128,11 +231,16 @@
             ? {enabled:config.enabled} : {enabled:false};
         } else availability = {enabled:false, noServer:true};
       } catch { availability = {enabled:false, noServer:true}; }
-      finally { clearTimeout(timer); pending = null; render(); }
+      finally {
+        clearTimeout(timer); pending = null;
+        if (availability.noServer && location.origin !== CASE_SERVER && remote === null) probeRemote();
+        else render();
+      }
     })();
     render();
   }
   hook.addEventListener('raven:opening-render', inspect);
   document.addEventListener('raven:language', render);
+  window.addEventListener('online', () => { if (remote?.state === 'offline' && hook.dataset.phase === 'done') probeRemote(); });
   inspect();
 })();
