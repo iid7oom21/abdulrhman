@@ -48,7 +48,7 @@ On the first homepage visit in a session, `site-entry.js` opens an entrance to t
 
 ## Homepage
 
-`raven/content.html` is one page with one page stylesheet, `raven/assets/raven-home-stage.css`, over the shared tokens in `raven-obsidian-noir.css`. The idea is one screen whose light fills the hall: `raven-home-stage.js` reduces the masthead film to a 96×60 canvas about nine times a second and spreads its colour around the poster. A paused film or reduced motion uses the still poster once. The light is decoration only; the poster, words and links never wait for it.
+`raven/content.html` is one page with one page stylesheet, `raven/assets/raven-home-stage.css`, over the shared tokens in `raven-obsidian-noir.css`. The idea is one screen whose light fills the hall: `raven-home-stage.js` reduces the masthead film to a 96×60 canvas about five times a second and spreads its colour around the poster. A paused film or reduced motion uses the still poster once. The light is decoration only; the poster, words and links never wait for it.
 
 - Order: the poster, one line, the first episode and the six worlds; then RAVEN 17, The Deleted Name, play and create, behind the frame, the maker, contact, and the drawers (search, artwork, press, wallpaper, privacy).
 - One gold button per screen. Sections are separated by space, not by boxes. The masthead always shows the whole 910×512 poster, and the six worlds end inside the first screen on phones, small upright tablets and laptops.

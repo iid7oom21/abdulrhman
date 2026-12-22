@@ -18,17 +18,17 @@
       const ink = node.getContext('2d'); ink.imageSmoothingEnabled = true; ink.imageSmoothingQuality = 'high';
       return ink;
     };
-    const small = canvas(128, 72), seed = canvas(16, 9), glow = canvas(48, 30), falloff = canvas(width, height);
+    const small = canvas(64, 36), seed = canvas(16, 9), glow = canvas(48, 30), falloff = canvas(width, height);
     surface.imageSmoothingEnabled = true; surface.imageSmoothingQuality = 'high';
     falloff.translate(width / 2, height / 2); falloff.scale(width / 2, height / 2);
     const edge = falloff.createRadialGradient(0, 0, 0, 0, 0, 1);
     for (const [at, alpha] of [[0, 1], [.32, .92], [.55, .6], [.78, .2], [.92, .04], [1, 0]]) edge.addColorStop(at, `rgba(0,0,0,${alpha})`);
     falloff.fillStyle = edge; falloff.fillRect(-1, -1, 2, 2);
     const layer = (ink, mode, paint) => { ink.globalCompositeOperation = mode; paint(ink); };
-    let lit = false, last = 0;
+    let lit = false;
     const cast = (picture, share) => {
       try {
-        small.drawImage(picture, 0, 0, 128, 72);
+        small.drawImage(picture, 0, 0, 64, 36);
         seed.globalAlpha = share;
         seed.drawImage(small.canvas, 0, 0, 16, 9);
         // The poster is nearly black. Its gold is deepened, then raised until it
@@ -44,14 +44,20 @@
     const still = new Image();
     still.onload = () => { if (film.paused) cast(still, 1); };
     still.src = film.poster;
-    const everyFrame = typeof film.requestVideoFrameCallback === 'function';
-    const follow = () => {
-      if (film.paused || film.ended) return;
-      const now = performance.now();
-      if (now - last > 110 && film.readyState >= 2) { last = now; cast(film, lit ? .3 : 1); }
-      if (everyFrame) film.requestVideoFrameCallback(follow); else setTimeout(follow, 120);
+    // Five readings a second are enough for a glow. One reading is ever pending,
+    // so a film that stalls and resumes never starts a second loop.
+    let pending = false;
+    const nextFrame = () => {
+      if (typeof film.requestVideoFrameCallback === 'function') film.requestVideoFrameCallback(follow); else follow();
     };
-    film.addEventListener('playing', follow);
+    const follow = () => {
+      pending = false;
+      if (film.paused || film.ended) return;
+      if (film.readyState >= 2) cast(film, lit ? .45 : 1);
+      pending = true;
+      setTimeout(nextFrame, 190);
+    };
+    film.addEventListener('playing', () => { if (!pending) { pending = true; nextFrame(); } });
   }
 
   // ---- Watched share ------------------------------------------------------
