@@ -188,8 +188,8 @@
     {
       "id": "room03-foley",
       "path": "raven/late-night/room03/foley.js",
-      "bytes": 4138,
-      "sha256": "e0887d1191cbc6526db5410b2338b09cb55d46b692c2b6f698aebddc8a8dfe60",
+      "bytes": 4439,
+      "sha256": "14a635606989243f655bd9034ad2fcfd25a8a38c8258f451c981d3e23f4ceeeb",
       "classification": "procedural",
       "source": "Local Web Audio envelopes for rain, wood, paper, locks, tiles and the projector.",
       "usedBy": [

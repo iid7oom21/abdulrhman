@@ -17,10 +17,12 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});t.after(()=>browser.close());
  const ctx=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',acceptDownloads:true});t.after(()=>ctx.close());
  const p=await ctx.newPage(),errors=[];p.setDefaultTimeout(8000);p.on('pageerror',e=>errors.push(e.message));
- const visit=slug=>p.goto(base+slug+'.html?lang=en');
- const back=p.locator('.night-wing'),heading=()=>p.locator('.night-chapter h2').first().innerText();
- const titleFrame=p.frameLocator('#site-content'),q=id=>titleFrame.locator('[data-sc="'+id+'"]'),win=id=>p.locator('[data-scene="'+id+'"]');
- const items=()=>p.locator('.night-item');
+ const titleFrame=p.frameLocator('#site-content'),q=id=>titleFrame.locator('[data-sc="'+id+'"]');
+ // A page opened by its address stands alone; one reached from the player stays inside it.
+ let room=p;
+ const visit=slug=>{room=p;return p.goto(base+slug+'.html?lang=en');};
+ const heading=()=>room.locator('.night-chapter h2').first().innerText();
+ const win=id=>room.locator('[data-scene="'+id+'"]'),items=()=>room.locator('.night-item');
  // The coastal still is a single wide image, unlike the adjacent three-shot montage.
  // Since the compact home cards (c35cd04) the frame crops it, so it must fill the frame without stretching.
  for (const [width, lang] of [[320,'en'],[390,'ar'],[1280,'en']]) {
@@ -43,11 +45,11 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
    await feature.locator('.afterShowPlay').click();
    // The card's games link opens the Late Night catalogue section (c35cd04).
    await p.waitForURL(base+'?lang='+lang+'#catalog');
-   await p.locator('.night-grid a').first().waitFor();
+   await titleFrame.locator('.night-grid a').first().waitFor();
  }
  await p.setViewportSize({width:390,height:844});
  await p.goto(host+'?lang=en');await p.locator('#archive-night-short').click();await p.waitForURL('**/station-shadow.html?lang=en');
- await p.locator('[data-game="record"]').click();assert.equal(await p.locator('.night-bench canvas[data-phase="record"]').count(),1);
+ await titleFrame.locator('[data-game="record"]').click();assert.equal(await titleFrame.locator('.night-bench canvas[data-phase="record"]').count(),1);
  await visit('time-door');assert.equal(await p.locator('.night-bench a').count(),2);await p.locator('a[href*="festival-chair"]').click();
  await p.getByLabel('Visitors').selectOption('two');await p.getByLabel('Sound').selectOption('off');const old=p.locator('.night-chapter').nth(0),fresh=p.locator('.night-chapter').nth(1);
  assert.ok((await old.locator('h3').innerText()).includes('Director'));assert.ok((await fresh.locator('h3').innerText()).includes('Echo')||(await fresh.locator('a').getAttribute('href')).includes('echo-two'));
@@ -59,15 +61,15 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
  await q('first').fill('Midnight');await q('second').fill('Glass');await titleFrame.locator('#as-language').click();await q('night-title').waitFor();assert.equal(await q('first').inputValue(),'Midnight');
  await titleFrame.locator('#as-language').click();await q('night-title').click();
  assert.equal(await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('raven.late-night.v1.piece.')).length),0);
- await q('night-title-confirm').click();await titleFrame.getByRole('link',{name:'Continue to the windows chapter'}).click();
- assert.match(await heading(),/2 \/ 3/);assert.match(await p.locator('.night-chapter').innerText(),/Midnight Glass/);
- await p.getByRole('link',{name:'Choose a window shot'}).click();for(const i of [2,1,5])await win('window-'+i).click();await win('screen').click();await win('play').click();
- await win('feature-1').click({timeout:13000});await win('save').click();await p.getByRole('link',{name:'Review transfer to chapter three'}).click();
- assert.match(await heading(),/3 \/ 3/);const png=p.getByRole('button',{name:'Download card PNG'});
+ await q('night-title-confirm').click();await titleFrame.getByRole('link',{name:'Continue to the windows chapter'}).click();room=titleFrame;
+ assert.match(await heading(),/2 \/ 3/);assert.match(await room.locator('.night-chapter').innerText(),/Midnight Glass/);
+ await room.getByRole('link',{name:'Choose a window shot'}).click();for(const i of [2,1,5])await win('window-'+i).click();await win('screen').click();await win('play').click();
+ await win('feature-1').click({timeout:13000});await win('save').click();await room.getByRole('link',{name:'Review transfer to chapter three'}).click();
+ assert.match(await heading(),/3 \/ 3/);const png=room.getByRole('button',{name:'Download card PNG'});
  const transfer=p.waitForEvent('download');await png.click();const bytes=await fs.readFile(await (await transfer).path());
  assert.deepEqual([...bytes.subarray(0,8)],[137,80,78,71,13,10,26,10]);assert.equal(bytes.readUInt32BE(16),700);assert.equal(bytes.readUInt32BE(20),860);
  // Open the exported PNG and compare its framed image to the selected window still.
- const frame=await p.evaluate(async pngBytes=>{
+ const frame=await room.locator('html').evaluate(async (page,pngBytes)=>{
    const {pieces,loadDraft}=await import('./night-store.js');
    const selected=pieces().find(piece=>piece.id===loadDraft('three-evening').shotId);
    const shot=new Image();shot.src=selected.thumbnail;await shot.decode();
@@ -85,19 +87,19 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
    return {width:w,height:h,meanDifference:difference/(628*400*3)};
  },[...bytes]);
  assert.ok((frame.width<628 || frame.height<400) && frame.meanDifference<1,'The exported card preserves the complete selected shot and its original proportions: '+JSON.stringify(frame));
- await p.getByRole('button',{name:'Keep in my portfolio'}).click();await back.click();await visit('three-evening');assert.match(await heading(),/3 \/ 3/);
+ await room.getByRole('button',{name:'Keep in my portfolio'}).click();await room.locator('.night-wing').click();await visit('three-evening');assert.match(await heading(),/3 \/ 3/);
  await visit('my-notebook');assert.equal(await items().count(),3);
  await p.evaluate(()=>localStorage.setItem('raven.case.sentinel-evening','untouched'));
  const book=await p.evaluate(async()=>{const {pieces}=await import('./night-store.js');return pieces();});
  const title=book.find(p=>p.activity==='titles'),shot=book.find(p=>p.activity==='seven-windows');assert.equal(shot.data.titlePiece,title.id);assert.deepEqual(shot.data.windows,[3,2,6]);assert.equal(shot.data.feature,1);
- const titleCard=items().filter({has:p.locator('a[href*="nightPiece"]')});await titleCard.getByRole('link',{name:'Open to edit'}).click();
+ const titleCard=items().filter({has:room.locator('a[href*="nightPiece"]')});await titleCard.getByRole('link',{name:'Open to edit'}).click();
  assert.equal(await q('first').inputValue(),'Midnight');await q('second').fill('Water');await titleFrame.locator('#as-language').click();assert.equal(await q('second').inputValue(),'Water');
- await q('night-title').click();await q('night-title-confirm').click();await titleFrame.locator('a[href*="my-notebook.html"]').click();assert.equal(await items().count(),4);
- const edited=items().filter({hasText:'Midnight Water'});assert.equal(await edited.count(),1);
+ await q('night-title').click();await q('night-title-confirm').click();await titleFrame.locator('a[href*="my-notebook.html"]').click();room=titleFrame;await expect(items()).toHaveCount(4);
+ const edited=()=>items().filter({hasText:'Midnight Water'});assert.equal(await edited().count(),1);
  const copy=await p.evaluate(async()=>{const {pieces}=await import('./night-store.js');return pieces().find(r=>r.title==='Midnight Water');});
- await p.goto(base+'three-evening.html?lang=en&titlePiece='+copy.id+'&shotPiece='+shot.id);assert.match(await heading(),/2 \/ 3/);
+ room=p;await p.goto(base+'three-evening.html?lang=en&titlePiece='+copy.id+'&shotPiece='+shot.id);assert.match(await heading(),/2 \/ 3/);
  await p.reload();assert.match(await heading(),/2 \/ 3/);assert.equal(await p.locator('canvas.night-poster').count(),0);
- await visit('my-notebook');await edited.getByRole('button',{name:'Delete piece',exact:true}).click();await edited.getByRole('button',{name:'Delete',exact:true}).click();
+ await visit('my-notebook');await edited().getByRole('button',{name:'Delete piece',exact:true}).click();await edited().getByRole('button',{name:'Delete',exact:true}).click();
  assert.equal(await items().count(),3);assert.equal(await p.evaluate(()=>localStorage.getItem('raven.case.sentinel-evening')),'untouched');
  const remain=await p.evaluate(async()=>{const {pieces}=await import('./night-store.js');return pieces().map(p=>p.id).sort();});assert.deepEqual(remain,book.map(p=>p.id).sort());
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
@@ -126,13 +128,13 @@ async function phoneVisit(t, lang) {
 
 test('two-minute visit includes instructions before recording, a crossing result and a way out', async t => {
   const {home, page, frame} = await phoneVisit(t, 'en');
-  const game = key => page.locator('[data-game="'+key+'"]');
-  const status = page.locator('.game-readout');
+  const game = key => frame.locator('[data-game="'+key+'"]');
+  const status = frame.locator('.game-readout');
   const start = performance.now();
   await frame.getByRole('link', {name:'I have two minutes', exact:true}).tap();
   await expect(page).toHaveURL(home+'late-night/station-shadow.html?lang=en');
   await expect(status).toContainText('up once and right twice');
-  const instructions = await page.locator('#night-app').innerText();
+  const instructions = await frame.locator('#night-app').innerText();
   await game('record').tap();
   for (const key of ['up','right','right']) await game(key).tap();
   await expect(status).toContainText('Stay here');
@@ -147,8 +149,8 @@ test('two-minute visit includes instructions before recording, a crossing result
   const readSeconds = instructions.trim().split(/\s+/).length*60/150;
   t.diagnostic('Station entry to first result '+playSeconds.toFixed(1)+' s plus '+readSeconds.toFixed(1)+' s reading allowance at 150 words/min.');
   assert.ok(playSeconds+readSeconds < 120);
-  await page.getByRole('button', {name:'العربية'}).tap();
-  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+  await frame.getByRole('button', {name:'العربية'}).tap();
+  await expect(frame.locator('html')).toHaveAttribute('dir','rtl');
   await expect(status).toContainText('وصلت الحقيبة');
 
   // A fresh recording that misses the pedal explains why crossing would fail.
@@ -166,14 +168,14 @@ test('two-minute visit includes instructions before recording, a crossing result
   await expect(game('station-view')).toHaveAttribute('data-door','open');
   for (let i=0; i<6; i++) await page.keyboard.press('ArrowRight');
   await expect(status).toContainText('وصلت الحقيبة');
-  await page.getByRole('link', {name:'العودة إلى RAVEN'}).press('Enter');
+  await frame.getByRole('link', {name:'العودة إلى RAVEN'}).press('Enter');
   await expect(page).toHaveURL(home+'?lang=ar');
   await expect(page.locator('#site-soundtrack')).toHaveJSProperty('muted',true);
 });
 
 test('a muted festival visit keeps the chosen pair through both results and programme returns', async t => {
   const {home, page, frame} = await phoneVisit(t, 'ar');
-  const cards = page.locator('.night-chapter');
+  const cards = frame.locator('.night-chapter');
   const visitRoute = path => actual => {
     const url = new URL(actual);
     if(!url.searchParams.get('festivalPlan'))return false;
@@ -182,7 +184,7 @@ test('a muted festival visit keeps the chosen pair through both results and prog
   };
   await frame.getByRole('link', {name:'أبي أمسية كاملة',exact:true}).tap();
   await expect(page).toHaveURL(home+'late-night/festival-chair.html?lang=ar');
-  await page.getByLabel('الجو').selectOption('play');
+  await frame.getByLabel('الجو').selectOption('play');
   const second = cards.nth(1);
   for(let i=0;i<2;i++) await second.getByRole('button',{name:'استبدل الفقرة'}).tap();
   await expect(second.locator('h3')).toHaveText('القبة ذات السماء الناقصة');
@@ -207,23 +209,23 @@ test('a muted festival visit keeps the chosen pair through both results and prog
   const next = frame.getByRole('link',{name:'Second activity · The incomplete sky'});
   await expect(frame.locator('.il-result strong')).toHaveText('Rim and roof align');
   await next.tap();
-  const sky = id => page.locator('[data-game="'+id+'"]');
+  const sky = id => frame.locator('[data-game="'+id+'"]');
   await expect(page).toHaveURL(visitRoute('late-night/dome-sky.html?from=festival-chair&lang=en'));
   for(const id of ['A-plus','B-plus','B-plus','check']) await sky(id).tap();
-  await expect(page.locator('.game-readout')).toHaveText('The illuminated cells match the constellation card.');
+  await expect(frame.locator('.game-readout')).toHaveText('The illuminated cells match the constellation card.');
   await sky('keep').tap();
-  await expect(page.locator('.night-notice')).toContainText('Saved on this device');
-  await page.getByRole('link',{name:'Return to my programme'}).tap();
+  await expect(frame.locator('.night-notice')).toContainText('Saved on this device');
+  await frame.getByRole('link',{name:'Return to my programme'}).tap();
   await expect(page).toHaveURL(visitRoute('late-night/festival-chair.html?lang=en#programme'));
-  await expect(page.getByLabel('Mood')).toHaveValue('play');
-  await expect(page.getByLabel('Sound')).toHaveValue('off');
+  await expect(frame.getByLabel('Mood')).toHaveValue('play');
+  await expect(frame.getByLabel('Sound')).toHaveValue('off');
   await expect(cards.first().locator('h3')).toHaveText('A building-sized cup');
   await expect(second.locator('h3')).toHaveText('The incomplete sky');
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok(await frame.locator('html').evaluate(html => html.scrollWidth <= innerWidth));
   await second.getByRole('link',{name:'Open activity'}).tap();
-  await page.getByRole('button',{name:'العربية'}).tap();
-  await page.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
-  await expect(page.getByLabel('الجو')).toHaveValue('play');
+  await frame.getByRole('button',{name:'العربية'}).tap();
+  await frame.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await expect(frame.getByLabel('الجو')).toHaveValue('play');
 
   // A normal workshop deep link retains the existing related activities.
   await page.goto(home+'after-show/?activity=forced-scale&lang=en');
@@ -241,14 +243,16 @@ test('each festival visit returns to its selected pair after another tab saves a
   const a = await context.newPage(), b = await context.newPage();
   const planner = home+'late-night/festival-chair.html?lang=en';
   const cards = page => page.locator('.night-chapter h3');
-  const open = index => a.locator('.night-chapter a').nth(index).tap();
   const frame = a.frameLocator('#site-content');
+  // The planner starts on its own address; the workshops bring the site player, and the visit goes on inside it.
+  let room = a;
+  const open = index => room.locator('.night-chapter a').nth(index).tap();
   const readDraft = () => b.evaluate(() => localStorage.getItem('raven.late-night.v1.draft.festival-chair'));
   async function checkA(lang) {
-    await expect(a.locator('html')).toHaveAttribute('lang',lang);
-    await expect(cards(a)).toHaveText(lang === 'ar'
+    await expect(room.locator('html')).toHaveAttribute('lang',lang);
+    await expect(cards(room)).toHaveText(lang === 'ar'
       ? ['الاسم يعبر الشاشة','سبع نوافذ مضاءة'] : ['A title crosses the screen','Seven lit windows']);
-    assert.deepEqual(await a.locator('.night-bench select').evaluateAll(nodes=>nodes.map(n=>n.value)),['quiet','two','on']);
+    assert.deepEqual(await room.locator('.night-bench select').evaluateAll(nodes=>nodes.map(n=>n.value)),['quiet','two','on']);
   }
   await a.goto(planner);
   await a.getByLabel('Visitors').selectOption('two');
@@ -270,29 +274,30 @@ test('each festival visit returns to its selected pair after another tab saves a
   await expect(frame.locator('html')).toHaveAttribute('lang','ar');
   await a.reload();
   await frame.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  room = frame;
   await checkA('ar');
   await a.reload();
   await checkA('ar');
-  await a.locator('.night-lang').tap();
+  await room.locator('.night-lang').tap();
   await checkA('en');
 
   // Both the workshop's next link and the planner's second card carry the visit.
   await open(0);
   await frame.getByRole('link',{name:'Second activity · Seven lit windows'}).tap();
-  await expect(a.getByRole('heading',{name:'Seven lit windows',exact:true})).toBeVisible();
+  await expect(room.getByRole('heading',{name:'Seven lit windows',exact:true})).toBeVisible();
   await a.reload();
-  await a.locator('.night-lang').tap();
-  await a.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await room.locator('.night-lang').tap();
+  await room.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
   await checkA('ar');
   await open(1);
-  await a.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
+  await room.getByRole('link',{name:'العودة إلى برنامجي'}).tap();
   await checkA('ar');
   assert.equal(await readDraft(),newer);
 
   // Editing the returned visit survives reload and leaves B's shared draft intact.
-  await a.getByLabel('الصوت').selectOption('off');
+  await room.getByLabel('الصوت').selectOption('off');
   await a.reload();
-  await expect(a.getByLabel('الصوت')).toHaveValue('off');
+  await expect(room.getByLabel('الصوت')).toHaveValue('off');
   assert.equal(await readDraft(),newer);
   await a.goto(planner);
   await expect(cards(a)).toHaveText(pairB);
@@ -302,11 +307,11 @@ test('each festival visit returns to its selected pair after another tab saves a
   // Pre-snapshot workshop and activity links retain their existing destinations.
   await a.goto(home+'after-show/?activity=titles&festivalNext=dome-sky&lang=en');
   await frame.getByRole('link',{name:'Return to my programme'}).tap();
-  await expect(cards(a)).toHaveText(pairB);
+  await expect(cards(frame)).toHaveText(pairB);
   await a.goto(home+'after-show/?activity=titles&festivalNext=dome-sky&lang=en');
   await frame.getByRole('link',{name:'Second activity · The incomplete sky'}).tap();
   await expect(a).toHaveURL(home+'late-night/dome-sky.html?from=festival-chair&lang=en');
-  await a.getByRole('link',{name:'Return to my programme'}).tap();
-  await expect(cards(a)).toHaveText(pairB);
+  await frame.getByRole('link',{name:'Return to my programme'}).tap();
+  await expect(cards(frame)).toHaveText(pairB);
   assert.equal(await readDraft(),newer);
 });

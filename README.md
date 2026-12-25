@@ -33,6 +33,7 @@ Public page identities and sharing:
 - Home: `https://iid7oom21.github.io/abdulrhman/raven/`
 - English home: `https://iid7oom21.github.io/abdulrhman/raven/?lang=en`
 - Sitemap: `https://iid7oom21.github.io/abdulrhman/sitemap.xml`
+- Share image for the homepage: `assets/raven-share.jpg` (1200×630), the owner's RAVEN poster on a wider ground. `assets/raven-home-share.jpg` stays for the episode library and the dialogue page.
 
 ## Site player
 
@@ -40,7 +41,16 @@ Public page identities and sharing:
 
 Navigation, dialogs and scrolling never pause or reconstruct the audio. Audible films and teasers temporarily pause the song so their dialogue stays clear; it resumes from the same position unless the visitor paused it. Reloading the browser document or leaving this host is outside uninterrupted playback.
 
-On 2026-11-05 the owner had a former 14th track and its files deleted from the site. The owner later added five newer songs as `14.mp3` to `18.mp3`, so `TRACKS` now lists 18 recordings. Add or remove a track only when the owner asks. The older recording «Dark Pop Intimate - Revised» stays at its original path under `fourth-signature/assets/audio/`. That folder now holds only that recording, the Noto Sans Arabic font and the RAVEN favicon.
+Late Night, Ink Nights (`raven/late-night/*.html`) and the RAVEN Lab (`raven/lab/`) are whole pages. `site-player.js` opens them in the same content frame exactly as they are, under their own public address, so the song carries on inside them:
+
+- Each of these pages loads `site-bridge.js` first in its `<head>`. A new page there needs that one line; `tests/worlds-music.cjs` fails without it.
+- A link shared to one of them opens the page alone, without the player. Refreshing a page that was open inside the player returns to the player around it, at the same place, with the song paused.
+- A page that makes its own sound without an `<audio>` or `<video>` element (speech, synthesised notes) calls `RavenArchiveAudio.hold(name, true)` while it sounds and `hold(name, false)` after. The song waits and then resumes, as it does for a film.
+- Pages the player does not know, such as `studio/`, open in the whole window.
+
+The reading position is written to the browser history once scrolling settles, not on every frame. Safari refuses more than 100 history changes in a few seconds, and a refused change also broke the next link.
+
+On 2026-11-05 the owner had a former track and its files deleted from the site; do not bring it back. The older recording «Dark Pop Intimate - Revised» stays at its original path under `fourth-signature/assets/audio/`. That folder now holds only that recording, the Noto Sans Arabic font and the RAVEN favicon.
 
 ## Entry gate
 
