@@ -18,7 +18,8 @@ const PINNED = {
   'assets/intro/raven-intro.jpg': '173a2162da6ba4016bd00130657e2ef604e8b988fb7fe2c7753f1dcd76253f6d',
   'assets/intro/raven-intro-poster.jpg': '9230b490bc76ba707e237de9e053934848be259c91f1a6f05bf8df72f9961171',
   'raven/terminal-preview/assets/raven-intro-poster.jpg': '54511f8eedff55b8419c797f1348f9361bc07c6c011b46f2938ede3b92e213ca',
-  'raven/terminal-preview/assets/hero-poster.jpg': '8470eab08bec6cd3d4a7dabb9575412a6146445d5adadf1588d9691eb9922e8b',
+  // The owner replaced the hero clip and its poster on 2026-12-25.
+  'raven/terminal-preview/assets/hero-poster.jpg': 'eab032a8f85a4a39c1d3506aa41b0d5b2e271bfb355663c58579afac39c9f921',
 };
 for (const [file, sha] of Object.entries(PINNED)) {
   const got = createHash('sha256').update(readFileSync(new URL(file, 'file://' + repoRoot))).digest('hex');

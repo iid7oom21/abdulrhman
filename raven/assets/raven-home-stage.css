@@ -20,7 +20,7 @@
   --muted:var(--rvn-ink-muted);
   --brass:var(--rvn-brass-400);
   --bright:var(--rvn-brass-300);
-  --rule:rgba(212,166,106,.2);
+  --rule:rgba(138,182,205,.2);
   --text:RavenText,"IBM Plex Sans Arabic",system-ui,sans-serif;
   --title:RavenTitle,RavenText,"IBM Plex Sans Arabic",Georgia,serif;
   --ease:var(--rvn-ease-cinema);
@@ -44,7 +44,7 @@ button,summary{cursor:pointer}
 .wrap{width:min(100% - 2*var(--gutter),var(--hall-width));margin-inline:auto}
 .rvnVisuallyHidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .screenAnchor,.rvnLegacyAnchor,#deleted-name-experience{position:absolute;top:0;scroll-margin-top:5.25rem}
-.rvnSkipLink{position:fixed;inset-block-start:0;inset-inline-start:var(--gutter);z-index:60;padding:.75rem 1.25rem;background:var(--brass);color:#15100a;font-weight:600;transform:translateY(-110%)}
+.rvnSkipLink{position:fixed;inset-block-start:0;inset-inline-start:var(--gutter);z-index:60;padding:.75rem 1.25rem;background:var(--brass);color:#051221;font-weight:600;transform:translateY(-110%)}
 .rvnSkipLink:focus{transform:none}
 h2{font:300 clamp(2.25rem,5.4vw,4.5rem)/1.3 var(--title);text-wrap:balance}
 h3{font:300 clamp(1.625rem,2.7vw,2.375rem)/1.4 var(--title);text-wrap:balance}
@@ -54,17 +54,17 @@ html[lang="en"] h3{font-size:clamp(1.4375rem,2.3vw,2.0625rem);line-height:1.25}
 
 /* ---- Doors: one gold button per screen, everything else stays quiet ---- */
 .goldButton,.lineButton{display:inline-flex;align-items:center;justify-content:center;gap:.75em;max-width:100%;min-height:3.25rem;padding:.5rem min(1.625rem,6vw);border-radius:var(--rvn-radius);font-weight:600;line-height:1.4;text-decoration:none;transition:background-color var(--rvn-dur-fast),border-color var(--rvn-dur-fast),color var(--rvn-dur-fast),box-shadow var(--rvn-dur-base) var(--ease)}
-.goldButton{background:linear-gradient(180deg,#e9c48f,#c9955a);color:#15100a;box-shadow:0 10px 44px -14px rgba(212,166,106,.55)}
-.goldButton:hover{background:linear-gradient(180deg,#f3d6a9,#d7a56a);box-shadow:0 10px 54px -8px rgba(212,166,106,.75)}
+.goldButton{background:linear-gradient(180deg,#9dc1db,#6b98b8);color:#051221;box-shadow:0 10px 44px -14px rgba(138,182,205,.55)}
+.goldButton:hover{background:linear-gradient(180deg,#bad1e2,#7aa7c7);box-shadow:0 10px 54px -8px rgba(138,182,205,.75)}
 .goldButton .runtime{font-weight:400;opacity:.78}
-.lineButton{border:1px solid var(--rvn-border-control);color:var(--bright);background:rgba(7,8,10,.5)}
-.lineButton:hover{border-color:var(--brass);background:rgba(212,166,106,.1)}
-.quietLink{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--bright);text-decoration:underline;text-decoration-color:rgba(212,166,106,.5);text-decoration-thickness:1px;text-underline-offset:.45em;transition:text-decoration-color var(--rvn-dur-fast),color var(--rvn-dur-fast)}
-.quietLink:hover{color:#fff4e2;text-decoration-color:currentColor}
+.lineButton{border:1px solid var(--rvn-border-control);color:var(--bright);background:rgba(4,11,19,.5)}
+.lineButton:hover{border-color:var(--brass);background:rgba(138,182,205,.1)}
+.quietLink{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--bright);text-decoration:underline;text-decoration-color:rgba(138,182,205,.5);text-decoration-thickness:1px;text-underline-offset:.45em;transition:text-decoration-color var(--rvn-dur-fast),color var(--rvn-dur-fast)}
+.quietLink:hover{color:#e9f2f8;text-decoration-color:currentColor}
 
 /* ---- Navigation ---- */
 .ravenNav{position:sticky;top:0;z-index:40}
-.ravenNav::before{content:"";position:absolute;z-index:-1;inset:0 0 -.75rem;background:linear-gradient(var(--rvn-bg-void) 50%,rgba(7,8,10,.88) 78%,transparent);pointer-events:none}
+.ravenNav::before{content:"";position:absolute;z-index:-1;inset:0 0 -.75rem;background:linear-gradient(var(--rvn-bg-void) 50%,rgba(4,11,19,.88) 78%,transparent);pointer-events:none}
 .ravenNavInner{display:flex;align-items:center;gap:clamp(12px,3vw,44px);width:min(100% - 2*var(--gutter),var(--hall-width));min-height:3.75rem;margin-inline:auto}
 .ravenWordmark{display:inline-flex;align-items:center;min-height:44px;font:500 min(1.375rem,7vw)/1 var(--title);letter-spacing:.24em;text-decoration:none}
 .ravenNavLinks{display:none;gap:clamp(1rem,2vw,2rem)}
@@ -81,7 +81,7 @@ html[lang="en"] h3{font-size:clamp(1.4375rem,2.3vw,2.0625rem);line-height:1.25}
 .rvnMenuToggle[aria-expanded="true"] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
 .rvnMenuToggle[aria-expanded="true"] span:nth-child(2){opacity:0}
 .rvnMenuToggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
-.rvnNavPanel{position:absolute;inset-inline:0;top:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.5rem 3rem;max-height:calc(100dvh - 3.75rem);overflow-y:auto;overscroll-behavior:contain;padding:1.25rem max(var(--gutter),(100% - var(--hall-width))/2) 2rem;background:var(--rvn-bg-base);box-shadow:0 40px 80px rgba(0,0,0,.7)}
+.rvnNavPanel{position:absolute;inset-inline:0;top:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.5rem 3rem;max-height:calc(100dvh - 3.75rem);overflow-y:auto;overscroll-behavior:contain;padding:1.25rem max(var(--gutter),(100% - var(--hall-width))/2) 2rem;background:var(--rvn-bg-base);box-shadow:0 40px 80px rgba(1,2,4,.7)}
 .homeMenuGroup p{padding-block:.5rem;color:var(--muted);font-size:.875rem}
 .homeMenuGroup a{display:flex;align-items:center;min-height:2.75rem;font-size:1.125rem;text-decoration:none}
 .homeMenuGroup a:hover,.homeMenuGroup a.active{color:var(--bright)}
@@ -104,7 +104,7 @@ html[lang="en"] h3{font-size:clamp(1.4375rem,2.3vw,2.0625rem);line-height:1.25}
 .hallWatch::before{content:"";flex:none;width:.7em;height:.8em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 .worlds{width:min(100% - 2*var(--gutter),var(--hall-width))}
 .worlds ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.875rem .5rem}
-.world{--cast:#d4a66a;position:relative;min-width:0;line-height:1.45}
+.world{--cast:#8ab6cd;position:relative;min-width:0;line-height:1.45}
 .filmPoster{--cast:#9fb3c8}.casePoster{--cast:#d08a3e}.worldAfter{--cast:#5f8f6d}.worldNight{--cast:#b3262c}.worldInk{--cast:#2f8c88}.worldLab{--cast:#d8cb98}
 .world img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:2px;opacity:.86;box-shadow:0 12px 34px -16px var(--cast);transition:opacity var(--rvn-dur-base),box-shadow 420ms var(--ease)}
 .world:hover img,.world:focus-within img{opacity:1;box-shadow:0 8px 48px -8px var(--cast)}
@@ -131,7 +131,7 @@ html[lang="en"] .hallLine{font-size:clamp(1.0625rem,2.4cqi,1.25rem)}
 .reelFrame .runtime{display:block;color:var(--muted);font-size:.875rem}
 html[dir="rtl"] .reelFrame .runtime{text-align:right}
 .reelFrame:hover .reelName{color:var(--bright)}
-.reelSeen{position:absolute;inset-inline:0;top:0;aspect-ratio:9/16;border-bottom:3px solid transparent;border-image:linear-gradient(var(--seen-side,to right),var(--brass) calc(var(--seen)*100%),rgba(242,236,226,.25) 0) 1}
+.reelSeen{position:absolute;inset-inline:0;top:0;aspect-ratio:9/16;border-bottom:3px solid transparent;border-image:linear-gradient(var(--seen-side,to right),var(--brass) calc(var(--seen)*100%),rgba(230,235,238,.25) 0) 1}
 html[dir="rtl"] .reelSeen{--seen-side:to left}
 
 /* ---- The Deleted Name: the lamp on the desk lights the words ---- */
@@ -200,7 +200,7 @@ html[lang="en"] .rvnAtmosphereCard h3{font-size:1.0625rem}
 .rvnAtmosphereActions button{display:inline-flex;align-items:center;gap:.6em;min-height:2.75rem;padding:0;border:0;background:none;color:var(--bright);font-size:.9375rem;text-align:start}
 .rvnAtmosphereActions button::before{content:"";flex:none;width:.65em;height:.75em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 .rvnAtmosphereCard:is([data-phase="loading"],[data-phase="playing"]) [data-atmosphere-play]::before{clip-path:none;background:linear-gradient(90deg,currentColor 34%,transparent 34% 66%,currentColor 66%)}
-.rvnAtmosphereActions button:hover{color:#fff4e2}
+.rvnAtmosphereActions button:hover{color:#e9f2f8}
 .rvnAtmosphereStatus{grid-column:1/-1;color:var(--muted);font-size:.875rem}
 .rvnAtmosphereCard:not(.is-open) .rvnAtmosphereStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .rvnAtmosphereCard.is-open{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -211,7 +211,7 @@ html[lang="en"] .rvnAtmosphereCard h3{font-size:1.0625rem}
 .rvnFramingExercise p{color:var(--soft)}
 .rvnFrameChoices,.rvnFrameCrops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-block:.625rem}
 .rvnFrameChoices button{min-height:2.75rem;border:1px solid var(--rvn-border-control);border-radius:var(--rvn-radius);background:none;color:var(--ink)}
-.rvnFrameChoices button[aria-pressed="true"]{border-color:var(--brass);background:var(--brass);color:#15100a;font-weight:600}
+.rvnFrameChoices button[aria-pressed="true"]{border-color:var(--brass);background:var(--brass);color:#051221;font-weight:600}
 .rvnFrameCrop{position:relative;aspect-ratio:4/3;overflow:hidden}
 .rvnFrameCrop img{position:absolute;bottom:-12%;width:200%;max-width:none}
 .rvnFrameCrop.paper img{left:0}
@@ -292,10 +292,10 @@ footer{padding-block:2rem max(2.5rem,env(safe-area-inset-bottom));color:var(--mu
 /* ---- A case session kept by the server, when there is one ---- */
 .rvnCaseResume{width:min(100% - 2*var(--gutter),var(--hall-width));margin:clamp(2rem,5vw,3.5rem) auto 0;border:0;border-inline-start:2px solid var(--brass);background:var(--rvn-bg-surface)}
 .rvnCaseResume h3{font-size:1.375rem}
-.rvnCaseResume>a{border:0;border-radius:var(--rvn-radius);background:var(--brass);color:#15100a;font-weight:600}
+.rvnCaseResume>a{border:0;border-radius:var(--rvn-radius);background:var(--brass);color:#051221;font-weight:600}
 
 /* ---- Archive terminal ---- */
-.rvnTerminal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:1rem;background:rgba(4,5,7,.92)}
+.rvnTerminal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:1rem;background:rgba(2,8,14,.92)}
 .rvnTerminalPanel{position:relative;width:min(45rem,100%);max-height:calc(100svh - 2rem);overflow-y:auto;padding:1.5rem;border:1px solid var(--rvn-border-control);border-radius:var(--rvn-radius);background:var(--rvn-bg-base);color:var(--soft);font-size:.9375rem;direction:ltr;text-align:left}
 #rvnTerminalClose{position:absolute;top:.5rem;right:.5rem;width:2.75rem;height:2.75rem;border:0;background:none;color:var(--ink);font-size:1.625rem;line-height:1}
 .rvnTermTop{unicode-bidi:plaintext;padding:0 2.75rem 1rem 0;border-bottom:1px solid var(--rule);color:var(--brass)}
@@ -327,7 +327,7 @@ footer{padding-block:2rem max(2.5rem,env(safe-area-inset-bottom));color:var(--mu
   .nightFeatureArt{position:relative}
   .nightFeatureArt img{aspect-ratio:21/9;min-height:26rem;object-position:50% 58%}
   /* The calm half of the photograph is its sea and sky, on the right in both languages. */
-  .nightFeatureArt::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(7,8,10,.9),rgba(7,8,10,.62) 30%,transparent 62%),linear-gradient(0deg,var(--rvn-bg-void),transparent 22%),linear-gradient(180deg,var(--rvn-bg-void),transparent 18%)}
+  .nightFeatureArt::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(4,11,19,.9),rgba(4,11,19,.62) 30%,transparent 62%),linear-gradient(0deg,var(--rvn-bg-void),transparent 22%),linear-gradient(180deg,var(--rvn-bg-void),transparent 18%)}
   .nightCopy{position:absolute;inset-block:0;right:max(var(--gutter),(100% - var(--hall-width))/2);width:min(22.5rem,36%);display:grid;align-content:center;justify-items:start;padding:0}
   .pair img{aspect-ratio:16/9;margin-bottom:1.25rem}
   .rvnStudio>.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;gap:0 4rem}
