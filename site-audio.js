@@ -162,6 +162,7 @@ export function createSoundtrack(rootURL) {
       mute.setAttribute('aria-pressed', String(muted));
     }
     region?.setAttribute('aria-label', english ? 'RAVEN music' : 'أغنية رايفن');
+    region?.querySelector('.music-controls')?.setAttribute('aria-label', english ? 'Music controls' : 'التحكم بالأغنية');
     if (download) {
       download.setAttribute('aria-label', english ? 'Download the RAVEN song' : 'تنزيل أغنية رايفن');
       download.textContent = english ? 'Download song · MP3' : 'تنزيل الأغنية · MP3';
