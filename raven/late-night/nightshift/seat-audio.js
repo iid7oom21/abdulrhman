@@ -34,6 +34,6 @@ export function excerpt(ui,container) {
   audio.onended=()=>{clear();btn.textContent=t('اسمع المقتطف مجددًا','Hear the excerpt again');};
   audio.ontimeupdate=()=>{clear();if(!audio.ended){const i=passage.findIndex(r=>audio.currentTime>=r.start && audio.currentTime<r.end);if(i>=0)marks[i].setAttribute('aria-current','time');}};
   audio.onerror=()=>{if(!closed)showFailure();};
-  container.append(el('h4',t('نص المقتطف المأذون','Transcript of the approved excerpt')),list,btn,status);
-  return ()=>{closed=true;audio.onplay=audio.onpause=audio.ontimeupdate=audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();};
+  container.append(el('h4',t('نص المقتطف المأذون','Transcript of the approved excerpt')),list,btn,status,audio);
+  return ()=>{closed=true;audio.onplay=audio.onpause=audio.ontimeupdate=audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();audio.remove();};
 }
