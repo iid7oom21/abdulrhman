@@ -424,26 +424,38 @@ window.ravenIntro={complete:true,finish:function(){}};
         const motionLabel=toggle.querySelector('[data-motion-label]');
         if(motionLabel)motionLabel.textContent=label;
       };
+      let held=null;
+      const release=()=>{held?.remove();held=null;};
+      const hold=picture=>{
+        if(!picture)return;
+        release();
+        held=document.createElement('canvas');
+        held.className='hallStill hallHeld';
+        [held.width,held.height]=[picture.width,picture.height];
+        held.getContext('2d').drawImage(picture,0,0);
+        video.before(held);
+      };
       const play=()=>{
         if(userPaused||reducedMotion||!inView||document.hidden||failed||document.body.classList.contains('rvnViewing'))return;
         try {
           const site=window.parent.RavenSite;
           if(site?.entryOpen) return;
-          // The entrance shows this same film: the page picks it up at the same moment.
+          // The entrance shows this same film. The page keeps the frame it closed on
+          // in view, and the film goes on from there.
           const seen=site?.takeFilmMoment?.();
-          if(seen>0&&!video.currentTime) video.currentTime=seen;
+          if(seen&&!video.currentTime){ video.currentTime=seen.time; hold(seen.picture); }
         } catch { /* A standalone view can play independently. */ }
         const pending=video.play();
         if(pending&&typeof pending.catch==='function')pending.catch(()=>{toggle.hidden=false;syncToggle();});
       };
       document.addEventListener('raven:theater',e=>{if(e.detail.open)video.pause();else play();});
       document.addEventListener('raven:intro-complete',()=>{play();syncToggle();},{once:true});
-      video.addEventListener('playing',()=>{video.classList.add('is-playing');toggle.hidden=false;syncToggle();});
+      video.addEventListener('playing',()=>{video.classList.add('is-playing');release();toggle.hidden=false;syncToggle();});
       // Turning the phone changes the cut of the film; its still covers the change.
-      upright.addEventListener?.('change',()=>{video.classList.remove('is-playing');failed=false;video.load();play();});
+      upright.addEventListener?.('change',()=>{release();video.classList.remove('is-playing');failed=false;video.load();play();});
       video.addEventListener('pause',syncToggle);
       video.addEventListener('loadeddata',()=>{toggle.hidden=false;syncToggle();if(!userPaused)play();});
-      const onError=()=>{failed=true;video.classList.remove('is-playing');toggle.hidden=true;};
+      const onError=()=>{failed=true;release();video.classList.remove('is-playing');toggle.hidden=true;};
       video.addEventListener('error',onError);
       // Only the last source in the list reports that no version could play.
       const source=video.querySelector('source:last-of-type');

@@ -1,7 +1,16 @@
 // A session welcome, independent of the persistent soundtrack and page routing.
-// The silent film fills the entrance and holds its last frame; its still shares
-// the same page. Every destination is available immediately, including when
-// motion or data use is reduced.
+// It opens on the homepage's own film, in the same place and size, so entering
+// changes the words around the picture and never the picture. Every destination
+// is available immediately, including when motion or data use is reduced.
+
+// The film in its two cuts, each from the smallest version to the most widely played.
+const versions = [
+  ['.av1.mp4', {tall:'av01.0.04M.08, mp4a.40.2', wide:'av01.0.05M.08, mp4a.40.2'}],
+  ['.hevc.mp4', {tall:'hvc1.1.6.L90.B0, mp4a.40.2', wide:'hvc1.1.6.L93.B0, mp4a.40.2'}],
+  ['.mp4', null]
+];
+const sizes = {tall:[680, 720], wide:[1280, 720]};
+
 export function createEntryGate({ root, show = false, onEnter, onClose, onLanguage, navigate } = {}) {
   if (!show || typeof HTMLDialogElement === 'undefined') return null;
   let seen = false;
@@ -10,6 +19,10 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = !!(navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || '')));
   let intro = !reduceMotion && !saveData;
+  // The same question the homepage asks before it chooses a cut.
+  const upright = matchMedia('(max-width: 700px) and (orientation: portrait)');
+  const cut = () => upright.matches ? 'tall' : 'wide';
+  const film = ending => new URL(`assets/film/raven-wings-${cut()}${ending}`, root).href;
   const dialog = document.createElement('dialog');
   dialog.id = 'archive-entry-gate';
   dialog.className = intro ? 'archive-entry is-intro' : 'archive-entry is-fallback';
@@ -18,17 +31,13 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   // Only static editorial content is inserted; visitor input never enters HTML.
   dialog.innerHTML = `
     <div class="archive-screen">
-      <div class="archive-entry-media">
-        <img class="archive-entry-art" alt="" width="910" height="512">
-        <video class="archive-intro" playsinline muted preload="metadata" aria-label="مقدمة رايفن"></video>
-      </div>
+      <img class="archive-entry-art" alt="">
+      <video class="archive-intro" playsinline muted loop preload="metadata" aria-label="مقدمة رايفن"></video>
     </div>
     <header class="archive-entry-bar">
       <span class="archive-wordmark" dir="ltr" translate="no">RAVEN</span>
-      <div class="archive-bar-actions">
-        <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
-        <button id="archive-language" type="button" lang="en">EN</button>
-      </div>
+      <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
+      <button id="archive-language" type="button" lang="en">EN</button>
     </header>
     <div class="archive-entry-content">
       <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
@@ -37,30 +46,36 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
         <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
         <button id="archive-skip" type="button">ادخل بدون موسيقى</button>
       </div>
-      <nav class="archive-destinations">
-        <a id="archive-episodes">حلقات RAVEN 17</a>
-        <a id="archive-case">افتتاح الاسم المحذوف</a>
-        <a id="archive-play-edit">العب آخر إرسال</a>
-        <a id="archive-after-show">بعد العرض</a>
-        <a id="archive-night-hub">آخر الليل</a>
-        <a id="archive-ink">ليالي الحبر</a>
-        <a id="archive-night-short">عندي دقيقتين</a>
-        <a id="archive-night-evening">أبي أمسية كاملة</a>
-        <a id="archive-studio">الاستوديو</a>
-        <a id="archive-behind">خلف الكادر</a>
-      </nav>
-    </div>`;
+    </div>
+    <nav class="archive-destinations">
+      <a id="archive-episodes">حلقات RAVEN 17</a>
+      <a id="archive-case">افتتاح الاسم المحذوف</a>
+      <a id="archive-play-edit">العب آخر إرسال</a>
+      <a id="archive-after-show">بعد العرض</a>
+      <a id="archive-night-hub">آخر الليل</a>
+      <a id="archive-ink">ليالي الحبر</a>
+      <a id="archive-night-short">عندي دقيقتين</a>
+      <a id="archive-night-evening">أبي أمسية كاملة</a>
+      <a id="archive-studio">الاستوديو</a>
+      <a id="archive-behind">خلف الكادر</a>
+    </nav>`;
   const video = dialog.querySelector('.archive-intro');
   const soundButton = dialog.querySelector('#archive-sound');
   const skipButton = dialog.querySelector('#archive-skip');
   const languageButton = dialog.querySelector('#archive-language');
   const enterButton = dialog.querySelector('#archive-enter');
   const artwork = dialog.querySelector('.archive-entry-art');
+  // The film's first frame is on screen before the film is.
+  const showArt = () => {
+    [artwork.width, artwork.height] = sizes[cut()];
+    artwork.src = film('.webp');
+  };
   artwork.addEventListener('error', () => {
-    artwork.addEventListener('error', () => dialog.classList.add('art-unavailable'), {once:true});
-    artwork.src = new URL('assets/intro/raven-intro-wide.jpg', root).href;
-  }, {once:true});
-  artwork.src = new URL('raven/terminal-preview/assets/hero-poster.jpg', root).href;
+    if (artwork.src.endsWith('.webp')) artwork.src = film('.jpg');
+    else dialog.classList.add('art-unavailable');
+  });
+  artwork.addEventListener('load', () => dialog.classList.remove('art-unavailable'));
+  showArt();
   const sync = (language = document.documentElement.lang) => {
     const en = language === 'en';
     dialog.lang = en ? 'en' : 'ar';
@@ -98,12 +113,23 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     soundButton.setAttribute('aria-pressed',String(!video.muted));
   };
   let stall = 0;
-  // A film that cannot play is replaced by the welcome text, so the visitor is never stuck.
+  const playFilm = () => {
+    clearTimeout(stall);
+    video.classList.remove('is-playing');
+    const [ending] = versions.find(([, codecs]) => !codecs || video.canPlayType(`video/mp4; codecs="${codecs[cut()]}"`));
+    video.src = film(ending);
+    stall = setTimeout(() => { if (video.readyState < 2) showFallback(); }, 12000);
+    // A change of cut stops the first start; only the film on screen now can fail it.
+    const asked = video.src;
+    video.play()?.catch?.(() => { if (video.src === asked) showFallback(); });
+  };
+  // A film that cannot play leaves its first frame, so the visitor is never stuck.
   const showFallback = () => {
     if (!intro) return;
     intro = false;
     clearTimeout(stall);
     try { video.pause(); } catch {}
+    video.classList.remove('is-playing');
     video.removeAttribute('src');
     video.load();
     dialog.classList.replace('is-intro', 'is-fallback');
@@ -130,38 +156,39 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     if (!video.muted && video.paused) video.play().catch(() => {});
     sync(dialog.lang);
   });
-  // The film ends on its own picture. Only its sound control has nothing left to do.
-  video.addEventListener('ended', () => {
-    clearTimeout(stall);
-    if (document.activeElement === soundButton) enterButton.focus();
-    soundButton.hidden = true;
-  });
-  video.addEventListener('error', showFallback);
+  video.addEventListener('playing', () => { clearTimeout(stall); video.classList.add('is-playing'); });
+  video.addEventListener('error', () => { if (video.hasAttribute('src')) showFallback(); });
+  // Turning the phone changes the cut, exactly as it does on the homepage.
+  const recut = () => { showArt(); if (intro) playFilm(); };
+  upright.addEventListener?.('change', recut);
+  // Where the film stands as the doors open, and the frame it stands on.
+  const filmMoment = () => {
+    if (!intro || !video.classList.contains('is-playing') || video.readyState < 2) return null;
+    try {
+      const picture = document.createElement('canvas');
+      [picture.width, picture.height] = [video.videoWidth, video.videoHeight];
+      picture.getContext('2d').drawImage(video, 0, 0);
+      return { time: video.currentTime, picture };
+    } catch { return { time: video.currentTime, picture: null }; }
+  };
   dialog.addEventListener('close', () => {
     try { sessionStorage.setItem('raven_studio_ident_v1', '1'); } catch {}
     clearTimeout(stall);
+    upright.removeEventListener?.('change', recut);
+    const moment = filmMoment();
     intro = false;
     if (video.hasAttribute('src')) {
       video.pause();
       video.removeAttribute('src');
       video.load();
     }
-    onClose?.();
+    onClose?.(moment);
     dialog.remove();
   }, { once: true });
   document.body.append(dialog);
   sync(new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : document.documentElement.lang);
   try { dialog.showModal(); } catch { dialog.remove(); return null; }
-  if (intro) {
-    const mediaBox = dialog.querySelector('.archive-entry-media').getBoundingClientRect();
-    const wide = mediaBox.width >= mediaBox.height;
-    video.src = new URL(wide ? 'assets/intro/raven-intro-wide.mp4' : 'assets/intro/raven-intro.mp4', root).href;
-    video.poster = new URL(wide ? 'assets/intro/raven-intro-wide.jpg' : 'assets/intro/raven-intro.jpg', root).href;
-    stall = setTimeout(() => { if (video.readyState < 2) showFallback(); }, 12000);
-    video.addEventListener('canplay', () => clearTimeout(stall), { once: true });
-    const started = video.play();
-    if (started?.catch) started.catch(showFallback);
-  }
+  if (intro) playFilm();
   dialog.querySelector('#archive-episodes').focus({preventScroll:true});
   // The first focus is placed by the page. Its ring appears once the keyboard is used.
   dialog.classList.add('is-fresh');

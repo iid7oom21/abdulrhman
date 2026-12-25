@@ -339,10 +339,11 @@ footer{padding-block:2rem max(2.5rem,env(safe-area-inset-bottom));color:var(--mu
   .plateButton.hallWatch{min-height:3rem}
   .world:nth-child(3n+2){top:.5rem}
   /* English says the same in longer words; the six worlds still share the screen. */
-  html[lang="en"] .hallCaption{gap:.5rem;padding-bottom:.75rem}
+  html[lang="en"] .hallCaption{gap:.5rem;padding-bottom:.625rem}
   html[lang="en"] .hallLine{font-size:.9375rem;line-height:1.5}
   html[lang="en"] .world img{aspect-ratio:2/1}
   html[lang="en"] .world::before{aspect-ratio:2/1}
+  html[lang="en"] .worlds ul{row-gap:.625rem}
   html[lang="en"] .worldName{margin-top:.25rem;font-size:.8125rem}
   html[lang="en"] :is(.worldKind,.homePoster>a){font-size:.75rem;line-height:1.35}
 }
@@ -408,9 +409,10 @@ footer{padding-block:2rem max(2.5rem,env(safe-area-inset-bottom));color:var(--mu
   .world:is(:nth-child(2),:nth-child(5)){inset-inline-start:calc(var(--step)/2)}
   .world:nth-child(4){inset-inline-start:calc(-1*var(--step))}
   .world:nth-child(5){inset-inline-start:calc(var(--step)/-2)}
-  .worldName,.filmPoster .worldName{font-size:1rem}
+  /* A name may lean out past its picture rather than break in two. */
+  .worldName,.filmPoster .worldName{margin-inline:-1rem;font-size:1rem}
   html[lang="en"] .worldName{font-size:.9375rem}
-  .worldKind,.homePoster>a{color:var(--soft)}
+  .worldKind,.homePoster>a{margin-inline:-1rem;color:var(--soft)}
 }
 @media(min-width:1601px){
   .reelKey{-webkit-mask-image:linear-gradient(180deg,transparent,#000 4%,#000 74%,transparent),linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 4%,#000 74%,transparent),linear-gradient(90deg,transparent,#000 12% 88%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}

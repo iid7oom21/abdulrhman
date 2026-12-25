@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=cinema-programme-1';
-import { createEntryGate } from './site-entry.js?v=hall-1';
+import { createEntryGate } from './site-entry.js?v=wings-1';
 
 const root = new URL('./', import.meta.url);
 // History navigation changes the document base even though the shell stays mounted.
@@ -48,6 +48,7 @@ let reconciling = false;
 let loadTimer;
 let loadFailed = false;
 let entryGate = null;
+let filmMoment = null;
 let pendingFilm = null;
 
 function route(value) {
@@ -220,6 +221,12 @@ function navigate(value) {
 
 window.RavenSite = {
   get entryOpen() { return Boolean(entryGate?.open); },
+  // The entrance and the homepage show one film. The page asks once where it stood.
+  takeFilmMoment() {
+    const moment = filmMoment;
+    filmMoment = null;
+    return moment;
+  },
   navigate,
   gesture: soundtrack.gesture,
   toggleMusic: soundtrack.toggleMusic,
@@ -327,8 +334,9 @@ entryGate = createEntryGate({
     updateHistory(target, false, destination.childState, destination.view);
     show(target, destination.childState, destination.view, true);
   },
-  onClose() {
+  onClose(moment) {
     destination.focus = true;
+    filmMoment = destination.url.pathname === homePath ? moment : null;
     // The masthead can be visible while the document's deferred scripts are still loading.
     frame.contentDocument?.dispatchEvent(new Event('raven:intro-complete'));
     if (currentChild()) focusPage(frame.contentDocument);
