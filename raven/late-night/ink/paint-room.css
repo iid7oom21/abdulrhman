@@ -23,9 +23,9 @@
 .paint-heading { margin:.25rem 0 .5rem; }
 .paint-row { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-block:.45rem .85rem; }
 .paint-row button,.paint-file { min-height:44px; }
-.paint-row [aria-pressed=true] { background:#ecd4ac; color:#172423; border-color:#ecd4ac; }
-.paint-metric { font-variant-numeric:tabular-nums; color:#e7ce9e; }
-.paint-status { padding:.6rem .8rem; border-inline-start:3px solid #bfa278; background:#27312f; }
+.paint-row [aria-pressed=true] { background:#bee2f5; color:#172423; border-color:#bee2f5; }
+.paint-metric { font-variant-numeric:tabular-nums; color:#b3dcf3; }
+.paint-status { padding:.6rem .8rem; border-inline-start:3px solid #8ab1c6; background:#27312f; }
 .paint-guide summary { cursor:pointer; padding:.6rem 0;min-height:44px; }
 .paint-guide ul { padding-inline-start:1.45rem; }
 .paint-file { display:grid; gap:.35rem; grid-template-columns:minmax(0,1fr); }

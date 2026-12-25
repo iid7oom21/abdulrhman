@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--void:#07080a;--bg:#0b0c10;--panel:#14171e;--panel2:#1b1f28;--line:#282c36;--ink:#efe7da;--mute:#a5a9ae;--brass:#d4a66a;--crimson:#e07a70;--good:#7dd5b0;--warn:#e2c16b}
+:root{color-scheme:dark;--void:#02060d;--bg:#050c17;--panel:#0c1929;--panel2:#12243a;--line:#1a2b40;--ink:#e2e9f0;--mute:#a5a9ae;--brass:#8cc4e4;--crimson:#e07a70;--good:#7dd5b0;--warn:#e2c16b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--void);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
@@ -28,8 +28,8 @@ h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700}
 .sum{margin:10px 0 0;color:var(--mute);max-width:60ch}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:transparent}
-.btn.pri{background:var(--brass);color:#16110a}
-.btn.pri:hover{background:#e2b97f}
+.btn.pri{background:var(--brass);color:#0b1119}
+.btn.pri:hover{background:#9dcfea}
 .btn.ghost{border-color:var(--line)}
 .btn.ghost:hover:not(:disabled){border-color:var(--mute)}
 .btn:disabled{opacity:.4;cursor:default}
@@ -40,7 +40,7 @@ h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700}
 
 /* swatches */
 .pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-height:440px}
-.sw{--fg:#0b0c10;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:14px 12px 12px;border-radius:16px;background:var(--c);color:var(--fg);border:1px solid rgb(255 255 255/.06);transition:background-color .45s ease,color .45s ease,box-shadow .2s ease,transform .2s ease;cursor:pointer;outline:none}
+.sw{--fg:#050c17;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:14px 12px 12px;border-radius:16px;background:var(--c);color:var(--fg);border:1px solid rgb(255 255 255/.06);transition:background-color .45s ease,color .45s ease,box-shadow .2s ease,transform .2s ease;cursor:pointer;outline:none}
 .sw.cur{box-shadow:0 0 0 3px var(--void),0 0 0 5px var(--brass)}
 .sw.pop{animation:pop .45s ease}
 @keyframes pop{30%{transform:scale(.97)}}

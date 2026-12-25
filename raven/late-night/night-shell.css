@@ -1,26 +1,26 @@
-@import url("../assets/raven-obsidian-noir.css");
+@import url("../assets/raven-obsidian-noir.css?v=wings-1");
 @font-face{font-family:NightPlex;src:url(../terminal-preview/assets/ibm-plex-arabic.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:Cinzel;src:url(../terminal-preview/assets/cinzel.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{
   color-scheme:dark;
-  --night:#07080a;
-  --surface:#101218;
-  --wood:#171b24;
-  --hover:#1f232e;
-  --paper:#f2ece2;
-  --gold:#d4a66a;
-  --gold-hi:#ebd0a5;
+  --night:#02060d;
+  --surface:#0a1524;
+  --wood:#0f1e32;
+  --hover:#152a44;
+  --paper:#e8eef3;
+  --gold:#8cc4e4;
+  --gold-hi:#b2d8eb;
   --crimson:#b84a41;
-  --muted:#afa89c;
-  --edge:#272b34;
-  --edge-brass:rgba(212,166,106,.24);
-  --control:#826a48;
+  --muted:#8fa1b3;
+  --edge:#1a2b40;
+  --edge-brass:rgba(140,196,228,.24);
+  --control:#4f7396;
   --sea:#86b3ad;
 }
 *{box-sizing:border-box}
 body{
   margin:0;
-  background:radial-gradient(ellipse 75% 36% at 50% -8%,rgba(212,166,106,.07) 0%,transparent 65%),var(--night);
+  background:radial-gradient(ellipse 75% 36% at 50% -8%,rgba(140,196,228,.07) 0%,transparent 65%),var(--night);
   color:var(--paper);
   font-family:NightPlex,"Segoe UI",Tahoma,Arial,sans-serif;
   line-height:1.6;
@@ -31,7 +31,7 @@ body{
 .night-mast{
   position:sticky;top:0;z-index:20;
   border-bottom:1px solid var(--edge-brass);
-  background:rgba(7,8,10,.88);
+  background:rgba(2,6,13,.88);
   backdrop-filter:blur(14px);
 }
 .night-bar,.night-foot{display:flex;align-items:center;gap:20px;min-height:60px}
@@ -63,25 +63,34 @@ button,.night-cta,select,input:not([type=range]):not([type=checkbox]),textarea{
 button,.night-cta{cursor:pointer}
 button:hover:not(:disabled),.night-cta:hover{border-color:var(--gold);background:var(--wood)}
 button:disabled{opacity:.48;cursor:default}
-button[aria-pressed=true],button.primary,.night-cta{
-  background:linear-gradient(135deg,#e0b67a 0%,#c69454 100%);
-  color:#07080a;
+/* What is on is moonlit; what opens a door is a plate. */
+button[aria-pressed=true]{
+  background:rgba(140,196,228,.17);
+  color:var(--gold-hi);
   border-color:var(--gold);
   font-weight:700;
 }
-button[aria-pressed=true]:hover:not(:disabled),button.primary:hover:not(:disabled),.night-cta:hover{
-  background:var(--gold-hi);
-  border-color:var(--gold-hi);
-  color:#07080a;
+button[aria-pressed=true]:hover:not(:disabled){background:rgba(140,196,228,.26)}
+button.primary,.night-cta{
+  background:var(--rvn-plate);
+  color:var(--rvn-plate-ink);
+  border-color:transparent;
+  box-shadow:var(--rvn-plate-edge);
+  font-weight:700;
 }
-.night-bench a.night-cta{color:#07080a}
+button.primary:hover:not(:disabled),.night-cta:hover{
+  background:var(--rvn-plate-bright);
+  border-color:transparent;
+  color:var(--rvn-plate-ink);
+}
+.night-bench a.night-cta{color:var(--rvn-plate-ink)}
 .night-cta{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
   outline:2px solid var(--gold-hi);outline-offset:3px;
 }
 img,video,canvas,svg{max-width:100%}
-fieldset{min-width:0;border:1px solid var(--edge);border-radius:3px;background:rgba(16,18,24,.55)}
+fieldset{min-width:0;border:1px solid var(--edge);border-radius:3px;background:rgba(10,21,36,.55)}
 .night-notice{padding:13px 16px;border:1px solid var(--edge);border-inline-start:3px solid var(--gold);border-radius:3px;background:var(--surface);margin:14px 0}
 .night-notice button{margin-inline-start:10px}
 .night-foot{justify-content:space-between;flex-wrap:wrap;gap:.25rem 1rem;border-top:1px solid var(--edge-brass);margin-top:42px;padding-block:16px 5rem}

@@ -12,18 +12,18 @@
 <style>
 :root{
   color-scheme: dark;
-  --bg: #07080a;
-  --surface: #101218;
-  --surface-2: #171b24;
-  --surface-3: #1f2430;
-  --text: #f2ece2;
-  --muted: #afa89c;
-  --line: #272b34;
-  --brass: rgba(212,166,106,.24);
-  --accent: #d4a66a;
-  --accent-2: #ebd0a5;
-  --accent-ink: #07080a;
-  --accent-soft: rgba(212,166,106,.14);
+  --bg: #02060d;
+  --surface: #0a1524;
+  --surface-2: #0f1e32;
+  --surface-3: #172331;
+  --text: #e8eef3;
+  --muted: #8fa1b3;
+  --line: #1a2b40;
+  --brass: rgba(140,196,228,.24);
+  --accent: #8cc4e4;
+  --accent-2: #b2d8eb;
+  --accent-ink: #02060d;
+  --accent-soft: rgba(140,196,228,.14);
   --bass: #7fb7bd;
   --danger: #ff8a80;
   --radius: 3px;
@@ -36,7 +36,7 @@
 *{ box-sizing: border-box; }
 html,body{ margin:0; }
 body{
-  background: radial-gradient(ellipse 75% 32% at 50% -6%, rgba(212,166,106,.08) 0%, transparent 65%), var(--bg);
+  background: radial-gradient(ellipse 75% 32% at 50% -6%, rgba(140,196,228,.08) 0%, transparent 65%), var(--bg);
   min-height: 100vh;
   color: var(--text);
   font-size: 16px;
@@ -131,13 +131,13 @@ input[type=range]{ width:100%; accent-color: var(--accent); height:44px; margin:
 .beat.on{ background: var(--accent); transform: scale(1.2); }
 .beat.done{ background: color-mix(in srgb, var(--accent) 45%, var(--surface-3)); }
 .kbd{ width:100%; height:auto; display:block; direction:ltr; }
-.kbd .w{ fill: #e9e4da; stroke: #6c6a65; stroke-width:.6; }
-.kbd .b{ fill: #111214; }
+.kbd .w{ fill: #e0e5ea; stroke: #616c77; stroke-width:.6; }
+.kbd .b{ fill: #09111c; }
 .kbd .w.hit{ fill: var(--accent); }
 .kbd .b.hit{ fill: var(--accent); }
 .kbd .w.bass{ fill: var(--bass); }
 .kbd .b.bass{ fill: var(--bass); }
-.kbd text{ font-size:4.2px; fill: #6c6a65; font-family: inherit; }
+.kbd text{ font-size:4.2px; fill: #616c77; font-family: inherit; }
 .legend{ display:flex; gap:14px; color: var(--muted); font-size:.85rem; flex-wrap:wrap; }
 .legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-inline-end:6px; vertical-align:middle; }
 

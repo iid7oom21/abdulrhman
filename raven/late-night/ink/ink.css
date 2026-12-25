@@ -1,19 +1,19 @@
 :root {
-  --night: #07080a;
-  --surface: #101218;
-  --elevated: #171b24;
-  --paper: #f2ece2;
-  --gold: #d4a66a;
-  --gold-hi: #ebd0a5;
-  --muted: #afa89c;
-  --edge: #272b34;
-  --edge-brass: rgba(212, 166, 106, 0.24);
-  --control: #826a48;
+  --night: #02060d;
+  --surface: #0a1524;
+  --elevated: #0f1e32;
+  --paper: #e8eef3;
+  --gold: #8cc4e4;
+  --gold-hi: #b2d8eb;
+  --muted: #8fa1b3;
+  --edge: #1a2b40;
+  --edge-brass: rgba(140, 196, 228, 0.24);
+  --control: #4f7396;
   --ink-sheet: #efe8db;
   --ink-type: #171512;
 }
 body { background: var(--night); }
-.night-mast { background: rgba(7, 8, 10, 0.88); }
+.night-mast { background: rgba(2, 6, 13, 0.88); }
 #night-app { padding-block-start: clamp(1.5rem, 4vw, 3rem); }
 .night-heading { margin-block-end: 1.25rem; }
 .night-heading h1 { font-size: clamp(2rem, 5vw, 3.8rem); line-height: 1.2; }
@@ -24,10 +24,17 @@ button, select, textarea, input:not([type="range"]):not([type="checkbox"]) {
   border-color: var(--control);
   background: var(--surface);
 }
-button[aria-pressed="true"], button.primary {
-  background: linear-gradient(135deg, #e0b67a 0%, #c69454 100%);
-  color: #07080a;
+button[aria-pressed="true"] {
+  background: rgba(140,196,228,.17);
+  color: var(--gold-hi);
   border-color: var(--gold);
+  font-weight: 700;
+}
+button.primary {
+  background: var(--rvn-plate);
+  color: var(--rvn-plate-ink);
+  border-color: transparent;
+  box-shadow: var(--rvn-plate-edge);
   font-weight: 700;
 }
 .night-bench :is(button, label, output, figcaption, p) { overflow-wrap: anywhere; }
@@ -42,7 +49,7 @@ button[aria-pressed="true"], button.primary {
 .ink-filters {
   display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .45rem;
   border-block:1px solid var(--edge-brass);margin-block-end:clamp(1rem,2vw,1.6rem);
-  background:rgba(16,18,24,.55);
+  background:rgba(10,21,36,.55);
 }
 .ink-filters button {background:transparent;border:0;border-block-end:2px solid transparent;border-radius:0;min-width:44px;color:var(--muted);padding:.45rem .7rem;font-weight:400}
 .ink-filters button[aria-pressed=true] {border-block-end-color:var(--gold);color:var(--paper);background:var(--elevated);font-weight:600}
@@ -54,7 +61,7 @@ button[aria-pressed="true"], button.primary {
   border-block-start:1px solid var(--edge);text-decoration:none;color:var(--paper);
   transition:border-color 200ms ease;
 }
-.night-bench .ink-listing:hover {border-block-start-color:rgba(212,166,106,.5)}
+.night-bench .ink-listing:hover {border-block-start-color:rgba(140,196,228,.5)}
 .ink-listing img {display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--surface);border:1px solid var(--edge);border-radius:3px}
 .ink-listing-copy {min-width:0}
 .ink-listing h2 {font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.25;margin:0;overflow-wrap:anywhere}
@@ -66,7 +73,7 @@ html[dir=ltr] .ink-entry-action::after {content:"→" / ""}
 .ink-listing:hover .ink-entry-action,.ink-listing:focus-visible .ink-entry-action {color:var(--gold-hi);text-decoration:underline;text-underline-offset:.25em}
 .ink-programme[data-all] .ink-listing:first-child {
   grid-column:1/-1;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
-  background:linear-gradient(135deg,#151822 0%,#0f1117 75%);
+  background:linear-gradient(135deg,#0d1b2c 0%,#08121f 75%);
   color:var(--paper);padding:0;margin-block-end:1.1rem;
   border:1px solid var(--edge-brass);border-radius:3px;overflow:hidden;
   box-shadow:0 16px 40px rgba(0,0,0,.5);
@@ -74,7 +81,7 @@ html[dir=ltr] .ink-entry-action::after {content:"→" / ""}
 .ink-programme[data-all] .ink-listing:first-child .ink-listing-copy {padding:clamp(1.1rem,3vw,2.5rem)}
 .ink-programme[data-all] .ink-listing:first-child h2 {font-size:clamp(2rem,4.2vw,3.3rem)}
 .ink-programme[data-all] .ink-listing:first-child .ink-entry-action {
-  background:linear-gradient(135deg,#e0b67a,#c69454);color:#07080a;font-weight:700;
+  background:var(--rvn-plate);color:var(--rvn-plate-ink);box-shadow:var(--rvn-plate-edge);font-weight:700;
   padding:.5rem 1rem;margin-block-start:.7rem;line-height:1.55;border-radius:3px;
   text-decoration:none;min-height:44px;display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere;
 }
@@ -90,7 +97,7 @@ html[dir=ltr] .ink-entry-action::after {content:"→" / ""}
   padding: clamp(.5rem, 1.4vw, .95rem);
   border: 1px solid var(--edge-brass);
   border-radius: 3px;
-  background: #0c0e13;
+  background: #060e1b;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
 }
 .ink-stage > :is(img,canvas,video) { display: block; width: 100%; max-width: 900px; height: auto; object-fit: contain; }

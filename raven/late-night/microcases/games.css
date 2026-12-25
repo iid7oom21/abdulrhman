@@ -11,7 +11,7 @@
 }
 .mc-workspace button:not(:disabled):hover,.mc-controls button:not(:disabled):hover{border-color:var(--gold)}
 .mc-workspace button:not(:disabled):active,.mc-controls button:not(:disabled):active{transform:translateY(1px)}
-.mc-workspace fieldset{border-radius:3px;border-color:var(--edge-brass);padding:16px;margin:16px 0;background:rgba(16,18,24,.7)}
+.mc-workspace fieldset{border-radius:3px;border-color:var(--edge-brass);padding:16px;margin:16px 0;background:rgba(10,21,36,.7)}
 .mc-workspace legend{padding-inline:8px;color:var(--gold);font-weight:500}
 .mc-workspace label{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
 .mc-workspace input[type=radio],.mc-workspace input[type=checkbox]{accent-color:var(--gold);width:20px;height:20px;flex:none}
@@ -27,20 +27,20 @@
 .mc-hints p:last-child{margin-bottom:0}
 .mc-result{
   border:1px solid var(--gold);border-inline-start:3px solid var(--gold);
-  background:linear-gradient(135deg,#151822 0%,#0f1117 100%);
+  background:linear-gradient(135deg,#0d1b2c 0%,#08121f 100%);
   padding:24px;border-radius:3px;margin:24px 0;
   box-shadow:0 16px 40px rgba(0,0,0,.55);
   animation:mc-stamp 280ms cubic-bezier(.22,1,.36,1);
 }
 .mc-result h2{font-size:clamp(1.5rem,4vw,2.2rem);margin:0 0 16px;color:var(--gold-hi)}
 .mc-result p{white-space:pre-line;text-wrap:pretty;max-width:85ch}
-.mc-badge{display:inline-block;padding:8px 16px;background:var(--gold);color:#07080a;font-weight:700;border-radius:3px}
+.mc-badge{display:inline-block;padding:8px 16px;background:var(--gold);color:#02060d;font-weight:700;border-radius:3px}
 .mc-reset-dialog{
-  color:var(--paper);background:#0c0e13;border:1px solid var(--edge-brass);border-top:2px solid var(--gold);
+  color:var(--paper);background:#060e1b;border:1px solid var(--edge-brass);border-top:2px solid var(--gold);
   border-radius:3px;width:min(560px,calc(100% - 32px));max-height:calc(100svh - 32px);
   padding:24px;overflow:auto;font-family:inherit;box-shadow:0 24px 64px rgba(0,0,0,.82);
 }
-.mc-reset-dialog::backdrop{background:rgba(4,5,7,.85);backdrop-filter:blur(4px)}
+.mc-reset-dialog::backdrop{background:rgba(1,4,10,.85);backdrop-filter:blur(4px)}
 .mc-reset-dialog h2{font-size:1.5rem;margin-top:0;color:var(--paper)}
 .mc-workspace :focus-visible,.mc-result:focus-visible,.mc-reset-dialog :focus-visible{outline:2px solid var(--gold-hi);outline-offset:4px}
 .mc-workspace [hidden]{display:none!important}

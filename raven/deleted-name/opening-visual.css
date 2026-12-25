@@ -1,4 +1,4 @@
-@import url("../assets/raven-obsidian-noir.css");
+@import url("../assets/raven-obsidian-noir.css?v=wings-1");
 /* RAVEN visual system: Obsidian Archival Noir. Existing markup and interaction contracts remain unchanged. */
 @font-face {
   font-family: "Raven Arabic";
@@ -15,23 +15,23 @@
   font-display: swap;
 }
 body.opening-visual {
-  --ink: #07080a;
-  --alt: #0d0f15;
-  --panel: #101218;
-  --elevated: #171b24;
-  --line: #272b34;
-  --line-brass: rgba(212, 166, 106, 0.24);
-  --control: #826a48;
-  --gold: #d4a66a;
-  --gold-hi: #ebd0a5;
-  --text: #f2ece2;
-  --soft: #d2cbc0;
-  --muted: #afa89c;
+  --ink: #02060d;
+  --alt: #071121;
+  --panel: #0a1524;
+  --elevated: #0f1e32;
+  --line: #1a2b40;
+  --line-brass: rgba(140, 196, 228, 0.24);
+  --control: #4f7396;
+  --gold: #8cc4e4;
+  --gold-hi: #b2d8eb;
+  --text: #e8eef3;
+  --soft: #b7c4d1;
+  --muted: #8fa1b3;
   --paper: #efe8db;
   --paper-ink: #171512;
   --paper-muted: #554e45;
   --paper-line: #b8a993;
-  background: radial-gradient(ellipse 75% 32% at 50% -6%, rgba(212, 166, 106, 0.07) 0%, transparent 65%), var(--ink);
+  background: radial-gradient(ellipse 75% 32% at 50% -6%, rgba(140, 196, 228, 0.07) 0%, transparent 65%), var(--ink);
   color: var(--text);
   font-family: "Raven Arabic", system-ui, sans-serif;
   font-size: 17px;
@@ -53,7 +53,7 @@ body.opening-visual button:disabled { cursor: default; opacity: .6; }
 body.opening-visual .top {
   padding-block: 10px;
   border-color: var(--line-brass);
-  background: rgba(7, 8, 10, 0.88);
+  background: rgba(2, 6, 13, 0.88);
   backdrop-filter: blur(14px);
 }
 body.opening-visual .top .brand { font: 500 21px "Raven Display", Georgia, serif; letter-spacing: .22em; color: var(--text); }
@@ -87,7 +87,7 @@ body.opening-visual .hero > .opening-entry-card {
   border-inline-start: 3px solid var(--gold);
   border-radius: 3px;
   background-color: var(--panel);
-  background-image: linear-gradient(90deg,rgba(7,8,10,.96),rgba(7,8,10,.86)),url("../assets/visual-20261119/case-entry.webp");
+  background-image: linear-gradient(90deg,rgba(2,6,13,.96),rgba(2,6,13,.86)),url("../assets/visual-20261119/case-entry.webp");
   background-size: auto,cover;
   background-position: center;
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
@@ -133,10 +133,10 @@ body.opening-visual :where(.btn,.hook-next,.opening-main-action) {
   min-height: 50px;
   max-width: 100%;
   padding: 12px 22px;
-  border: 1px solid var(--gold);
-  border-radius: 3px;
-  background: linear-gradient(135deg, #e0b67a 0%, #c69454 100%);
-  color: #07080a;
+  border: 0;
+  border-radius: 2px;
+  background: var(--rvn-plate);
+  color: var(--rvn-plate-ink);
   font: inherit;
   font-weight: 700;
   text-align: center;
@@ -144,8 +144,8 @@ body.opening-visual :where(.btn,.hook-next,.opening-main-action) {
   line-height: 1.65;
   white-space: normal;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 234, 0.35), 0 10px 24px rgba(212, 166, 106, 0.2);
-  transition: filter 180ms ease, transform 180ms ease;
+  box-shadow: var(--rvn-plate-edge), 0 14px 40px -16px rgba(140, 196, 228, 0.6);
+  transition: box-shadow 280ms ease;
 }
 body.opening-visual :where(.hook-secondary,.opening-secondary,.card-dialog-close,.card-open,.opening-card-open) {
   min-height: 46px;
@@ -260,7 +260,7 @@ body.opening-visual #opening-card-dialog {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
-body.opening-visual #opening-card-dialog::backdrop { background: rgba(4,5,7,.84); backdrop-filter: blur(4px); }
+body.opening-visual #opening-card-dialog::backdrop { background: rgba(1,4,10,.84); backdrop-filter: blur(4px); }
 body.opening-visual .card-dialog-inner { padding: clamp(18px,4vw,32px); min-width: 0; }
 body.opening-visual .card-dialog-heading { margin-block: 20px 22px; font-size: 24px; line-height: 1.6; }
 body.opening-visual .card-dialog-close { min-width: 46px; text-align: center; }
@@ -279,7 +279,7 @@ body.opening-visual .opening-guide-card {
   border: 1px solid var(--line-brass);
   border-radius: 3px;
   background-color: var(--panel);
-  background-image: linear-gradient(90deg,rgba(16,18,24,.97),rgba(16,18,24,.88)),url("../assets/visual-20261119/comparison-surface.webp");
+  background-image: linear-gradient(90deg,rgba(10,21,36,.97),rgba(10,21,36,.88)),url("../assets/visual-20261119/comparison-surface.webp");
   background-size: auto,cover;
   background-position: center;
 }
@@ -309,7 +309,7 @@ body.opening-visual footer {
   padding-block: 36px 5.5rem;
   font-size: 14px;
   border-top: 1px solid var(--line-brass);
-  background-image: linear-gradient(rgba(7,8,10,.94),rgba(7,8,10,.94)),url("../assets/visual-20261119/section-divider.webp");
+  background-image: linear-gradient(rgba(2,6,13,.94),rgba(2,6,13,.94)),url("../assets/visual-20261119/section-divider.webp");
   background-size: auto,cover;
   background-position: center;
 }
@@ -333,7 +333,7 @@ body.opening-visual .opening-task-first {
   border: 1px solid var(--line-brass);
   border-radius: 3px;
   overflow: hidden;
-  background: linear-gradient(135deg, #141720 0%, #0d0f15 72%);
+  background: linear-gradient(135deg, #0c1929 0%, #071121 72%);
   box-shadow: 0 22px 58px rgba(0, 0, 0, 0.58);
 }
 body.opening-visual .opening-invitation {
@@ -346,7 +346,7 @@ body.opening-visual .opening-desk-art {
   min-width: 0;
   min-height: 100%;
   position: relative;
-  background: #050608;
+  background: #01040a;
 }
 body.opening-visual .opening-desk-art img {
   position: absolute;
@@ -384,7 +384,7 @@ body.opening-visual.paper-focus #paper-focus-exit {
   min-height: 48px;
   padding: 10px 16px;
   background: var(--gold);
-  color: #07080a;
+  color: #02060d;
   border: 1px solid var(--gold);
   border-radius: 3px;
   font: inherit;
@@ -392,7 +392,7 @@ body.opening-visual.paper-focus #paper-focus-exit {
 }
 
 @media (hover: hover) {
-  body.opening-visual :where(.btn,.hook-next,.opening-main-action):not(:disabled):hover { filter: brightness(1.07); transform: translateY(-1px); }
+  body.opening-visual :where(.btn,.hook-next,.opening-main-action):not(:disabled):hover { background: var(--rvn-plate-bright); box-shadow: var(--rvn-plate-edge), 0 14px 48px -10px rgba(140, 196, 228, 0.8); }
   body.opening-visual :where(.hook-secondary,.opening-secondary,.card-dialog-close,.card-open,.opening-card-open):not(:disabled):hover { border-color: var(--gold); background: var(--elevated); }
   body.opening-visual #hook-document > dl button:hover { background: rgba(23,21,18,.045); border-color: var(--paper-line); }
 }
@@ -409,7 +409,7 @@ body.opening-visual.paper-focus #paper-focus-exit {
     display: block;
     padding: 14px;
     margin-top: 14px;
-    background-image: linear-gradient(90deg,rgba(7,8,10,.96),rgba(7,8,10,.88)),url("../assets/visual-20261119/case-entry-mobile.webp");
+    background-image: linear-gradient(90deg,rgba(2,6,13,.96),rgba(2,6,13,.88)),url("../assets/visual-20261119/case-entry-mobile.webp");
   }
   body.opening-visual .opening-entry-card h2 { margin-block: 5px; font-size: 22px; }
   body.opening-visual .opening-entry-card > .opening-main-action { margin-block: 10px; width: 100%; }
@@ -447,7 +447,7 @@ body.opening-visual.paper-focus #paper-focus-exit {
   body.opening-visual .card-dialog-heading { font-size: 22px; }
   body.opening-visual .card-dialog-close { padding-inline: 10px; font-size: 16px; }
   body.opening-visual .card-dialog-body dt { font-size: 16px; }
-  body.opening-visual .opening-guide-card { padding: 18px; background-image: linear-gradient(90deg,rgba(16,18,24,.97),rgba(16,18,24,.88)),url("../assets/visual-20261119/comparison-surface-mobile.webp"); }
+  body.opening-visual .opening-guide-card { padding: 18px; background-image: linear-gradient(90deg,rgba(10,21,36,.97),rgba(10,21,36,.88)),url("../assets/visual-20261119/comparison-surface-mobile.webp"); }
   body.opening-visual #reading-tools { padding: 4px 16px; }
   body.opening-visual #reading-tools :where(.reading-source,li > span) { font-size: 16px; }
   body.opening-visual footer { padding-block: 28px 2rem; }
