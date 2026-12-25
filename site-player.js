@@ -149,7 +149,9 @@ function show(url, childState = null, view = null, force = false, focus = false)
   const content = new URL(url);
   if (!isWorld(url.pathname)) content.pathname += 'content.html';
   if (contentVersion) content.searchParams.set('v', contentVersion);
-  direct.href = isWorld(url.pathname) ? url.href : content.href;
+  direct.href = content.href;
+  // A whole page already has its own public address.
+  if (isWorld(url.pathname)) direct.href = url.href;
   if (!force && currentChild() && samePage(route(frame.contentWindow.location.href), url)) {
     restoreChild();
     return;

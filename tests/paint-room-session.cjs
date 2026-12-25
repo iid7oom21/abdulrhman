@@ -56,10 +56,15 @@ test('paint from the project entrance, practise, finish, save a partial plan and
         const result=p.locator('[data-paint-result]'),room=p.locator('[data-paint-room]');
         const clicks=[];
         await p.goto(home+'?lang='+lang);
-        for(const selector of ['#archive-night-hub','[data-ink-program]','[data-ink-route="paint-room"]']){
-          clicks.push((await p.locator(selector).innerText()).trim());
-          await activate(selector);
+        // The doors open inside the site player. The same address opened in an empty tab is the page tested below.
+        const player=p.frameLocator('#site-content');
+        for(const door of [p.locator('#archive-night-hub'),player.locator('[data-ink-program]'),player.locator('[data-ink-route="paint-room"]')]){
+          clicks.push((await door.innerText()).trim());
+          await (touch?door.tap():door.press('Enter'));
         }
+        await expect(player.locator('[data-paint-room]')).toBeVisible();
+        const address=p.url();
+        await p.goto('about:blank');await p.goto(address);
         await expect(room).toBeVisible();
         assert.equal(await readDraft(),null);
         await activate('.paint-lesson summary');await activate(id('lesson-step'));

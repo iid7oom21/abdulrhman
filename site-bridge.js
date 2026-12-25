@@ -40,6 +40,7 @@
   let viewFrame = 0;
   let restoringView = false;
   let restoreId = 0;
+  let stopReturning = null;
   const scheduleRemember = () => {
     if (viewFrame || restoringView) return;
     viewFrame = requestAnimationFrame(() => {
@@ -67,6 +68,7 @@
     snapshot,
     restore(value, state, view) {
       const id = ++restoreId;
+      stopReturning?.();
       const previous = location.href;
       restoringView = Boolean(view);
       replace(state, '', value);
@@ -101,28 +103,36 @@
       }
     }
   };
-  // A page that builds itself after loading can still be too short for its saved
-  // place. Follow it while it grows, until it gets there or the visitor moves.
+  // A page can still be too short for its saved place when it builds itself after
+  // loading, and late styles and fonts move its lines. Hold the place until the
+  // page has settled there, or until the visitor moves.
   function returnTo(left, top, done) {
-    const reached = () => {
-      window.scrollTo({ left, top, behavior: 'instant' });
-      return Math.abs(scrollY - top) < 2;
-    };
-    if (reached()) {
-      done();
-      return;
-    }
     const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
-    const growth = new ResizeObserver(() => { if (reached()) stop(); });
-    const timer = setTimeout(stop, 4000);
+    let loaded = document.readyState === 'complete' && document.fonts.status === 'loaded';
+    let timer;
+    const growth = new ResizeObserver(settle);
     function stop() {
+      if (stopReturning !== stop) return;
+      stopReturning = null;
       growth.disconnect();
       clearTimeout(timer);
       moves.forEach(name => removeEventListener(name, stop, true));
       done();
     }
+    function settle() {
+      if (stopReturning !== stop) return;
+      window.scrollTo({ left, top, behavior: 'instant' });
+      if (loaded && Math.abs(scrollY - top) < 2) stop();
+    }
+    stopReturning = stop;
+    settle();
+    if (stopReturning !== stop) return;
+    timer = setTimeout(stop, 4000);
     moves.forEach(name => addEventListener(name, stop, { capture: true, passive: true }));
     [document.documentElement, document.body].forEach(box => growth.observe(box));
+    const finish = () => document.fonts.ready.then(() => { loaded = true; settle(); });
+    if (document.readyState === 'complete') finish();
+    else addEventListener('load', finish, { once: true });
   }
   window.ravenNavigate = value => {
     const target = sameOriginUrl(value);
