@@ -134,6 +134,8 @@ export function mount({id,title,intro=['',''],render}) {
     home.textContent=t('العودة إلى RAVEN','Return to RAVEN');home.href=url('../');
     if(lastIssue)showIssue(lastIssue);else if(lastSaved)showSaved(lastSaved);
     bench.replaceChildren(); clean=render(ui);
+    // The site player copies the page's language and title.
+    document.dispatchEvent(new Event('raven:language'));
   }
   paint();
   return ui;

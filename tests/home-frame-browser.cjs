@@ -274,6 +274,11 @@ test('M4 persistent shell: local recovery, deep links, history and native audio'
     await page.goBack();
     await page.waitForURL(url => url.pathname === HOME + 'deleted-name/' && url.hash === '#t-rules');
     await ready(page);
+    // Late styles and fonts still move the lines, so the place is final once the page has loaded.
+    await frame.locator('html').evaluate(async () => {
+      if (document.readyState !== 'complete') await new Promise(resolve => addEventListener('load', resolve, { once:true }));
+      await document.fonts.ready;
+    });
     await tick(page);
     const restored = await frame.locator('html').evaluate(() => ({ y:scrollY, id:document.activeElement.id, height:document.documentElement.scrollHeight, viewport:innerHeight, targetTop:document.activeElement.getBoundingClientRect().top }));
     const savedView = await page.evaluate(() => history.state.view);

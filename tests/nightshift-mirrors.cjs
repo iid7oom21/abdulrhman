@@ -187,8 +187,9 @@ test('the homepage opens the real Games card and a visitor can return to the har
     try {
       await page.goto(new URL('?lang=' + lang,home).href,{waitUntil:'domcontentloaded'});
       await page.locator('#archive-skip').tap();
-      await page.frameLocator('#site-content').locator('#late-night-title a').tap();
-      const card = page.locator('.night-grid .night-card[href*="' + filename + '"]');
+      const player = page.frameLocator('#site-content');
+      await player.locator('#late-night-title a').tap();
+      const card = player.locator('.night-grid .night-card[href*="' + filename + '"]');
       await expect(card).toHaveCount(1);
       await card.scrollIntoViewIfNeeded();
       const hub = page.url();
@@ -196,14 +197,14 @@ test('the homepage opens the real Games card and a visitor can return to the har
       assert.deepEqual(size,[520,293]);
       await capture(page,'lighthouse-catalog-' + lang + '-' + width,card);
       await card.tap();
-      await expect(page.locator('h1')).toHaveText(lang === 'ar' ? 'ظلال المنارتين' : 'Twin Lighthouse Shadows');
-      await expect(page.locator('[data-fire]')).toBeEnabled();
+      await expect(player.locator('h1')).toHaveText(lang === 'ar' ? 'ظلال المنارتين' : 'Twin Lighthouse Shadows');
+      await expect(player.locator('[data-fire]')).toBeEnabled();
       const game = page.url();
-      await page.locator('a.night-wing').tap();
-      await expect(page.locator('#catalog')).toBeVisible();
+      await player.locator('a.night-wing').tap();
+      await expect(player.locator('#catalog')).toBeVisible();
       journeys.push({width,lang,home,hub,game,returnUrl:page.url(),coverPixels:size});
       for (const id of ['station-shadow','nightshift-seat','nightshift-paper','nightshift-window','nightshift-post']) {
-        await expect(page.locator('.night-grid a[href*="' + id + '.html"]')).toHaveCount(1);
+        await expect(player.locator('.night-grid a[href*="' + id + '.html"]')).toHaveCount(1);
       }
     } finally { await page.close(); }
   }

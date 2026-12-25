@@ -63,13 +63,19 @@ async function enterFromHome(env, site, lang) {
   await page.goto(site+'raven/?lang='+lang);
   await activate(page.locator('#archive-night-hub'));
   await expect(page).toHaveURL(/\/late-night\//);
-  const room = page.locator('a[href*="ink-room03.html"]').first();
-  const programme = page.locator('[data-ink-program]');
+  const player = page.frameLocator('#site-content');
+  const room = player.locator('a[href*="ink-room03.html"]').first();
+  const programme = player.locator('[data-ink-program]');
   await expect(programme).toBeVisible();
   if (!await room.count()) await activate(programme);
   await expect(room).toBeVisible();
   await activate(room);
   await expect(page).toHaveURL(/\/abdulrhman\/raven\/late-night\/ink-room03\.html/);
+  await expect(player.locator('[data-r03]').first()).toBeVisible();
+  // The doors open inside the site player. The same address opened in an empty tab is the page tested below.
+  const address = page.url();
+  await page.goto('about:blank');
+  await page.goto(address);
   await expect(page.locator('html')).toHaveAttribute('lang',lang);
   await expect(page.locator('html')).toHaveAttribute('dir',lang==='ar'?'rtl':'ltr');
 }

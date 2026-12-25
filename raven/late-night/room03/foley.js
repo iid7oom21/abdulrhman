@@ -40,9 +40,12 @@ export function createRoomSound() {
     }
     if(!projecting&&motor){disconnect(motor);motor=null;}
   }
+  // These sounds have no media element. The site's song waits while the room can be
+  // heard, and stays quiet if the visitor only switches to another tab for a moment.
+  function claim() {window.RavenArchiveAudio?.hold?.('room',enabled&&active&&!disposed);}
   async function setEnabled(value) {
     enabled=Boolean(value);
-    if(!enabled){stop();return false;}
+    if(!enabled){stop();claim();return false;}
     if(disposed)return false;
     try {
       if(!context) {
@@ -53,8 +56,8 @@ export function createRoomSound() {
         const channel=texture.getChannelData(0);
         for(let i=0;i<channel.length;i++)channel[i]=Math.random()*2-1;
       }
-      await context.resume();sync();return enabled&&!disposed;
-    } catch {enabled=false;stop();return false;}
+      await context.resume();sync();claim();return enabled&&!disposed;
+    } catch {enabled=false;stop();claim();return false;}
   }
   function envelope(source, gain, duration) {
     const start=context.currentTime;
@@ -66,7 +69,7 @@ export function createRoomSound() {
   document.addEventListener('visibilitychange',sync);
   return {
     setEnabled,
-    setScene({running,projectorOn}) {active=Boolean(running);projecting=Boolean(projectorOn);sync();},
+    setScene({running,projectorOn}) {active=Boolean(running);projecting=Boolean(projectorOn);sync();claim();},
     cue(kind) {
       const m=materials[kind];
       if(!m||disposed||!enabled||document.hidden||context?.state!=='running'||transient.size>=12)return;
@@ -80,7 +83,7 @@ export function createRoomSound() {
       }
     },
     destroy() {
-      disposed=true;enabled=false;stop();document.removeEventListener('visibilitychange',sync);
+      disposed=true;enabled=false;stop();claim();document.removeEventListener('visibilitychange',sync);
       master?.disconnect();if(context&&context.state!=='closed')context.close().catch(()=>{});
     }
   };

@@ -22,6 +22,16 @@ musicSettings?.addEventListener('keydown', event => {
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
 const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
+// Late Night, Ink Nights and the RAVEN Lab are whole pages. They open in the same
+// frame exactly as they are, so the song carries on inside them.
+const labPath = new URL('raven/lab/', root).pathname;
+const worlds = [
+  [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
+  [labPath, /^(?:[\w-]+\/)?$/]
+];
+const isWorld = path => worlds.some(([base, page]) => path.startsWith(base) && page.test(path.slice(base.length)));
+// Shell content follows a new query without reloading. A whole page reads its query once.
+const samePage = (a, b) => Boolean(a && b) && a.pathname === b.pathname && (a.search === b.search || !isWorld(a.pathname));
 const pageMetadata = [
   'meta[name="description"]', 'meta[property^="og:"]', 'meta[name^="twitter:"]',
   'link[rel="canonical"]', 'link[rel="alternate"][hreflang]',
@@ -30,7 +40,9 @@ const pageMetadata = [
 let destination;
 let loadedDocument = null;
 let departingDocument = null;
-let pendingPath = null;
+let pending = null;
+let latestView = null;
+let viewTimer;
 let restoring = false;
 let reconciling = false;
 let loadTimer;
@@ -42,7 +54,12 @@ function route(value) {
   let url;
   try { url = new URL(value, location.href); } catch { return null; }
   if (!['http:', 'https:'].includes(url.protocol) || url.origin !== location.origin) return null;
-  const path = url.pathname.replace(/(?:index|content)\.html$/, '').replace(/\/?$/, '/');
+  const page = url.pathname.replace(/(?:index|content)\.html$/, '');
+  if (isWorld(page)) {
+    url.pathname = page;
+    return url;
+  }
+  const path = page.replace(/\/?$/, '/');
   if (!routes.includes(path)) return null;
   url.pathname = path;
   const oldFilmsAnchor = ['#films', '#episodeModal'].includes(url.hash);
@@ -57,7 +74,7 @@ function route(value) {
 
 function currentChild() {
   try {
-    return !pendingPath && loadedDocument && frame.contentDocument === loadedDocument;
+    return !pending && loadedDocument && frame.contentDocument === loadedDocument;
   } catch { return false; }
 }
 
@@ -75,11 +92,28 @@ function rememberView(child, view) {
   const x = Number.isFinite(view.x) ? view.x : 0;
   const y = Number.isFinite(view.y) ? view.y : 0;
   const focusId = typeof view.focusId === 'string' ? view.focusId : '';
-  history.replaceState({ ...history.state, view: { x, y, focusId } }, '', location.href);
+  latestView = { x, y, focusId };
+  // Safari refuses more than 100 history changes in a few seconds, and a refused
+  // change would also break the next link. Scrolling is written once it settles.
+  clearTimeout(viewTimer);
+  viewTimer = setTimeout(writeView, 200);
+}
+
+function writeView() {
+  clearTimeout(viewTimer);
+  if (!latestView) return;
+  history.replaceState({ ...history.state, view: latestView }, '', location.href);
+  latestView = null;
+}
+
+function forgetView() {
+  clearTimeout(viewTimer);
+  latestView = null;
 }
 
 function saveView() {
   if (currentChild()) rememberView(frame.contentWindow, frame.contentWindow.RavenPage?.snapshot());
+  writeView();
 }
 
 function updateHistory(url, push, childState = null, view = null) {
@@ -95,23 +129,40 @@ function restoreChild() {
   requestAnimationFrame(() => requestAnimationFrame(() => { restoring = false; }));
 }
 
+// Arriving moves the reading position and the keyboard to the page. The ring that
+// marks a focused control would otherwise be drawn around the whole page.
+function focusPage(source) {
+  const main = source.querySelector('main');
+  if (!main) {
+    frame.focus({ preventScroll: true });
+    return;
+  }
+  if (!main.hasAttribute('tabindex')) {
+    main.setAttribute('tabindex', '-1');
+    main.style.outline = 'none';
+  }
+  main.focus({ preventScroll: true });
+}
+
 function show(url, childState = null, view = null, force = false, focus = false) {
   destination = { url, childState, view, focus };
   const content = new URL(url);
-  content.pathname += 'content.html';
+  if (!isWorld(url.pathname)) content.pathname += 'content.html';
   if (contentVersion) content.searchParams.set('v', contentVersion);
   direct.href = content.href;
-  if (!force && currentChild() && route(frame.contentWindow.location.href)?.pathname === url.pathname) {
+  // A whole page already has its own public address.
+  if (isWorld(url.pathname)) direct.href = url.href;
+  if (!force && currentChild() && samePage(route(frame.contentWindow.location.href), url)) {
     restoreChild();
     return;
   }
   // While a document is loading, retain the latest requested hash and query.
-  if (!force && pendingPath === url.pathname) return;
+  if (!force && samePage(pending, url)) return;
   document.body.classList.remove('is-watching');
   departingDocument = frame.contentDocument;
   soundtrack.setDepth?.(0, null);
   loadedDocument = null;
-  pendingPath = url.pathname;
+  pending = url;
   departingDocument?.querySelectorAll('audio, video').forEach(media => media.pause());
   soundtrack.setMediaActive(false);
   frame.title = 'RAVEN — الرئيسية';
@@ -190,6 +241,12 @@ window.RavenSite = {
     if (currentChild() && child === frame.contentWindow) soundtrack.pulse?.();
   },
   rememberView,
+  // A whole page finds its own address and history entry before its scripts run.
+  arrival(child) {
+    if (child !== frame.contentWindow || !isWorld(destination.url.pathname) ||
+        route(child.location.href)?.pathname !== destination.url.pathname) return null;
+    return { href: destination.url.href, state: destination.childState };
+  },
   childRoute(value, state, push = false) {
     const url = route(value);
     if (!currentChild() || url?.pathname !== destination.url.pathname) return;
@@ -205,8 +262,14 @@ window.RavenSite = {
         route(child.location.href)?.pathname !== destination.url.pathname || !child.RavenPage) return;
     reconciling = true;
     const arrived = source !== loadedDocument;
+    // It may have settled its own address and history entry while it started.
+    if (arrived && isWorld(destination.url.pathname)) {
+      if (!pending || pending.href === destination.url.href) destination.url = route(child.location.href);
+      destination.childState = child.history.state;
+      updateHistory(destination.url, false, destination.childState, destination.view);
+    }
     loadedDocument = source;
-    pendingPath = null;
+    pending = null;
     departingDocument = null;
     if (arrived && (child.location.href !== destination.url.href || destination.view)) restoreChild();
     document.title = source.title;
@@ -221,14 +284,11 @@ window.RavenSite = {
     syncLoading();
     soundtrack.sync();
     document.body.classList.toggle('is-watching', source.body.classList.contains('rvnViewing'));
+    document.body.classList.toggle('is-lab', destination.url.pathname.startsWith(labPath));
     entryGate?.sync();
     if (arrived && destination.focus && !destination.view &&
         !source.body.classList.contains('rvnViewing') && !entryGate?.open && !document.activeElement?.closest('.site-player')) {
-      const main = source.querySelector('main');
-      if (main) {
-        if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-        main.focus({ preventScroll: true });
-      }
+      focusPage(source);
     }
     reconciling = false;
     if (pendingFilm && destination.url.pathname === episodesPath) navigate(pendingFilm.href);
@@ -236,13 +296,21 @@ window.RavenSite = {
 };
 
 retry.addEventListener('click', () => show(destination.url, destination.childState, destination.view, true));
+// A page's own script can send the frame somewhere the player does not cover, such as the studio.
+frame.addEventListener('load', () => {
+  let href;
+  try { href = frame.contentWindow.location.href; } catch { return; }
+  if (/^https?:/.test(href) && !route(href)) location.replace(href);
+});
 history.scrollRestoration = 'manual';
 window.addEventListener('popstate', event => {
   pendingFilm = null;
+  forgetView();
   const url = route(location.href);
   if (url) show(url, event.state?.childState, event.state?.view, false, true);
 });
-const initial = route(location.href) || new URL('raven/', root);
+// A refreshed world page names itself here; see site-bridge.js.
+const initial = route(history.state?.page || location.href) || new URL('raven/', root);
 if (initial.pathname === episodesPath && initial.searchParams.has('episode') && !history.state?.ravenShell) arriveViaGallery(initial, false);
 else {
   updateHistory(initial, false, history.state?.childState, history.state?.view);
@@ -263,11 +331,6 @@ entryGate = createEntryGate({
     destination.focus = true;
     // The masthead can be visible while the document's deferred scripts are still loading.
     frame.contentDocument?.dispatchEvent(new Event('raven:intro-complete'));
-    if (!currentChild()) return;
-    const main = frame.contentDocument.querySelector('main');
-    if (main) {
-      if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-      main.focus({ preventScroll: true });
-    }
+    if (currentChild()) focusPage(frame.contentDocument);
   }
 });

@@ -3,6 +3,9 @@ import {activities,extras} from '../catalog.js';
 import {el,button,field,row,stage,range,clock,surface,output,link} from './kit.js';
 
 let selected=null,time=0,player=null,heard=null;
+// Speech has no media element, so the site's song is told when to wait for it.
+function speak(utterance){heard=utterance;window.RavenArchiveAudio?.hold?.('radio',Boolean(utterance));}
+function hush(){if(heard)speechSynthesis.cancel();speak(null);}
 function studio(canvas,t,sec,total,active){
   const c=canvas.getContext('2d');if(!c)return;
   const grad=c.createLinearGradient(0,0,640,300);grad.addColorStop(0,'#294653');grad.addColorStop(.7,'#1b3038');grad.addColorStop(1,'#574a40');c.fillStyle=grad;c.fillRect(0,0,640,300);
@@ -13,7 +16,7 @@ function studio(canvas,t,sec,total,active){
   c.fillStyle='#e5aa79';c.font='16px system-ui';c.fillText(active?t('على الهواء','ON AIR'):t('غرفة البث','BROADCAST ROOM'),320,233);
 }
 mount({id:'city-radio',title:['إذاعة المدينة التي صنعتها','Radio from your city'],intro:['اختر قصاصتين من نشاطاتك، واضغط على سطر من النشرة لتفتح الحدث الذي أتى منه.','Pick up to two clippings from your activities. Open a bulletin line to trace it to its event.'],render(ui){
-  const {t,lang}=ui;player?.stop();if(heard){speechSynthesis.cancel();heard=null;}
+  const {t,lang}=ui;player?.stop();hush();
   const records=ui.events().filter(e=>e&&typeof e.id==='string'&&typeof e.ar==='string'&&typeof e.en==='string'&&e.activity!=='city-radio').slice(0,18);
   if(!selected)selected=records.slice(0,2).map(e=>e.id);else selected=selected.filter(id=>records.some(e=>e.id===id));
   const w=surface(ui),can=stage(t('مؤشر زمن نشرة الساحل','Coast radio broadcast playhead')),list=el('div',null,'cr-desk'),playerArea=el('div',null,'cr-desk'),detail=output();w.append(can,list,playerArea,detail);
@@ -24,7 +27,7 @@ mount({id:'city-radio',title:['إذاعة المدينة التي صنعتها',
     return (i===0?t('هنا إذاعة الساحل. من ','Coast Radio. From '):t('وفي موجز آخر، من ','Elsewhere, from '))+place+' — '+e[lang];};
   const timestamp=e=>{const d=new Date(e.at);return isNaN(d)?'':d.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'});};
   function draw(){
-    player?.stop();if(heard){speechSynthesis.cancel();heard=null;}detail.textContent='';list.replaceChildren();playerArea.replaceChildren();
+    player?.stop();hush();detail.textContent='';list.replaceChildren();playerArea.replaceChildren();
     if(!records.length){studio(can,t,0,0,false);list.append(el('p',t('دفتر البث ينتظر أول حدث. أكمل محاولة في الكاميرا أو اعرض فكرتك، ثم ارجع إلى هنا.','The broadcast log is waiting for its first event. Finish a camera run or screen a scene, then return.')),row(link('./weightless-cam.html?lang='+lang,t('العب جولة بالكاميرا','Try the camera')),link('./director-sentence.html?lang='+lang,t('اصنع مشهدًا','Direct a scene'))));return;}
     list.append(el('h2',t('قصاصاتك','Your clippings')));
     for(const e of records){
@@ -48,9 +51,9 @@ mount({id:'city-radio',title:['إذاعة المدينة التي صنعتها',
     const voice=globalThis.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(lang));
     if(voice&&typeof SpeechSynthesisUtterance==='function'){
       const listen=button('listen',t('استمع إلى النص','Listen to the script'),()=>{
-        if(heard){speechSynthesis.cancel();heard=null;listen.textContent=t('استمع إلى النص','Listen to the script');return;}
-        const u=new SpeechSynthesisUtterance(script.map(announce).join(' '));u.voice=voice;u.lang=voice.lang;heard=u;
-        const done=()=>{if(heard===u){heard=null;listen.textContent=t('استمع إلى النص','Listen to the script');}};u.onend=done;u.onerror=done;listen.textContent=t('أوقف الاستماع','Stop listening');speechSynthesis.speak(u);
+        if(heard){hush();listen.textContent=t('استمع إلى النص','Listen to the script');return;}
+        const u=new SpeechSynthesisUtterance(script.map(announce).join(' '));u.voice=voice;u.lang=voice.lang;speak(u);
+        const done=()=>{if(heard===u){speak(null);listen.textContent=t('استمع إلى النص','Listen to the script');}};u.onend=done;u.onerror=done;listen.textContent=t('أوقف الاستماع','Stop listening');speechSynthesis.speak(u);
       });playerArea.append(listen);
     }
     player.seek(Math.min(time,duration()));

@@ -92,8 +92,9 @@ test('Ink Nights programme and the Rain Courier round', {timeout:240000}, async 
       const page=await context.newPage();
       await page.goto(home+'?lang='+lang);
       await page.locator('#archive-night-hub').tap();
-      await page.locator('[data-ink-program]').tap();
-      const cards = page.locator('[data-ink-route]');
+      const player = page.frameLocator('#site-content');
+      await player.locator('[data-ink-program]').tap();
+      const cards = player.locator('[data-ink-route]');
       await expect(cards).toHaveCount(Object.keys(activities).length);
       const links = await cards.evaluateAll(nodes=>nodes.map(a=>[a.dataset.inkRoute,a.href]));
       assert.deepEqual(links.map(([id])=>id).sort(),Object.keys(activities).sort());

@@ -1,12 +1,26 @@
 // Same-origin content pages delegate navigation and sound to their persistent host.
 (() => {
+  const script = document.currentScript?.src;
   let host;
   try {
-    if (window.parent === window || window.parent.location.origin !== location.origin) return;
+    if (window.parent === window) {
+      rejoin();
+      return;
+    }
+    if (window.parent.location.origin !== location.origin) return;
     host = window.parent.RavenSite;
   } catch {
     // A standalone page may also be embedded by an unrelated origin.
     return;
+  }
+  // Refreshing a page that was open inside the player brings the player back
+  // around it, at the same place. A page opened on its own stays on its own.
+  function rejoin() {
+    const state = history.state;
+    if (!state?.ravenShell || !script) return;
+    window.stop();
+    history.replaceState({ ...state, page: location.href }, '', new URL('raven/', script));
+    location.reload();
   }
   if (!host || !['navigate', 'childRoute', 'ready'].every(name => typeof host[name] === 'function')) return;
   const snapshot = () => ({
@@ -26,6 +40,7 @@
   let viewFrame = 0;
   let restoringView = false;
   let restoreId = 0;
+  let stopReturning = null;
   const scheduleRemember = () => {
     if (viewFrame || restoringView) return;
     viewFrame = requestAnimationFrame(() => {
@@ -34,9 +49,10 @@
     });
   };
   const replace = history.replaceState.bind(history);
-  const publicUrl = new URL(location.href);
+  const arrival = host.arrival?.(window);
+  const publicUrl = new URL(arrival?.href || location.href);
   publicUrl.pathname = publicUrl.pathname.replace(/content\.html$/, '');
-  replace(history.state, '', publicUrl);
+  replace(arrival ? arrival.state : history.state, '', publicUrl);
   history.pushState = (state, unused, value) => {
     const url = new URL(value || location.href, location.href);
     remember();
@@ -52,6 +68,7 @@
     snapshot,
     restore(value, state, view) {
       const id = ++restoreId;
+      stopReturning?.();
       const previous = location.href;
       restoringView = Boolean(view);
       replace(state, '', value);
@@ -77,24 +94,63 @@
             if (!summary?.contains(target)) ancestor.open = true;
           }
           if (target && target.getClientRects().length) target.focus?.({ preventScroll: true });
-          window.scrollTo({
-            left: Number.isFinite(view.x) ? view.x : 0,
-            top: Number.isFinite(view.y) ? view.y : 0,
-            behavior: 'instant',
+          returnTo(Number.isFinite(view.x) ? view.x : 0, Number.isFinite(view.y) ? view.y : 0, () => {
+            if (id !== restoreId) return;
+            restoringView = false;
+            remember();
           });
-          restoringView = false;
-          remember();
         });
       }
     }
   };
+  // A page can still be too short for its saved place when it builds itself after
+  // loading, and late styles and fonts move its lines. Hold the place until the
+  // page has settled there, or until the visitor moves.
+  function returnTo(left, top, done) {
+    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    let loaded = document.readyState === 'complete' && document.fonts.status === 'loaded';
+    let timer;
+    const growth = new ResizeObserver(settle);
+    function stop() {
+      if (stopReturning !== stop) return;
+      stopReturning = null;
+      growth.disconnect();
+      clearTimeout(timer);
+      moves.forEach(name => removeEventListener(name, stop, true));
+      done();
+    }
+    function settle() {
+      if (stopReturning !== stop) return;
+      window.scrollTo({ left, top, behavior: 'instant' });
+      if (loaded && Math.abs(scrollY - top) < 2) stop();
+    }
+    stopReturning = stop;
+    settle();
+    if (stopReturning !== stop) return;
+    timer = setTimeout(stop, 4000);
+    moves.forEach(name => addEventListener(name, stop, { capture: true, passive: true }));
+    [document.documentElement, document.body].forEach(box => growth.observe(box));
+    const finish = () => document.fonts.ready.then(() => { loaded = true; settle(); });
+    if (document.readyState === 'complete') finish();
+    else addEventListener('load', finish, { once: true });
+  }
   window.ravenNavigate = value => {
     const target = sameOriginUrl(value);
     if (!target) return false;
     remember();
     return host.navigate(target.href);
   };
-  window.RavenArchiveAudio = { pulse: () => host.pulse?.(window) };
+  const held = new Set();
+  window.RavenArchiveAudio = {
+    pulse: () => host.pulse?.(window),
+    // Speech and synthesised sound have no media element to observe, so the page
+    // says when the song should wait for them.
+    hold(source, active) {
+      if (active) held.add(source);
+      else held.delete(source);
+      syncMedia();
+    }
+  };
   let depthFrame = 0;
   const sendDepth = () => {
     depthFrame = 0;
@@ -114,7 +170,7 @@
     audibleMedia = [...mediaDocument.querySelectorAll('audio, video')].filter(media =>
       !media.paused && !media.ended && !media.error && !media.muted && media.volume > 0
     );
-    host.setMediaActive?.(window, mediaDocument, audibleMedia.length > 0);
+    host.setMediaActive?.(window, mediaDocument, held.size > 0 || audibleMedia.length > 0);
     if (audibleMedia.length) mediaObserver.observe(mediaDocument, { childList: true, subtree: true });
     else mediaObserver.disconnect();
   }
@@ -125,6 +181,7 @@
   });
   addEventListener('pagehide', () => {
     mediaObserver.disconnect();
+    held.clear();
     host.setMediaActive?.(window, mediaDocument, false);
   });
   document.addEventListener('click', event => {
@@ -132,7 +189,7 @@
     const link = event.target.closest?.('a[href]');
     if (!link || event.defaultPrevented || event.button !== 0 ||
         event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
-        link.hasAttribute('download') || (link.target && link.target !== '_self') ||
+        link.hasAttribute('download') || (link.target && !['_self', '_top'].includes(link.target)) ||
         link.matches('[data-raven-language], [data-rvn-lang]')) return;
     const target = new URL(link.href);
     if (!['http:', 'https:'].includes(target.protocol)) {

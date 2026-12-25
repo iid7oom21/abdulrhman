@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../../../site-bridge.js?v=worlds-1"></script>
 <title>مشغل تقدم الأوتار</title>
 <meta name="claude:search" content="مشغل تفاعلي لتقدمات الأوتار للتدرب على كتابة الأغاني. تختار المفتاح والسلم، تبدأ من قالب شائع مثل I–V–vi–IV أو البلوز، وتعدل التسلسل وتسمعه بأنماط عزف وأرپيجيو وإيقاع قابل للتغيير مع تشغيل متكرر وإبراز الوتر الحالي.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -808,6 +809,10 @@ function newBus(){
   return g;
 }
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+// The site's song waits for these notes and returns once the last one has faded.
+let quietT = 0;
+function holdSong(){ clearTimeout(quietT); window.RavenArchiveAudio?.hold?.('chords', true); }
+function releaseSong(ms){ clearTimeout(quietT); quietT = setTimeout(() => window.RavenArchiveAudio?.hold?.('chords', false), ms); }
 
 function voice(dest, midi, t, dur, vel, kind){
   const f = mtof(midi);
@@ -880,6 +885,7 @@ function play(fromIdx){
   if (!st.prog.length) return;
   ensureAudio(); if (!ctx) return;
   if (P.playing) stop(true);
+  holdSong();
   bus = newBus();
   P.playing = true; P.idx = clamp(fromIdx || 0, 0, st.prog.length - 1); P.step = 0; P.prevV = null; P.cur = null;
   P.next = ctx.currentTime + .08; P.queue = []; P.stopAt = 0; P.beatCount = 0; P.gstep = 0;
@@ -890,6 +896,7 @@ function play(fromIdx){
 function stop(silent){
   if (!P.playing) return;
   P.playing = false; clearInterval(P.timer);
+  releaseSong(1200);
   if (bus && ctx){
     const b = bus, t = ctx.currentTime;
     b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + .08);
@@ -965,6 +972,7 @@ function previewChord(ch){
   ensureAudio(); if (!ctx) return;
   if (previewBus){ const pb = previewBus; pb.gain.setTargetAtTime(0, ctx.currentTime, .03); setTimeout(() => { try { pb.disconnect(); } catch(e){} }, 400); }
   previewBus = newBus();
+  holdSong(); releaseSong(3200);
   const info = chordInfo(ch, st);
   const v = buildVoicing(info, null, st.smooth);
   const t = ctx.currentTime + .03;
