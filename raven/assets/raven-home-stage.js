@@ -31,7 +31,7 @@
         small.drawImage(picture, 0, 0, 64, 36);
         seed.globalAlpha = share;
         seed.drawImage(small.canvas, 0, 0, 16, 9);
-        // The poster is nearly black. Its gold is deepened, then raised until it
+        // The poster is nearly black. Its colour is deepened, then raised until it
         // reaches the walls; black stays black, so the room is never washed grey.
         layer(glow, 'copy', ink => ink.drawImage(seed.canvas, 0, 0, 48, 30));
         layer(glow, 'saturation', ink => { ink.fillStyle = 'rgba(214,160,96,.42)'; ink.fillRect(0, 0, 48, 30); });

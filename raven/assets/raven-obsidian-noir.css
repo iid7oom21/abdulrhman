@@ -1,21 +1,22 @@
 /* ==========================================================================
    RAVEN — Obsidian Archival Noir Design System (v0)
-   Verified WCAG 2.1 AA/AAA palette + 11-shade Burnished Brass & Crimson scales
+   Verified WCAG 2.1 AA/AAA palette + 11-shade Midnight Steel (token prefix "brass") & Crimson scales
    Protected contracts: zero layout-breaking globals, RTL/LTR & reduced-motion safe
    ========================================================================== */
 :root {
-  /* Burnished Aged Brass — 11-shade scale (derived from RAVEN poster gold #D4A66A) */
-  --rvn-brass-50: #fbf8f4;
-  --rvn-brass-100: #f6f1e9;
-  --rvn-brass-200: #ede0ce;
-  --rvn-brass-300: #ebd0a5;
-  --rvn-brass-400: #d4a66a;
-  --rvn-brass-500: #be8337;
-  --rvn-brass-600: #9e6d2e;
-  --rvn-brass-700: #825a26;
-  --rvn-brass-800: #6b4a1f;
-  --rvn-brass-900: #4f3717;
-  --rvn-brass-950: #281b0b;
+  /* Midnight Steel — 11-shade scale (taken from the RAVEN hero clip, ice blue #8AB6CD).
+     Token names keep "brass" so every consumer of the old scale follows the new palette. */
+  --rvn-brass-50: #f6f8f9;
+  --rvn-brass-100: #ecf0f3;
+  --rvn-brass-200: #d5dfe6;
+  --rvn-brass-300: #bcd6e6;
+  --rvn-brass-400: #8ab6cd;
+  --rvn-brass-500: #4b82aa;
+  --rvn-brass-600: #3f6d8d;
+  --rvn-brass-700: #345974;
+  --rvn-brass-800: #2a4960;
+  --rvn-brass-900: #1f3647;
+  --rvn-brass-950: #071c33;
 
   /* Evidence Crimson — surgical archival accent (<3% viewport usage) */
   --rvn-crimson-300: #e07a70;
@@ -25,48 +26,48 @@
   --rvn-crimson-950: #270e0c;
 
   /* Obsidian Archival Surface Hierarchy */
-  --rvn-bg-void: #07080a;
-  --rvn-bg-base: #0b0c10;
-  --rvn-bg-surface: #101218;
-  --rvn-bg-elevated: #171a22;
+  --rvn-bg-void: #040b13;
+  --rvn-bg-base: #06101b;
+  --rvn-bg-surface: #081727;
+  --rvn-bg-elevated: #0c1f35;
   --rvn-bg-hover: #1f232e;
-  --rvn-bg-glass: rgba(9, 11, 15, 0.88);
-  --rvn-bg-glass-strong: rgba(10, 12, 16, 0.95);
+  --rvn-bg-glass: rgba(5, 14, 26, 0.88);
+  --rvn-bg-glass-strong: rgba(5, 15, 27, 0.95);
 
   /* Ink & Typography Hierarchy (WCAG AAA on dark surfaces) */
-  --rvn-ink-primary: #f2ece2;     /* 17.05:1 on void */
-  --rvn-ink-secondary: #c5beb2;   /* 10.86:1 on void */
-  --rvn-ink-muted: #a69f93;       /*  7.63:1 on void */
+  --rvn-ink-primary: #e6ebee;     /* 16.46:1 on void */
+  --rvn-ink-secondary: #b5bdc2;   /* 10.38:1 on void */
+  --rvn-ink-muted: #969ea3;       /*  7.26:1 on void */
 
   /* Hairlines & Interactive Borders (WCAG 1.4.11 >= 3:1 on interactive states) */
-  --rvn-border-subtle: rgba(212, 166, 106, 0.16);
+  --rvn-border-subtle: rgba(138, 182, 205, 0.16);
   --rvn-border-hairline: #282c36;
-  --rvn-border-control: #826a48;  /* 3.55:1 on #101218 */
-  --rvn-border-brass: rgba(212, 166, 106, 0.45);
-  --rvn-border-brass-strong: #d4a66a;
+  --rvn-border-control: #5d788c;  /* 3.90:1 on #081727 */
+  --rvn-border-brass: rgba(138, 182, 205, 0.45);
+  --rvn-border-brass-strong: #8ab6cd;
 
   /* Warm Archival Paper (light document reading sheets inside dark dossier shell) */
-  --rvn-paper-bg: #efe8db;
-  --rvn-paper-sheet: #faf6ee;
-  --rvn-paper-ink: #171512;       /* 14.96:1 on paper */
-  --rvn-paper-muted: #554e45;     /*  6.73:1 on paper */
-  --rvn-paper-accent: #7c5324;    /*  5.52:1 on paper */
-  --rvn-paper-rule: #bfb39f;
+  --rvn-paper-bg: #dfe6ea;
+  --rvn-paper-sheet: #f1f5f7;
+  --rvn-paper-ink: #0a1726;       /* 16.45:1 on paper sheet */
+  --rvn-paper-muted: #474e53;     /*  7.71:1 on paper sheet */
+  --rvn-paper-accent: #31556f;    /*  7.20:1 on paper sheet */
+  --rvn-paper-rule: #a4b1ba;
 
   /* Brand Accent Semantics */
   --rvn-accent: var(--rvn-brass-400);
   --rvn-accent-bright: var(--rvn-brass-300);
-  --rvn-accent-glow: rgba(212, 166, 106, 0.14);
-  --rvn-focus-ring: #ebd0a5;
+  --rvn-accent-glow: rgba(138, 182, 205, 0.14);
+  --rvn-focus-ring: #bcd6e6;
 
   /* Archival Geometry, Shadows & Cinema Motion */
   --rvn-radius-xs: 2px;
   --rvn-radius: 3px;
   --rvn-radius-lg: 4px;
-  --rvn-sheen: inset 0 1px 0 rgba(242, 236, 226, 0.06);
-  --rvn-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
-  --rvn-shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.65);
-  --rvn-shadow-dialog: 0 28px 80px rgba(0, 0, 0, 0.82);
+  --rvn-sheen: inset 0 1px 0 rgba(230, 235, 238, 0.06);
+  --rvn-shadow-card: 0 10px 30px rgba(1, 2, 4, 0.45);
+  --rvn-shadow-panel: 0 18px 50px rgba(1, 2, 4, 0.65);
+  --rvn-shadow-dialog: 0 28px 80px rgba(1, 2, 4, 0.82);
   --rvn-ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
   --rvn-dur-fast: 180ms;
   --rvn-dur-base: 280ms;

@@ -1,15 +1,16 @@
 {
   "hero": {
-    "original": "https://d2ol7oe51mr4n9.cloudfront.net/user_3INeyBf4CwM9xzf5JJ2W1rZmtIj/660cc576-bfb2-4a9a-b875-3c072800250c.mp4",
-    "clipStartSeconds": 2,
-    "durationSeconds": 7,
-    "width": 896,
-    "height": 504,
+    "original": "Owner-supplied clip IMG_52263.mp4 (2026-12-25), 1280x720, 19.83 s",
+    "clipStartSeconds": 0.75,
+    "durationSeconds": 19.083,
+    "loop": "last 0.75 s cross-faded into the first 0.75 s so the loop has no jump",
+    "width": 1280,
+    "height": 720,
     "fps": 24,
     "audio": false
   },
   "posters": {
-    "hero-poster.jpg": "Approved existing homepage poster, unchanged",
+    "hero-poster.jpg": "First frame of the owner-supplied hero clip (2026-12-25)",
     "episode-1.jpg": "Episode 1 at 3 seconds",
     "episode-2.jpg": "Episode 2 at 12 seconds",
     "episode-3.jpg": "Episode 3 at 18 seconds"
@@ -67,13 +68,13 @@
     },
     {
       "file": "hero-loop.mp4",
-      "bytes": 581372,
-      "sha256": "c811a174321fcb12f94cbd43c50a6a74ca659adc16aaef608c0df477c65a9c61"
+      "bytes": 1677304,
+      "sha256": "4e3827ae90355183019794a39723c3c6fc66ac43db0599c1d8870a9b9f4f6aec"
     },
     {
       "file": "hero-poster.jpg",
-      "bytes": 89582,
-      "sha256": "8470eab08bec6cd3d4a7dabb9575412a6146445d5adadf1588d9691eb9922e8b",
+      "bytes": 69951,
+      "sha256": "eab032a8f85a4a39c1d3506aa41b0d5b2e271bfb355663c58579afac39c9f921",
       "width": 910,
       "height": 512
     },
@@ -83,5 +84,5 @@
       "sha256": "6010e7fd0dce5d527583951750728cbe3c895efbd16aa0f809ab8c824878c9d8"
     }
   ],
-  "initialHeroAndFontsBytes": 739706
+  "initialHeroAndFontsBytes": 1816007
 }
