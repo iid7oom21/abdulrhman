@@ -108,6 +108,8 @@ html[lang=en] .night-heading h1{font-family:Cinzel,Georgia,serif;font-weight:400
   .night-intro{font-size:.98rem}
   .night-bench{min-width:0}
   .night-foot{padding-block:14px 2rem}
+  /* Let the footer links scroll clear of the fixed archive launcher. */
+  body:has([data-raven-visitor-widget]) .night-foot{padding-block-end:calc(6.5rem + env(safe-area-inset-bottom))}
   .night-heading.with-location{grid-template-columns:minmax(0,1fr) clamp(74px,23vw,110px);column-gap:12px}
   .with-location .night-intro{grid-column:1 / -1;margin-block-start:.6rem}
   .night-location{grid-row:1;align-self:center;aspect-ratio:3 / 2;height:auto;min-height:0}

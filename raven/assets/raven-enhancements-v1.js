@@ -146,7 +146,7 @@ function selectEpisode(n,autoplay,updateRoute=true){
  document.dispatchEvent(new CustomEvent('raven:episode',{detail:{id:n}}));
  if(!changing&&theaterPlayer&&theaterPlayer.readyState>=1&&!resumeApplied&&retryAt===null){resumeApplied=true;const saved=savedProgress(n);if(saved>5&&saved<theaterPlayer.duration-4)theaterPlayer.currentTime=saved;}
  all('[data-rvn-episode]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rvnEpisode)===n)));
- if(nowEpisode)nowEpisode.textContent='FILE 0'+n;if(theaterStatus)theaterStatus.textContent=episodeText(n);if(theaterPlayer)theaterPlayer.setAttribute('aria-label','RAVEN 17 — '+episodeText(n));
+ if(nowEpisode)nowEpisode.textContent='RAVEN 17 — '+episodeText(n);if(theaterStatus)theaterStatus.textContent=episodeText(n);if(theaterPlayer)theaterPlayer.setAttribute('aria-label','RAVEN 17 — '+episodeText(n));
  if(prevEpisode)prevEpisode.disabled=n===1;if(nextEpisode)nextEpisode.disabled=n===EPISODES.length;
  const saved=savedProgress(n);if(resumeNote)resumeNote.textContent=saved>5?(lang==='en'?'Resume available':'يمكنك المتابعة من آخر نقطة'):'';
  if(updateRoute)writeEpisodeRoute(n,false);
@@ -154,7 +154,7 @@ function selectEpisode(n,autoplay,updateRoute=true){
  if(autoplay&&theaterPlayer){const p=theaterPlayer.play();if(p&&p.catch)p.catch(()=>{})}
 }
 function updateEpisodeLanguageLinks(){all('#episodeModal [data-rvn-lang]').forEach(link=>{if(window.RavenI18n?.route)link.href=window.RavenI18n.route(location.pathname+location.search+location.hash,link.dataset.rvnLang);});}
-function updateEpisodeLabels(){if(theaterStatus)theaterStatus.textContent=episodeText(currentEpisode);if(theaterPlayer)theaterPlayer.setAttribute('aria-label','RAVEN 17 — '+episodeText(currentEpisode));const saved=savedProgress(currentEpisode);if(resumeNote)resumeNote.textContent=saved>5?(lang==='en'?'Resume available':'يمكنك المتابعة من آخر نقطة'):'';updateEpisodeLanguageLinks();}
+function updateEpisodeLabels(){if(nowEpisode)nowEpisode.textContent='RAVEN 17 — '+episodeText(currentEpisode);if(theaterStatus)theaterStatus.textContent=episodeText(currentEpisode);if(theaterPlayer)theaterPlayer.setAttribute('aria-label','RAVEN 17 — '+episodeText(currentEpisode));const saved=savedProgress(currentEpisode);if(resumeNote)resumeNote.textContent=saved>5?(lang==='en'?'Resume available':'يمكنك المتابعة من آخر نقطة'):'';updateEpisodeLanguageLinks();}
 function readEpisodeRoute(){const value=new URL(location.href).searchParams.get('episode'),n=Number(value);return value!==null&&Number.isInteger(n)&&n>=1&&n<=EPISODES.length?n:null;}
 function historyState(){return history.state&&typeof history.state==='object'?{...history.state}:{};}
 function writeEpisodeRoute(n,push){const u=new URL(location.href);u.searchParams.set('episode',String(n));const state=historyState();if(push)state.rvnTheaterEntry=true;history[push?'pushState':'replaceState'](state,'',u);}
