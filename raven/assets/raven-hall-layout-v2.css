@@ -161,3 +161,36 @@ button.socialIcon {
   .gp-card { transition: none; }
   .gp-card:hover { transform: none; }
 }
+
+/* ---- Series icon: RAVEN 17 reel stays hidden under one button ---- */
+.rvnSeries { padding-block-start: var(--chapter); }
+.rvnSeriesIcon {
+  display: flex; align-items: center; gap: 1rem; width: 100%;
+  min-height: 4.5rem; padding: .9rem 1.25rem; cursor: pointer;
+  font: inherit; color: inherit; text-align: start;
+  border: 1px solid var(--rule, #2c3a46); border-radius: 14px;
+  background: var(--rvn-bg-surface, rgba(10, 18, 28, .72));
+  transition: border-color var(--rvn-dur-fast, 180ms) ease, transform var(--rvn-dur-fast, 180ms) ease;
+}
+.rvnSeriesIcon:hover { border-color: var(--bright, #9fc6e8); transform: translateY(-2px); }
+.rvnSeriesIcon:focus-visible { outline: 2px solid var(--bright, #9fc6e8); outline-offset: 3px; }
+.rvnSeriesBadge {
+  display: grid; place-items: center; flex: 0 0 auto;
+  width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  color: var(--bright, #9fc6e8);
+  border: 1px solid var(--bright, #9fc6e8);
+  background: radial-gradient(circle at 35% 30%, rgba(159, 198, 232, .28), rgba(10, 18, 28, .9) 70%);
+}
+.rvnSeriesIconText { display: grid; gap: .15rem; flex: 1 1 auto; min-width: 0; }
+.rvnSeriesIconText strong { font: 500 1.35rem/1.4 var(--title, inherit); }
+.rvnSeriesIconText small { color: var(--soft, #aeb9c2); font-size: .9rem; }
+.rvnSeriesChevron { flex: 0 0 auto; font-size: 1.5rem; line-height: 1; transition: transform var(--rvn-dur-fast, 180ms) ease; }
+.rvnSeriesIcon[aria-expanded="true"] .rvnSeriesChevron { transform: rotate(180deg); }
+#rvnSeriesPanel[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .rvnSeriesIcon, .rvnSeriesChevron { transition: none; }
+  .rvnSeriesIcon:hover { transform: none; }
+}
+@media (max-width: 480px) {
+  .rvnSeriesIcon { gap: .6rem; padding-inline: .8rem; }
+}
