@@ -144,6 +144,14 @@
   }
   async function checkSession(){
     if(!caseCard)return;
+    // GitHub Pages and local static previews do not expose /api/case/*.
+    // Skipping the request avoids a misleading 404 and keeps this card
+    // exclusively for real server-backed sessions.
+    if(location.hostname.endsWith('.github.io')||location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+      summary=null;
+      render();
+      return;
+    }
     summary=null;render();const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),5000);
     try{
       const response=await fetch('/api/case/resume-summary',{method:'GET',credentials:'same-origin',cache:'no-store',signal:controller.signal});
