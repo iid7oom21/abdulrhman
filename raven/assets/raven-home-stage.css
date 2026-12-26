@@ -305,9 +305,15 @@ html[lang="en"] .metaItem span:first-child::first-letter{text-transform:uppercas
 .rvnPressAssets{display:grid;gap:.5rem}
 .rvnPressAssets a,.rvnDropCard{display:grid;min-height:2.75rem;line-height:1.6;text-decoration:none}
 .rvnDropGrid .eyebrow,.rvnDropGrid h2{display:none}
-.rvnPrivacyBody{max-width:48rem;color:var(--soft);font-size:.9375rem}
-.rvnPrivacyBody p+p{margin-top:.875rem}
-.rvnPrivacyLinks{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;margin-top:.75rem}
+/* The notice is a list of five promises: a number each, the sentence beside it. */
+.rvnPrivacyBody{color:var(--soft);font-size:.9375rem}
+.rvnPrivacyList{margin:0;padding:0;list-style:none;counter-reset:rvn-priv}
+.rvnPrivacyList li{display:grid;grid-template-columns:clamp(2.15rem,4vw,2.75rem) minmax(0,1fr);gap:.25rem clamp(.6rem,1.6vw,1rem);align-items:start;padding-block:.95rem;border-top:1px solid var(--rule);counter-increment:rvn-priv}
+.rvnPrivacyList li::before{content:counter(rvn-priv,decimal-leading-zero);color:var(--moon);font:600 .875rem/2.1 var(--rvn-font-mark);font-variant-numeric:tabular-nums}
+.rvnPrivacyBody p{max-width:68ch}
+.rvnPrivacyLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),18rem));gap:.75rem;margin-top:1.1rem}
+.rvnPrivacyLinks a{justify-content:space-between;min-height:3.25rem;padding:.55rem .95rem;border:1px solid var(--rvn-border-control);border-radius:var(--rvn-radius-xs);background:rgba(4,10,20,.55);text-decoration:none}
+.rvnPrivacyLinks a:hover{border-color:var(--moon);background:rgba(140,196,228,.1)}
 
 footer{padding-block:2rem max(2.5rem,env(safe-area-inset-bottom));color:var(--muted);font-size:.875rem}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 2rem}
