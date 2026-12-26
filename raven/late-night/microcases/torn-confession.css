@@ -1,6 +1,6 @@
 /* Extension of the approved v0: cream scraps, quiet dark archive, existing tokens. */
 .mc-torn-confession {
-  --tc-ink: var(--night, #07080a);
+  --tc-ink: var(--night, #02060d);
   --tc-paper: #efe8db;
   text-wrap: pretty;
 }
@@ -29,7 +29,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(240px, 1fr);
   align-items: start;
-  border: 1px solid var(--edge-brass, rgba(212, 166, 106, 0.24));
+  border: 1px solid var(--edge-brass, rgba(140, 196, 228, 0.24));
   border-radius: 3px;
   background: var(--surface);
 }

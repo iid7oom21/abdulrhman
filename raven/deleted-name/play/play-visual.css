@@ -7,21 +7,21 @@
 }
 
 .raven-play-visual {
-  --ink: #07080a;
-  --panel: #101218;
-  --elevated: #171b24;
-  --line: #272b34;
-  --line-brass: rgba(212, 166, 106, 0.24);
-  --control: #826a48;
-  --gold: #d4a66a;
-  --gold-hi: #ebd0a5;
-  --text: #f2ece2;
-  --soft: #d2cbc0;
-  --muted: #afa89c;
+  --ink: #02060d;
+  --panel: #0a1524;
+  --elevated: #0f1e32;
+  --line: #1a2b40;
+  --line-brass: rgba(140, 196, 228, 0.24);
+  --control: #4f7396;
+  --gold: #8cc4e4;
+  --gold-hi: #b2d8eb;
+  --text: #e8eef3;
+  --soft: #b7c4d1;
+  --muted: #8fa1b3;
   --paper: #efe8db;
   --paper-ink: #171512;
   --paper-soft: #554e45;
-  background: radial-gradient(ellipse 75% 30% at 50% -6%, rgba(212, 166, 106, 0.07) 0%, transparent 65%), var(--ink);
+  background: radial-gradient(ellipse 75% 30% at 50% -6%, rgba(140, 196, 228, 0.07) 0%, transparent 65%), var(--ink);
   line-height: 1.9;
 }
 
@@ -59,22 +59,22 @@
 .raven-play-visual #save-status { padding-block: 5px; font-size: 14px; }
 .raven-play-visual .connection { max-width: none; background: var(--panel); border-inline-start: 3px solid var(--gold); }
 .raven-play-visual .connection h2 { color: var(--text); }
-.raven-play-visual #connection-actions button { border-color: var(--gold); color: #07080a; background: linear-gradient(135deg, #e0b67a 0%, #c69454 100%); font-weight: 700; }
+.raven-play-visual #connection-actions button { border-color: transparent; color: var(--rvn-plate-ink); background: var(--rvn-plate); box-shadow: var(--rvn-plate-edge); font-weight: 700; }
 .raven-play-visual #connection-message { max-width: 57ch; color: var(--soft); }
 
 .raven-play-visual button,
 .raven-play-visual summary,
 .raven-play-visual select { touch-action: manipulation; }
 .raven-play-visual button { min-height: 48px; border-radius: 3px; padding: 12px 18px; line-height: 1.65; }
-.raven-play-visual button.primary { background: linear-gradient(135deg, #e0b67a 0%, #c69454 100%); border-color: var(--gold); color: #07080a; }
+.raven-play-visual button.primary { background: var(--rvn-plate); border-color: transparent; box-shadow: var(--rvn-plate-edge); color: var(--rvn-plate-ink); }
 .raven-play-visual button:hover:not(:disabled) { border-color: var(--gold-hi); }
-.raven-play-visual button.primary:hover:not(:disabled) { background: var(--gold-hi); border-color: var(--gold-hi); color: #07080a; }
+.raven-play-visual button.primary:hover:not(:disabled) { background: var(--rvn-plate-bright); border-color: transparent; color: var(--rvn-plate-ink); }
 .raven-play-visual :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 4px; }
 .raven-play-visual .choice { padding-block: 20px; }
 .raven-play-visual .choice > button { width: min(100%, 740px); }
 .raven-play-visual input:not([type="checkbox"]):not([type="radio"]),
 .raven-play-visual select,
-.raven-play-visual textarea { border-color: var(--control); min-height: 48px; font-size: 16px; padding: 12px; line-height: 1.8; background: #090b0f; }
+.raven-play-visual textarea { border-color: var(--control); min-height: 48px; font-size: 16px; padding: 12px; line-height: 1.8; background: #040b14; }
 .raven-play-visual textarea { min-height: 140px; }
 .raven-play-visual label { line-height: 1.8; }
 .raven-play-visual .field-help { font-size: 14px; }
@@ -134,8 +134,8 @@ html[lang="en"] [data-visual-lang="ar"] { display: none; }
 .raven-play-visual .comparison-grid .muted { border-top: 1px solid #b8a993; padding-top: 14px; margin-top: 22px; }
 
 .raven-play-visual #notebook {
-  background-color: #12141a;
-  background-image: linear-gradient(90deg, rgba(16, 18, 24, 0.97) 0%, rgba(16, 18, 24, 0.96) 60%, rgba(16, 18, 24, 0.9) 100%), url('../../assets/visual-20261119/notebook-surface.webp');
+  background-color: #0a141e;
+  background-image: linear-gradient(90deg, rgba(10, 21, 36, 0.97) 0%, rgba(10, 21, 36, 0.96) 60%, rgba(10, 21, 36, 0.9) 100%), url('../../assets/visual-20261119/notebook-surface.webp');
   background-size: cover;
   background-position: center;
   border-inline-start: 3px solid var(--gold);
@@ -165,7 +165,7 @@ html[lang="en"] [data-visual-lang="ar"] { display: none; }
 }
 @media (max-width: 760px) {
   .raven-play-visual #notebook {
-    background-image: linear-gradient(rgba(16, 18, 24, 0.97), rgba(16, 18, 24, 0.9)), url('../../assets/visual-20261119/notebook-surface-mobile.webp');
+    background-image: linear-gradient(rgba(10, 21, 36, 0.97), rgba(10, 21, 36, 0.9)), url('../../assets/visual-20261119/notebook-surface-mobile.webp');
   }
   .raven-play-visual .play-guide-grid { grid-template-columns: 1fr; }
   .raven-play-visual .play-guide-card { padding: 18px; border-inline-start: 0; border-top: 1px solid var(--line); }

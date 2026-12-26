@@ -1,4 +1,4 @@
-@import url("../assets/raven-obsidian-noir.css");
+@import url("../assets/raven-obsidian-noir.css?v=wings-1");
 @font-face {
   font-family: RavenVisitorPlex;
   src: url('../terminal-preview/assets/ibm-plex-arabic.woff2') format('woff2');
@@ -7,17 +7,16 @@
 
 /* Every selector is scoped: loading the widget never restyles the host. */
 [data-raven-visitor-widget] {
-  --rvw-ink: #07080a;
-  --rvw-paper: #f2ece2;
-  --rvw-copper: #d4a66a;
-  --rvw-copper-bright: #ebd0a5;
-  --rvw-crimson: #e07a70;
-  --rvw-muted: #aba498;
-  --rvw-edge: #282c36;
-  --rvw-edge-brass: rgba(212, 166, 106, 0.28);
-  --rvw-control-border: #826a48;
-  --rvw-surface: #101218;
-  --rvw-elevated: #171b24;
+  --rvw-ink: var(--rvn-bg-void);
+  --rvw-paper: var(--rvn-ink-primary);
+  --rvw-accent: var(--rvn-moon-400);
+  --rvw-accent-bright: var(--rvn-moon-300);
+  --rvw-crimson: var(--rvn-crimson-300);
+  --rvw-muted: var(--rvn-ink-muted);
+  --rvw-edge: var(--rvn-border-hairline);
+  --rvw-control-border: var(--rvn-border-control);
+  --rvw-surface: var(--rvn-bg-surface);
+  --rvw-elevated: var(--rvn-bg-elevated);
   color: var(--rvw-paper);
   font: 400 16px/1.65 RavenVisitorPlex, 'Segoe UI', Tahoma, sans-serif;
   color-scheme: dark;
@@ -46,17 +45,17 @@
 }
 [data-raven-visitor-widget] button:hover:not(:disabled) {
   background: var(--rvw-elevated);
-  border-color: var(--rvw-copper);
-  color: var(--rvw-copper-bright);
+  border-color: var(--rvw-accent);
+  color: var(--rvw-accent-bright);
 }
 [data-raven-visitor-widget] button:active:not(:disabled) { background: var(--rvw-ink); transform: translateY(1px); }
 [data-raven-visitor-widget] button:disabled { opacity: .55; cursor: not-allowed; }
 [data-raven-visitor-widget] :is(button, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--rvw-copper-bright);
+  outline: 2px solid var(--rvw-accent-bright);
   outline-offset: 3px;
 }
 
-/* Desktop launcher: sleek compact obsidian-brass dock right above the 44px soundtrack bar,
+/* Desktop launcher: a small pane of night right above the 44px soundtrack bar,
    eliminating overlap with lower homepage feature cards at 1280x800. */
 [data-raven-visitor-widget] .rvw-launcher {
   position: fixed;
@@ -70,16 +69,16 @@
   padding: 6px 14px;
   font-size: .88rem;
   font-weight: 500;
-  border: 1px solid rgba(212, 166, 106, 0.52);
+  border: 1px solid var(--rvw-control-border);
   border-radius: 3px;
-  background: rgba(11, 13, 18, 0.92);
+  background: rgba(5, 12, 23, 0.92);
   backdrop-filter: blur(12px);
-  color: var(--rvw-copper-bright);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(242, 236, 226, 0.08);
+  color: var(--rvw-accent-bright);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
 }
 [data-raven-visitor-widget] .rvw-launcher:hover:not(:disabled) {
-  background: rgba(23, 27, 36, 0.96);
-  border-color: var(--rvw-copper-bright);
+  background: rgba(15, 30, 50, 0.96);
+  border-color: var(--rvw-accent-bright);
   color: var(--rvw-paper);
   transform: translateY(-1px);
 }
@@ -89,7 +88,7 @@
 body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   visibility: hidden;
 }
-[data-raven-visitor-widget] .rvw-mark { width: 20px; height: 20px; flex: none; color: var(--rvw-copper); }
+[data-raven-visitor-widget] .rvw-mark { width: 20px; height: 20px; flex: none; color: var(--rvw-accent); }
 
 [data-raven-visitor-widget] .rvw-dialog {
   position: fixed;
@@ -102,14 +101,13 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--rvw-edge-brass);
-  border-block-start: 2px solid var(--rvw-copper);
+  border: 1px solid var(--rvw-edge);
   border-radius: 3px;
-  background: linear-gradient(180deg, #0d0f15 0%, #07080a 100%);
+  background: var(--rvn-sheen-edge) top/100% 2px no-repeat var(--rvn-bg-base);
   color: var(--rvw-paper);
   font: inherit;
   text-align: start;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(242, 236, 226, 0.06);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
 }
 [data-raven-visitor-widget] .rvw-dialog[open] {
   display: flex;
@@ -117,7 +115,7 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   animation: rvw-enter 220ms cubic-bezier(.22, 1, .36, 1);
 }
 [data-raven-visitor-widget] .rvw-dialog::backdrop {
-  background: rgba(4, 5, 7, 0.84);
+  background: rgba(2, 6, 13, 0.84);
   backdrop-filter: blur(5px);
 }
 [data-raven-visitor-widget] .rvw-header {
@@ -127,12 +125,11 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   justify-content: space-between;
   gap: 14px;
   padding: 14px 20px;
-  background: rgba(16, 18, 24, 0.9);
   border-block-end: 1px solid var(--rvw-edge);
 }
 [data-raven-visitor-widget] .rvw-heading { min-width: 0; }
-[data-raven-visitor-widget] .rvw-kicker { font-size: .78rem; color: var(--rvw-copper); letter-spacing: .04em; }
-[data-raven-visitor-widget] .rvw-title { font-size: clamp(1.2rem, 3.6vw, 1.58rem); font-weight: 600; line-height: 1.35; }
+[data-raven-visitor-widget] .rvw-kicker { font-size: .78rem; color: var(--rvw-accent); letter-spacing: .04em; }
+[data-raven-visitor-widget] .rvw-title { font: 500 clamp(1.4rem, 4vw, 1.85rem)/1.35 var(--rvn-font-title); }
 [data-raven-visitor-widget] .rvw-close { flex: none; font-size: .85rem; padding-inline: 12px; }
 [data-raven-visitor-widget] .rvw-content {
   min-height: 0;
@@ -157,7 +154,7 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   padding: 10px;
   border: 1px solid var(--rvw-edge);
   border-radius: 3px;
-  background: #0a0c10;
+  background: var(--rvw-ink);
   scrollbar-gutter: stable;
 }
 [data-raven-visitor-widget] .rvw-empty { padding: 14px 8px; color: var(--rvw-muted); font-size: .88rem; }
@@ -170,13 +167,13 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
 [data-raven-visitor-widget] .rvw-user {
   margin-inline-start: 22px;
   background: var(--rvw-elevated);
-  border-color: rgba(212, 166, 106, 0.2);
+  border-color: var(--rvw-control-border);
 }
 [data-raven-visitor-widget] .rvw-assistant {
   margin-inline-end: 22px;
-  border-inline-start: 2px solid var(--rvw-copper);
+  border-inline-start: 2px solid var(--rvw-accent);
 }
-[data-raven-visitor-widget] .rvw-speaker { color: var(--rvw-copper); font-size: .78rem; font-weight: 600; margin-block-end: 4px; }
+[data-raven-visitor-widget] .rvw-speaker { color: var(--rvw-accent); font-size: .78rem; font-weight: 600; margin-block-end: 4px; }
 [data-raven-visitor-widget] .rvw-message-text { white-space: pre-wrap; unicode-bidi: plaintext; font-size: .94rem; line-height: 1.65; }
 [data-raven-visitor-widget] .rvw-pending { margin-block-start: 6px; color: var(--rvw-muted); font-size: .78rem; }
 [data-raven-visitor-widget] .rvw-status { color: var(--rvw-muted); font-size: .82rem; }
@@ -197,7 +194,7 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   line-height: 1.55;
   transition: border-color 180ms ease;
 }
-[data-raven-visitor-widget] .rvw-input:focus { border-color: var(--rvw-copper); }
+[data-raven-visitor-widget] .rvw-input:focus { border-color: var(--rvw-accent); }
 [data-raven-visitor-widget] .rvw-input::placeholder { color: var(--rvw-muted); opacity: 1; }
 [data-raven-visitor-widget] .rvw-input:disabled { opacity: .6; cursor: not-allowed; }
 [data-raven-visitor-widget] .rvw-input[aria-invalid='true'] { border-color: var(--rvw-crimson); }
@@ -205,15 +202,16 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
 [data-raven-visitor-widget] .rvw-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 [data-raven-visitor-widget] .rvw-send,
 [data-raven-visitor-widget] .rvw-confirm-yes {
-  background: linear-gradient(135deg, #e0b67a 0%, #c69454 100%);
-  color: #07080a;
-  border-color: var(--rvw-copper);
+  background: var(--rvn-plate);
+  color: var(--rvn-plate-ink);
+  border-color: transparent;
+  box-shadow: var(--rvn-plate-edge);
   font-weight: 700;
 }
 [data-raven-visitor-widget] :is(.rvw-send, .rvw-confirm-yes):hover:not(:disabled) {
-  background: var(--rvw-copper-bright);
-  border-color: var(--rvw-copper-bright);
-  color: #07080a;
+  background: var(--rvn-plate-bright);
+  border-color: transparent;
+  color: var(--rvn-plate-ink);
 }
 [data-raven-visitor-widget] .rvw-footer { border-block-start: 1px solid var(--rvw-edge); padding-block-start: 12px; }
 [data-raven-visitor-widget] .rvw-clear { background: transparent; font-size: .84rem; }

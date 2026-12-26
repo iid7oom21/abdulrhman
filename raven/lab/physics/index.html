@@ -11,13 +11,13 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:dark;
---bg:#07080a;--ink:#f2ece2;--panel:#101218;--muted:#afa89c;--line:#272b34;--brass:rgba(212,166,106,.24);
---acc:#d4a66a;--acc2:#ebd0a5;--soft:#171b24;--on-acc:#07080a;--warn:#e0a46b}
+--bg:#02060d;--ink:#e8eef3;--panel:#0a1524;--muted:#8fa1b3;--line:#1a2b40;--brass:rgba(140,196,228,.24);
+--acc:#8cc4e4;--acc2:#b2d8eb;--soft:#0f1e32;--on-acc:#02060d;--warn:#e0a46b}
 @font-face{font-family:RavenArabic;src:url('../../terminal-preview/assets/ibm-plex-arabic.woff2') format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:RavenDisplay;src:url('../../terminal-preview/assets/cinzel.woff2') format('woff2');font-weight:400 700;font-display:swap}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:radial-gradient(ellipse 75% 32% at 50% -6%,rgba(212,166,106,.08) 0%,transparent 65%),var(--bg);color:var(--ink);font:16px/1.7 RavenArabic,"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+body{background:radial-gradient(ellipse 75% 32% at 50% -6%,rgba(140,196,228,.08) 0%,transparent 65%),var(--bg);color:var(--ink);font:16px/1.7 RavenArabic,"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
 .eyebrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--acc)}
 .eyebrow .brand{font:500 15px/1 RavenDisplay,Georgia,serif;letter-spacing:.22em;color:var(--ink)}
 .eyebrow a{color:var(--acc);text-decoration:none;border-bottom:1px solid var(--brass)}
@@ -40,16 +40,16 @@ p{margin:0 0 10px}
 .tb svg{width:18px;height:18px;flex:none}
 .tb kbd{font:inherit;font-size:11px;opacity:.6;border:1px solid currentColor;border-radius:2px;padding:0 4px;line-height:16px}
 @media(max-width:560px){.tb kbd{display:none}.tb{padding:0 10px}}
-.view{position:relative;width:100%;height:clamp(360px,62vh,720px);border-radius:2px;overflow:hidden;background:#0b0c10;direction:ltr}
+.view{position:relative;width:100%;height:clamp(360px,62vh,720px);border-radius:2px;overflow:hidden;background:#050c17;direction:ltr}
 #scene{display:block;width:100%;height:100%;touch-action:none;cursor:default;outline:none}
 #scene.grab{cursor:grab}
 #scene.grabbing{cursor:grabbing}
 .hud{position:absolute;inset-inline:10px;top:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;direction:rtl}
-.chip{background:rgba(7,8,10,.72);border:1px solid var(--brass);border-radius:3px;padding:4px 10px;font-size:13px;color:var(--ink);backdrop-filter:blur(4px)}
+.chip{background:rgba(2,6,13,.72);border:1px solid var(--brass);border-radius:3px;padding:4px 10px;font-size:13px;color:var(--ink);backdrop-filter:blur(4px)}
 .chip b{font-variant-numeric:tabular-nums;color:var(--acc2)}
 .paused-badge{display:none;color:var(--warn)}
 .is-paused .paused-badge{display:inline}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(7,8,10,.86);direction:rtl}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(2,6,13,.86);direction:rtl}
 .overlay[hidden]{display:none}
 .overlay p{max-width:46ch;margin:0;color:var(--ink)}
 .hint{font-size:13px;color:var(--muted);margin:0}

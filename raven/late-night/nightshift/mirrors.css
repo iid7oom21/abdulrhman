@@ -1,9 +1,9 @@
-#night-app[data-room="mirrors"] { --chart-ink:#10282e; --brass:#f1bd76; --aqua:#9ce1df; --brass-line:#987e52; }
+#night-app[data-room="mirrors"] { --chart-ink:#10282e; --brass:#93d6f9; --aqua:#9ce1df; --brass-line:#648ba0; }
 [data-room="mirrors"] .night-heading { margin-block-end:.85rem; }
 [data-room="mirrors"] .night-intro { max-width:65ch; margin-bottom:0; }
 .mirror-workbench { display:grid; gap:clamp(.85rem,3vw,2rem); align-items:start; }
 .mirror-workbench figure,.mirror-console { min-width:0; margin:0; }
-.mirror-plate { border:1px solid var(--brass-line); background:#182e32; padding:clamp(4px,1vw,10px); box-shadow:0 8px 26px #07111655; }
+.mirror-plate { border:1px solid var(--brass-line); background:#182e32; padding:clamp(4px,1vw,10px); box-shadow:0 8px 26px #070f1955; }
 .mirror-chart { direction:ltr; width:100%; height:auto; display:block; border:1px solid #77958b66; }
 .mirror-chart image { pointer-events:none; }
 .mirror-chart .quay-light,.mirror-chart .ray-pier { color:#ffc675; }
@@ -20,11 +20,11 @@
 .mirror-chart .reflector-rim { stroke:#21363a; stroke-width:2.6; stroke-linecap:round; }
 .mirror-chart .window-frame { stroke:#132b30; stroke-width:3; stroke-linecap:square; }
 .mirror-chart .window-glass { stroke:currentColor; stroke-width:1.65; stroke-linecap:square; }
-.mirror-legend { display:flex; gap:.25rem 1.2rem; flex-wrap:wrap; margin:.48rem .1rem 0; color:#dfdbc9; font-size:.88rem; }
+.mirror-legend { display:flex; gap:.25rem 1.2rem; flex-wrap:wrap; margin:.48rem .1rem 0; color:#d4dce2; font-size:.88rem; }
 .mirror-legend span { display:inline-flex; align-items:center; gap:.4rem; }
 .mirror-legend span::before { content:''; width:1.65em; border-top:2px solid var(--brass); }
 .mirror-legend span + span::before { border-top:3px dashed var(--aqua); }
-.mirror-round { display:flex; flex-wrap:wrap; gap:.25rem .75rem; align-items:baseline; justify-content:space-between; border-bottom:1px solid #6f715c; padding-block-end:.47rem; margin-bottom:.7rem; }
+.mirror-round { display:flex; flex-wrap:wrap; gap:.25rem .75rem; align-items:baseline; justify-content:space-between; border-bottom:1px solid #63717e; padding-block-end:.47rem; margin-bottom:.7rem; }
 .mirror-round h2 { margin:0; line-height:1.23; font-size:clamp(1.35rem,3vw,1.86rem); }
 .mirror-round p { margin:0; color:var(--gold); font-size:.93rem; font-variant-numeric:tabular-nums; }
 .mirror-controls { margin:0; border:0; padding:0; }
@@ -32,7 +32,7 @@
 .mirror-controls legend { padding:0; margin-block-end:.32rem; font-weight:650; }
 .mirror-options { display:flex; gap:.32rem; flex-wrap:wrap; }
 .mirror-options button { min-width:44px; min-height:44px; border-radius:2px; border-color:#778478; background:#233436; }
-.mirror-options button[aria-pressed=true] { color:#172528; background:#f2d7a4; border-color:#ffe8bf; }
+.mirror-options button[aria-pressed=true] { color:#172528; background:#bae6fe; border-color:#dff3ff; }
 .mirror-angles button { flex:1; font-size:1rem; }
 .mirror-angles code { font:600 1.25rem monospace; margin-inline-start:.45em; }
 .mirror-times button { flex:1; padding-inline:.4rem; font-variant-numeric:tabular-nums; }

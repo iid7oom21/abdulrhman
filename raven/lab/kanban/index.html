@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--void:#07080a;--bg:#0b0c10;--panel:#14171e;--panel2:#1b1f28;--line:#282c36;--ink:#efe7da;--mute:#a5a9ae;--brass:#d4a66a;--crimson:#e07a70;--todo:#9fb3c8;--doing:#d4a66a;--done:#7dd5b0}
+:root{color-scheme:dark;--void:#02060d;--bg:#050c17;--panel:#0c1929;--panel2:#12243a;--line:#1a2b40;--ink:#e2e9f0;--mute:#a5a9ae;--brass:#8cc4e4;--crimson:#e07a70;--todo:#9fb3c8;--doing:#d4a66a;--done:#7dd5b0}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--void);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -32,8 +32,8 @@ h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700}
 .search{height:44px;width:240px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
 .search:focus{outline:2px solid var(--brass);outline-offset:1px}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid transparent;font-weight:600;cursor:pointer}
-.btn.pri{background:var(--brass);color:#16110a}
-.btn.pri:hover{background:#e2b97f}
+.btn.pri{background:var(--brass);color:#0b1119}
+.btn.pri:hover{background:#9dcfea}
 .btn.ghost-btn{background:transparent;border-color:var(--line)}
 .btn.ghost-btn:hover{border-color:var(--mute)}
 .btn.danger{background:transparent;color:var(--crimson);border-color:color-mix(in oklab,var(--crimson) 45%,transparent)}
@@ -82,7 +82,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none;-webkit
 .foot .ok{color:var(--done)}
 .foot .warn{color:var(--crimson)}
 .keys{color:var(--mute);font-size:13px}
-.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgb(3 4 6/.72)}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgb(1 4 9/.72)}
 .modal[hidden]{display:none}
 .sheet{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 30px 60px rgb(0 0 0/.6);animation:pop .18s ease}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
