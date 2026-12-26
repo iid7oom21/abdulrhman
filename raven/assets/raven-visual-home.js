@@ -4,7 +4,7 @@
   const words = {
     footerNav:['روابط التذييل','Footer navigation'],worldsNav:['عوالم رايفن','RAVEN worlds'],
     tagline:['أصيغ الغموض فنيًا، وأبني عوالم خيالية لا تُنسى.','I craft mystery into art, and build worlds you will not forget.'],
-    watchFirst:['شاهد الحلقة الأولى','Watch episode one'],reelAll:['كل الحلقات','All episodes'],
+    watchFirst:['شاهد الحلقة الأولى','Watch episode one'],reelAll:['كل الحلقات','All episodes'],seriesToggle:['المسلسل','The series'],seriesToggleHint:['RAVEN 17 — ثلاث حلقات','RAVEN 17 — three episodes'],
     episode1:['الحلقة الأولى','Episode one'],episode2:['الحلقة الثانية','Episode two'],episode3:['الحلقة الثالثة','Episode three'],
     watchNav:['المشاهدة والقضية','Screenings and the case'],
     productionNav:['الإنتاج والتواصل','Production and contact'],
@@ -80,6 +80,13 @@
       timer=setTimeout(failed,20000);
     });
     if(image.complete && !image.naturalWidth)failed();
+  });
+  const seriesToggle = document.getElementById('rvnSeriesToggle');
+  const seriesPanel = document.getElementById('rvnSeriesPanel');
+  seriesToggle?.addEventListener('click', () => {
+    const open = seriesPanel.hasAttribute('hidden');
+    seriesPanel.toggleAttribute('hidden', !open);
+    seriesToggle.setAttribute('aria-expanded', String(open));
   });
   translate();
   window.RavenI18n?.subscribe?.(translate);

@@ -32,7 +32,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-media-fallback.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/raven-home-resume.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/raven-home-stage.css?v=wings-1" rel="stylesheet"/>
-<link href="./assets/raven-hall-layout-v2.css?v=hall-layout-2" rel="stylesheet"/>
+<link href="./assets/raven-hall-layout-v2.css?v=hall-layout-3" rel="stylesheet"/>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RAVEN">
 <meta property="og:locale" content="ar_SA">
@@ -162,9 +162,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a id="rvnCaseResumeLink" href="./deleted-name/play/" data-home-resume="caseAction">ارجع للقضية</a>
 </aside>
 
-<section class="reel" id="raven-17" aria-labelledby="reel-title">
+<section class="reel rvnSeries" id="raven-17" aria-labelledby="reel-title">
 <h2 class="rvnVisuallyHidden" id="reel-title" dir="ltr" translate="no">RAVEN 17</h2>
-<div class="reelStrip">
+<button type="button" class="rvnSeriesIcon" id="rvnSeriesToggle" aria-expanded="false" aria-controls="rvnSeriesPanel"><span class="rvnSeriesBadge" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" focusable="false"><path d="M7 15 9 7l32 3-1 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 8.2 13.5 14M24 9l-1.5 5.8M33 9.8 31.5 15.5" stroke="currentColor" stroke-width="2.5"/><rect x="7" y="15" width="34" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 22.5 32 28l-12 5.5Z" fill="currentColor"/></svg></span><span class="rvnSeriesIconText"><strong data-rvn-visual="seriesToggle">المسلسل</strong><small data-rvn-visual="seriesToggleHint">RAVEN 17 — ثلاث حلقات</small></span><span class="rvnSeriesChevron" aria-hidden="true">&#8964;</span></button>
+<div class="reelStrip" id="rvnSeriesPanel" hidden>
 <img class="reelKey" src="./assets/home/raven17-840.webp" srcset="./assets/home/raven17-840.webp 840w, ./assets/home/raven17-1536.webp 1536w" sizes="(max-width: 760px) 100vw, 50vw" width="1536" height="864" loading="lazy" decoding="async" alt="">
 <div class="reelStory">
 <p data-rvn-i18n="ravenStory">غموض نفسي، أدلة لا تقول الحقيقة كاملة، وشخصية لا تكشف كل ما تعرفه.</p>
@@ -465,7 +466,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <script defer="" src="./assets/raven-refinement-v2.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-media-fallback.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-deleted-name-home.js?v=hall-1"></script>
-<script defer src="./assets/raven-visual-home.js?v=hall-1"></script>
+<script defer src="./assets/raven-visual-home.js?v=hall-series-1"></script>
 <script defer src="./assets/raven-home-stage.js?v=wings-1"></script>
 <script defer src="./assets/raven-home-resume.js?v=wings-1"></script>
 <script>
