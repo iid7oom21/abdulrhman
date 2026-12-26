@@ -27,7 +27,18 @@
     scope:['الافتتاح متاح هنا. متابعة القضية الكاملة تعتمد على اتصال الخدمة، وتوضح شاشة المتابعة ما يمكن نقله.','The opening is available here. Continuing the full case depends on service availability; the continuation screen explains what can carry over.'],
     castReference:['وجوه وأماكن من عالم القضية','Faces and places from the case'],
     castContext:['هذا مرجع بصري؛ وجود البطاقة لا يعني حضور الشخصية في الافتتاح.','This is a visual reference; a character card does not imply presence in the opening.'],
-    retry:['أعد تحميل الصورة','Retry image'],loading:['جارٍ تحميل الصورة…','Loading image…']
+    retry:['أعد تحميل الصورة','Retry image'],loading:['جارٍ تحميل الصورة…','Loading image…'],
+    gamesPlansNav:['ألعاب وخطط','Games and plans'],gamesPlansTitle:['ألعاب وخطط رايفن','RAVEN games and plans'],
+    gamesPlansIntro:['من مشاهدة قصيرة إلى قضية كاملة وأمسية ألعاب — اختر طريقك، وكل طريق يفتح قسمه مباشرة.','From a short screening to a full case and a games evening — choose your path; each one opens its own section.'],
+    planWatch:['١ · شاهد','1 · Watch'],planWatchText:['ثلاث حلقات قصيرة من RAVEN 17 قبل أي شيء آخر.','Three short RAVEN 17 episodes first.'],
+    planPlay:['٢ · العب القضية','2 · Play the case'],planPlayText:['افتتاح «الاسم المحذوف» بأوراق واختيارات تقرأها بنفسك.','The Deleted Name opening, with papers and choices you read yourself.'],
+    planTry:['٣ · جرّب الألعاب','3 · Try the games'],planTryText:['ورش مونتاج، ومحاكاة ليلية، وتسع تجارب في المختبر.','Editing workshops, night simulations, and nine lab experiments.'],
+    playCaseOpening:['العب افتتاح القضية','Play the case opening'],
+    casePitch:['خانة ممسوحة، ودعوة بعد العشاء، ومكتبة ما رجع منها صاحبها.','An erased field, an invitation after dinner, and a library its owner never came back from.'],
+    enterAfterShow:['ادخل بعد العرض','Enter After the Show'],
+    cinemaGames:['تجارب السينما','Cinema games'],enterCinemaGames:['تصفّح التجارب','Browse the games'],
+    cinemaGamesPitch:['المونتاج والصورة، غرفة العرض، مكتب الإنتاج، وبرنامج الأمسية في محطات لعب قصيرة.','Editing and image, the projection room, the production desk, and the evening programme as short game stations.'],
+    gamesPlansNote:['عندي دقيقتين؟ ابدأ من «آخر الليل». عندك أمسية؟ القضية والمختبر بانتظارك.','Two minutes? Start with Late Night. A full evening? The case and the lab are waiting.']
   };
   const language = () => document.documentElement.lang === 'en' ? 1 : 0;
   const text = key => words[key]?.[language()] || '';

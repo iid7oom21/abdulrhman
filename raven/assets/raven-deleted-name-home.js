@@ -167,7 +167,11 @@
       if (t[el.dataset.dnK] !== undefined) el.textContent = t[el.dataset.dnK];
     });
     section.querySelectorAll('[data-dn-alt]').forEach(el => {
-      if (t[el.dataset.dnAlt] !== undefined) el.setAttribute('alt', t[el.dataset.dnAlt]);
+      if (t[el.dataset.dnAlt] === undefined) return;
+      // Character cards already name the person in their <strong>; an alt
+      // repeating that name makes screen readers announce it twice.
+      const duplicateName = /Name$/.test(el.dataset.dnAlt) && !!el.closest('a.rvnCastCard')?.querySelector('strong');
+      el.setAttribute('alt', duplicateName ? '' : t[el.dataset.dnAlt]);
     });
     // Every entry link carries the language, even without browser storage.
     const href = lang === 'en' ? './deleted-name/?lang=en' : './deleted-name/';
