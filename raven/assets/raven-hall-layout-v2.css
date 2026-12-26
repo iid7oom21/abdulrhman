@@ -194,3 +194,50 @@ button.socialIcon {
 @media (max-width: 480px) {
   .rvnSeriesIcon { gap: .6rem; padding-inline: .8rem; }
 }
+
+/* ---- Worlds strip below the hero picture: one aligned grid ---- */
+/* Owner screenshot (2026-12-26): directly under the hero the six worlds
+   were squeezed into one cramped row (900-1179px), the middle column sat
+   lower on phones, the side wings stepped sideways on wide screens, and
+   a long empty night separated the strip from the series bar. Presentation
+   only: no media URL, bytes or markup structure changes. */
+.worlds ul {
+  gap: .75rem clamp(.5rem, 1.6vw, 1.25rem);
+}
+.world {
+  display: flex;
+  flex-direction: column;
+}
+.world img {
+  flex: none;
+}
+/* Titles grow so every subtitle/link line starts at the same baseline
+   across a row, even when a title wraps (longer in English). */
+.world .worldName {
+  flex: 1 0 auto;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  /* Was top:.5rem on the middle column: rows no longer line up. */
+  .worlds .world:nth-child(3n+2) { top: 0; }
+}
+@media (min-width: 900px) and (max-width: 1179px) {
+  /* Six across was the cramped strip in the owner's screenshot: three
+     across in two even rows, centred at a readable measure. */
+  .worlds {
+    width: min(100% - 2*var(--gutter), 56rem);
+    margin-inline: auto;
+  }
+  .worlds ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1180px) {
+  /* The side wings stood in a sideways arc; keep both columns straight. */
+  .worlds .world:is(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(5)) {
+    inset-inline-start: 0;
+  }
+}
+/* The series bar keeps air above it, not a long empty night. */
+.rvnSeries {
+  padding-block-start: clamp(1.75rem, 3.5vw, 3rem);
+}
