@@ -165,7 +165,9 @@ button.socialIcon {
 /* ---- Series icon: RAVEN 17 reel stays hidden under one button ---- */
 .rvnSeries { padding-block-start: var(--chapter); }
 .rvnSeriesIcon {
-  display: flex; align-items: center; gap: 1rem; width: 100%;
+  display: flex; align-items: center; gap: 1rem;
+  /* Same measure as the panel it opens (.reelStrip): inset, not edge to edge. */
+  width: min(100% - 2*var(--gutter), 52rem); margin-inline: auto;
   min-height: 4.5rem; padding: .9rem 1.25rem; cursor: pointer;
   font: inherit; color: inherit; text-align: start;
   border: 1px solid var(--rule, #2c3a46); border-radius: 14px;
@@ -240,4 +242,20 @@ button.socialIcon {
 /* The series bar keeps air above it, not a long empty night. */
 .rvnSeries {
   padding-block-start: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+/* ---- After the series bar: the case chapter starts sooner ---- */
+/* .caseScene kept the full chapter gap (52-96px) after the series bar,
+   leaving a long empty night between the bar and the case picture. The
+   series bar already keeps its air above; give the case the same rhythm. */
+.rvnSeries + .caseScene {
+  padding-block-start: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+/* Faces below the case: on phones and tablets the middle column sat
+   .875rem lower, so the names stepped instead of lining up in their rows
+   (the same raggedness PR #235 removed from the worlds strip). The wide
+   dipped-wing arc at 900px and up is the design there and stays. */
+@media (max-width: 899px) {
+  .rvnCastCard:nth-child(3n+2) { top: 0; }
 }
