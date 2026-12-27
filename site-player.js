@@ -28,12 +28,14 @@ const labPath = new URL('raven/lab/', root).pathname;
 const onairPath = new URL('raven/onair/', root).pathname;
 const kinPath = new URL('raven/kin/', root).pathname;
 const spaceWormPath = new URL('raven/games/space-worm/', root).pathname;
+const deletedNameNightPath = new URL('raven/games/deleted-name-night/', root).pathname;
 const worlds = [
   [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
   [labPath, /^(?:[\w-]+\/)?$/],
   [onairPath, /^$/],
   [kinPath, /^$/],
-  [spaceWormPath, /^$/]
+  [spaceWormPath, /^$/],
+  [deletedNameNightPath, /^$/]
 ];
 const isWorld = path => worlds.some(([base, page]) => path.startsWith(base) && page.test(path.slice(base.length)));
 // Shell content follows a new query without reloading. A whole page reads its query once.
