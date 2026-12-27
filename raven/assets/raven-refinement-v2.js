@@ -118,6 +118,9 @@ player?.addEventListener('emptied',()=>{if(durationLabel)durationLabel.textConte
 function formatDuration(duration){const seconds=Math.max(0,Math.round(duration));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
 window.RavenRefinementI18n={words,bindings,translations,apply:translate};
 if(window.RavenHomeI18n){Object.entries(words).forEach(([key,value])=>window.RavenHomeI18n.TEXT['v2_'+key]=value);all('[data-rvn-v2]').forEach(el=>{const key=el.dataset.rvnV2;if(el.id)window.RavenHomeI18n.bindings.push(['#'+el.id,'v2_'+key]);});translations.forEach(([selector,ar,en],i)=>{const key='refinement'+i;window.RavenHomeI18n.TEXT[key]=[ar,en];window.RavenHomeI18n.bindings.push([selector,key]);});}
-const savedInert=new Map();document.addEventListener('raven:theater',e=>{if(e.detail.open){Array.from(document.body.children).forEach(el=>{if(el.id==='episodeModal'||['SCRIPT','STYLE','LINK'].includes(el.tagName))return;savedInert.set(el,el.inert);el.inert=true;});}else{savedInert.forEach((value,el)=>{el.inert=value;});savedInert.clear();}});
+const savedInert=new Map();document.addEventListener('raven:theater',e=>{
+  // showModal already makes the rest of the document inert for native dialogs.
+  if(e.detail.dialog)return;
+  if(e.detail.open){Array.from(document.body.children).forEach(el=>{if(el.id==='episodeModal'||['SCRIPT','STYLE','LINK'].includes(el.tagName))return;savedInert.set(el,el.inert);el.inert=true;});}else{savedInert.forEach((value,el)=>{el.inert=value;});savedInert.clear();}});
 translate();loadNote();document.documentElement.dataset.ravenRefinement='2';
 })();

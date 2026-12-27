@@ -1,4 +1,4 @@
-import { showGames } from './raven/assets/featured-games.js?v=art-1';
+import { showGames } from './raven/assets/featured-games.js?v=home-1';
 
 // A session welcome, independent of the persistent soundtrack and page routing.
 // It opens on the homepage's own film, in the same place and size, so entering
@@ -39,7 +39,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     <header class="archive-entry-bar">
       <span class="archive-wordmark" dir="ltr" translate="no">RAVEN</span>
       <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
-      <a id="archive-arcade" hreflang="ar">١٠٠ لعبة</a>
+      <a id="archive-arcade">١٠٤ ألعاب</a>
       <button id="archive-language" type="button" lang="en">EN</button>
     </header>
     <div class="archive-entry-content">
@@ -95,7 +95,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     languageButton.setAttribute('aria-label', en ? 'اقرأ بالعربية' : 'Read in English');
     showGames(dialog.querySelector('.featuredGames'), dialog.lang, true);
     const shortcuts = [
-      ['archive-arcade','raven/arcade/','١٠٠ لعبة','100 games · AR'],
+      ['archive-arcade','raven/#games','١٠٤ ألعاب','104 games'],
       ['archive-episodes','raven/episodes/','حلقات RAVEN 17','RAVEN 17 episodes'],
       ['archive-case','raven/deleted-name/','افتتاح الاسم المحذوف','The Deleted Name opening'],
       ['archive-after-show','raven/after-show/','بعد العرض','After the Show'],

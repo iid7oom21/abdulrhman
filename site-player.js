@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=cinema-programme-1';
-import { createEntryGate } from './site-entry.js?v=hall-covers-1';
+import { createEntryGate } from './site-entry.js?v=hall-games-2';
 
 const root = new URL('./', import.meta.url);
 // History navigation changes the document base even though the shell stays mounted.
@@ -170,7 +170,7 @@ function show(url, childState = null, view = null, force = false, focus = false)
   }
   // While a document is loading, retain the latest requested hash and query.
   if (!force && samePage(pending, url)) return;
-  document.body.classList.remove('is-watching');
+  document.body.classList.remove('is-watching', 'is-gaming');
   departingDocument = frame.contentDocument;
   soundtrack.setDepth?.(0, null);
   loadedDocument = null;
@@ -250,6 +250,7 @@ window.RavenSite = {
   setWatching(child, open) {
     if (currentChild() && child === frame.contentWindow) {
       document.body.classList.toggle('is-watching', Boolean(open));
+      document.body.classList.toggle('is-gaming', open && loadedDocument.body.classList.contains('rvnGaming'));
     }
   },
   setDepth(child, value) {
@@ -301,7 +302,7 @@ window.RavenSite = {
     loadFailed = false;
     syncLoading();
     soundtrack.sync();
-    document.body.classList.toggle('is-watching', source.body.classList.contains('rvnViewing'));
+    this.setWatching(child, source.body.classList.contains('rvnViewing'));
     document.body.classList.toggle('is-lab', destination.url.pathname.startsWith(labPath) || destination.url.pathname.startsWith(gamesPath));
     entryGate?.sync();
     if (arrived && destination.focus && !destination.view &&

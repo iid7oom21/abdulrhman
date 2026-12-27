@@ -1,5 +1,4 @@
-// Shared direct routes for the first visit, the hall, and the arcade.
-// Rise runs in its own window context. The others use the site's soundtrack host.
+// The gate and hall share the same public links. Only the player needs the engine URL.
 const games = [
   ['deleted-name-night', 'ليلة الاسم المحذوف', 'The Deleted Name Night', 'قيادة وتحقيق', 'Driving and investigation'],
   ['night-of-the-raven', 'ليلة الغراب', 'Night of the Raven', 'أكشن ومطاردة', 'Action and pursuit'],
@@ -8,19 +7,21 @@ const games = [
 ];
 const root = new URL('../', import.meta.url);
 
+export function featuredSource(slug) {
+  if (!games.some(([id]) => id === slug)) return null;
+  return new URL((slug === 'ravnrise' ? '' : 'games/') + slug + '/', root);
+}
+
 export function showGames(container, language, compact = false) {
   const en = language === 'en';
   container.setAttribute('aria-label', en ? 'Play RAVEN games' : 'العب ألعاب رايفن');
   for (const [slug, ar, english, genre, englishGenre] of games) {
     let link = container.querySelector('[data-game="'+slug+'"]');
     if (!link) {
-      const standalone = slug === 'ravnrise';
       link = document.createElement('a');
       link.className = 'gameIcon';
       link.dataset.game = slug;
-      link.href = new URL((standalone ? '' : 'games/') + slug + '/', root).pathname;
       link.hreflang = 'ar';
-      if (standalone) link.target = '_top';
       if (container.id === 'featured-games') link.id = slug === 'space-worm' ? 'rvnSpaceWormDoor' : slug;
       const tile = document.createElement('span');
       tile.className = 'gameArt';
@@ -35,6 +36,12 @@ export function showGames(container, language, compact = false) {
       link.append(tile, document.createElement('strong'));
       if (!compact) link.append(document.createElement('small'));
       container.append(link);
+    }
+    if (compact) link.href = new URL('?lang=' + (en ? 'en' : 'ar') + '#game-' + slug, root);
+    else if (container.id === 'featured-games') link.href = '#game-' + slug;
+    else {
+      link.href = featuredSource(slug).pathname;
+      if (slug === 'ravnrise') link.target = '_top';
     }
     link.querySelector('strong').textContent = en ? english : ar;
     if (!compact) link.querySelector('small').textContent = en ? englishGenre : genre;

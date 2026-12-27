@@ -1,48 +1,34 @@
 import {games, groups} from './catalog.js';
-import {portrait} from './portraits.js';
+import {key, readWins, filterGames, createCards} from './gallery.js';
 
 const $ = id => document.getElementById(id);
-const key = 'raven.arcade.v1';
-const wins = new Map();
-try {
-  for (const [id,score] of JSON.parse(localStorage.getItem(key) || '[]')) {
-    if (Number.isInteger(id) && games[id-1] && Number.isFinite(score)) wins.set(id,score);
-  }
-} catch { /* Private browsing can disable storage. */ }
+const params = new URLSearchParams(location.search);
+let host;
+if (params.get('embed') === '1' && parent !== window) {
+  try {
+    if (parent.location.origin === location.origin) host = parent.RavenGames;
+  } catch { /* A third-party embed has no access to the gallery. */ }
+}
+if (host) {
+  document.documentElement.classList.add('embedded');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented) host.close();
+  });
+}
+const wins = host?.wins ?? readWins();
+const card = createCards('#');
 const progress = () => $('progress').textContent = wins.size + ' / 100';
 const number = n => String(n).padStart(2,'0');
-const clean = s => s.replace(/[أإآ]/g,'ا').replace(/[ً-ْ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().trim();
 const filter = $('filter'), query = $('query'), shelf = $('shelf');
 groups.forEach((name,i) => filter.add(new Option(name,String(i))));
-const previews = new Map();
-function card({id,title,group}) {
-  if (!previews.has(id)) {
-    const link = document.createElement('a');
-    link.href = '#'+id;
-    link.className = 'game';
-    link.innerHTML = '<img width="320" height="200" alt="" loading="lazy" decoding="async">'+
-      '<b dir="ltr"></b><span><strong></strong><small></small></span>';
-    link.querySelector('img').src = portrait(id);
-    link.querySelector('b').textContent = number(id);
-    link.querySelector('strong').textContent = title;
-    previews.set(id,link);
-  }
-  const item = previews.get(id);
-  item.classList.toggle('done',wins.has(id));
-  item.querySelector('small').textContent = groups[group]+(wins.has(id)?' · مكتملة':'');
-  return item;
-}
-if (new URLSearchParams(location.search).get('lang')==='en') $('home').href='../?lang=en';
+
+if (params.get('lang')==='en') $('home').href='../?lang=en';
 let matches = games;
 function list() {
-  const term = clean(query.value), choice = filter.value;
-  matches = games.filter(({id,title,group}) => {
-    if (choice === 'done' && !wins.has(id) || choice === 'new' && wins.has(id)) return false;
-    if (choice !== '' && Number.isInteger(+choice) && group !== +choice) return false;
-    return !term || clean(title).includes(term) || +term === id;
-  });
-  $('heading').textContent = term ? 'نتائج البحث' : choice==='all' ? 'الألعاب المئة' : filter.selectedOptions[0].text;
-  shelf.replaceChildren(...matches.map(card));
+  const choice = filter.value;
+  matches = filterGames(query.value, choice, wins);
+  $('heading').textContent = query.value.trim() ? 'نتائج البحث' : choice==='all' ? 'الألعاب المئة' : filter.selectedOptions[0].text;
+  shelf.replaceChildren(...matches.map(game => card(game, wins)));
   $('shuffle').disabled = !matches.length;
   if (!matches.length) shelf.textContent='ما فيه نتائج. جرّب اسمًا أو تصنيفًا ثانيًا.';
 }
@@ -54,6 +40,7 @@ query.oninput=list;
 filter.onchange=()=>{query.value='';list();};
 $('shuffle').onclick=()=>{
   const id=matches[Math.floor(Math.random()*matches.length)].id;
+  if(host)return host.navigate(id);
   if(!window.ravenNavigate?.(new URL('#'+id,location.href).href))location.hash=id;
 };
 
@@ -61,6 +48,18 @@ $('shuffle').onclick=()=>{
 document.addEventListener('click',event=>{
   const link=event.target.closest('a[href^="#"]');
   if(!link || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return;
+  if(host){
+    // This includes the entry links to earlier games in the final challenge.
+    const id=Number(link.hash.slice(1));
+    if(link.hash==='#library'){
+      event.preventDefault();
+      host.close();
+    }else if(Number.isInteger(id) && games[id-1]){
+      event.preventDefault();
+      host.navigate(id);
+    }
+    return;
+  }
   if(window.ravenNavigate?.(link.href))event.preventDefault();
 });
 function title(text){
@@ -96,6 +95,7 @@ async function render(){
   progress();
   const id = Number(location.hash.slice(1));
   const game = Number.isInteger(id) && games[id-1];
+  if (host && !game) return host.close();
   $('library').hidden=!!game;
   $('player').hidden=!game;
   if (!game) {
@@ -215,6 +215,7 @@ async function render(){
       try {localStorage.setItem(key,JSON.stringify([...wins]));}
       catch {$('storage').textContent='التخزين غير متاح. تقدمك محفوظ حتى تغلق هذه الصفحة.';}
       progress();
+      if(host)parent.document.dispatchEvent(new CustomEvent('raven:game-win',{detail:{id,score:wins.get(id)}}));
       $('status').textContent='';
       $('win').querySelector('p').textContent=message;
       $('next').href='#'+(id%100+1);

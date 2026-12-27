@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const words = {
-    arcade:['صالة الألعاب','Arcade'],arcadeHint:['١٠٠ لعبة في ١٠ عوالم','100 games in Arabic'],arcadeAll:['تصفّح الألعاب المئة','Browse 100 games in Arabic'],
+    arcade:['صالة الألعاب','Arcade'],arcadeHint:['٤ ألعاب رئيسية و١٠٠ لعبة قصيرة','4 featured games and 100 short games'],arcadeAll:['تصفّح الألعاب المئة','Browse 100 games in Arabic'],
     footerNav:['روابط التذييل','Footer navigation'],worldsNav:['عوالم رايفن','RAVEN worlds'],
     tagline:['أصيغ الغموض فنيًا، وأبني عوالم خيالية لا تُنسى.','I craft mystery into art, and build worlds you will not forget.'],
     watchFirst:['شاهد الحلقة الأولى','Watch episode one'],reelAll:['كل الحلقات','All episodes'],seriesToggle:['المسلسل','The series'],seriesToggleHint:['RAVEN 17 — ثلاث حلقات','RAVEN 17 — three episodes'],

@@ -216,6 +216,7 @@ body > [data-raven-visitor-widget] .rvw-launcher {
 }
 /* The lab's tools reach every corner, and its pages never had the archive launcher. */
 body.is-lab > [data-raven-visitor-widget] { display:none; }
+body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; }
 @media(max-height:420px) {
   .music-settings-panel { grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:8px 12px; }
   .music-track-select,.music-volume { grid-template-columns:auto minmax(0,1fr); }

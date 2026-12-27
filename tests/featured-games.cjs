@@ -33,7 +33,7 @@ async function fixture(route) {
   return route.fulfill({path:file});
 }
 
-async function checkIcons(container, lang, columns) {
+async function checkIcons(container, lang, columns, standalone = false) {
   const links = container.locator('a.gameIcon');
   await expect(links).toHaveCount(4);
   await expect(links.locator('strong')).toHaveText(games.map(row => row[lang === 'en' ? 2 : 1]));
@@ -48,8 +48,15 @@ async function checkIcons(container, lang, columns) {
   });
   for (const [i, image] of artwork.entries()) {
     const [dest] = games[i];
-    assert.equal(image.href, home + dest);
-    assert.equal(image.target, dest === 'ravnrise/' ? '_top' : '');
+    const target = new URL(image.href);
+    if (standalone) {
+      assert.equal(target.href, home + dest);
+      assert.equal(image.target, dest === 'ravnrise/' ? '_top' : '');
+    } else {
+      assert.equal(target.origin + target.pathname, home);
+      assert.equal(target.hash, '#game-' + dest.split('/').at(-2));
+      assert.ok(!image.target || image.target === '_self');
+    }
     const art = home + 'assets/game-icons/' + dest.split('/').at(-2);
     assert.ok([art + '.webp', art + '-sm.webp'].includes(image.src), image.src);
     assert.ok(image.width >= 44 && Math.abs(image.width - image.height) < 1, dest);
@@ -57,70 +64,176 @@ async function checkIcons(container, lang, columns) {
   assert.equal(artwork.filter(item => item.top === artwork[0].top).length, columns);
 }
 
-test('the first visit and the hall offer four direct game routes', async t => {
+function atHome(hash) {
+  return url => url.origin + url.pathname === home && url.hash === hash;
+}
+
+async function openGame(page, slug) {
+  const hall = page.frameLocator('#site-content');
+  await page.waitForURL(atHome('#game-' + slug));
+  await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
+  const dialog = hall.locator('#game-dialog[open]');
+  await expect(dialog.locator('#game-close')).toBeVisible();
+  assert.equal(await dialog.evaluate(el => el.inert), false, 'the active dialog must accept pointer and keyboard input');
+  await expect(dialog.locator('iframe')).toBeVisible();
+  await expect(page.locator('.site-player')).toBeHidden();
+  return dialog.frameLocator('iframe');
+}
+
+async function backToGrid(page) {
+  const hall = page.frameLocator('#site-content');
+  await page.waitForURL(atHome('#games'));
+  await expect(hall.locator('#game-dialog')).toBeHidden();
+  await expect(hall.locator('#game-dialog iframe')).toHaveCount(0);
+  await expect(page.locator('.site-player')).toBeVisible();
+  await expect(hall.locator('#games')).toBeInViewport();
+}
+
+test('RAVEN plays featured and arcade games inside the homepage', async t => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
-  await t.test('the arcade shows all icons and returns to the selected game', async () => {
-    const page = await browser.newPage({viewport:{width:360,height:780}, hasTouch:true, isMobile:true, reducedMotion:'reduce'});
-    try {
-      await page.route('**/*', fixture);
-      await page.goto(home + '?v=hall-1');
-      await page.locator('#archive-arcade').tap();
-      const frame = page.frameLocator('#site-content');
-      await checkIcons(frame.locator('#library .featuredGames'), 'ar', 2);
-      await expect(frame.locator('#shelf .game img')).toHaveCount(100);
-      const card = frame.locator('.game[href="#79"]');
-      await card.locator('img').tap();
-      await expect(frame.locator('#stage .rn-table')).toBeVisible();
-      await frame.locator('#back').tap();
-      await expect(card).toBeFocused();
-      await expect(card).toBeInViewport({ratio:1});
-    } finally {
+  async function visit(t, width, lang = 'ar') {
+    const touch = width < 640;
+    const page = await browser.newPage({
+      viewport:{width, height:touch ? 800 : 768}, deviceScaleFactor:touch ? 2 : 1,
+      hasTouch:touch, isMobile:touch, reducedMotion:'reduce', locale:lang
+    });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    t.after(async () => {
       await page.close();
-    }
+      assert.deepEqual(errors, []);
+    });
+    page.setDefaultTimeout(9000);
+    await page.route('**/*', fixture);
+    return page;
+  }
+
+  await t.test('the gate opens 100 home cards, with Arabic search, filters and browser history', async t => {
+    const page = await visit(t, 360);
+    await page.goto(home + '?v=hall-1');
+    const arcadeLink = page.locator('#archive-arcade');
+    const target = new URL(await arcadeLink.getAttribute('href'), page.url());
+    assert.equal(target.origin + target.pathname + target.hash, home + '#games');
+    await arcadeLink.tap();
+    await backToGrid(page);
+    const hall = page.frameLocator('#site-content');
+    const arcade = hall.locator('#games #home-arcade');
+    const cards = arcade.locator('#home-shelf a.game');
+    await expect(cards).toHaveCount(100);
+    await expect(cards.locator('img')).toHaveCount(100);
+    const inventory = await cards.evaluateAll(async cards => {
+      // Decode even the offscreen lazy artwork without scrolling the entire library.
+      const images = cards.map(card => card.querySelector('img').src);
+      await Promise.all(images.map(src => {
+        const image = new Image();
+        image.src = src;
+        return image.decode();
+      }));
+      return {routes:cards.map(card => card.origin + card.pathname + card.hash),
+        artwork:new Set(images).size};
+    });
+    assert.equal(inventory.artwork, 100);
+    assert.deepEqual(inventory.routes, Array.from({length:100}, (_, i) => home + '#game-' + (i + 1)));
+    const expand = arcade.locator('#home-expand');
+    await expand.tap();
+    await expect(expand).toHaveAttribute('aria-expanded', 'true');
+    assert.ok(await cards.evaluateAll(items => items.at(-1).offsetTop - items[0].offsetTop > items[0].offsetHeight * 2));
+    await expand.tap();
+    await expect(expand).toHaveAttribute('aria-expanded', 'false');
+    const filter = arcade.locator('#home-filter');
+    await filter.selectOption('0');
+    await expect(cards).toHaveCount(10);
+    await filter.selectOption('all');
+    await expect(cards).toHaveCount(100);
+    const query = arcade.locator('#home-query');
+    await query.fill('٧٩');
+    await expect(cards).toHaveCount(1);
+    const card = arcade.locator('a.game[href$="#game-79"]');
+    await card.locator('img').tap();
+    const game = await openGame(page, '79');
+    await expect(game.locator('#stage .rn-table')).toBeVisible();
+    await page.goBack();
+    await backToGrid(page);
+    await expect(query).toHaveValue('٧٩');
+    await expect(card).toBeInViewport({ratio:1});
+    await page.goForward();
+    const reopened = await openGame(page, '79');
+    await expect(reopened.locator('#stage .rn-table')).toBeVisible();
+    await hall.locator('#game-close').tap();
+    await backToGrid(page);
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport({ratio:1});
+    await query.clear();
+    await expect(cards).toHaveCount(100);
   });
+
+  await t.test('a shared game link opens directly and a victory reaches the home gallery', async t => {
+    const page = await visit(t, 360);
+    await page.goto(home + '#game-19');
+    const game = await openGame(page, '19');
+    // Match both sundial readings using the actual game controls.
+    const hands = game.locator('#controls button');
+    await hands.nth(1).tap();
+    await hands.nth(2).tap();
+    await expect(game.locator('#win')).toBeVisible();
+    await game.locator('#next').tap();
+    const next = await openGame(page, '20');
+    await expect(next.locator('#serial')).toHaveText('20 / 100');
+    const hall = page.frameLocator('#site-content');
+    await hall.locator('#game-close').tap();
+    await backToGrid(page);
+    await expect(hall.locator('#home-progress')).toContainText('1 / 100');
+    await hall.locator('#home-filter').selectOption('done');
+    const completed = hall.locator('#home-shelf a.game');
+    await expect(completed).toHaveCount(1);
+    await expect(completed).toHaveAttribute('href', /#game-19$/);
+    await page.reload();
+    await expect(hall.locator('#home-progress')).toContainText('1 / 100');
+  });
+
   for (const width of [360, 1366]) for (const lang of ['ar','en']) {
     const touch = width < 640;
     const gate = touch ? lang === 'ar' : lang === 'en';
-    await t.test((gate ? 'gate' : 'hall') + ' · ' + width + ' · ' + lang, async () => {
-      const context = await browser.newContext({
-        viewport:{width, height:touch ? 800 : 768}, deviceScaleFactor:touch ? 2 : 1,
-        hasTouch:touch, isMobile:touch, reducedMotion:'reduce'
-      });
-      try {
-        await context.route('**/*', fixture);
-        const page = await context.newPage();
-        page.setDefaultTimeout(7000);
-        const errors = [];
-        page.on('pageerror', e => errors.push(e.message));
-        for (const [index, [dest]] of games.entries()) {
+    await t.test((gate ? 'gate' : 'hall') + ' · ' + width + ' · ' + lang, async t => {
+      const page = await visit(t, width, lang);
+      const welcome = page.locator('#archive-entry-gate .featuredGames');
+      const hall = page.frameLocator('#site-content');
+      const featured = hall.locator('#games #featured-games');
+      for (const [index, [dest]] of games.entries()) {
+        if (gate || index === 0) {
           await page.goto(home + '?v=hall-1&lang=' + lang);
-          const welcome = page.locator('#archive-entry-gate .featuredGames');
-          const frame = page.frameLocator('#site-content');
-          const hall = frame.locator('#featured-games');
-          if (gate || index === 0) await checkIcons(welcome, lang, 4);
+          await checkIcons(welcome, lang, 4);
           if (!gate) await page.locator('#archive-skip').click();
-          if (!gate) await checkIcons(hall, lang, touch ? 2 : 4);
-          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-          await page.evaluate(() => {window.entryTrack = document.querySelector('#site-soundtrack');});
-          const icon = (gate ? welcome : hall).locator('.gameArt').nth(index);
-          if (touch) await icon.tap(); else await icon.click();
-          await page.waitForURL(home + dest);
-          if (dest === 'ravnrise/') {
-            await expect(page.locator('#canvas')).toBeAttached();
-            await expect(page.locator('#site-content')).toHaveCount(0);
-          } else {
-            await expect(frame.locator(dest === 'games/night-of-the-raven/' ? '#canvas' : '#game')).toBeAttached();
-            assert.equal(await frame.locator('body').evaluate(() => location.pathname), new URL(home + dest).pathname);
-            await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
-            assert.equal(await page.evaluate(() => window.entryTrack && window.entryTrack === document.querySelector('#site-soundtrack')), true);
-          }
-          await page.evaluate(() => sessionStorage.removeItem('raven_studio_ident_v1'));
         }
-        assert.deepEqual(errors, []);
-      } finally {
-        await context.close();
+        if (!gate) await checkIcons(featured, lang, touch ? 2 : 4);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const soundtrack = await page.locator('#site-soundtrack').elementHandle();
+        const icon = (gate ? welcome : featured).locator('.gameArt').nth(index);
+        if (touch) await icon.tap(); else await icon.click();
+        const game = await openGame(page, dest.split('/').at(-2));
+        const canvas = ['games/night-of-the-raven/', 'ravnrise/'].includes(dest) ? '#canvas' : '#game';
+        await expect(game.locator(canvas)).toBeAttached();
+        assert.equal(await game.locator('body').evaluate(() => location.pathname), new URL(home + dest).pathname);
+        await hall.locator('#game-close').click();
+        await backToGrid(page);
+        assert.ok(await soundtrack.evaluate(track => track === document.querySelector('#site-soundtrack')));
+        await soundtrack.dispose();
+        if (gate) await page.evaluate(() => sessionStorage.removeItem('raven_studio_ident_v1'));
       }
     });
   }
+
+  await t.test('standalone arcade links still play and return to the selected card', async t => {
+    const page = await visit(t, 360);
+    await page.goto(home + 'arcade/');
+    await checkIcons(page.locator('#library .featuredGames'), 'ar', 2, true);
+    await expect(page.locator('#shelf .game img')).toHaveCount(100);
+    const card = page.locator('.game[href="#79"]');
+    await card.locator('img').tap();
+    await expect(page.locator('#stage .rn-table')).toBeVisible();
+    await page.locator('#back').tap();
+    await expect(card).toBeFocused();
+    await expect(card).toBeInViewport({ratio:1});
+  });
 });

@@ -39,7 +39,7 @@ Public page identities and sharing:
 
 `site-audio.js` owns playback state. `TRACKS` lists 18 recordings: the owner's five newest songs first (`assets/audio/raven/14.mp3` to `18.mp3`, led by One More Chair and Bring Me the Roses Now), then the original 13 (`01.mp3` to `13.mp3`). Previous, next, a track picker, mute and volume are available; a track that ends starts the next one and wraps from the last to the first. Pages start paused; the entry gate's enter button always starts with the first track. Track (by file), volume and mute are remembered (`raven_music_track_v2`, `raven_music_volume_v1`, `raven_music_muted_v1`); an older `raven_music_track_v1` position is read in the original 13-track order. A failed file shows a message and stops.
 
-Navigation, dialogs and scrolling never pause or reconstruct the audio. Audible films and teasers temporarily pause the song so their dialogue stays clear; it resumes from the same position unless the visitor paused it. Reloading the browser document or leaving this host is outside uninterrupted playback.
+Scrolling and ordinary navigation keep the same audio element. Opening a game from the homepage pauses the song until the game closes. Audible films and teasers temporarily pause the song so their dialogue stays clear; it resumes from the same position unless the visitor paused it. Reloading the browser document or leaving this host is outside uninterrupted playback.
 
 The arcade (`raven/arcade/`), Late Night, Ink Nights (`raven/late-night/*.html`) and the RAVEN Lab (`raven/lab/`) are whole pages. `site-player.js` opens them in the same content frame exactly as they are, under their own public address, so the song carries on inside them:
 
@@ -54,16 +54,19 @@ On 2026-11-05 the owner had a former track and its files deleted from the site; 
 
 ## Entry gate
 
-On the first homepage visit in a session, `site-entry.js` opens the entrance film. It starts muted when motion and data settings permit. With reduced motion or a failed video the matching still remains visible. The top bar includes the Arabic arcade and language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
+On the first homepage visit in a session, `site-entry.js` opens the entrance film. It starts muted when motion and data settings permit. With reduced motion or a failed video the matching still remains visible. The top bar links to the games on the homepage and includes a language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
 
-## Game icons
+## Games in the hall
 
-The entrance, homepage and arcade all load the same four direct links from `raven/assets/featured-games.js`. The square WebP icons in `raven/assets/game-icons/` have 270px and 627px variants. Rise opens at the top level. The other three games stay in the player. Game engines only load after a visitor follows a link. Run `node --test tests/featured-games.cjs` to check the destinations, translations and images on phone and desktop.
+Open `raven/#games` for all 104 games. The entrance and homepage link to the same four featured games. Each square WebP cover in `raven/assets/game-icons/` has 270px and 627px variants. Browse the other 100 illustrated games by swiping, using the arrows, or expanding the grid. Search by Arabic title or number and filter by world or completion.
+
+`raven/assets/home-games.js` opens a single game on demand inside the homepage. `raven/#game-ravnrise` and `raven/#game-19` are examples of direct links. The game has its own rendering context. The hall keeps the search, selection and scroll position. Back or the close button returns to the catalogue. Run `node --test tests/featured-games.cjs` for the entry links, images, game history and completion checks.
 
 ## RAVEN 100
 
-Open `raven/arcade/` for the Arabic catalogue. The numbered links from `#1` through `#100` also open directly. All 100 games are visible by default. Filter by world or search by game name or number. Pass-and-play games use a single device. The 100 games run as static browser modules with no account, backend or build step.
+The 100 Arabic games run as static browser modules with no account, backend or build step. Pass-and-play games use a single device. Older standalone bookmarks such as `raven/arcade/#1` still work.
 
+- `gallery.js` shares the illustrated cards, filtering and saved progress between the homepage and standalone catalogue.
 - `portraits.js` renders an illustrated thumbnail for each game ID using local SVG artwork.
 - `catalog.js` defines the order and world of each game. Keep IDs stable for bookmarks and progress.
 - `arcade.js` owns routing, stage controls, sound and cleanup when a game ends, resets or changes. Games register timers, audio and listeners through this shared interface.
@@ -75,7 +78,7 @@ Open `raven/arcade/` for the Arabic catalogue. The numbered links from `#1` thro
 
 `raven/content.html` loads `raven-home-stage.css` and `raven-hall-layout-v2.css` over the shared tokens in `raven-obsidian-noir.css`. The masthead uses the tall or wide Raven Wings artwork. `raven-home-stage.js` samples the film on a small canvas to light the surrounding space. A paused film or reduced motion uses the still image.
 
-- The six main destinations sit under the masthead. The four playable covers, series and arcade entrances follow, then the case, games, studio, maker, contact and drawers.
+- The six main destinations sit under the masthead. The four featured covers and 100 illustrated games follow, then the series, case, activities, studio, maker, contact and drawers.
 - `raven-visual-home.js` and `raven-deleted-name-home.js` own the words in both languages. The RAVEN 17 frames show how much of each episode this device has watched, read from the episode library's saved position; the homepage never writes it.
 - `raven/assets/home/` holds smaller copies and crops of artwork already in the project; it contains no new artwork. The page serves its own IBM Plex files (`raven/assets/fonts/`, SIL Open Font License) and contacts no font or icon service.
 - `raven-visual-home.css`, `raven-home-focus.css`, `raven-redesign-v1.css` and `raven-polish-v2.css` are no longer linked. They stay for one release so a homepage still held in a browser cache keeps its styles, and can then be deleted. `raven-homepage-v6.css` still serves the episode library.
