@@ -27,15 +27,19 @@ const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/delete
 const labPath = new URL('raven/lab/', root).pathname;
 const onairPath = new URL('raven/onair/', root).pathname;
 const kinPath = new URL('raven/kin/', root).pathname;
+const gamesPath = new URL('raven/games/', root).pathname;
 const spaceWormPath = new URL('raven/games/space-worm/', root).pathname;
 const deletedNameNightPath = new URL('raven/games/deleted-name-night/', root).pathname;
+const nightOfTheRavenPath = new URL('raven/games/night-of-the-raven/', root).pathname;
 const worlds = [
   [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
   [labPath, /^(?:[\w-]+\/)?$/],
   [onairPath, /^$/],
   [kinPath, /^$/],
+  [gamesPath, /^(?:[\w-]+\/(?:index\.html)?)?$/],
   [spaceWormPath, /^$/],
-  [deletedNameNightPath, /^$/]
+  [deletedNameNightPath, /^$/],
+  [nightOfTheRavenPath, /^$/]
 ];
 const isWorld = path => worlds.some(([base, page]) => path.startsWith(base) && page.test(path.slice(base.length)));
 // Shell content follows a new query without reloading. A whole page reads its query once.
@@ -303,7 +307,7 @@ window.RavenSite = {
     syncLoading();
     soundtrack.sync();
     document.body.classList.toggle('is-watching', source.body.classList.contains('rvnViewing'));
-    document.body.classList.toggle('is-lab', destination.url.pathname.startsWith(labPath) || destination.url.pathname.startsWith(spaceWormPath));
+    document.body.classList.toggle('is-lab', destination.url.pathname.startsWith(labPath) || destination.url.pathname.startsWith(gamesPath) || destination.url.pathname.startsWith(spaceWormPath));
     entryGate?.sync();
     if (arrived && destination.focus && !destination.view &&
         !source.body.classList.contains('rvnViewing') && !entryGate?.open && !document.activeElement?.closest('.site-player')) {
