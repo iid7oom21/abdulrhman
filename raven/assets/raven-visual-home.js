@@ -43,7 +43,12 @@
     onairEyebrow:['عرض بصري · Onair','Visual showcase · Onair'],
     onairTitle:['بوابة RAVEN الاستعراضية','RAVEN Showcase Portal'],
     onairPitch:['جولة تحريرية تفاعلية في هوية رايفن وحلقات RAVEN 17 والقضية والمحطات الإبداعية.','An interactive editorial showcase of RAVEN’s identity, RAVEN 17 episodes, the case, and creative stations.'],
-    onairEnter:['افتح البوابة','Open showcase']
+    onairEnter:['افتح البوابة','Open showcase'],
+    kinNav:['تجربة RAVEN × Kin','RAVEN × Kin experience'],
+    kinEyebrow:['تجربة ثلاثية الأبعاد · Kin OS','3D interactive space · Kin OS'],
+    kinTitle:['مساحة RAVEN × Kin التفاعلية','RAVEN × Kin Interactive Space'],
+    kinPitch:['سحابة نقاط ثلاثية الأبعاد تجمع حلقات RAVEN 17 وافتتاح «الاسم المحذوف» والعوالم الستة في تجربة عربية خاصة.','A 3D point-cloud space uniting RAVEN 17 episodes, The Deleted Name opening, and all six worlds.'],
+    kinEnter:['ادخل التجربة','Enter space']
   };
   const language = () => document.documentElement.lang === 'en' ? 1 : 0;
   const text = key => words[key]?.[language()] || '';

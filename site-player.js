@@ -22,14 +22,16 @@ musicSettings?.addEventListener('keydown', event => {
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
 const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
-// Late Night, Ink Nights, the RAVEN Lab and the Onair showcase are whole pages. They open in the same
+// Late Night, Ink Nights, the RAVEN Lab, the Onair showcase and Kin are whole pages. They open in the same
 // frame exactly as they are, so the song carries on inside them.
 const labPath = new URL('raven/lab/', root).pathname;
 const onairPath = new URL('raven/onair/', root).pathname;
+const kinPath = new URL('raven/kin/', root).pathname;
 const worlds = [
   [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
   [labPath, /^(?:[\w-]+\/)?$/],
-  [onairPath, /^$/]
+  [onairPath, /^$/],
+  [kinPath, /^$/]
 ];
 const isWorld = path => worlds.some(([base, page]) => path.startsWith(base) && page.test(path.slice(base.length)));
 // Shell content follows a new query without reloading. A whole page reads its query once.
