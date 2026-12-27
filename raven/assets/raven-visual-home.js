@@ -48,7 +48,11 @@
     kinEyebrow:['تجربة ثلاثية الأبعاد · Kin OS','3D interactive space · Kin OS'],
     kinTitle:['مساحة RAVEN × Kin التفاعلية','RAVEN × Kin Interactive Space'],
     kinPitch:['سحابة نقاط ثلاثية الأبعاد تجمع حلقات RAVEN 17 وافتتاح «الاسم المحذوف» والعوالم الستة في تجربة عربية خاصة.','A 3D point-cloud space uniting RAVEN 17 episodes, The Deleted Name opening, and all six worlds.'],
-    kinEnter:['ادخل التجربة','Enter space']
+    kinEnter:['ادخل التجربة','Enter space'],
+    ravnRise:['صعود رايفن','RAVEN Rise'],
+    ravnRiseKind:['لعبة تسلّق عمودية','Vertical Platformer'],
+    ravnRisePitch:['تسلّق أبراج أرشيف الظل فوق الميناء الليلي، واجمع ملفات القضية وريش الغراب المضيء في رحلة صعود لا تنتهي.','Climb the Shadow Archive towers above the midnight harbour, collecting case files and glowing raven feathers in an endless vertical ascent.'],
+    playRavnRise:['العب صعود رايفن','Play RAVEN Rise']
   };
   const language = () => document.documentElement.lang === 'en' ? 1 : 0;
   const text = key => words[key]?.[language()] || '';

@@ -319,3 +319,72 @@ button.socialIcon {
   .rvnOnairCard { transition: none; }
   .rvnOnairCard:hover { transform: none; }
 }
+
+/* ---- RAVEN Rise featured game stage & full-width portal card ---- */
+.ravnriseStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: center;
+  margin-top: var(--chapter);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--rule, #2c3a46);
+  border-radius: 12px;
+  background: radial-gradient(ellipse 75% 70% at 85% 15%, rgba(148, 195, 220, .09), transparent 70%), var(--rvn-bg-surface, rgba(10, 18, 28, .78));
+}
+.ravnriseStageArt {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 195, 220, .24);
+}
+.ravnriseStageCopy {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  text-align: start;
+}
+.ravnriseStageCopy h3 {
+  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+  line-height: 1.25;
+}
+.ravnriseStageCopy p:not(.gp-eyebrow) {
+  margin: 0 0 .75rem;
+  color: var(--soft, #aeb9c2);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.8;
+  text-wrap: balance;
+}
+.gp-card.gp-card-featured {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+  align-items: center;
+  gap: 1.25rem 1.75rem;
+  background: linear-gradient(135deg, rgba(16, 28, 42, .86), rgba(8, 14, 24, .88));
+  border-color: rgba(159, 198, 232, .38);
+}
+.gp-card-featured-copy {
+  display: grid;
+  gap: .55rem;
+  align-content: start;
+}
+.gp-card-featured-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid rgba(159, 198, 232, .25);
+}
+@media (max-width: 820px) {
+  .ravnriseStage,
+  .gp-card.gp-card-featured {
+    grid-template-columns: 1fr;
+  }
+  .ravnriseStageCopy {
+    justify-items: center;
+    text-align: center;
+  }
+}
