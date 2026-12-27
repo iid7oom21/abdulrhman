@@ -66,9 +66,15 @@ On the first homepage visit in a session, `site-entry.js` opens the entrance fil
 
 ## RAVEN library
 
-Open `raven/#home-arcade` or choose the library in the welcome menu. The library combines 283 public entries. These include 104 games, 25 interactive case files, 124 activities and tools, three episodes, three clips, two case entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles or a game number. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
+Open `raven/#home-arcade` or choose the library in the welcome menu. The library combines 385 public entries. These include 104 games, 25 interactive case files, 100 Road nights, 124 activities and tools, three episodes, three clips, four investigation entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles and both Arabic and Western digits. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
 
 `raven/assets/library.js` composes the home shelf from the featured covers, arcade, media and `world-catalog.js`. The public short cinema activities are separate editions of several workshop ideas. The library links only to playable activities, never the screening card generated at the end of a workshop or the server-only case tools. Run `node --test tests/library.cjs tests/featured-games.cjs tests/worlds-music.cjs` for catalogue, routing and audio checks.
+
+“The Last Shift” is an original standalone mystery at `raven/dispatch/#patrol`. The entrance and the hall link to the same three puzzles. The hall teaser plays only on request. Each ending unlocks a downloadable postcard. Progress stays in this browser under `raven.patrol.v1`.
+
+Choose **Add picks**, then tap covers in the order you want and select **Done**. **My tape** opens your saved selection. The link button copies an ordered list of public entry IDs, such as `raven/#mix=road-101,road-105,song-7,road-107,road-114`. Opening a link previews the selection without touching `raven.tape.v1`. Importing appends only new picks. The four curated mixes use the same link format. Run `node --test tests/my-list.cjs tests/patrol.cjs` to check sharing and the case endings.
+
+“The Guest Key” at `raven/dispatch/#bell` is a separate one-frame investigation. Inspect the key tag and follow the three groups of chimes. The photograph rotates in place and the audio has a visual alternative. Both new cases are self-contained side stories. The original welcome video is unchanged. Play the two cases, a radio experience and a track in the [After the last shift mix](https://iid7oom21.github.io/abdulrhman/raven/#mix=patrol,bell,road-121,song-1). Run `node --test tests/bell.cjs` for the key and call interaction.
 
 ## Games in the hall
 

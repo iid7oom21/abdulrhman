@@ -1,5 +1,6 @@
 // Public destinations only. Reuse the same labels, routes and music order as the individual rooms.
 import { activities } from './world-catalog.js?v=desk-1';
+import { roads, roadCover, roadTitle, roadFilter, groups, groupOf } from '../dispatch/wave/catalog.js?v=atlas-1';
 import { CASES } from '../dispatch/cases/catalog.js';
 import { duration } from '../arcade/labels.js';
 import { featuredGames } from './featured-games.js?v=midnight-1';
@@ -10,6 +11,7 @@ export const collections = {
   all: ['الكل', 'All'],
   games: ['الألعاب', 'Games'],
   shorts: ['ألعاب قصيرة', 'Quick games'],
+  roads: ['ليالي الطريق', 'Road nights'],
   files: ['ملفات الليل','Files'],
   screen: ['الحلقات والمقاطع', 'Films and clips'],
   case: ['التحقيق', 'Investigation'],
@@ -28,6 +30,8 @@ const rooms = [
   ['episode-2', 'screen', 'RAVEN 17 · الحلقة الثانية', 'RAVEN 17 · Episode 2', './episodes/?episode=2', './assets/home/episode-2.webp'],
   ['episode-3', 'screen', 'RAVEN 17 · الحلقة الثالثة', 'RAVEN 17 · Episode 3', './episodes/?episode=3', './assets/home/episode-3.webp'],
   ['opening', 'case', 'الاسم المحذوف', 'The Deleted Name', './deleted-name/', './assets/home/case-record-780.webp'],
+  ['patrol', 'case', 'الوردية الأخيرة', 'The Last Shift', './dispatch/#patrol', './assets/home/last-shift-sm.webp', 5],
+  ['bell', 'case', 'مفتاح النزيل', 'The Guest Key', './dispatch/#bell', './dispatch/bell/tile.webp', 1],
   ['cast', 'case', 'شخصيات الاسم المحذوف', 'The Deleted Name cast', '#faces-title', './assets/images/deleted-name/web/claire-600.webp'],
   ['studio', 'studio', 'استوديو المشاهد', 'Scene studio', '../studio/', '../studio/visual-lab/assets/02-archive.webp'],
   ['visual-lab', 'studio', 'مكتبة الصور والمشاهد', 'Visual gallery', '../studio/visual-lab/', './assets/home/tile-ink.webp'],
@@ -36,7 +40,7 @@ const rooms = [
   ['wide', 'screen', 'اللقطة الواسعة', 'Wide shot', '#atmosphere-archive-opening', './assets/atmosphere-v1/archive-opening.webp'],
   ['shoulder', 'screen', 'من فوق الكتف', 'Over the shoulder', '#atmosphere-over-shoulder', './assets/atmosphere-v1/over-shoulder.webp'],
   ['detail', 'screen', 'الورق والهاتف', 'Paper and phone', '#atmosphere-paper-detail', './assets/atmosphere-v1/paper-detail.webp']
-].map(([id, group, ar, en, path, image]) => ({id, group, ar, en, path, image}));
+].map(([id, group, ar, en, path, image, minutes]) => ({id, group, ar, en, path, image, minutes}));
 
 const featured = featuredGames.map(([id, ar, en]) =>
   ({id, group:'games', ar, en, path:'#game-' + id, image:'./assets/game-covers/' + id + '.webp'}));
@@ -52,7 +56,15 @@ const files = CASES.map(({id,title,cover,tag},i)=>({
   id:'file-'+id,group:'files',ar:title,en:headings[i],tag,seconds:times[i],
   path:'./dispatch/#case-'+id,image:'./dispatch/'+cover.slice(2)
 }));
-const other = [...rooms, ...activities, ...music, ...files];
+const nights = roads.map(({id,title}) => {
+  const cover = roadCover(id);
+  return {
+    id:'road-' + id, group:'roads', ar:title, en:roadTitle(id,true), number:id,
+    path:'./dispatch/#entry-' + id,
+    image:cover.startsWith('../') ? cover.slice(1) : './dispatch/' + cover.slice(2)
+  };
+});
+const other = [...rooms, ...activities, ...music, ...files, ...nights];
 const songTimes = [234,226,203,241,248,272,218,208,220,202,217,283,212,218,237,212,238,255];
 const filmTimes = {'episode-1':82,'episode-2':116,'episode-3':238,wide:10,shoulder:10,detail:10};
 function runtime(item,en) {
@@ -73,10 +85,15 @@ export function results(value, choice, wins) {
   if (choice === 'shorts' || !(choice in collections)) return filterGames(value, choice, wins);
   const includeGames = choice === 'all' || choice === 'games';
   const shorts = includeGames ? filterGames(value, 'all', wins) : [];
-  // A bare number always opens up the corresponding numbered game, including Eastern Arabic digits.
-  if (includeGames && /^\d+$/.test(term)) return shorts;
+  // 1–100 are quick games and 101–200 are Road nights, even with Arabic digits.
+  const inRoads = roadFilter(term);
+  if (includeGames && /^\d+$/.test(term)) {
+    if (choice === 'all' && +term > 100) return nights.filter(item => inRoads(item.number));
+    return shorts;
+  }
   function matches(item) {
     if (!term) return true;
+    if (item.group === 'roads') return inRoads(item.number);
     const names = [item.ar, item.en, ...collections[item.group]].join(' ');
     return clean(names).includes(term);
   }
@@ -145,6 +162,8 @@ export function tile(item, english) {
   link.dir = english ? 'ltr' : 'rtl';
   link.querySelector('strong').textContent = english ? item.en : item.ar;
   const type = !english && item.tag || collections[group][english ? 1 : 0];
-  link.querySelector('small').textContent = type + ' · ' + runtime(item,english);
+  link.querySelector('small').textContent = group === 'roads'
+    ? groups[groupOf(item.number)][english ? 2 : 1] + ' · ' + item.number
+    : type + ' · ' + runtime(item,english);
   return link;
 }

@@ -1,0 +1,110 @@
+/* A mixtape lives beside the search tools. A cover is a toggle only while editing. */
+#list-desk { scroll-margin-top:calc(var(--bar, 60px) + .7rem); margin-bottom:.75rem; }
+.tape-tools, #tape-banner, #tape-banner > :last-child { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap }
+#list-desk [hidden] { display:none!important }
+#home-arcade #list-desk button { background:#0d1926; border:1px solid #2e4558; color:#cfdfeb; padding-inline:.83rem; border-radius:2rem; font-size:.95rem; min-height:44px; }
+#list-desk .tape-tools bdi { font:500 .88rem/1.5 SourceSerif,serif; font-variant-numeric:tabular-nums; color:var(--gold) }
+#list-desk .tape-tools svg { width:1.15rem; height:1.15rem; }
+#home-arcade #list-desk :is(#list-presets,#list-share) { padding:0; width:44px; color:var(--gold) }
+#home-arcade #list-desk #list-presets { margin-inline-start:auto; width:auto; padding-inline:.8rem }
+@media (max-width:480px) {
+  .tape-tools:has(#list-share:not([hidden])) #list-presets span {display:none}
+}
+@media (max-width:374px) {
+  #list-presets span { display:none }
+}
+#home-arcade #list-desk button:is([aria-expanded=true],[aria-pressed=true],:hover),#home-arcade #list-desk #list-import {
+  background:#f1d3a3;color:#111825;border-color:#f1d3a3;
+}
+#home-arcade #list-desk button:is([aria-pressed=true],:hover) bdi { color:inherit }
+#list-edit::before { content:'+'; font-size:1.25rem; line-height:1 }
+#list-edit[aria-pressed=true]::before { content:'✓';font-size:.92rem }
+#list-desk :is(p,#list-feedback:not(:empty)) { font-size:.96rem; line-height:1.6; color:#c1d4df; margin-block:.4rem 0; }
+#list-desk #list-feedback:not(:empty), #list-desk #tape-tip { color:var(--gold); }
+#list-feedback input { width:100% }
+#tapes-panel { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem; margin-top:.6rem }
+#tapes-panel a { position:relative; display:grid; place-items:end start; aspect-ratio:2.6; color:#fff; background:#101d2b; border-radius:.7rem; overflow:hidden; text-decoration:none; }
+#tapes-panel a > img { position:absolute; width:100%; height:100%; inset:0; object-fit:cover }
+#tapes-panel span { position:relative; width:100%; padding:2rem .7rem .6rem; background:linear-gradient(transparent,#020912fa); line-height:1.4 }
+#tape-banner { gap:.55rem 1rem; background:linear-gradient(120deg,#182c3b,#101723 70%); margin-top:.7rem; padding:1rem; border-radius:1rem; border:1px solid #38475a }
+#tape-banner h4 { font:500 1.18rem/1.5 RavenKufi,Arial,sans-serif; margin:0;color:var(--gold) }
+#tape-banner > div:nth-child(2) { flex:1 1 10rem }
+#tape-banner > :last-child { gap:.35rem }
+#home-arcade #tape-banner #list-leave { background:transparent; border-color:transparent; color:#d5dfea; padding-inline:.45rem }
+.tape-art { position:relative; color:#101720; width:100px; aspect-ratio:1.55; padding:5px; border:1px solid #506476; background:#10161b; border-radius:7px; transform:rotate(-4deg); box-shadow:0 4px 10px #03060a88 }
+.tape-art div { background:linear-gradient(#e4cc9d 41%,#bb663b 42% 62%,#994331 63% 82%,#662d2a 82%); height:82%; padding:1px 5px; font:bold 10px/1.5 monospace; border-radius:3px }
+.tape-art b {float:right}
+.tape-art i { display:block; position:absolute; inset:37% 18% 33%; background:radial-gradient(circle at 15% 50%,#0b141e 6%,#ffe9bd 7% 10%,#617384 11% 14%,transparent 15%),radial-gradient(circle at 85% 50%,#0b141e 6%,#ffe9bd 7% 10%,#617384 11% 14%,transparent 15%),linear-gradient(90deg,#16242d 38%,#938270 39% 61%,#16242d 62%); border:2px solid #151a1f; border-radius:20px }
+.tape-art::after { content:'';position:absolute; bottom:0;left:20%;right:20%;height:14%; background:#2d3844;clip-path:polygon(10% 0,90% 0,100% 100%,0 100%) }
+#home-shelf > a[data-track]::before {
+  content:attr(data-track); position:absolute; top:.4rem; left:.4rem;
+  background:#071018eb; color:#f3d29b; border:1px solid #e5c48970; padding:.35rem;
+  border-radius:.4rem; z-index:1; font:600 .82rem/1 monospace;
+}
+#home-shelf > a[aria-pressed] { cursor:pointer }
+#home-shelf > a.onTape { border-color:#c4a476 }
+#home-arcade #home-shelf > a[aria-pressed]::after { content:'+'; display:grid; place-items:center; width:32px; height:32px; color:#ffe3af; background:#061222eb; font:500 1.25rem/1 Arial,sans-serif; border-color:#f2d2a0a6 }
+#home-arcade #home-shelf > a[aria-pressed=true]::after { content:'✓'; background:var(--gold);color:#102337; font-size:1rem }
+@media(max-width:600px) {
+  .tape-tools {gap:.32rem}
+  #home-arcade #list-desk .tape-tools button { padding-inline:.55rem;font-size:.89rem;gap:.3rem }
+  #home-arcade #list-desk .tape-tools #list-share {padding:0}
+  #home-arcade #list-desk .tape-tools #list-presets {padding-inline:.65rem; min-width:44px}
+  #tape-banner { padding:.8rem;gap:.65rem }
+  #tape-banner .tape-art { width:86px }
+  #tape-banner .tape-art div { font-size:9px }
+  #tapes-panel span { font-size:.85rem; padding:2.7rem .4rem .5rem }
+  #tapes-panel { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #tapes-panel a { aspect-ratio:1.9 }
+}
+
+/* The guard is framed to the left of the copy in both languages. */
+.shift-feature {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  direction:ltr;
+  align-items:center;
+  justify-content:flex-end;
+  margin-top:clamp(1.3rem,4vw,3rem);
+  max-width:66rem;
+  min-height:clamp(22rem,39vw,28rem);
+  overflow:hidden;
+  border:1px solid #44525a;
+  border-radius:1.3rem;
+  background:#081620;
+}
+.shift-feature .shift-art { position:absolute; z-index:-2; inset:0; width:86%; height:100%; object-fit:cover; object-position:left 55% }
+.shift-feature::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,transparent 28%,#08162022 41%,#081620e6 62%,#081620 92%) }
+.shift-copy { width:52%; padding:clamp(1.4rem,3vw,3.1rem); color:#f7f6ef }
+html[dir=rtl] .shift-copy { direction:rtl }
+.shift-slug, .shift-actions, .shift-actions > * { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap }
+.shift-slug { color:#edcc9d; font:500 .93rem/1.55 RavenText,Arial,sans-serif }
+.shift-slug bdi { direction:ltr; font-family:monospace; letter-spacing:.12em; border-inline-end:1px solid #aa9373; padding-inline-end:.72rem }
+html[dir=rtl] .shift-slug bdi { border-inline-start:1px solid #aa9373; padding-inline-start:.72rem; padding-inline-end:0; border-inline-end:none }
+#shift-title { font:500 clamp(2rem,4vw,3.8rem)/1.48 var(--rvn-font-title); margin:.35rem 0; text-wrap:balance }
+#shift-question { color:#d5dfe7; font-size:clamp(1.03rem,1.55vw,1.26rem); line-height:1.75; text-wrap:pretty; margin:0 }
+.shift-actions { margin-top:1.25rem; gap:.6rem }
+.shift-actions > * { border-radius:9px; min-height:46px; padding:.5rem 1rem; font:500 1rem/1.5 RavenText,Arial,sans-serif; text-decoration:none; cursor:pointer; justify-content:center; gap:.55rem }
+#shift-open { background:linear-gradient(120deg,#ffe4b8,#dba969);color:#110e0b; border:1px solid #ffddaa }
+html[dir=ltr] #shift-open svg { transform:scaleX(-1) }
+#shift-open:hover { filter:brightness(1.1) }
+#shift-listen { border:1px solid #718390; color:#eef3f7; background:#050e16a3 }
+#shift-listen:is(:hover,[aria-pressed=true]) { border-color:#e9c692; color:#ffe1af }
+#shift-listen i { width:.69em; height:.76em; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%) }
+#shift-listen[aria-pressed=true] i { clip-path:polygon(0 0,33% 0,33% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%) }
+#shift-listen bdi { font-size:.84em; direction:ltr; color:#bed0df; font-variant-numeric:tabular-nums }
+#shift-line { margin-top:1rem }
+#shift-wave { width:100%; display:block; fill:#597481; direction:ltr }
+#shift-wave .past { fill:#f6bf85 }
+#shift-sub { margin:.4rem 0 0; font-size:1.05rem; color:#f4ddbb; min-height:1.6em }
+#shift-note { color:#93adbd; font-size:.84rem }
+@media(max-width:740px) {
+  .shift-feature { display:block; min-height:0; border-radius:1rem; }
+  .shift-feature::before { display:none }
+  .shift-feature .shift-art { position:static; width:100%; height:auto; display:block; mask-image:linear-gradient(#000 75%,transparent) }
+  .shift-copy { width:100%; padding:0 1.1rem 1.3rem; margin-top:-.35rem; position:relative }
+  #shift-title { margin-block:.25rem }
+  .shift-actions { margin-top:.9rem; gap:.48rem }
+  .shift-actions > * { flex:1 1 auto; padding:.55rem .65rem; font-size:.97rem }
+}

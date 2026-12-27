@@ -11,7 +11,7 @@ const t = (ar,eng)=>en?eng:ar;
 const name = ()=>t('أرشيف منتصف الليل','Midnight archive');
 let generation=0, cleanup;
 const sections=[
- ['desk','البداية','Home'],['dunes','ليالي الطريق','Road nights'],['cases','التحقيق','Cases'],['terminal','المحطة','Terminal'],
+ ['desk','البداية','Home'],['dunes','ليالي الطريق','Road nights'],['patrol','الوردية الأخيرة','The Last Shift'],['bell','مفتاح النزيل','The Guest Key'],['cases','التحقيق','Cases'],['terminal','المحطة','Terminal'],
  ['archive','السجل','Records'],['shorts','المقاطع','Shorts'],['community','المجتمع','Community'],['map','الخريطة','Map']
 ];
 function sync(){
@@ -146,7 +146,7 @@ async function route(focus=true){
   }
   const entry=hash.match(/^entry-(1[0-9]{2}|200)(?:~[A-Za-z0-9_-]{1,38})?$/);
   if(entry && Number(entry[1])>100){section='dunes';id=Number(entry[1])}
-  if(!Object.hasOwn(mounts,section) && !['dunes','guide','map','archive','terminal','eye','reward','season'].includes(section))section='desk';
+  if(!Object.hasOwn(mounts,section) && !['dunes','patrol','bell','guide','map','archive','terminal','eye','reward','season'].includes(section))section='desk';
   const nav=$('dnav');
   for(const a of nav.children){
     if(a.hash==='#'+section){a.setAttribute('aria-current','page');nav.scrollLeft+=a.offsetLeft-nav.offsetLeft-(nav.clientWidth-a.offsetWidth)/2}
@@ -156,14 +156,24 @@ async function route(focus=true){
   document.title=active+' · RAVEN';
   app.replaceChildren();
   const pane=document.createElement('div');pane.className='dispatch-content';
-  if(section==='dunes'){
+  if(['dunes','patrol','bell'].includes(section)){
     const controller=new AbortController();
     cleanup=()=>controller.abort();
     app.append(pane);
     try{
-      const wave=await import('./wave/index.js');
-      if(v!==generation)return;
-      await wave.mount(pane,id,en,controller.signal);
+      if(section!=='dunes'){
+        style(section);
+        const {mount}=await import('./'+section+'/index.js');
+        if(v!==generation)return;
+        const {signal}=controller;
+        const hold=on=>window.RavenArchiveAudio?.hold(section,on);
+        signal.addEventListener('abort',()=>hold(false),{once:true});
+        await mount(pane,{en,signal,hold});
+      }else{
+        const wave=await import('./wave/index.js?v=atlas-1');
+        if(v!==generation)return;
+        await wave.mount(pane,id,en,controller.signal);
+      }
     }catch(error){
       if(v!==generation)return;
       console.error(error);
