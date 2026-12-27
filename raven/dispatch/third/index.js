@@ -1,0 +1,85 @@
+import {record,url,copy} from '../wave/shared.js';
+import {save,store} from '../state.js';
+import {groups,items} from './catalog.js';
+import {cover} from './covers.js';
+
+const FIRST=201,LAST=250;
+const groupOf=id=>Math.floor((id-FIRST)/10);
+const href=id=>'#entry-'+id;
+const normalize=s=>s.toLowerCase().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[إأآ]/g,'ا').replace(/[ً-ّْـ]/g,'').trim();
+export const getWins=()=>new Set([].concat(store('vault.v1',[])).filter(n=>Number.isInteger(n)&&n>=FIRST&&n<=LAST));
+
+let selected=-1,term='';
+function gallery(root,en){
+  const t=(ar,eng)=>en?eng:ar,done=getWins();
+  root.innerHTML=`<section class="w-cover v-cover">
+    <img src="./noir/stills/14.webp" alt="" fetchpriority="high">
+    <div><span class="dstamp">RAVEN &nbsp; / &nbsp; VOL. 03</span>
+    <h1>${t('ملفات الظل','Shadow files')}</h1>
+    <p>${t('خمسون ملفًا في خمس غرف: استجواب، معمل، لوحة مخرج، ميدان وأدوات. افتح أي درج.','Fifty files in five rooms: interrogation, lab, storyboards, field games and tools.')}</p>
+    <div class="w-quick"><a href="#entry-202">${t('ابدأ الاستجواب','Start questioning')}</a><a href="#entry-221">${t('افتح لوحة المخرج','Open the storyboard')}</a></div></div></section>
+    <div class="w-tools"><h2>${t('فهرس الملفات','Index')} <bdi>${FIRST} — ${LAST}</bdi></h2>
+    <input type="search" aria-label="${t('ابحث عن عنوان أو رقم','Search by title or number')}" placeholder="${t('عنوان أو رقم الملف','Search by number')}" maxlength="70"></div>
+    <div class="w-tabs">${[t('الكل','All'),...groups.map(g=>g[en?2:1])].map((name,i)=>`<button data-group="${i-1}">${name}</button>`).join('')}</div>
+    <div class="w-count"><span role="status"></span><span>${t('أُنجز','Completed')} <bdi>${done.size} / 50</bdi></span></div>
+    <div class="w-grid" dir="rtl" lang="ar"></div>`;
+  const input=root.querySelector('input'),grid=root.querySelector('.w-grid');
+  input.value=term;
+  const tabs=[...root.querySelectorAll('[data-group]')];
+  function show(){
+    tabs.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.group)===selected)));
+    const q=normalize(term);
+    const rows=items.filter(item=>(selected===-1||selected===groupOf(item.id))&&normalize(item.id+' '+item.title+' '+item.desc).includes(q));
+    grid.innerHTML=rows.map(({id,title})=>`<a class="w-card" href="${href(id)}">
+      <div><img loading="lazy" width="480" height="300" src="${cover(id)}" alt=""><bdi>${id}${done.has(id)?' ✓':''}</bdi></div>
+      <strong>${title}</strong><small>${groups[groupOf(id)][1]}</small></a>`).join('');
+    root.querySelector('[role=status]').textContent=rows.length+' '+t('نتيجة','results');
+    if(!rows.length){
+      const b=document.createElement('button');b.textContent=t('إظهار الجميع','Show all');
+      b.onclick=()=>{selected=-1;term=input.value='';show()};grid.append(b);
+    }
+  }
+  tabs.forEach(b=>b.onclick=()=>{selected=Number(b.dataset.group);term=input.value='';show()});
+  input.oninput=()=>{term=input.value;selected=-1;show()};
+  show();
+}
+
+export async function mount(root,id,en,signal){
+  if(!document.querySelector('link[data-section="third"]')){
+    const css=document.createElement('link');
+    css.rel='stylesheet';css.href='./third/style.css';css.dataset.section='third';
+    await new Promise(resolve=>{css.onload=css.onerror=resolve;document.head.append(css)});
+    if(signal.aborted)return;
+  }
+  if(!id)return gallery(root,en);
+  const [folder,label]=groups[groupOf(id)];
+  const mod=await import('./'+folder+'.js');
+  if(signal.aborted)return;
+  const info=items[id-FIRST],key='entry-'+id;
+  document.title=info.title+' · RAVEN';
+  root.lang='ar';root.dir='rtl';
+  root.innerHTML=`<div class="wave-bar"><a href="#vault">فهرس الملفات</a><span>${label}</span><bdi>R / ${id}${getWins().has(id)?' ✓':''}</bdi></div>
+    <header class="wave-head"><h1>${info.title}</h1><p>${info.desc}</p></header>
+    <section class="wave-third room-${folder}"></section>
+    <nav class="wave-tail"><a href="${id>FIRST?href(id-1):'#vault'}">السابق</a>
+      <button type="button">نسخ الرابط</button><span role="status"></span>
+      <a href="${id<LAST?href(id+1):'#vault'}">${id===LAST?'الفهرس':'التالي'} ←</a></nav>`;
+  const tail=root.lastElementChild,button=tail.querySelector('button');
+  button.onclick=()=>copy(button,url(id),tail.querySelector('span'));
+  const hold=on=>window.RavenArchiveAudio?.hold(key,on);
+  let finished=false;
+  record(key);
+  const done=()=>{
+    if(finished||signal.aborted)return;
+    finished=true;
+    record(key,true);
+    const wins=getWins();wins.add(id);save('vault.v1',[...wins]);
+    root.querySelector('.wave-bar bdi').textContent='R / '+id+' ✓';
+  };
+  signal.addEventListener('abort',()=>hold(false),{once:true});
+  const release=await mod.mount(root.querySelector('.wave-third'),id,{signal,en,done,hold,wins:getWins});
+  if(typeof release==='function'){
+    if(signal.aborted)release();
+    else signal.addEventListener('abort',release,{once:true});
+  }
+}

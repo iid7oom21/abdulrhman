@@ -10,7 +10,7 @@ export function metrics(){
 }
 // Only aggregate known routes. Free-form commands, nicknames and notes stay out of reports.
 export function record(key,done=false){
-  if(!/^(?:entry-1\d\d|entry-200|case-\d{1,2}|short-\d{2}|cmd-(?:HELP|EYE|TRACE|NIGHT|ARCHIVE|MEMO|WALL|WEEK|FILES|CLEAR|RAVEN|PLAY 1|OTHER))$/.test(key))return;
+  if(!/^(?:entry-1\d\d|entry-2(?:0\d|[1-4]\d|50)|case-\d{1,2}|short-\d{2}|cmd-(?:HELP|EYE|TRACE|NIGHT|ARCHIVE|MEMO|WALL|WEEK|FILES|CLEAR|RAVEN|PLAY 1|OTHER))$/.test(key))return;
   const m=metrics(),month=day().slice(0,7);
   const rows=m[month]&&typeof m[month]==='object'?m[month]:{};
   const data=rows[key]||{};

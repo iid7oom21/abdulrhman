@@ -163,7 +163,7 @@ export function report(root,api) {
   const current=when.getFullYear()+'-'+String(when.getMonth()+1).padStart(2,'0');
   const months=[...new Set([current,...Object.keys(metrics).filter(s=>/^\d{4}-(0[1-9]|1[012])$/.test(s))])].sort().reverse();
   const selectMonth=select(months),view=group('pages');
-  const groups=[['case','القضايا',CASES],['short','المقاطع',films],['cmd','أوامر المحطة',[]],['entry','ليالي الطريق',[]]];
+  const groups=[['case','القضايا',CASES],['short','المقاطع',films],['cmd','أوامر المحطة',[]],['entry','ليالي الطريق وملفات الظل',[]]];
   let reportText;
   function render() {
     const month=months[+selectMonth.value],rows=Object.entries(metrics[month]||{});

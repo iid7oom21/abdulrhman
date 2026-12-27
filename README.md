@@ -24,6 +24,10 @@ The [midnight archive](raven/dispatch/) adds 23 short challenges, a notebook, in
 
 [Road nights](https://iid7oom21.github.io/abdulrhman/raven/dispatch/#dunes) brings 100 individually addressable entries to the archive. Explore desert mysteries, a sound studio, interactive evidence, editing exercises and a press room. [Arabic guide to the files, data and tests](docs/ROAD-NIGHTS.md).
 
+## Shadow files · 201–250
+
+[Shadow files](https://iid7oom21.github.io/abdulrhman/raven/dispatch/#vault) adds 50 files in five rooms: interrogation, a forensic lab, a director's board with ten short scenes drawn and played in the browser, field games, and tools for the maker. Every file is a training exercise with invented names, separate from the published stories. [Arabic guide to the files, rules and tests](docs/SHADOW-FILES.md)
+
 ## Written case continuation
 
 `raven/deleted-name/play/` is a generic bilingual case client, with the same persistent soundtrack shell. It receives only the current scene and earned materials from `/api/case/*`. The private story pack, unrevealed scenes and author solution are not included in this branch. GitHub Pages cannot run that API: without a configured server, the client shows an unavailable state and the static opening remains usable. The opening offers continuation only when the server reports a written case available.

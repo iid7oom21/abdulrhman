@@ -11,7 +11,7 @@ const t = (ar,eng)=>en?eng:ar;
 const name = ()=>t('أرشيف منتصف الليل','Midnight archive');
 let generation=0, cleanup;
 const sections=[
- ['desk','البداية','Home'],['dunes','ليالي الطريق','Road nights'],['cases','التحقيق','Cases'],['terminal','المحطة','Terminal'],
+ ['desk','البداية','Home'],['dunes','ليالي الطريق','Road nights'],['vault','ملفات الظل','Shadow files'],['cases','التحقيق','Cases'],['terminal','المحطة','Terminal'],
  ['archive','السجل','Records'],['shorts','المقاطع','Shorts'],['community','المجتمع','Community'],['map','الخريطة','Map']
 ];
 function sync(){
@@ -46,6 +46,7 @@ function desk(){
   <p>${t('انطفأ المصباح بعد فتح الدرج بدقيقة. مرّر الضوء فوق الوثيقة واقرأ ما تركه أحدهم على الهامش.','One minute after the drawer opened, the light went out. Scan the document and read what someone left in the margin.')}</p>
   <div class="drow"><a class="daction" href="#case-3">${t('افحص الوثيقة','Scan the document')} &nbsp; ◈</a><a class="dlink" href="${next||'#cases'}">${next?t('تابع من حيث توقفت','Resume'):t('جميع الملفات','All cases')}</a></div></section>
   <a class="w-promo" href="#dunes"><img src="./noir/stills/5.webp" loading="lazy" alt=""><span>${t('ليالي الطريق','Road nights')}</span><bdi>101 — 200</bdi></a>
+  <a class="w-promo" href="#vault"><img src="./noir/stills/14.webp" loading="lazy" alt=""><span>${t('ملفات الظل','Shadow files')}</span><bdi>201 — 250</bdi></a>
   ${meter()}<div class="dlist">${items.map(([url,cover,ar,eng,hint,info])=>`<a href="#${url}"><img width="320" height="200" loading="lazy" src="./covers/${cover}.webp" alt=""><strong>${t(ar,eng)}</strong><small>${t(hint,info)}</small></a>`).join('')}</div>
   <div class="drow"><a class="dlink" href="#case-24">${t('دفتر الفرضيات','My notebook')}</a><a class="dlink" href="#case-25">${t('رتبتي','My rank')}</a><a class="dlink" href="#archive">${t('ملاحظات محذوفة','Redacted notes')}</a><a class="dlink" href="#club-100">${t('شارك في رايفن','Contribute')}</a></div>`;
 }
@@ -146,7 +147,9 @@ async function route(focus=true){
   }
   const entry=hash.match(/^entry-(1[0-9]{2}|200)(?:~[A-Za-z0-9_-]{1,38})?$/);
   if(entry && Number(entry[1])>100){section='dunes';id=Number(entry[1])}
-  if(!Object.hasOwn(mounts,section) && !['dunes','guide','map','archive','terminal','eye','reward','season'].includes(section))section='desk';
+  const file=hash.match(/^entry-(20[1-9]|2[1-4][0-9]|250)$/);
+  if(file){section='vault';id=Number(file[1])}
+  if(!Object.hasOwn(mounts,section) && !['dunes','vault','guide','map','archive','terminal','eye','reward','season'].includes(section))section='desk';
   const nav=$('dnav');
   for(const a of nav.children){
     if(a.hash==='#'+section){a.setAttribute('aria-current','page');nav.scrollLeft+=a.offsetLeft-nav.offsetLeft-(nav.clientWidth-a.offsetWidth)/2}
@@ -156,18 +159,18 @@ async function route(focus=true){
   document.title=active+' · RAVEN';
   app.replaceChildren();
   const pane=document.createElement('div');pane.className='dispatch-content';
-  if(section==='dunes'){
+  if(section==='dunes'||section==='vault'){
     const controller=new AbortController();
     cleanup=()=>controller.abort();
     app.append(pane);
     try{
-      const wave=await import('./wave/index.js');
+      const wave=await import(section==='vault'?'./third/index.js':'./wave/index.js');
       if(v!==generation)return;
       await wave.mount(pane,id,en,controller.signal);
     }catch(error){
       if(v!==generation)return;
       console.error(error);
-      pane.innerHTML='<p>تعذّر فتح الملف. <a href="#dunes">العودة إلى الفهرس</a></p>';
+      pane.innerHTML='<p>تعذّر فتح الملف. <a href="#'+section+'">العودة إلى الفهرس</a></p>';
     }
   }else if(Object.hasOwn(mounts,section)){
     style(section);
