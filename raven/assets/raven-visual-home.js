@@ -52,7 +52,11 @@
     ravnRise:['صعود رايفن','RAVEN Rise'],
     ravnRiseKind:['لعبة تسلّق عمودية','Vertical Platformer'],
     ravnRisePitch:['تسلّق أبراج أرشيف الظل فوق الميناء الليلي، واجمع ملفات القضية وريش الغراب المضيء في رحلة صعود لا تنتهي.','Climb the Shadow Archive towers above the midnight harbour, collecting case files and glowing raven feathers in an endless vertical ascent.'],
-    playRavnRise:['العب صعود رايفن','Play RAVEN Rise']
+    playRavnRise:['العب صعود رايفن','Play RAVEN Rise'],
+    spaceWormEyebrow:['لعبة ثلاثية الأبعاد · WebGL','3D Arena Game · WebGL'],
+    spaceWormTitle:['رايفن: مسار الظلال — دودة الفضاء ثلاثية الأبعاد','RAVEN: Trail of Shadows — 3D Space Worm'],
+    spaceWormPitch:['انمُ في ساحة الأرشيف السداسية، اندفع نحو الأدلة، واقضم مسارات الخصوم فرديًا أو في فرق 6 ضد 6 لتتوج بوسام الغراب.','Grow across the obsidian archive arena, boost toward clues, and cut off rivals solo or in 6v6 team battles for the Raven Crown.'],
+    spaceWormEnter:['العب الآن','Play now']
   };
   const language = () => document.documentElement.lang === 'en' ? 1 : 0;
   const text = key => words[key]?.[language()] || '';
