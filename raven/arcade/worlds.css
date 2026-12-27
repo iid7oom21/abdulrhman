@@ -1,0 +1,34 @@
+/* The final ten experiences share a small, responsive proscenium. */
+#stage.world{isolation:isolate;width:100%;height:clamp(280px,54vw,416px);display:grid;place-items:center;container-type:inline-size}
+.world .scene,.world .frame,.world .portal,.world .ruin,.world video,.world .veil{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-position:center;background-size:cover}
+.world .scene{box-shadow:inset 0 0 90px #000a}
+.world .veil{pointer-events:none;background:linear-gradient(transparent 48%,#03060fee);display:flex;align-items:end;justify-content:center;padding:12px;color:#f8e4bf;font:500 clamp(1.2rem,5cqw,2rem) RavenKufi}
+.world .spot{position:absolute;translate:-50% -50%;display:grid;place-items:center;min-width:46px;min-height:46px;padding:6px;color:#ffe2b2;background:#06111de6;border:1px solid #eed1a9aa;border-radius:50%;box-shadow:0 0 25px #ffcf7260;touch-action:none}
+.world .spot svg{width:32px;height:32px;display:block}
+.world .guide{border:0;background:transparent;box-shadow:none}
+.world .guide svg{filter:drop-shadow(0 2px 5px #000);width:clamp(82px,22cqw,148px);height:auto}
+.world .painting{width:52%;height:58%;padding:0;outline:1px solid #fbd899;border:6px ridge #ad8053;border-radius:0;background-position:center;background-size:cover;box-shadow:0 8px 17px #000}
+.world .drop{width:clamp(58px,16cqw,95px);height:auto;aspect-ratio:1;border-radius:65% 35% 60% 40% / 62% 38% 62% 38%;background-position:center;background-size:cover;box-shadow:inset 6px -9px 12px #88acba99,inset -4px 3px 3px #fff8,0 9px 15px #020813;border-color:#bfdfed}
+.world .drop::before{content:'';position:absolute;right:17%;top:13%;width:18%;height:8%;background:#fff;border-radius:50%;rotate:30deg}
+.world .drop:disabled{filter:grayscale(1)}
+.world .glass{position:absolute;inset:0;backdrop-filter:blur(3px);background:repeating-linear-gradient(102deg,#c0e4ff14,transparent 3px,transparent 13px)}
+.world .wing{width:16%;min-width:52px;height:35%;border-radius:100%;cursor:ew-resize;box-shadow:none}
+.world .wing svg{width:100%;height:auto;max-height:100%}
+.world .ruin{pointer-events:none}
+.world .portal{inset:auto;border:1px solid #f0d299;border-radius:5px;box-shadow:0 0 30px #f8d48980;background-size:cover;overflow:hidden}
+.world .portal span{font-size:clamp(.8rem,4cqw,1rem);text-shadow:0 0 4px black;background:#030b17d9;position:absolute;bottom:0;inset-inline:0;padding:3px}
+.world .record{position:absolute;inset:8% 15%;border:1px solid #ffe6bd;display:grid;place-items:center;background:#04111c88;box-shadow:0 10px 35px #000}
+.world .record::before{content:'';position:absolute;height:85%;max-width:100%;aspect-ratio:1;background:repeating-radial-gradient(#101921 1px,#020b13 2px,#060809 4px);border-radius:50%;box-shadow:0 0 0 1px #435669}
+.world .record strong{position:relative;font:700 clamp(1.35rem,7cqw,3rem) RavenMark;color:#eed2a2;letter-spacing:.08em}
+.world .record small{position:absolute;bottom:2%;font-size:.72rem;letter-spacing:.07em}
+.world .finish{position:absolute;inset:0;display:grid;place-items:center;font:800 14cqw/1 RavenMark;letter-spacing:.08em;direction:ltr;padding-left:.08em;color:#fff0ce;text-shadow:0 0 26px var(--glow);background:radial-gradient(#02070fd4,#02070f40)}
+.world .frame{display:block;object-fit:fill}
+#controls .world-relic{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .world .guide svg{animation:glide 3s ease-in-out infinite alternate}
+ .world .spot:not(.painting):focus-visible{outline-offset:5px}
+ .world .finish{animation:signature 1.3s ease-out both}
+ .world .scene{transition:filter .6s}
+ @keyframes glide{to{translate:0 -14%;rotate:4deg}}
+ @keyframes signature{from{opacity:0;letter-spacing:0;transform:translateY(var(--rise))}}
+}

@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=cinema-programme-1';
-import { createEntryGate } from './site-entry.js?v=wings-1';
+import { createEntryGate } from './site-entry.js?v=hall-compact-1';
 
 const root = new URL('./', import.meta.url);
 // History navigation changes the document base even though the shell stays mounted.
@@ -26,6 +26,7 @@ const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/delete
 // frame exactly as they are, so the song carries on inside them.
 const labPath = new URL('raven/lab/', root).pathname;
 const worlds = [
+  [new URL('raven/arcade/', root).pathname, /^$/],
   [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
   [labPath, /^(?:[\w-]+\/)?$/]
 ];

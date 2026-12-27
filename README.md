@@ -41,7 +41,7 @@ Public page identities and sharing:
 
 Navigation, dialogs and scrolling never pause or reconstruct the audio. Audible films and teasers temporarily pause the song so their dialogue stays clear; it resumes from the same position unless the visitor paused it. Reloading the browser document or leaving this host is outside uninterrupted playback.
 
-Late Night, Ink Nights (`raven/late-night/*.html`) and the RAVEN Lab (`raven/lab/`) are whole pages. `site-player.js` opens them in the same content frame exactly as they are, under their own public address, so the song carries on inside them:
+The arcade (`raven/arcade/`), Late Night, Ink Nights (`raven/late-night/*.html`) and the RAVEN Lab (`raven/lab/`) are whole pages. `site-player.js` opens them in the same content frame exactly as they are, under their own public address, so the song carries on inside them:
 
 - Each of these pages loads `site-bridge.js` first in its `<head>`. A new page there needs that one line; `tests/worlds-music.cjs` fails without it.
 - A link shared to one of them opens the page alone, without the player. Refreshing a page that was open inside the player returns to the player around it, at the same place, with the song paused.
@@ -54,14 +54,23 @@ On 2026-11-05 the owner had a former track and its files deleted from the site; 
 
 ## Entry gate
 
-On the first homepage visit in a session, `site-entry.js` opens an entrance to the RAVEN 17 episode gallery, The Deleted Name, Last Transmission and Late Night. Its studio ident plays muted where motion and data settings permit: across the whole screen on phones, beside the words from 820px. When the film ends, its last frame stays. When it cannot play, or motion is reduced, the whole gold RAVEN poster is shown instead. The same links stay available in every case. Home dismisses the entrance. Enter home with music also starts the soundtrack. Direct episode and anchor links open their destination immediately.
+On the first homepage visit in a session, `site-entry.js` opens the entrance film. It starts muted when motion and data settings permit. With reduced motion or a failed video the matching still remains visible. The top bar includes the Arabic arcade and language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
+
+## RAVEN 100
+
+Open `raven/arcade/` for the Arabic catalogue. The numbered links from `#1` through `#100` also open directly. Choose a world or search by game name or number. Pass-and-play games use a single device. The 100 games run as static browser modules with no account, backend or build step.
+
+- `catalog.js` defines the order and world of each game. Keep IDs stable for bookmarks and progress.
+- `arcade.js` owns routing, stage controls, sound and cleanup when a game ends, resets or changes. Games register timers, audio and listeners through this shared interface.
+- Completed game IDs and scores are stored as pairs in `localStorage` under `raven.arcade.v1`. If storage is blocked, they last for the current page session. Game 95 assembles a statue from completions. Game 100 uses pieces from three completed games and offers shortcuts to earn missing pieces.
+- The five `tests/arcade-*.mjs` suites play every game to a win in mobile Chromium. Run `node --test --test-concurrency=2 tests/arcade-*.mjs` with Playwright installed. Set `CHROMIUM_PATH` for a different browser binary or `ARCADE_URL` for a running copy. By default test assets come from this checkout.
+- Source Serif 4 is bundled under the SIL Open Font License in `raven/arcade/OFL-Source-Serif.txt`.
 
 ## Homepage
 
-`raven/content.html` is one page with one page stylesheet, `raven/assets/raven-home-stage.css`, over the shared tokens in `raven-obsidian-noir.css`. The idea is one screen whose light fills the hall: `raven-home-stage.js` reduces the masthead film to a 96×60 canvas about five times a second and spreads its colour around the poster. A paused film or reduced motion uses the still poster once. The light is decoration only; the poster, words and links never wait for it.
+`raven/content.html` loads `raven-home-stage.css` and `raven-hall-layout-v2.css` over the shared tokens in `raven-obsidian-noir.css`. The masthead uses the tall or wide Raven Wings artwork. `raven-home-stage.js` samples the film on a small canvas to light the surrounding space. A paused film or reduced motion uses the still image.
 
-- Order: the poster, one line, the first episode and the six worlds; then RAVEN 17, The Deleted Name, play and create, behind the frame, the maker, contact, and the drawers (search, artwork, press, wallpaper, privacy).
-- One gold button per screen. Sections are separated by space, not by boxes. The masthead always shows the whole 910×512 poster, and the six worlds end inside the first screen on phones, small upright tablets and laptops.
+- The six main destinations sit under the masthead. The series and arcade entrances follow, then the case, games, studio, maker, contact and drawers.
 - `raven-visual-home.js` and `raven-deleted-name-home.js` own the words in both languages. The RAVEN 17 frames show how much of each episode this device has watched, read from the episode library's saved position; the homepage never writes it.
 - `raven/assets/home/` holds smaller copies and crops of artwork already in the project; it contains no new artwork. The page serves its own IBM Plex files (`raven/assets/fonts/`, SIL Open Font License) and contacts no font or icon service.
 - `raven-visual-home.css`, `raven-home-focus.css`, `raven-redesign-v1.css` and `raven-polish-v2.css` are no longer linked. They stay for one release so a homepage still held in a browser cache keeps its styles, and can then be deleted. `raven-homepage-v6.css` still serves the episode library.

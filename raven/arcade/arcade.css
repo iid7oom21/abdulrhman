@@ -1,0 +1,87 @@
+@font-face{font-family:SourceSerif;src:url(./source-serif-4.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:dark;--gold:#efc387;--blue:#ade2ff;--line:#273645;background:#050a11;color:#eef4f8;font:16px/1.6 RavenText,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{padding:0 max(14px,env(safe-area-inset-right)) max(42px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:radial-gradient(ellipse at 75% 0,#14273a,transparent 48%)}
+a{text-decoration:none;color:inherit}
+input,select,button{color:inherit;font:inherit;accent-color:var(--gold)}
+select,button,.primary{border:1px solid #43566a;border-radius:8px;background:#101d2b;padding:7px 15px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.48;cursor:default}
+button:not(:disabled):hover,select:hover{border-color:var(--blue)}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{color:var(--blue);border-color:#6396b7}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.primary{display:inline-flex;align-items:center;gap:10px;color:#101b26;background:linear-gradient(#fff0cf,#dfae6b);border-color:var(--gold);font-weight:600;padding-inline:23px}
+.primary:hover{background:#ffe0b3}
+.mast,main{width:min(1160px,100%);margin:auto}
+.mast,.medal,.toolbar,.tools,#title,.search{display:flex;align-items:center;gap:12px}
+.mast{justify-content:space-between;padding-block:12px;direction:ltr}
+#home{font:700 1.5rem RavenMark,serif;letter-spacing:.07em}
+.medal{min-height:44px;color:var(--gold);font:600 1rem SourceSerif,serif;gap:8px}
+.marquee{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(285px,30vw,390px);padding:32px 6%;background:linear-gradient(270deg,#04111ced 5%,#091624af 35%,transparent 80%),url(../late-night/assets/photo/harbour-cinema.webp) left center/cover;border-radius:14px;box-shadow:inset 0 0 0 1px #ffffff14}
+.edition,#serial{font:600 .875rem SourceSerif,serif;letter-spacing:.22em;color:var(--gold)}
+h1,h2{font-family:RavenKufi,RavenText,sans-serif;font-weight:500;line-height:1.45}
+.marquee h1{font-size:clamp(2.6rem,5.6vw,5rem);margin:6px 0 0}
+.marquee p{margin:0 0 20px;color:#dae7ef;text-wrap:balance;font-size:1.12rem}
+.toolbar{flex-wrap:wrap;margin:28px 0 18px}
+.toolbar h2{margin-inline-end:auto;font-size:1.6rem}
+.search{border:1px solid #344458;background:#0c1622;border-radius:8px;padding:0 12px;color:#a7c5dc;max-width:100%}
+.search input{min-height:44px;background:none;border:0;min-width:0;width:100%;color:white}
+.search input::placeholder{color:#b3bfcd}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+#shelf.collections{grid-template-columns:repeat(5,minmax(0,1fr))}
+.collection,.game{position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff1f;background:#0a1521;border-radius:10px}
+.collection{display:flex;flex-direction:column;justify-content:space-between;text-align:start;padding:16px;aspect-ratio:4/5}
+.collection img,.collection::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .35s}
+.collection::before{content:'';background:linear-gradient(#03070ecc,transparent 42%,#02080e99 60%,#02060dfc);z-index:-1}
+.collection:hover img{transform:scale(1.06)}
+.collection b,.game b{font:600 1.3rem SourceSerif,serif;color:var(--gold)}
+.collection strong{display:block;font:500 clamp(1.15rem,1.8vw,1.55rem)/1.4 RavenKufi,RavenText}
+.collection small,.game small{color:#c2d6e6;font-size:.86rem}
+.game{display:flex;padding:16px 14px;align-items:center;gap:15px}
+.game b{font-size:1rem;width:2rem;text-align:center;flex:none}
+.game strong,.game small{display:block}
+.game::after{content:'‹';font-size:1.5rem;margin-inline-start:auto;color:var(--blue);direction:ltr}
+.game.done::after{content:'✓';color:#83eec4}
+.game:hover{border-color:var(--blue);background:#102339}
+#storage{color:#aabacb;text-align:center;margin-top:28px}
+#player{max-width:740px;margin:auto;text-align:center}
+.tools{border-block:1px solid var(--line);padding-block:7px}
+.tools a{margin-inline-end:auto;color:var(--blue);padding:8px 0}
+.tools button{font-size:.9rem;background:transparent;padding-inline:12px}
+#title{justify-content:center;margin:18px 0 4px}
+#gameTitle{font-size:clamp(1.6rem,5vw,2.1rem);outline:none}
+#description{color:#ceddea;text-wrap:balance;margin:0 auto 16px;max-width:38em}
+#stage{min-height:220px;position:relative;background:radial-gradient(ellipse at top,#142a3e,#060d16);border-radius:14px;box-shadow:0 0 0 1px var(--line);overflow:clip}
+#stage canvas{display:block;width:100%;touch-action:none;direction:ltr}
+#status{margin:14px auto;color:var(--gold);font-weight:600;white-space:pre-line}
+#controls{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+#controls input{max-width:100%}
+#win{padding:20px 10px;background:#102535;border-radius:10px;outline:none;margin:16px auto}
+#win h2{color:var(--gold)}
+#win p{margin:4px auto 15px}
+#win a{margin:4px}
+@media(max-width:960px){#shelf.collections{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:660px){
+  .mast{padding-block:6px}
+  .marquee{background:linear-gradient(0deg,#030914fa 6%,#06111eb8 40%,transparent 90%),url(../late-night/assets/photo/harbour-cinema-mobile.webp) center/cover;min-height:320px;padding:24px 18px;align-items:end}
+  .marquee p{font-size:1rem;margin-bottom:14px}
+  #shelf.collections{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #shelf{gap:10px}
+  .collection{padding:12px}
+  .toolbar{gap:8px;margin:16px 0}
+  .toolbar h2{width:100%;font-size:1.32rem}
+  select{max-width:45%;padding-inline:6px}
+  .search{flex:1;min-width:0;gap:5px;padding-inline:7px}
+  .tools{gap:7px}
+  .tools button{padding:6px 9px}
+  #title{margin-top:10px}
+  #description{font-size:.94rem;margin-bottom:10px}
+  #controls{gap:6px}
+  #controls button{padding-inline:11px}
+}
+@media(prefers-reduced-motion:reduce){.collection img{transition:none}}
+.collection:first-child img{object-position:82% center}
+.collection:nth-child(4) img{object-position:40% center}
+.collection:nth-child(2)::after{content:'';position:absolute;inset:18% 12% auto;aspect-ratio:1;border-radius:50%;border:1px solid #ffdda06b;box-shadow:inset 0 0 24px #e1b77717;z-index:-2;background:radial-gradient(circle at center,#efd39c 2%,transparent 3%),conic-gradient(from 50deg,transparent 0deg,#eed298 1deg 2deg,transparent 3deg 259deg,#eed298 260deg 262deg,transparent 263deg);mask-image:radial-gradient(#000 38%,transparent 40% 59%,#000 60%)}

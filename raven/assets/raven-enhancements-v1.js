@@ -57,9 +57,10 @@ const sectionLinks=all('.ravenNavLinks a[href^="#"],#ravenNavPanel a[href^="#"]'
 const sectionTargets=new Map();
 sectionLinks.forEach(link=>{
  const hash=link.getAttribute('href');
- if(!hash||hash==='#'||hash==='#raven-collaborate')return;
+ if(!hash||hash==='#')return;
  const target=document.getElementById(hash.slice(1));
- if(target)sectionTargets.set(hash,target);
+ // A zero-height fragment marks the start of the case. Track its full section.
+ if(target)sectionTargets.set(target.matches('[aria-hidden="true"]') ? target.closest('section') || target : target,hash);
 });
 function markActiveSection(hash){
  sectionLinks.forEach(link=>{
@@ -80,14 +81,14 @@ if('IntersectionObserver' in window&&sectionTargets.size){
   });
   const visible=Array.from(visibleSections).filter(section=>section.getClientRects().length);
   visible.sort((a,b)=>Math.abs(a.getBoundingClientRect().top-window.innerHeight*.15)-Math.abs(b.getBoundingClientRect().top-window.innerHeight*.15));
-  if(visible[0])markActiveSection('#'+visible[0].id);
+  if(visible[0])markActiveSection(sectionTargets.get(visible[0]));
  };
  const observeNavigation=()=>{
   navigationObserver?.disconnect();
   visibleSections.clear();
   const height=window.innerHeight;
   navigationObserver=new IntersectionObserver(updateNavigation,{rootMargin:`-${Math.round(height*.15)}px 0px -${Math.round(height*.6)}px 0px`,threshold:0});
-  sectionTargets.forEach(section=>navigationObserver.observe(section));
+  sectionTargets.forEach((hash,section)=>navigationObserver.observe(section));
  };
  observeNavigation();
  window.addEventListener('resize',()=>{

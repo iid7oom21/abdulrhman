@@ -24,7 +24,7 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
       const page=await ctx.newPage();
       await page.route('https://**/*',r=>r.abort());
       if (width === 320) {
-        await page.route(/\/(hero-poster|raven-intro-wide)\.jpg$/, request => request.abort());
+        await page.route(/\/raven-wings-tall\.(webp|jpg)$/, request => request.abort());
       }
       await page.goto(origin+'/abdulrhman/raven/?lang='+lang,{waitUntil:'domcontentloaded'});
       const entry=page.locator('dialog[open] #archive-episodes');
@@ -33,7 +33,9 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
       assert.equal(await entry.getAttribute('href'),origin+'/abdulrhman/raven/episodes/?lang='+lang);
       assert.equal(await page.locator('#archive-case').getAttribute('href'),origin+'/abdulrhman/raven/deleted-name/?lang='+lang);
       assert.equal(await page.locator('.archive-intro').getAttribute('src'),null);
-      assert.equal(await page.locator('#archive-episodes').evaluate(a=>a===document.activeElement),true);
+      assert.equal(await page.locator('#archive-enter').evaluate(a=>a===document.activeElement),true);
+      await page.locator('.archive-jump').tap();
+      assert.equal(await entry.evaluate(a=>a===document.activeElement),true);
       const destinations = page.locator('dialog[open] nav a');
       if (width === 320) {
         await page.locator('dialog.art-unavailable').waitFor();

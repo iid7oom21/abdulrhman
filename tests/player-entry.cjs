@@ -152,8 +152,8 @@ test('homepage offers the case directly without starting the dialogue preview', 
       assert.equal(await images.count(), 6, 'the case card retains all five portraits and the evidence-table illustration');
       assert.equal(await card.locator('.rvnVisualCaseArt img').count(), 1, 'the new case-entry art is separate from the six original reference cards');
       assert.deepEqual(await images.evaluateAll(nodes => nodes.map(img => img.alt)), language === 'en'
-        ? ['Jonas', 'Claire', 'Elena', 'Mateo', 'Noah', 'Artist’s impression of the table of papers']
-        : ['يوناس', 'كلير', 'إيلينا', 'ماتيو', 'نوح', 'تصور فني لطاولة الأوراق']);
+        ? ['', '', '', '', '', 'Artist’s impression of the table of papers']
+        : ['', '', '', '', '', 'تصور فني لطاولة الأوراق']);
       for (const image of await images.all()) {
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(img => img.complete && img.naturalWidth > 0 ? undefined : new Promise((resolve,reject) => {
@@ -260,7 +260,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       await frame.locator('#rvnHeroEnterDeletedName').waitFor();
     }
     assert.deepEqual(lookups, [404,404]);
-    assert.ok(resumeLookups.length > 0 && resumeLookups.every(status => status === 404));
+    assert.deepEqual(resumeLookups, []);
     assert.equal(await frame.locator('#rvnCaseResume').isHidden(), true);
     assert.deepEqual(missing, [], 'all requested static assets resolve under the project mount');
     assert.deepEqual(writes, []);
@@ -298,7 +298,8 @@ test('homepage offers the case directly without starting the dialogue preview', 
           await frame.locator('html[lang="' + language + '"]').waitFor();
           const expected = './deleted-name/' + (language === 'en' ? '?lang=en' : '');
           for (const link of await frame.locator('[data-dn-entry]').all()) assert.equal(await link.getAttribute('href'), expected);
-          assert.equal(await frame.locator('[data-dn-entry] img').first().getAttribute('alt'), language === 'en' ? 'Jonas' : 'يوناس');
+          assert.equal(await frame.locator('[data-dn-entry] img').first().getAttribute('alt'), '');
+          assert.equal(await frame.locator('[data-dn-entry] strong').first().textContent(), language === 'en' ? 'Jonas' : 'يوناس');
         }
       }
       await page.evaluate(() => { window.__entryAudio = document.querySelector('#site-soundtrack'); });

@@ -37,6 +37,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     <header class="archive-entry-bar">
       <span class="archive-wordmark" dir="ltr" translate="no">RAVEN</span>
       <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
+      <a id="archive-arcade" hreflang="ar">١٠٠ لعبة</a>
       <button id="archive-language" type="button" lang="en">EN</button>
     </header>
     <div class="archive-entry-content">
@@ -47,7 +48,8 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
         <button id="archive-skip" type="button">ادخل بدون موسيقى</button>
       </div>
     </div>
-    <nav class="archive-destinations">
+    <button class="archive-jump" type="button" aria-controls="archive-destinations"><span>وصول سريع</span></button>
+    <nav id="archive-destinations" class="archive-destinations">
       <a id="archive-episodes">حلقات RAVEN 17</a>
       <a id="archive-case">افتتاح الاسم المحذوف</a>
       <a id="archive-play-edit">العب آخر إرسال</a>
@@ -64,6 +66,12 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   const skipButton = dialog.querySelector('#archive-skip');
   const languageButton = dialog.querySelector('#archive-language');
   const enterButton = dialog.querySelector('#archive-enter');
+  const jump = dialog.querySelector('.archive-jump');
+  const destinations = dialog.querySelector('.archive-destinations');
+  jump.addEventListener('click', () => {
+    destinations.querySelector('a').focus({preventScroll:true});
+    jump.scrollIntoView({block:'start', behavior:reduceMotion ? 'instant' : 'smooth'});
+  });
   const artwork = dialog.querySelector('.archive-entry-art');
   // The film's first frame is on screen before the film is.
   const showArt = () => {
@@ -83,6 +91,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     languageButton.textContent = en ? 'AR' : 'EN';
     languageButton.setAttribute('aria-label', en ? 'اقرأ بالعربية' : 'Read in English');
     const shortcuts = [
+      ['archive-arcade','raven/arcade/','١٠٠ لعبة','100 games · AR'],
       ['archive-episodes','raven/episodes/','حلقات RAVEN 17','RAVEN 17 episodes'],
       ['archive-case','raven/deleted-name/','افتتاح الاسم المحذوف','The Deleted Name opening'],
       ['archive-after-show','raven/after-show/','بعد العرض','After the Show'],
@@ -104,7 +113,8 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     dialog.dir = en ? 'ltr' : 'rtl';
     dialog.querySelector('#archive-entry-title').textContent = en ? 'Where to tonight?' : 'أين تبدأ الليلة؟';
     dialog.querySelector('#archive-entry-copy').textContent = en ? 'Cinema, games and workshops' : 'سينما وألعاب وورش';
-    dialog.querySelector('.archive-destinations').setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
+    jump.querySelector('span').textContent = en ? 'Quick access' : 'وصول سريع';
+    destinations.setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';
     skipButton.textContent = en ? 'Enter without music' : 'ادخل بدون موسيقى';
     video.setAttribute('aria-label',en?'RAVEN introduction':'مقدمة رايفن');
@@ -133,7 +143,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     video.removeAttribute('src');
     video.load();
     dialog.classList.replace('is-intro', 'is-fallback');
-    if(document.activeElement===soundButton)dialog.querySelector('#archive-episodes').focus();
+    if (document.activeElement === soundButton) enterButton.focus();
   };
   enterButton.addEventListener('click', event => {
     onEnter?.(event);
@@ -189,7 +199,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   sync(new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : document.documentElement.lang);
   try { dialog.showModal(); } catch { dialog.remove(); return null; }
   if (intro) playFilm();
-  dialog.querySelector('#archive-episodes').focus({preventScroll:true});
+  enterButton.focus({preventScroll:true});
   // The first focus is placed by the page. Its ring appears once the keyboard is used.
   dialog.classList.add('is-fresh');
   dialog.addEventListener('keydown', () => dialog.classList.remove('is-fresh'), { once: true });

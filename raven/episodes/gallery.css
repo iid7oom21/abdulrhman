@@ -107,6 +107,13 @@ html[lang="en"] .ep-entry h3{font-size:clamp(1.0625rem,2.1vw,1.5rem);line-height
   .ep-hero h1{font-size:4rem}
   .ep-hero-copy{margin-top:calc(var(--ep-art) - 4.75rem)}
   .ep-intro{margin-block:.25rem .75rem}
+  /* Fit each portrait and its title between the masthead and the player. */
+  .ep-programme{--dip:0px}
+  .ep-entry{display:grid;grid-template-columns:min(36%,24svh) minmax(0,1fr);align-items:center;gap:.875rem;text-align:start}
+  .ep-entry-copy{position:static;padding:0}
+  .ep-open{inset:auto;inset-inline-start:min(18%,12svh);margin:0;margin-inline-start:-1.375rem;top:50%;transform:translateY(-50%);background:rgba(2,6,13,.72)}
+  .ep-entry h3{font-size:1.25rem}
+  html[lang="en"] .ep-entry h3{font-size:1.125rem}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

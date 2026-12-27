@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صالة الألعاب | RAVEN 100</title>
+<meta name="description" content="مئة لعبة قصيرة بالعربية من رايفن. ألغاز المكان والزمن، ألعاب الصوت والحركة، وتجارب جماعية على جهاز واحد.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RAVEN">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="صالة الألعاب | RAVEN 100">
+<meta property="og:description" content="مئة لعبة قصيرة بالعربية من رايفن. ألغاز المكان والزمن، ألعاب الصوت والحركة، وتجارب جماعية على جهاز واحد.">
+<meta property="og:url" content="https://iid7oom21.github.io/abdulrhman/raven/arcade/">
+<meta property="og:image" content="https://iid7oom21.github.io/abdulrhman/assets/raven-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://iid7oom21.github.io/abdulrhman/assets/raven-share.jpg">
+<link rel="canonical" href="https://iid7oom21.github.io/abdulrhman/raven/arcade/">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/raven-obsidian-noir.css">
+<link rel="stylesheet" href="./arcade.css">
+<link rel="stylesheet" href="./worlds.css">
+<script src="../../site-bridge.js?v=worlds-1"></script>
+<script type="module" src="./arcade.js"></script>
+</head>
+<body>
+<header class="mast">
+  <a href="../" id="home" aria-label="العودة إلى رايفن" dir="ltr">RAVEN</a>
+  <a href="#95" class="medal" aria-label="تمثالك وتقدمك"><svg width="20" height="23" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="10" r="8"/><path d="M7 16 5 24l7-3 7 3-2-8M12 5l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></svg><span id="progress" dir="ltr">0 / 100</span></a>
+</header>
+<main>
+  <section id="library">
+    <div class="marquee">
+      <div>
+        <span class="edition" dir="ltr">RAVEN &nbsp; / &nbsp; ARCADE</span>
+        <h1>صالة الألعاب</h1>
+        <p>١٠ عوالم، ١٠٠ لعبة. كل فوز يضيف قطعة لتمثالك.</p>
+        <button id="shuffle" class="primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg> اختر لي لعبة</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <h2 id="heading">العوالم</h2>
+      <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="ابحث عن لعبة" placeholder="اسم اللعبة أو رقمها"></label>
+      <select id="filter" aria-label="تصفية الألعاب"><option value="">العوالم</option><option value="all">كل الألعاب</option><option value="done">المكتملة</option><option value="new">المتبقية</option></select>
+    </div>
+    <div id="shelf"></div>
+    <p id="storage">يُحفظ تقدّمك في هذا المتصفح فقط.</p>
+  </section>
+  <section id="player" hidden>
+    <div class="tools">
+      <a href="#library" id="back">→ الألعاب</a>
+      <button id="sound" aria-pressed="true">صوت اللعبة</button>
+      <button id="reset">إعادة ↻</button>
+    </div>
+    <div id="title"><span id="serial" dir="ltr"></span><h1 id="gameTitle" tabindex="-1"></h1></div>
+    <p id="description"></p>
+    <div id="surface"></div>
+    <p id="status" role="status"></p>
+    <div id="controls"></div>
+    <section id="win" hidden tabindex="-1">
+      <h2>اكتملت التجربة</h2>
+      <p></p>
+      <a id="next" class="primary">اللعبة التالية ←</a>
+      <a href="#library">العودة للصالة</a>
+    </section>
+  </section>
+  <noscript>فعّل JavaScript لتشغيل الألعاب.</noscript>
+</main>
+</body>
+</html>

@@ -261,7 +261,7 @@ test('M4 persistent shell: local recovery, deep links, history and native audio'
     assert.equal(during.paused, false);
     assert.ok(during.time >= before);
     // Use an existing focusable ID in the opening, then verify restoration there.
-    await frame.locator('.opening-navigation a[href="#t-rules"]').focus();
+    await frame.locator('.opening-navigation a[href="#t-rules"]').evaluate(link => link.focus({preventScroll:true}));
     await page.keyboard.press('Enter');
     await page.waitForURL(url => url.hash === '#t-rules');
     await tick(page);

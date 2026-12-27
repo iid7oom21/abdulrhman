@@ -11,6 +11,7 @@ const read = path => readFileSync(join(root, path), 'utf8');
 const site = 'https://iid7oom21.github.io/abdulrhman/';
 
 const hubs = {
+  'raven/arcade/index.html': 'raven/arcade/',
   'raven/lab/index.html': 'raven/lab/',
   'raven/late-night/index.html': 'raven/late-night/',
   'raven/after-show/index.html': 'raven/after-show/',

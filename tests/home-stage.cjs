@@ -55,7 +55,7 @@ test('the homepage hall', async t => {
     return {lit:canvas.classList.contains('is-lit'), sum:Math.round(sum), corner};
   });
 
-  for (const [width, height, lang] of [[390,844,'ar'],[390,844,'en'],[768,1024,'ar'],[1366,768,'en'],[1440,900,'ar']]) {
+  for (const [width, height, lang] of [[320,568,'en'],[375,667,'ar'],[1024,768,'ar'],[390,844,'ar'],[390,844,'en'],[768,1024,'ar'],[1366,768,'en'],[1440,900,'ar']]) {
     await t.test(`${width}×${height} ${lang}: the whole poster and all six worlds stand in the first screen`, () => visit({width,height,lang,motion:'reduce'}, async ({home}) => {
       await expect(home.locator('#ravenHeroMotion')).toBeInViewport({ratio:1});
       const worlds = home.locator('.worlds .world');
@@ -91,7 +91,7 @@ test('the homepage hall', async t => {
     });
   });
 
-  await t.test('without the poster and its film the page is only darker: every door still opens', () => visit({block:/hero-(poster|loop)\./}, async ({page, home}) => {
+  await t.test('without the poster and its film the page is only darker: every door still opens', () => visit({block:/raven-wings-(tall|wide)\./}, async ({page, home}) => {
     await expect(home.locator('.hallWatch')).toBeVisible();
     await page.waitForTimeout(500);
     assert.equal((await lightOf(home)).lit, false);

@@ -25,18 +25,28 @@ async function serve(t) {
   return 'http://127.0.0.1:'+server.address().port+prefix+'raven/';
 }
 
-const links = [
+const worlds = [
+  {id:'films',source:'.rvnHeroWatch',target:'/raven/episodes/',framed:true,ready:'[data-visual-episode="1"]',name:['تصفّح الحلقات','Browse episodes']},
+  {id:'case',source:'#rvnHeroEnterDeletedName',target:'/raven/deleted-name/',framed:true,ready:'#task-message-preview',name:['العب افتتاح القضية','Play the case opening']},
   {id:'after-show',source:'#after-show-title a', target:'/raven/after-show/', framed:true, ready:'#as-view .as-tile', name:['بعد العرض','After the Show']},
   {id:'late-night',source:'#late-night-title a',target:'/raven/late-night/',framed:true,ready:'[data-ink-program]',name:['آخر الليل','Late Night']},
   {id:'ink',source:'#ink-title a',target:'/raven/late-night/ink-studio.html',framed:true,ready:'[data-ink-route=courier]',name:['ليالي الحبر','Ink Nights']},
+  {id:'lab',source:'#lab-title a',target:'/raven/lab/',framed:true,ready:'.grid a[href="warp/"]',name:['مختبر رايفن','RAVEN Lab']}
+];
+const links = [
+  ...worlds,
+  {id:'arcade',source:'.arcadeDoor',target:'/raven/arcade/',framed:true,ready:'#shelf .collection'},
   {id:'edit',source:'[data-after-show-play]',target:'/raven/after-show/',framed:true,ready:'[data-shot=exterior]',name:['العب آخر إرسال','Play Last Transmission']},
-  {id:'films',source:'.rvnHeroWatch',target:'/raven/episodes/',framed:true,ready:'[data-visual-episode="1"]'},
-  {id:'case',source:'#rvnHeroEnterDeletedName',target:'/raven/deleted-name/',framed:true,ready:'#task-message-preview'},
   {id:'studio',source:'[data-home-studio]',target:'/studio/',ready:'#root button'},
   {id:'backstage',source:'[data-home-backstage]',target:'/raven/',framed:true,ready:'#behind-paper-phone [data-atmosphere-play]'}
 ];
 
-test('the bilingual homepage exposes the three playable worlds and leads to every published destination', {timeout:360000}, async t=>{
+async function stillImage(image) {
+  await image.decode();
+  return {url:image.currentSrc, size:[image.naturalWidth,image.naturalHeight], fit:getComputedStyle(image).objectFit};
+}
+
+test('the bilingual homepage exposes six worlds and leads to every published destination', {timeout:360000}, async t=>{
   const home = await serve(t), out = process.env.HOME_QA_DIR, report = [];
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
@@ -50,47 +60,50 @@ test('the bilingual homepage exposes the three playable worlds and leads to ever
       await page.goto(home+'?lang='+lang,{waitUntil:'domcontentloaded'});
       const gate = page.locator('#archive-entry-gate[open]');
       await expect(gate).toBeVisible();
-      const posterURL = new URL('terminal-preview/assets/hero-poster.jpg',home).href;
+      const tall = width<=700 && height>=width;
+      const cut = new URL('../assets/film/raven-wings-'+(tall?'tall':'wide'), home).href;
       const welcomePoster = gate.locator('img.archive-entry-art');
       await expect(welcomePoster).toBeVisible();
-      const welcome = await welcomePoster.evaluate(async image=>{
-        await image.decode();
-        return {url:image.currentSrc, size:[image.naturalWidth,image.naturalHeight], fit:getComputedStyle(image).objectFit};
-      });
-      assert.equal(welcome.url,posterURL);
-      assert.deepEqual(welcome.size,[910,512]);
-      assert.equal(welcome.fit,'contain','the reduced-motion arrival preserves the full gold RAVEN artwork');
+      const welcome = await welcomePoster.evaluate(stillImage);
+      assert.equal(welcome.url,cut+'.webp');
+      assert.deepEqual(welcome.size,tall?[680,720]:[1280,720]);
+      assert.equal(welcome.fit,'contain','the reduced-motion arrival preserves the full RAVEN artwork');
       if(out)await page.screenshot({path:path.join(out,'arrival-'+lang+'-'+width+'.png')});
       await gate.locator('#archive-skip').click();
       const frame=page.frameLocator('#site-content'), entry=frame.locator('.rvnHeroWatch');
       await expect(entry).toBeVisible();
       await expect(frame.locator('html')).toHaveAttribute('dir',lang==='en'?'ltr':'rtl');
       await frame.locator('html').evaluate(async html=>{await html.ownerDocument.fonts.ready;
-        await Promise.all([...html.querySelectorAll('.homePoster img')].map(img=>img.decode()));});
+        await Promise.all([...html.querySelectorAll('.worlds img')].map(img=>img.decode()));});
       await expect(frame.locator('#ravenHeroMotion')).toHaveCount(1);
       const film = frame.locator('header#top #ravenHeroMotion');
       await expect(film).toBeInViewport({ratio:1});
+      const still = frame.locator('header#top #ravenHeroStill');
+      await expect(still).toBeInViewport({ratio:1});
+      assert.deepEqual(await still.evaluate(stillImage),welcome,'the entrance and the hall share the same uncropped film still');
+      await expect(frame.locator('.ravenNav')).toHaveClass(/is-over-film/);
       const masthead = await film.evaluate(video=>{
         const rect=video.getBoundingClientRect(), nav=video.ownerDocument.querySelector('.ravenNav');
-        const cards=[...video.ownerDocument.querySelectorAll('.homePoster')];
-        return {poster:video.poster, source:video.querySelector('source').src, muted:video.muted, paused:video.paused,
+        const cards=[...video.ownerDocument.querySelectorAll('.worlds .world')];
+        const sources=[...video.querySelectorAll('source')].filter(s=>!s.media || matchMedia(s.media).matches).map(s=>s.src);
+        return {sources, muted:video.muted, paused:video.paused,
           fit:getComputedStyle(video).objectFit, top:rect.top, bottom:rect.bottom, navigationBottom:nav.getBoundingClientRect().bottom,
-          precedesCards:cards.length===2 && cards.every(card=>Boolean(video.compareDocumentPosition(card)&Node.DOCUMENT_POSITION_FOLLOWING)),
+          precedesCards:cards.length===6 && cards.every(card=>Boolean(video.compareDocumentPosition(card)&Node.DOCUMENT_POSITION_FOLLOWING)),
           firstCardTop:Math.min(...cards.map(card=>card.getBoundingClientRect().top))};
       });
-      assert.equal(masthead.poster,posterURL);
-      assert.equal(masthead.source,new URL('terminal-preview/assets/hero-loop.mp4',home).href);
+      assert.deepEqual(masthead.sources.slice(0,3),['.av1.mp4','.hevc.mp4','.mp4'].map(suffix=>cut+suffix));
       assert.equal(masthead.fit,'contain');
       assert.ok(masthead.muted && masthead.paused,'reduced motion shows the original still without starting the loop');
-      assert.ok(masthead.precedesCards && masthead.top>=masthead.navigationBottom-1,'the brand appears below the menu, before the film and case');
-      if(touch)assert.ok(masthead.bottom<=masthead.firstCardTop+1,'both mobile cards follow the full masthead');
+      assert.ok(masthead.precedesCards && Math.abs(masthead.top)<1 && masthead.firstCardTop>=masthead.navigationBottom-1,
+        'the film starts behind the transparent menu and all six doors clear the menu');
+      if(touch)assert.ok(masthead.bottom<=masthead.firstCardTop+1,'all mobile cards follow the full masthead');
       assert.ok(await frame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'home must fit the viewport');
       const measurements=[];
-      for(const world of links.slice(0,3)){
+      for(const world of worlds){
         const link=frame.locator(world.source);
         await expect(link).toHaveText(world.name[lang==='en'?1:0]);
-        await expect(link).toBeInViewport();
-        const rect=await link.boundingBox();
+        await expect(link).toBeInViewport({ratio:1});
+        const rect=await frame.locator('.worlds .world:has('+world.source+')').boundingBox();
         assert.ok(rect.x>=0 && rect.x+rect.width<=width+1 && rect.y>=0 && rect.y+rect.height<=height,
           world.id+' must be fully visible without scrolling on first home entry');
         measurements.push({id:world.id,y:Math.round(rect.y),height:Math.round(rect.height)});
@@ -150,21 +163,25 @@ test('a failed masthead video leaves its original poster and the episode entranc
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
-  const loop = new URL('terminal-preview/assets/hero-loop.mp4',home).href;
+  const loop = /\/assets\/film\/raven-wings-(?:tall|wide)(?:\.(?:av1|hevc))?\.mp4$/;
   await page.route('**/*',route=>{
     const url = route.request().url();
-    if(url===loop || new URL(url).origin!==new URL(home).origin) return route.abort();
+    if(loop.test(url) || new URL(url).origin!==new URL(home).origin) return route.abort();
     return route.continue();
   });
-  const failed = page.waitForEvent('requestfailed',request=>request.url()===loop);
+  const failed = page.waitForEvent('requestfailed',request=>request.frame()!==page.mainFrame() && loop.test(request.url()));
   await page.goto(home,{waitUntil:'domcontentloaded'});
   await page.locator('#archive-skip').tap();
   await failed;
   const frame = page.frameLocator('#site-content'), masthead = frame.locator('#ravenHeroMotion');
   await expect(masthead).toBeInViewport({ratio:1});
-  assert.equal(await masthead.evaluate(async video=>{
-    const poster = new Image();poster.src=video.poster;await poster.decode();return poster.naturalWidth;
-  }),910);
+  await expect(masthead).toHaveJSProperty('networkState',3);
+  await expect(masthead).toHaveCSS('opacity','0');
+  const still=frame.locator('#ravenHeroStill');
+  await expect(still).toBeInViewport({ratio:1});
+  assert.deepEqual(await still.evaluate(stillImage),{
+    url:new URL('../assets/film/raven-wings-tall.webp',home).href,size:[680,720],fit:'contain'
+  });
   const episodes = frame.locator('.rvnHeroWatch');
   if(out) await masthead.screenshot({path:path.join(out,'blocked-video-poster.png')});
   await episodes.tap();

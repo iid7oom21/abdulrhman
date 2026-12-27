@@ -10,7 +10,7 @@ const executablePath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.ogg':'audio/ogg','.mp4':'video/mp4','.woff2':'font/woff2'};
 const night = fs.readdirSync(path.join(root, 'raven/late-night')).filter(name => name.endsWith('.html') && name !== 'night-tests.html');
 const labs = fs.readdirSync(path.join(root, 'raven/lab'), {withFileTypes:true}).filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, 'raven/lab', entry.name, 'index.html'))).map(entry => entry.name);
-const pages = [...night.map(name => 'late-night/' + (name === 'index.html' ? '' : name)), 'lab/', ...labs.map(name => 'lab/' + name + '/')];
+const pages = ['arcade/', ...night.map(name => 'late-night/' + (name === 'index.html' ? '' : name)), 'lab/', ...labs.map(name => 'lab/' + name + '/')];
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -118,8 +118,9 @@ test('one song plays through the worlds', {timeout:240000}, async t => {
       })));
     }),
 
-    t.test('refreshing returns to the player at the same place, while a shared link opens alone', () => visit({}, async ({page, context, frame, open, settled, place, base}) => {
+    t.test('refreshing returns to the player at the same place, while a shared link opens alone', () => visit({height:640}, async ({page, context, frame, open, settled, place, base}) => {
       await open('late-night/?lang=ar'); await open('late-night/echo-last-seat.html?lang=ar');
+      await frame.locator('.night-bench').waitFor();
       await frame.locator('html').evaluate(html => html.ownerDocument.defaultView.scrollTo(0, 420));
       await page.waitForFunction(() => history.state?.view?.y > 300);
       const y = await frame.locator('html').evaluate(() => scrollY);
