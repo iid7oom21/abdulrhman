@@ -1,3 +1,5 @@
+import { showGames } from './raven/assets/featured-games.js?v=art-1';
+
 // A session welcome, independent of the persistent soundtrack and page routing.
 // It opens on the homepage's own film, in the same place and size, so entering
 // changes the words around the picture and never the picture. Every destination
@@ -48,6 +50,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
         <button id="archive-skip" type="button">ادخل بدون موسيقى</button>
       </div>
     </div>
+    <div class="featuredGames compact" role="navigation"></div>
     <button class="archive-jump" type="button" aria-controls="archive-destinations"><span>وصول سريع</span></button>
     <nav id="archive-destinations" class="archive-destinations">
       <a id="archive-episodes">حلقات RAVEN 17</a>
@@ -90,6 +93,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     languageButton.lang = en ? 'ar' : 'en';
     languageButton.textContent = en ? 'AR' : 'EN';
     languageButton.setAttribute('aria-label', en ? 'اقرأ بالعربية' : 'Read in English');
+    showGames(dialog.querySelector('.featuredGames'), dialog.lang, true);
     const shortcuts = [
       ['archive-arcade','raven/arcade/','١٠٠ لعبة','100 games · AR'],
       ['archive-episodes','raven/episodes/','حلقات RAVEN 17','RAVEN 17 episodes'],

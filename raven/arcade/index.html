@@ -17,10 +17,12 @@
 <link rel="canonical" href="https://iid7oom21.github.io/abdulrhman/raven/arcade/">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="../assets/raven-obsidian-noir.css">
-<link rel="stylesheet" href="./arcade.css">
+<link rel="stylesheet" href="../assets/featured-games.css?v=art-1">
+<link rel="stylesheet" href="./arcade.css?v=art-1">
 <link rel="stylesheet" href="./worlds.css">
 <script src="../../site-bridge.js?v=worlds-1"></script>
-<script type="module" src="./arcade.js"></script>
+<script type="module" src="../assets/featured-games.js?v=art-1"></script>
+<script type="module" src="./arcade.js?v=art-1"></script>
 </head>
 <body>
 <header class="mast">
@@ -37,10 +39,11 @@
         <button id="shuffle" class="primary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg> اختر لي لعبة</button>
       </div>
     </div>
+    <nav class="featuredGames" data-featured-games aria-label="ألعاب رايفن"></nav>
     <div class="toolbar">
-      <h2 id="heading">العوالم</h2>
+      <h2 id="heading">الألعاب المئة</h2>
       <label class="search"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="ابحث عن لعبة" placeholder="اسم اللعبة أو رقمها"></label>
-      <select id="filter" aria-label="تصفية الألعاب"><option value="">العوالم</option><option value="all">كل الألعاب</option><option value="done">المكتملة</option><option value="new">المتبقية</option></select>
+      <select id="filter" aria-label="تصفية الألعاب"><option value="all">كل الألعاب</option><option value="done">المكتملة</option><option value="new">المتبقية</option></select>
     </div>
     <div id="shelf"></div>
     <p id="storage">يُحفظ تقدّمك في هذا المتصفح فقط.</p>

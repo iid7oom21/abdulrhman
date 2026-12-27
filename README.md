@@ -56,10 +56,15 @@ On 2026-11-05 the owner had a former track and its files deleted from the site; 
 
 On the first homepage visit in a session, `site-entry.js` opens the entrance film. It starts muted when motion and data settings permit. With reduced motion or a failed video the matching still remains visible. The top bar includes the Arabic arcade and language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
 
+## Game icons
+
+The entrance, homepage and arcade all load the same four direct links from `raven/assets/featured-games.js`. The square WebP icons in `raven/assets/game-icons/` have 270px and 627px variants. Rise opens at the top level. The other three games stay in the player. Game engines only load after a visitor follows a link. Run `node --test tests/featured-games.cjs` to check the destinations, translations and images on phone and desktop.
+
 ## RAVEN 100
 
-Open `raven/arcade/` for the Arabic catalogue. The numbered links from `#1` through `#100` also open directly. Choose a world or search by game name or number. Pass-and-play games use a single device. The 100 games run as static browser modules with no account, backend or build step.
+Open `raven/arcade/` for the Arabic catalogue. The numbered links from `#1` through `#100` also open directly. All 100 games are visible by default. Filter by world or search by game name or number. Pass-and-play games use a single device. The 100 games run as static browser modules with no account, backend or build step.
 
+- `portraits.js` renders an illustrated thumbnail for each game ID using local SVG artwork.
 - `catalog.js` defines the order and world of each game. Keep IDs stable for bookmarks and progress.
 - `arcade.js` owns routing, stage controls, sound and cleanup when a game ends, resets or changes. Games register timers, audio and listeners through this shared interface.
 - Completed game IDs and scores are stored as pairs in `localStorage` under `raven.arcade.v1`. If storage is blocked, they last for the current page session. Game 95 assembles a statue from completions. Game 100 uses pieces from three completed games and offers shortcuts to earn missing pieces.
@@ -70,7 +75,7 @@ Open `raven/arcade/` for the Arabic catalogue. The numbered links from `#1` thro
 
 `raven/content.html` loads `raven-home-stage.css` and `raven-hall-layout-v2.css` over the shared tokens in `raven-obsidian-noir.css`. The masthead uses the tall or wide Raven Wings artwork. `raven-home-stage.js` samples the film on a small canvas to light the surrounding space. A paused film or reduced motion uses the still image.
 
-- The six main destinations sit under the masthead. The series and arcade entrances follow, then the case, games, studio, maker, contact and drawers.
+- The six main destinations sit under the masthead. The four playable covers, series and arcade entrances follow, then the case, games, studio, maker, contact and drawers.
 - `raven-visual-home.js` and `raven-deleted-name-home.js` own the words in both languages. The RAVEN 17 frames show how much of each episode this device has watched, read from the episode library's saved position; the homepage never writes it.
 - `raven/assets/home/` holds smaller copies and crops of artwork already in the project; it contains no new artwork. The page serves its own IBM Plex files (`raven/assets/fonts/`, SIL Open Font License) and contacts no font or icon service.
 - `raven-visual-home.css`, `raven-home-focus.css`, `raven-redesign-v1.css` and `raven-polish-v2.css` are no longer linked. They stay for one release so a homepage still held in a browser cache keeps its styles, and can then be deleted. `raven-homepage-v6.css` still serves the episode library.

@@ -31,8 +31,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-obsidian-noir.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/raven-media-fallback.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/raven-home-resume.css?v=wings-1" rel="stylesheet"/>
-<link href="./assets/raven-home-stage.css?v=hall-compact-1" rel="stylesheet"/>
-<link href="./assets/raven-hall-layout-v2.css?v=hall-compact-1" rel="stylesheet"/>
+<link href="./assets/raven-home-stage.css?v=hall-covers-1" rel="stylesheet"/>
+<link href="./assets/featured-games.css?v=art-1" rel="stylesheet"/>
+<script type="module" src="./assets/featured-games.js?v=art-1"></script>
+<link href="./assets/raven-hall-layout-v2.css?v=hall-covers-1" rel="stylesheet"/>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RAVEN">
 <meta property="og:locale" content="ar_SA">
@@ -85,6 +87,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 </div>
 <div class="homeMenuGroup"><p data-rvn-visual="playAndMake">العب واصنع</p>
 <a data-night-route="./arcade/" href="./arcade/" data-rvn-visual="arcade" hreflang="ar">صالة الألعاب</a>
+<a data-rvn-visual="directPlay" href="#featured-games">ألعاب رايفن</a>
 <a data-rvn-visual="workshops" href="#workshops">ورش وتجارب</a>
 <a data-after-show-menu data-night-route="./after-show/" href="./after-show/" data-rvn-visual="afterShow">بعد العرض</a>
 <a data-night-route="./late-night/" href="./late-night/" data-rvn-visual="lateNight">آخر الليل</a>
@@ -94,6 +97,8 @@ window.ravenIntro={complete:true,finish:function(){}};
 </div>
 <div class="homeMenuGroup"><p data-rvn-visual="productionNav">الإنتاج والتواصل</p>
 <a data-rvn-v2="studio" href="#studio">خلف الكادر</a>
+<a href="./onair/" data-rvn-visual="onairNav">البوابة الاستعراضية</a>
+<a href="./kin/" data-rvn-visual="kinNav">تجربة RAVEN × Kin</a>
 <a data-night-route="../studio/" href="../studio/" data-rvn-visual="creativeStudio">الاستوديو</a>
 <a data-rvn-v2="creatorNav" href="#about">صانع RAVEN</a>
 <a data-rvn-v2="vault" href="#vault">المواد البصرية</a>
@@ -159,6 +164,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 </ul>
 </nav>
 </header>
+<section class="wrap gameShowcase" aria-labelledby="spotlight-name">
+<h2 id="spotlight-name" data-rvn-visual="directPlay">ألعاب رايفن</h2>
+<nav class="featuredGames" id="featured-games" data-featured-games aria-label="ألعاب رايفن"></nav>
+</section>
 <aside class="rvnCaseResume" id="rvnCaseResume" hidden aria-labelledby="rvnCaseResumeTitle">
 <div><p class="rvnResumeKicker" data-home-resume="caseKicker">جلسة قضية متاحة</p><h3 id="rvnCaseResumeTitle" data-home-resume="caseTitle">ارجع للقضية</h3><p id="rvnCaseResumeStatus"></p></div>
 <a id="rvnCaseResumeLink" href="./deleted-name/play/" data-home-resume="caseAction">ارجع للقضية</a>
@@ -272,32 +281,32 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a class="arcadeAll" data-night-route="./arcade/" href="./arcade/" hreflang="ar" data-rvn-visual="arcadeAll">تصفّح الألعاب المئة</a>
 <div class="gamesGrid">
 <a class="gp-card" data-dn-entry href="./deleted-name/">
-<span class="gp-num" aria-hidden="true">01</span>
+<img class="gp-art" src="./assets/home/tile-case.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
 <h3 data-rvn-visual="caseName">الاسم المحذوف</h3>
 <span class="gp-kind" data-rvn-visual="caseKind">تحقيق تفاعلي</span>
 </a>
 <a class="gp-card" data-after-show-hub href="./after-show/?lang=ar">
-<span class="gp-num" aria-hidden="true">02</span>
+<img class="gp-art" src="./assets/home/tile-after.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
 <h3 data-rvn-visual="afterShow">بعد العرض</h3>
 <span class="gp-kind" data-rvn-visual="afterShowKind">مونتاج وورش</span>
 </a>
 <a class="gp-card" data-night-route="./after-show-25/" href="./after-show-25/">
-<span class="gp-num" aria-hidden="true">03</span>
+<img class="gp-art" src="./late-night/assets/photo/last-minute-auction.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
 <h3 data-rvn-visual="cinemaGames">تجارب السينما</h3>
 <span class="gp-kind" data-rvn-visual="cinemaKind">ألعاب الإنتاج والعرض</span>
 </a>
 <a class="gp-card" data-night-route="./late-night/#catalog" href="./late-night/#catalog">
-<span class="gp-num" aria-hidden="true">04</span>
+<img class="gp-art" src="./assets/home/tile-night.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
 <h3 data-rvn-visual="lateNight">آخر الليل</h3>
 <span class="gp-kind" data-rvn-visual="exploreNight">الألعاب والمحاكاة</span>
 </a>
 <a class="gp-card" data-night-route="./late-night/ink-studio.html" href="./late-night/ink-studio.html">
-<span class="gp-num" aria-hidden="true">05</span>
+<img class="gp-art" src="./assets/home/tile-ink.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
 <h3 data-rvn-visual="inkTitle">ليالي الحبر</h3>
 <span class="gp-kind" data-rvn-visual="animeManga">الأنمي والمانجا</span>
 </a>
 <a class="gp-card" data-night-route="./lab/" href="./lab/">
-<span class="gp-num" aria-hidden="true">06</span>
+<img class="gp-art" src="./assets/home/tile-lab.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
 <h3 data-rvn-visual="labName">مختبر رايفن</h3>
 <span class="gp-kind" data-rvn-visual="labKind">تسع تجارب</span>
 </a>
@@ -312,6 +321,22 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a class="lineButton" data-home-studio data-night-route="../studio/" href="../studio/?lang=ar" data-rvn-visual="openStudio">افتح الاستوديو</a>
 <a class="quietLink productionAction" href="#atmosphere-paper-detail-title" data-rvn-visual="openPaperClip">افتح مقطع «الورق والهاتف»</a>
 </div>
+<a class="rvnOnairCard" id="rvnOnairDoor" href="./onair/">
+<span class="rvnOnairMeta">
+<span class="rvnOnairEyebrow" data-rvn-visual="onairEyebrow">عرض بصري · Onair</span>
+<strong data-rvn-visual="onairTitle">بوابة RAVEN الاستعراضية</strong>
+<span class="rvnOnairPitch" data-rvn-visual="onairPitch">جولة تحريرية تفاعلية في هوية رايفن وحلقات RAVEN 17 والقضية والمحطات الإبداعية.</span>
+</span>
+<span class="rvnOnairGo" data-rvn-visual="onairEnter">افتح البوابة</span>
+</a>
+<a class="rvnOnairCard" id="rvnKinDoor" href="./kin/">
+<span class="rvnOnairMeta">
+<span class="rvnOnairEyebrow" data-rvn-visual="kinEyebrow">تجربة ثلاثية الأبعاد · Kin OS</span>
+<strong data-rvn-visual="kinTitle">مساحة RAVEN × Kin التفاعلية</strong>
+<span class="rvnOnairPitch" data-rvn-visual="kinPitch">سحابة نقاط ثلاثية الأبعاد تجمع حلقات RAVEN 17 وافتتاح «الاسم المحذوف» والعوالم الستة في تجربة عربية خاصة.</span>
+</span>
+<span class="rvnOnairGo" data-rvn-visual="kinEnter">ادخل التجربة</span>
+</a>
 <details class="screenProduction"><summary data-rvn-visual="notes">ملاحظات الإنتاج</summary>
 <div class="rvnStudioGrid">
 <article class="rvnStudioCard"><h3>هوية لا تتبدّل</h3><p>ملامح الوجه، الشعر، الهيئة والملابس مرجع ثابت. نضبط الإكسسوارات والإضاءة وما يُسمح بتغييره قبل بناء المشهد.</p></article>
@@ -443,16 +468,18 @@ window.ravenIntro={complete:true,finish:function(){}};
 <div class="wrap foot"><span>© 2026 RAVEN</span><span data-rvn-i18n="footer">قصص سينمائية أصلية</span><nav class="homeFootNav" data-rvn-visual-label="footerNav" aria-label="روابط التذييل">
 <a data-raven-route="./episodes/" data-rvn-visual="episodeList" href="./episodes/?lang=ar">تصفّح الحلقات</a>
 <a data-home-backstage href="#behind-paper-phone" data-rvn-visual="behind">خلف الكادر</a>
+<a href="./onair/" data-rvn-visual="onairNav">البوابة الاستعراضية</a>
+<a href="./kin/" data-rvn-visual="kinNav">تجربة RAVEN × Kin</a>
 <a class="rvnFootPrivacy" data-rvn-i18n="privacyLink" href="#ravenPrivacy">إشعار الخصوصية</a></nav></div>
 </footer>
 <div aria-hidden="true" class="rvnTerminal" hidden="" id="rvnTerminal"><div aria-label="RAVEN terminal" aria-modal="true" class="rvnTerminalPanel" role="dialog"><button aria-label="إغلاق" id="rvnTerminalClose">×</button><div class="rvnTermTop"><span data-rvn-i18n="terminalTitle">محطة أرشيف RAVEN</span> · <span data-rvn-i18n="terminalOnline">متصل</span></div><div data-rvn-v2="terminalHelp" dir="auto" id="rvnTermOutput">اكتب HELP للمساعدة. استخدم Enter للتنفيذ وEsc للإغلاق.</div><form id="rvnTermForm"><span>&gt;</span><input aria-label="Terminal command" autocomplete="off" dir="ltr" id="rvnTermInput" lang="en" spellcheck="false"/></form></div></div>
 <script defer="" src="./assets/raven-i18n.js?v=screening-room-1"></script>
 
-<script defer="" src="./assets/raven-enhancements-v1.js?v=hall-compact-1"></script>
+<script defer="" src="./assets/raven-enhancements-v1.js?v=hall-covers-1"></script>
 <script defer="" src="./assets/raven-refinement-v2.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-media-fallback.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-deleted-name-home.js?v=hall-1"></script>
-<script defer src="./assets/raven-visual-home.js?v=hall-compact-1"></script>
+<script defer src="./assets/raven-visual-home.js?v=hall-covers-1"></script>
 <script defer src="./assets/raven-home-stage.js?v=wings-1"></script>
 <script defer src="./assets/raven-home-resume.js?v=wings-1"></script>
 <script>

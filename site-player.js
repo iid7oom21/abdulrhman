@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=cinema-programme-1';
-import { createEntryGate } from './site-entry.js?v=hall-compact-1';
+import { createEntryGate } from './site-entry.js?v=hall-covers-1';
 
 const root = new URL('./', import.meta.url);
 // History navigation changes the document base even though the shell stays mounted.
@@ -22,13 +22,19 @@ musicSettings?.addEventListener('keydown', event => {
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
 const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
-// Late Night, Ink Nights and the RAVEN Lab are whole pages. They open in the same
+// Late Night, Ink Nights, the RAVEN Lab, the Onair showcase and Kin are whole pages. They open in the same
 // frame exactly as they are, so the song carries on inside them.
 const labPath = new URL('raven/lab/', root).pathname;
+const onairPath = new URL('raven/onair/', root).pathname;
+const kinPath = new URL('raven/kin/', root).pathname;
+const gamesPath = new URL('raven/games/', root).pathname;
 const worlds = [
   [new URL('raven/arcade/', root).pathname, /^$/],
   [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
-  [labPath, /^(?:[\w-]+\/)?$/]
+  [labPath, /^(?:[\w-]+\/)?$/],
+  [onairPath, /^$/],
+  [kinPath, /^$/],
+  [gamesPath, /^(?:[\w-]+\/(?:index\.html)?)?$/],
 ];
 const isWorld = path => worlds.some(([base, page]) => path.startsWith(base) && page.test(path.slice(base.length)));
 // Shell content follows a new query without reloading. A whole page reads its query once.
@@ -62,6 +68,10 @@ function route(value) {
     return url;
   }
   const path = page.replace(/\/?$/, '/');
+  if (isWorld(path)) {
+    url.pathname = path;
+    return url;
+  }
   if (!routes.includes(path)) return null;
   url.pathname = path;
   const oldFilmsAnchor = ['#films', '#episodeModal'].includes(url.hash);
@@ -292,7 +302,7 @@ window.RavenSite = {
     syncLoading();
     soundtrack.sync();
     document.body.classList.toggle('is-watching', source.body.classList.contains('rvnViewing'));
-    document.body.classList.toggle('is-lab', destination.url.pathname.startsWith(labPath));
+    document.body.classList.toggle('is-lab', destination.url.pathname.startsWith(labPath) || destination.url.pathname.startsWith(gamesPath));
     entryGate?.sync();
     if (arrived && destination.focus && !destination.view &&
         !source.body.classList.contains('rvnViewing') && !entryGate?.open && !document.activeElement?.closest('.site-player')) {

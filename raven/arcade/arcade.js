@@ -1,7 +1,7 @@
 import {games, groups} from './catalog.js';
+import {portrait} from './portraits.js';
 
 const $ = id => document.getElementById(id);
-const covers = ['memory-lift','dome-sky','echo-two','director-square','city-radio','floor-13','museum-base','seven-windows','reel-run','fabric-wind'];
 const key = 'raven.arcade.v1';
 const wins = new Map();
 try {
@@ -14,6 +14,24 @@ const number = n => String(n).padStart(2,'0');
 const clean = s => s.replace(/[أإآ]/g,'ا').replace(/[ً-ْ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().trim();
 const filter = $('filter'), query = $('query'), shelf = $('shelf');
 groups.forEach((name,i) => filter.add(new Option(name,String(i))));
+const previews = new Map();
+function card({id,title,group}) {
+  if (!previews.has(id)) {
+    const link = document.createElement('a');
+    link.href = '#'+id;
+    link.className = 'game';
+    link.innerHTML = '<img width="320" height="200" alt="" loading="lazy" decoding="async">'+
+      '<b dir="ltr"></b><span><strong></strong><small></small></span>';
+    link.querySelector('img').src = portrait(id);
+    link.querySelector('b').textContent = number(id);
+    link.querySelector('strong').textContent = title;
+    previews.set(id,link);
+  }
+  const item = previews.get(id);
+  item.classList.toggle('done',wins.has(id));
+  item.querySelector('small').textContent = groups[group]+(wins.has(id)?' · مكتملة':'');
+  return item;
+}
 if (new URLSearchParams(location.search).get('lang')==='en') $('home').href='../?lang=en';
 let matches = games;
 function list() {
@@ -23,26 +41,9 @@ function list() {
     if (choice !== '' && Number.isInteger(+choice) && group !== +choice) return false;
     return !term || clean(title).includes(term) || +term === id;
   });
-  const collections = !term && !choice;
-  $('heading').textContent = collections ? 'العوالم' : term ? 'نتائج البحث' : filter.selectedOptions[0].text;
-  shelf.classList.toggle('collections',collections);
-  shelf.replaceChildren();
-  if (collections) groups.forEach((name,index) => {
-    const item = document.createElement('button');
-    item.className = 'collection';
-    const count = games.filter(game=>game.group===index && wins.has(game.id)).length;
-    item.innerHTML = `<img src="../late-night/assets/photo/${covers[index]}.webp" alt="">
-      <b dir="ltr">${number(index+1)}</b><span><strong>${name}</strong><small>${count ? 'أنجزت '+count+' من 10' : '١٠ ألعاب'}</small></span>`;
-    item.onclick=()=>{filter.value=index; list(); focusList();};
-    shelf.append(item);
-  });
-  else for (const {id,title,group} of matches) {
-    const item=document.createElement('a');
-    item.className = 'game'+(wins.has(id)?' done':'');
-    item.href='#'+id;
-    item.innerHTML=`<b dir="ltr">${number(id)}</b><span><strong>${title}</strong><small>${groups[group]}${wins.has(id)?' · مكتملة':''}</small></span>`;
-    shelf.append(item);
-  }
+  $('heading').textContent = term ? 'نتائج البحث' : choice==='all' ? 'الألعاب المئة' : filter.selectedOptions[0].text;
+  shelf.replaceChildren(...matches.map(card));
+  $('shuffle').disabled = !matches.length;
   if (!matches.length) shelf.textContent='ما فيه نتائج. جرّب اسمًا أو تصنيفًا ثانيًا.';
 }
 function focusList(){
@@ -52,8 +53,7 @@ function focusList(){
 query.oninput=list;
 filter.onchange=()=>{query.value='';list();};
 $('shuffle').onclick=()=>{
-  const pool=matches.length?matches:games;
-  const id=pool[Math.floor(Math.random()*pool.length)].id;
+  const id=matches[Math.floor(Math.random()*matches.length)].id;
   if(!window.ravenNavigate?.(new URL('#'+id,location.href).href))location.hash=id;
 };
 
@@ -103,8 +103,15 @@ async function render(){
     list();
     if(lastId) {
       const link=shelf.querySelector('a[href="#'+lastId+'"]');
-      if(link){link.scrollIntoView({block:'center'}); link.focus({preventScroll:true});}
-      else focusList();
+      // The shell scrolls to the #library fragment after routing. Restore the
+      // selected game on the next frame so a long grid opens at that card.
+      requestAnimationFrame(()=>{
+        if(version!==generation)return;
+        if(link?.isConnected){
+          link.scrollIntoView({block:'center'});
+          link.focus({preventScroll:true});
+        } else focusList();
+      });
     }
     return;
   }

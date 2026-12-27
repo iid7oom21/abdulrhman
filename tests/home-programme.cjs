@@ -35,7 +35,7 @@ const worlds = [
 ];
 const links = [
   ...worlds,
-  {id:'arcade',source:'.arcadeDoor',target:'/raven/arcade/',framed:true,ready:'#shelf .collection'},
+  {id:'arcade',source:'.arcadeDoor',target:'/raven/arcade/',framed:true,ready:'#shelf .game img'},
   {id:'edit',source:'[data-after-show-play]',target:'/raven/after-show/',framed:true,ready:'[data-shot=exterior]',name:['العب آخر إرسال','Play Last Transmission']},
   {id:'studio',source:'[data-home-studio]',target:'/studio/',ready:'#root button'},
   {id:'backstage',source:'[data-home-backstage]',target:'/raven/',framed:true,ready:'#behind-paper-phone [data-atmosphere-play]'}

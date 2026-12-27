@@ -19,9 +19,15 @@ test('the arcade directory, ten interactive worlds, and earned endings on a smal
   const move=async (box,x,y)=>page.mouse.move(box.x+x*box.width,box.y+y*box.height,{steps:8})
   await page.goto(base)
   await width()
-  assert.equal(await el('#shelf button').count(),10)
-  await el('#filter').selectOption('all')
   assert.equal(await el('#shelf a').count(),100)
+  const portraits=await el('#shelf .game img').evaluateAll(async images=>{
+    await Promise.all(images.map(img=>{img.loading='eager';return img.decode()}))
+    return new Set(images.map(img=>img.currentSrc)).size
+  })
+  assert.equal(portraits,100)
+  await el('#filter').selectOption('9')
+  assert.equal(await el('#shelf a').count(),10)
+  await el('#filter').selectOption('all')
   await el('#query').fill('١٠٠')
   assert.equal(await el('#shelf a').count(),1)
   await el('#shelf a').tap()

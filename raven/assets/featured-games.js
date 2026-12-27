@@ -1,0 +1,50 @@
+// Shared direct routes for the first visit, the hall, and the arcade.
+// Rise runs in its own window context. The others use the site's soundtrack host.
+const games = [
+  ['deleted-name-night', 'ليلة الاسم المحذوف', 'The Deleted Name Night', 'قيادة وتحقيق', 'Driving and investigation'],
+  ['night-of-the-raven', 'ليلة الغراب', 'Night of the Raven', 'أكشن ومطاردة', 'Action and pursuit'],
+  ['ravnrise', 'صعود رايفن', 'RAVEN Rise', 'قفز وتسلّق', 'Platformer'],
+  ['space-worm', 'مسار الظلال', 'Trail of Shadows', 'منافسة في الساحة', 'Arena battle']
+];
+const root = new URL('../', import.meta.url);
+
+export function showGames(container, language, compact = false) {
+  const en = language === 'en';
+  container.setAttribute('aria-label', en ? 'Play RAVEN games' : 'العب ألعاب رايفن');
+  for (const [slug, ar, english, genre, englishGenre] of games) {
+    let link = container.querySelector('[data-game="'+slug+'"]');
+    if (!link) {
+      const standalone = slug === 'ravnrise';
+      link = document.createElement('a');
+      link.className = 'gameIcon';
+      link.dataset.game = slug;
+      link.href = new URL((standalone ? '' : 'games/') + slug + '/', root).pathname;
+      link.hreflang = 'ar';
+      if (standalone) link.target = '_top';
+      if (container.id === 'featured-games') link.id = slug === 'space-worm' ? 'rvnSpaceWormDoor' : slug;
+      const tile = document.createElement('span');
+      tile.className = 'gameArt';
+      const image = new Image(627,627);
+      const url = new URL('assets/game-icons/'+slug, root).href;
+      image.alt = '';
+      image.decoding = 'async';
+      image.sizes = compact ? '(max-width: 580px) 22vw, 126px' : '(max-width: 640px) 45vw, (max-width: 1200px) 24vw, 270px';
+      image.srcset = url+'-sm.webp 270w, '+url+'.webp 627w';
+      image.src = url+'.webp';
+      tile.append(image);
+      link.append(tile, document.createElement('strong'));
+      if (!compact) link.append(document.createElement('small'));
+      container.append(link);
+    }
+    link.querySelector('strong').textContent = en ? english : ar;
+    if (!compact) link.querySelector('small').textContent = en ? englishGenre : genre;
+  }
+}
+
+const shelf = document.querySelector('[data-featured-games]');
+if (shelf) {
+  const translate = () => showGames(shelf, document.documentElement.lang);
+  translate();
+  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', translate, { once:true });
+  document.addEventListener('raven:language', translate);
+}
