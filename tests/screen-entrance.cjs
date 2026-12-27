@@ -49,7 +49,8 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
         const box = link.getBoundingClientRect();
         return { id:link.id, height:box.height, left:box.left, right:box.right };
       }));
-      assert.equal(visibleTargets.length, 10);
+      assert.equal(visibleTargets.length, 11);
+      assert.ok(visibleTargets.some(link => link.id === 'archive-library'));
       for (const target of visibleTargets) {
         assert.ok(target.height >= 44 && target.left >= 0 && target.right <= width, target.id);
       }

@@ -1,5 +1,9 @@
 (() => {
   "use strict";
+  const language = new URL(location.href).searchParams.get("lang");
+  if (language === "en" || language === "ar") {
+    for (const link of document.querySelectorAll('a[href="../"]')) link.href = "../?lang=" + language;
+  }
   const player = document.querySelector("#film-player");
   const stage = document.querySelector(".film-stage");
   const playButton = document.querySelector(".film-play");

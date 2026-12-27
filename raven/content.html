@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<script src="../site-bridge.js?v=worlds-1"></script>
+<script src="../site-bridge.js?v=unified-1"></script>
     <title>RAVEN — قصص سينمائية أصلية</title>
     <link rel="canonical" href="https://iid7oom21.github.io/abdulrhman/raven/" />
     <meta name="description" content="RAVEN مشروع سينمائي مستقل لعبدالرحمن العتيبي. شاهد RAVEN 17 بثلاث حلقات، والعب افتتاح «الاسم المحذوف».">
@@ -34,8 +34,8 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-home-stage.css?v=hall-covers-1" rel="stylesheet"/>
 <link href="./assets/featured-games.css?v=art-1" rel="stylesheet"/>
 <link href="./arcade/cards.css?v=home-1" rel="stylesheet"/>
-<link href="./assets/home-games.css?v=home-1" rel="stylesheet"/>
-<script type="module" src="./assets/home-games.js?v=home-1"></script>
+<link href="./assets/home-games.css?v=unified-1" rel="stylesheet"/>
+<link rel="modulepreload" href="./assets/home-games.js?v=unified-1">
 <link href="./assets/raven-hall-layout-v2.css?v=hall-covers-1" rel="stylesheet"/>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RAVEN">
@@ -70,7 +70,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a data-rvn-i18n="films" data-raven-route="./episodes/" href="./episodes/?lang=ar">الأفلام</a>
 <a data-rvn-v2="deletedName" href="#deleted-name-experience">الاسم المحذوف</a>
 <a data-rvn-v2="studio" href="#studio">خلف الكادر</a>
-<a href="#games" data-rvn-visual="arcade">صالة الألعاب</a>
+<a href="#home-arcade" data-rvn-visual="library">مكتبة رايفن</a>
 </div>
 <div class="ravenNavTools">
 <div aria-label="اختيار لغة الموقع" class="rvnLanguage" role="group" translate="no">
@@ -88,6 +88,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a data-rvn-v2="deletedName" href="#deleted-name-experience">الاسم المحذوف</a>
 </div>
 <div class="homeMenuGroup"><p data-rvn-visual="playAndMake">العب واصنع</p>
+<a href="#home-arcade" data-rvn-visual="library">مكتبة رايفن</a>
 <a href="#games" data-rvn-visual="arcade">صالة الألعاب</a>
 <a data-rvn-visual="workshops" href="#workshops">ورش وتجارب</a>
 <a data-after-show-menu data-night-route="./after-show/" href="./after-show/" data-rvn-visual="afterShow">بعد العرض</a>
@@ -170,7 +171,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <nav class="featuredGames" id="featured-games" data-featured-games aria-label="ألعاب رايفن"></nav>
 <section id="home-arcade" aria-labelledby="home-arcade-title">
   <div class="gamesHeading">
-    <h3 id="home-arcade-title">الألعاب المئة</h3>
+    <h3 id="home-arcade-title">مكتبة رايفن</h3>
     <a id="home-progress" href="#game-95">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v5a6 6 0 1 1-12 0V4Zm0 2H2v1q0 5 5 5m11-6h4v1q0 5-5 5m-5 3v5m-4 0h8"/></svg>
       <span dir="ltr">0 / 100</span>
@@ -179,23 +180,24 @@ window.ravenIntro={complete:true,finish:function(){}};
   <div class="gamesTools">
     <label>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <input type="search" id="home-query" placeholder="اسم اللعبة أو رقمها" aria-label="ابحث عن لعبة" autocomplete="off">
+      <input type="search" id="home-query" placeholder="ابحث في رايفن" aria-label="ابحث في رايفن" autocomplete="off">
     </label>
-    <select id="home-filter" aria-label="تصفية الألعاب">
-      <option value="all">كل الألعاب</option><option value="done">المكتملة</option><option value="new">المتبقية</option>
+    <select id="home-filter" aria-label="تصفية المكتبة">
+      <option value="all">الكل</option><option value="done">المكتملة</option><option value="new">المتبقية</option>
     </select>
     <button type="button" id="home-shuffle" aria-label="اختر لي لعبة">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>
       <span>اختر لي لعبة</span>
     </button>
   </div>
+  <div id="library-groups" role="group" aria-label="أقسام المكتبة"></div>
   <div class="gamesBrowse">
     <button type="button" id="home-expand" aria-expanded="false" aria-controls="home-shelf">عرض الكل</button>
     <span id="home-count" role="status" dir="ltr"></span>
     <button type="button" id="home-prev" aria-label="الألعاب السابقة" aria-controls="home-shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     <button type="button" id="home-next" aria-label="الألعاب التالية" aria-controls="home-shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
   </div>
-  <div id="home-shelf" lang="ar" dir="rtl"></div>
+  <div id="home-shelf" dir="rtl"></div>
   <p id="home-no-games" hidden>ما فيه نتائج. جرّب اسمًا أو تصنيفًا ثانيًا.</p>
 </section>
 </section>
@@ -517,12 +519,13 @@ window.ravenIntro={complete:true,finish:function(){}};
 <script defer="" src="./assets/raven-i18n.js?v=screening-room-1"></script>
 
 <script defer="" src="./assets/raven-enhancements-v1.js?v=hall-covers-1"></script>
-<script defer="" src="./assets/raven-refinement-v2.js?v=home-1"></script>
+<script defer="" src="./assets/raven-refinement-v2.js?v=episode-loading-2"></script>
 <script defer src="./assets/raven-media-fallback.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-deleted-name-home.js?v=hall-1"></script>
-<script defer src="./assets/raven-visual-home.js?v=home-1"></script>
+<script defer src="./assets/raven-visual-home.js?v=unified-1"></script>
 <script defer src="./assets/raven-home-stage.js?v=wings-1"></script>
-<script defer src="./assets/raven-home-resume.js?v=wings-1"></script>
+<script defer src="./assets/raven-home-resume.js?v=watch-2"></script>
+<script type="module" src="./assets/home-games.js?v=unified-1"></script>
 <script>
     (()=>{
       const video=document.getElementById('ravenHeroMotion');

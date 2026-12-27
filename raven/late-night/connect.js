@@ -116,7 +116,7 @@ function renderBoard(ui){
         if(localStorage.getItem(draftPrefix+id)!==serialized)throw new Error();
       }catch{notice.textContent=t('لم يتأكد حفظ المسودة. لقطاتك واسمها باقيان هنا.','The draft save could not be confirmed. Its name and shots are still here.');return;}
       const target=new URL('../../studio/',location.href);target.searchParams.set('lang',lang);target.searchParams.set('nightBoard',id);
-      window.location.assign(target.href);
+      if (!window.ravenNavigate?.(target.href)) window.location.assign(target.href);
     };
     form.append(nameLabel,name,submit,notice);panel.append(listing,form);
     if(source.kind==='manga'){

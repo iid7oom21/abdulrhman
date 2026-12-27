@@ -1,4 +1,4 @@
-// Late Night, Ink Nights and the RAVEN Lab open inside the player: one song from the homepage onward.
+// The homepage, creative tools and activity pages share one soundtrack.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,7 +10,8 @@ const executablePath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.ogg':'audio/ogg','.mp4':'video/mp4','.woff2':'font/woff2'};
 const night = fs.readdirSync(path.join(root, 'raven/late-night')).filter(name => name.endsWith('.html') && name !== 'night-tests.html');
 const labs = fs.readdirSync(path.join(root, 'raven/lab'), {withFileTypes:true}).filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, 'raven/lab', entry.name, 'index.html'))).map(entry => entry.name);
-const pages = ['arcade/', ...night.map(name => 'late-night/' + (name === 'index.html' ? '' : name)), 'lab/', ...labs.map(name => 'lab/' + name + '/')];
+const cinema = fs.readdirSync(path.join(root, 'raven/after-show-25')).filter(name => name.endsWith('.html'));
+const pages = ['../studio/', '../studio/visual-lab/', ...cinema.map(name => 'after-show-25/' + (name === 'index.html' ? '' : name)), 'arcade/', ...night.map(name => 'late-night/' + (name === 'index.html' ? '' : name)), 'lab/', ...labs.map(name => 'lab/' + name + '/')];
 
 function serve() {
   const server = http.createServer((req, res) => {
@@ -31,7 +32,7 @@ function serve() {
 }
 
 test('every world page brings the player bridge before its own scripts', () => {
-  assert.ok(night.length >= 63 && labs.length === 9, 'the worlds are where this test expects them');
+  assert.ok(night.length >= 63 && labs.length === 9 && cinema.length === 26, 'the worlds are where this test expects them');
   for (const page of pages) {
     const file = path.join('raven', page.endsWith('/') ? page + 'index.html' : page);
     const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -197,7 +198,76 @@ test('one song plays through the worlds', {timeout:240000}, async t => {
       assert.equal((await song()).same, true);
     })),
 
-    t.test('the lab keeps its corners, and the studio takes the whole window', () => visit({width:1280, height:800, music:false}, async ({page, frame, open, base}) => {
+    t.test('cinema and Studio retain one player and browser Back returns to #games', () =>
+      visit({lang:'en'}, async ({page, frame, open, settled, song, base, context}) => {
+        const check = async target => {
+          await page.waitForURL(new URL(target, base).href);
+          await settled();
+          assert.equal(await frame.locator('html').evaluate(() => location.href), page.url());
+          assert.equal(await frame.locator('[data-raven-visitor-widget]').count(), 0);
+          const track = await song();
+          assert.ok(track.playing && track.same, 'the same song continues in ' + target);
+        };
+        const gallery = '?lang=en#games';
+        await open(gallery);
+        await open('after-show-25/?lang=en');
+        await check('after-show-25/?lang=en');
+        const cards = frame.locator('.game-card');
+        assert.equal(await cards.count(), 25);
+        await cards.first().tap();
+        await check('after-show-25/01-last-send.html?lang=en');
+        await frame.locator('button.shot').first().tap();
+        await frame.locator('button.slot').first().tap();
+        await page.goBack();
+        await check('after-show-25/?lang=en');
+        await page.goBack();
+        await check(gallery);
+        await open('../studio/visual-lab/?lang=en');
+        await check('../studio/visual-lab/?lang=en');
+        await frame.locator('.footer a[href^="../"]').tap();
+        await check('../studio/?lang=en');
+        await frame.locator('#project-preview').waitFor();
+        await page.waitForFunction(() => document.documentElement.lang === 'en');
+        await page.goBack();
+        await check('../studio/visual-lab/?lang=en');
+        await page.goBack();
+        await check(gallery);
+        const direct = await context.newPage();
+        await direct.goto(new URL('../studio/?lang=en', base).href);
+        await direct.locator('#project-preview').waitFor();
+        assert.equal(await direct.locator('#site-content').count(), 0, 'a standalone link stays standalone');
+        await direct.close();
+      })),
+
+    t.test('named Studio drafts keep their address when switching drafts and going Back', () =>
+      visit({lang:'en'}, async ({page, frame, open, settled, song}) => {
+        const handoff = 'late-night/idea-to-studio.html?shots=exterior,hand,envelope&from=free&lang=en';
+        async function draft(name) {
+          await open(handoff);
+          await frame.locator('#board-name').fill(name);
+          await frame.locator('.connect-form button').tap();
+          await page.waitForURL(url => url.pathname.endsWith('/studio/') && url.searchParams.has('nightBoard'));
+          await frame.getByRole('textbox',{name:'Shot direction 1'}).waitFor();
+          return new URL(page.url()).searchParams.get('nightBoard');
+        }
+        const selected = async id => {
+          await page.waitForURL(url => url.pathname.endsWith('/studio/') &&
+            url.searchParams.get('lang') === 'en' && url.searchParams.get('nightBoard') === id);
+          await settled();
+          assert.equal(await menu.inputValue(), id);
+        };
+        const first = await draft('Test cut A');
+        const second = await draft('Test cut B');
+        assert.notEqual(first, second);
+        const menu = frame.getByRole('combobox', {name:'Named drafts'});
+        await menu.selectOption(first);
+        await selected(first);
+        await page.goBack();
+        await selected(second);
+        assert.ok((await song()).same);
+      })),
+
+    t.test('the lab keeps its corners and a direct Studio handoff retains the shell', () => visit({width:1280, height:800, music:false}, async ({page, frame, open, base, settled}) => {
       const launcher = page.locator('.rvw-launcher'); await launcher.waitFor();
       await open('lab/game-of-life/'); await launcher.waitFor({state:'hidden'});
       await open('late-night/?lang=ar'); await launcher.waitFor({state:'visible'});
@@ -207,10 +277,16 @@ test('one song plays through the worlds', {timeout:240000}, async t => {
         html.ownerDocument.querySelector('main').prepend(link);
       });
       await frame.locator('#whole-window').click(); await page.waitForURL(url => url.pathname.endsWith('dome-sky.html'));
+      await settled();
       assert.ok(await page.locator('.site-player').isVisible());
       await frame.locator('html').evaluate(html => html.ownerDocument.defaultView.location.assign('../../studio/?lang=ar'));
       await page.waitForURL(url => url.pathname.endsWith('/studio/'));
-      assert.equal(await page.locator('#site-content').count(), 0, 'the studio is not squeezed into the frame');
+      await frame.locator('#root button').first().waitFor();
+      assert.ok(await page.locator('.site-player').isVisible());
+      assert.equal(await frame.locator('html').evaluate(() => location.href), page.url());
+      await page.goBack();
+      await page.waitForURL(url => url.pathname.endsWith('dome-sky.html'));
+      await settled();
       await page.goto(base + 'lab/'); assert.equal(await page.locator('#site-content').count(), 0);
     })),
 

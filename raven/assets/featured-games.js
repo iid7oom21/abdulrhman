@@ -1,5 +1,5 @@
 // The gate and hall share the same public links. Only the player needs the engine URL.
-const games = [
+export const featuredGames = [
   ['deleted-name-night', 'ليلة الاسم المحذوف', 'The Deleted Name Night', 'قيادة وتحقيق', 'Driving and investigation'],
   ['night-of-the-raven', 'ليلة الغراب', 'Night of the Raven', 'أكشن ومطاردة', 'Action and pursuit'],
   ['ravnrise', 'صعود رايفن', 'RAVEN Rise', 'قفز وتسلّق', 'Platformer'],
@@ -8,14 +8,14 @@ const games = [
 const root = new URL('../', import.meta.url);
 
 export function featuredSource(slug) {
-  if (!games.some(([id]) => id === slug)) return null;
+  if (!featuredGames.some(([id]) => id === slug)) return null;
   return new URL((slug === 'ravnrise' ? '' : 'games/') + slug + '/', root);
 }
 
 export function showGames(container, language, compact = false) {
   const en = language === 'en';
   container.setAttribute('aria-label', en ? 'Play RAVEN games' : 'العب ألعاب رايفن');
-  for (const [slug, ar, english, genre, englishGenre] of games) {
+  for (const [slug, ar, english, genre, englishGenre] of featuredGames) {
     let link = container.querySelector('[data-game="'+slug+'"]');
     if (!link) {
       link = document.createElement('a');

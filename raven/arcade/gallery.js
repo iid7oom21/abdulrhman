@@ -17,7 +17,7 @@ export function readWins() {
 }
 
 const number = n => String(n).padStart(2,'0');
-const clean = s => s.replace(/[أإآ]/g,'ا').replace(/[ً-ْ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().trim();
+export const clean = s => s.replace(/[أإآ]/g,'ا').replace(/[ً-ْ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().trim();
 
 export function filterGames(queryString, choice, wins) {
   const term = clean(queryString);

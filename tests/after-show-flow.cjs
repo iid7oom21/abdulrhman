@@ -93,6 +93,8 @@ test('a first-time visitor can play Last Transmission directly from the mobile e
       const play = page.locator('dialog[open] #archive-play-edit');
       await expect(play).toHaveText(lang === 'ar' ? 'العب آخر إرسال' : 'Play Last Transmission');
       await expect(play).toHaveAttribute('href', origin + mount + 'raven/after-show/?activity=edit&lang=' + lang);
+      await page.locator('#archive-entry-gate .archive-jump').tap();
+      await play.scrollIntoViewIfNeeded();
       const box = await play.boundingBox();
       assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= 800);
       assert.equal(await page.evaluate(() => sessionStorage.getItem('raven_studio_ident_v1')), null);
@@ -200,15 +202,16 @@ test('a visitor edits and screens a timed cut through the real Pages project mou
         assert.equal(handoff.searchParams.get('afterShow'), 'envelope,hand,exterior');
         await transfer.click();
         await page.waitForURL(url => url.pathname === mount + 'studio/');
-        await page.getByRole('button', {name:'Use shots in storyboard'}).click();
-        const direction = page.getByRole('textbox', {name:'Shot direction 1'});
+        const studio = page.frameLocator('#site-content');
+        await studio.getByRole('button', {name:'Use shots in storyboard'}).click();
+        const direction = studio.getByRole('textbox', {name:'Shot direction 1'});
         await direction.fill('A new direction, written in the studio.');
         const downloadEvent = page.waitForEvent('download');
-        await page.getByRole('button', {name:'Export JSON'}).click();
+        await studio.getByRole('button', {name:'Export JSON'}).click();
         const artifact = await downloadEvent;
         const storyboard = JSON.parse(fs.readFileSync(await artifact.path(), 'utf8'));
         assert.match(JSON.stringify(storyboard), /A new direction, written in the studio/);
-        await page.getByRole('link', {name:'Return to my round'}).click();
+        await studio.getByRole('link', {name:'Return to my round'}).click();
         frame = await activityFrame(page, '[data-slot="0"]');
         await expect(frame.locator('[data-edit-result]')).toHaveAttribute('data-order', 'false');
       }

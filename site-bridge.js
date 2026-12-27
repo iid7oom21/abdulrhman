@@ -27,6 +27,7 @@
     x: scrollX,
     y: scrollY,
     focusId: document.activeElement?.id || null,
+    library: window.RavenLibrary?.snapshot(),
   });
   const remember = () => {
     if (!restoringView) host.rememberView?.(window, snapshot());
@@ -72,6 +73,7 @@
       const previous = location.href;
       restoringView = Boolean(view);
       replace(state, '', value);
+      if (view?.library) window.RavenLibrary?.restore(view.library);
       dispatchEvent(new PopStateEvent('popstate', { state }));
       if (new URL(previous).hash !== location.hash) {
         dispatchEvent(new HashChangeEvent('hashchange', { oldURL: previous, newURL: location.href }));
@@ -142,6 +144,7 @@
   };
   const held = new Set();
   window.RavenArchiveAudio = {
+    playTrack: position => host.playTrack?.(window, position),
     pulse: () => host.pulse?.(window),
     // Speech and synthesised sound have no media element to observe, so the page
     // says when the song should wait for them.

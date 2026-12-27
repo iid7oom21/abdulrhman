@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const words = {
+    library:['مكتبة رايفن','RAVEN library'],
     arcade:['صالة الألعاب','Arcade'],arcadeHint:['٤ ألعاب رئيسية و١٠٠ لعبة قصيرة','4 featured games and 100 short games'],arcadeAll:['تصفّح الألعاب المئة','Browse 100 games in Arabic'],
     footerNav:['روابط التذييل','Footer navigation'],worldsNav:['عوالم رايفن','RAVEN worlds'],
     tagline:['أصيغ الغموض فنيًا، وأبني عوالم خيالية لا تُنسى.','I craft mystery into art, and build worlds you will not forget.'],

@@ -1,4 +1,4 @@
-import { showGames } from './raven/assets/featured-games.js?v=home-1';
+import { showGames } from './raven/assets/featured-games.js?v=unified-1';
 
 // A session welcome, independent of the persistent soundtrack and page routing.
 // It opens on the homepage's own film, in the same place and size, so entering
@@ -54,6 +54,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     <button class="archive-jump" type="button" aria-controls="archive-destinations"><span>وصول سريع</span></button>
     <nav id="archive-destinations" class="archive-destinations">
       <a id="archive-episodes">حلقات RAVEN 17</a>
+      <a id="archive-library">مكتبة رايفن</a>
       <a id="archive-case">افتتاح الاسم المحذوف</a>
       <a id="archive-play-edit">العب آخر إرسال</a>
       <a id="archive-after-show">بعد العرض</a>
@@ -96,6 +97,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     showGames(dialog.querySelector('.featuredGames'), dialog.lang, true);
     const shortcuts = [
       ['archive-arcade','raven/#games','١٠٤ ألعاب','104 games'],
+      ['archive-library','raven/#home-arcade','مكتبة رايفن','RAVEN library'],
       ['archive-episodes','raven/episodes/','حلقات RAVEN 17','RAVEN 17 episodes'],
       ['archive-case','raven/deleted-name/','افتتاح الاسم المحذوف','The Deleted Name opening'],
       ['archive-after-show','raven/after-show/','بعد العرض','After the Show'],

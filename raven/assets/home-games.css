@@ -138,3 +138,99 @@ html:has(.rvnGaming) { overflow: hidden; }
   #home-arcade #home-shuffle { padding-inline: .5rem; }
   #home-shuffle span { display: inline; }
 }
+
+/* A shared rail for the public collections, with the same focus and snap behaviour as the arcade. */
+#library-groups {
+  display: flex;
+  gap: 1.1rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #384b5d transparent;
+  overscroll-behavior-x: contain;
+  margin-top: .75rem;
+  border-bottom: 1px solid var(--line);
+}
+#library-groups button {
+  flex: none;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0 .13rem;
+  color: #a6bfd3;
+}
+#library-groups button[aria-pressed="true"] { color: var(--gold); border-color: currentColor; }
+#home-shelf .rvnItem {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  position: relative;
+  scroll-snap-align: start;
+  scroll-margin-block: 1rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #0b1723;
+  border: 1px solid #263749;
+  color: #eef4f8;
+  text-decoration: none;
+  line-height: 1.45;
+}
+.rvnItem img, .recordSleeve {
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 8/5;
+  width: 100%;
+  height: auto;
+}
+.rvnItem > span { display: grid; align-content: start; gap: .14rem; padding: .72rem 1rem .84rem; }
+.rvnItem strong {
+  font: 500 clamp(1rem, 1.4vw, 1.22rem)/1.45 var(--rvn-font-title);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.rvnItem small { color: #aeccdf; font-size: .86rem; }
+#home-shelf .rvnItem:is(:hover, :focus-visible) { border-color: var(--gold); background: #122236; }
+#home-shelf .rvnItem::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  height: 31px;
+  width: 31px;
+  border-radius: 50%;
+  background: #030b17ac center/50% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M3 15 15 3M5 3h10v10'/%3E%3C/svg%3E");
+  border: 1px solid #fff2;
+}
+#home-shelf .rvnItem:is([data-group="screen"],[data-group="games"],[data-group="music"])::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='white' d='M4 1 15 8 4 15Z'/%3E%3C/svg%3E");
+}
+.recordSleeve {
+  --tint: hsl(var(--hue) 70% 72%);
+  display: grid;
+  place-items: end start;
+  padding: .6rem;
+  font: 600 1.1rem SourceSerif, serif;
+  color: #f8e1b3;
+  direction: ltr;
+  position: relative;
+  background: radial-gradient(ellipse at 45% 120%, hsl(var(--hue) 50% 33%), #061121 95%);
+}
+.recordSleeve::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px #a8c9e859, 0 4px 16px #000a;
+  background:
+    radial-gradient(circle, #090d1a 0 3%, var(--tint) 3.5% 20%, #0a1420 20.4%, transparent 21% 65%, #091321 66%),
+    repeating-radial-gradient(circle, #10111b44 0 1.8%, #a6d3ec24 2% 2.3%, transparent 2.5% 3.6%),
+    conic-gradient(from 38deg, #0a111e, #445a74, #0b1019 19%, #0f1420 48%, #53647a 56%, #0c101e 65%, #081120);
+}
+@media (max-width:660px) {
+  #library-groups { gap: .9rem; }
+  #home-shelf .rvnItem { border-radius: 12px; }
+  #home-shelf .rvnItem::after { width: 23px; height: 23px; top: 5px; right: 5px; }
+  .rvnItem > span { padding: .6rem .55rem; }
+  .rvnItem small { font-size: .77rem; }
+}

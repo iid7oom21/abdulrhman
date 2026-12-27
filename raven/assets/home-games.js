@@ -1,6 +1,7 @@
-import { featuredSource } from './featured-games.js?v=home-1';
+import { featuredSource } from './featured-games.js?v=unified-1';
 import { games, groups } from '../arcade/catalog.js';
-import { key, readWins, createCards, filterGames } from '../arcade/gallery.js';
+import { key, readWins, createCards } from '../arcade/gallery.js?v=unified-1';
+import { collections, results, tile } from './library.js';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');
@@ -24,26 +25,46 @@ let active = '';
 let closing = false;
 let opener;
 
+const sections = $('library-groups');
+for (const [choice, [label]] of Object.entries(collections)) {
+  if (choice !== 'all') filter.add(new Option(label, choice));
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.choice = choice;
+  button.setAttribute('aria-controls', 'home-shelf');
+  button.onclick = () => {
+    filter.value = choice;
+    list();
+  };
+  sections.append(button);
+}
 groups.forEach((name, i) => filter.add(new Option(name, String(i))));
 
 function translate() {
-  $('home-arcade-title').textContent = text('الألعاب المئة', '100 games in Arabic');
-  query.placeholder = text('اسم اللعبة أو رقمها', 'Arabic title or number');
-  query.setAttribute('aria-label', text('ابحث عن لعبة', 'Find a game'));
-  filter.setAttribute('aria-label', text('تصفية الألعاب', 'Filter games'));
-  const labels = en() ? ['All games', 'Completed', 'Unfinished'] : ['كل الألعاب', 'المكتملة', 'المتبقية'];
-  labels.forEach((label, i) => filter.options[i].text = label);
-  const random = text('اختر لي لعبة', 'Surprise me');
+  $('home-arcade-title').textContent = text('مكتبة رايفن', 'RAVEN library');
+  query.placeholder = text('ابحث في رايفن', 'Search RAVEN');
+  query.setAttribute('aria-label', query.placeholder);
+  filter.setAttribute('aria-label', text('تصفية المكتبة', 'Filter library'));
+  filter.options[1].text = text('الألعاب المكتملة', 'Completed games');
+  filter.options[2].text = text('الألعاب المتبقية', 'Unfinished games');
+  sections.setAttribute('aria-label', text('أقسام المكتبة', 'Collections'));
+  for (const button of sections.children) {
+    const choice = button.dataset.choice;
+    const label = collections[choice][en() ? 1 : 0];
+    button.textContent = label;
+    filter.querySelector('[value="' + choice + '"]').text = label;
+  }
+  const random = text('اختر لي', 'Surprise me');
   shuffle.setAttribute('aria-label', random);
   shuffle.querySelector('span').textContent = random;
   progress.title = text('تمثالك وتقدّمك', 'Your statue and progress');
   progress.setAttribute('aria-label', progress.title + ' ' + wins.size + ' / 100');
-  previous.setAttribute('aria-label', text('الألعاب السابقة', 'Previous games'));
-  next.setAttribute('aria-label', text('الألعاب التالية', 'Next games'));
-  $('home-no-games').textContent = text('ما فيه نتائج. جرّب اسمًا أو تصنيفًا ثانيًا.', 'No games found. Try a different name or filter.');
+  previous.setAttribute('aria-label', text('السابق', 'Previous items'));
+  next.setAttribute('aria-label', text('التالي', 'Next items'));
+  $('home-no-games').textContent = text('ما فيه نتائج. جرّب اسمًا أو تصنيفًا ثانيًا.', 'No results. Try a different name or filter.');
   $('game-close').querySelector('span').textContent = text('الألعاب', 'Games');
   fullscreen.setAttribute('aria-label', text('ملء الشاشة', 'Full screen'));
-  updateRail();
+  list(false);
 }
 
 // Two rows by default, with native touch scrolling and an optional full grid.
@@ -72,8 +93,27 @@ function pageBy(direction) {
 }
 function list(reset = true) {
   const left = shelf.scrollLeft;
-  matches = filterGames(query.value, filter.value, wins);
-  shelf.replaceChildren(...matches.map(game => card(game, wins)));
+  matches = results(query.value, filter.value, wins);
+  const choice = filter.value in collections ? filter.value : 'games';
+  for (const button of sections.children) {
+    const selected = button.dataset.choice === choice;
+    button.setAttribute('aria-pressed', String(selected));
+    if (reset && selected) {
+      const box = button.getBoundingClientRect();
+      const parent = sections.getBoundingClientRect();
+      if (box.left < parent.left || box.right > parent.right) {
+        sections.scrollLeft += box.left - parent.left - (parent.width - box.width) / 2;
+      }
+    }
+  }
+  const english = en();
+  shelf.replaceChildren(...matches.map(item => {
+    if (typeof item.id === 'string') return tile(item, english);
+    const link = card(item, wins);
+    link.id = 'short-' + item.id;
+    link.lang = 'ar';
+    return link;
+  }));
   shelf.scrollLeft = reset ? 0 : left;
   $('home-no-games').hidden = !!matches.length;
   shuffle.disabled = !matches.length;
@@ -91,8 +131,35 @@ expand.onclick = () => {
 shelf.addEventListener('scroll', updateRail, {passive:true});
 new ResizeObserver(updateRail).observe(shelf);
 query.oninput = () => list();
-filter.onchange = () => { query.value = ''; list(); };
-shuffle.onclick = () => launch(matches[Math.floor(Math.random() * matches.length)].id, shuffle);
+filter.onchange = () => list();
+shuffle.onclick = () => {
+  const index = Math.floor(Math.random() * matches.length);
+  const item = matches[index];
+  if (!item) return;
+  if (typeof item.id === 'number') launch(item.id, shuffle);
+  else shelf.children[index].click();
+};
+
+// The bridge saves this small view alongside the scroll/focus history of the hall.
+// Search text is kept in the current history entry and never put in a public URL.
+window.RavenLibrary = {
+  snapshot() {
+    const box = $('home-arcade').getBoundingClientRect();
+    return {
+      query: query.value, filter: filter.value, expanded: shelf.classList.contains('expanded'),
+      left: shelf.scrollLeft, tabs: sections.scrollLeft, inView: box.top < innerHeight && box.bottom > 0
+    };
+  },
+  restore(saved) {
+    query.value = saved.query || '';
+    filter.value = saved.filter;
+    if (!filter.value) filter.value = 'all';
+    shelf.classList.toggle('expanded', Boolean(saved.expanded));
+    list(false);
+    shelf.scrollLeft = saved.left || 0;
+    sections.scrollLeft = saved.tabs || 0;
+  }
+};
 document.addEventListener('raven:language', translate);
 document.addEventListener('raven:game-win', () => list(false));
 window.addEventListener('storage', event => {
@@ -218,6 +285,5 @@ document.addEventListener('fullscreenchange', () => {
 window.addEventListener('hashchange', syncPlayer);
 document.addEventListener('DOMContentLoaded', () => {
   translate();
-  list();
   syncPlayer();
 });

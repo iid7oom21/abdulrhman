@@ -429,6 +429,15 @@ export function createSoundtrack(rootURL) {
     sync();
   }
 
+  function playTrack(position) {
+    if (!Number.isInteger(position) || !TRACKS[position]) return;
+    if (index === position && enabled) { toggleMusic(); return; }
+    prepareGraph();
+    enabled = true;
+    if (index === position) play();
+    else selectTrack(position);
+  }
+
   function step(delta) {
     selectTrack(index + delta);
   }
@@ -519,7 +528,7 @@ export function createSoundtrack(rootURL) {
   audio.src = trackURL(index);
   trackPicker?.replaceChildren(...TRACKS.map((track, position) => new Option(`${position + 1}. ${track.title}`, String(position))));
   setDownload();
-  soundtrack = { gesture, enter, toggleMusic, state, sync, setDepth, pulse, setMediaActive };
+  soundtrack = { gesture, enter, toggleMusic, playTrack, state, sync, setDepth, pulse, setMediaActive };
   sync();
   return soundtrack;
 }

@@ -41,12 +41,12 @@ Public page identities and sharing:
 
 Scrolling and ordinary navigation keep the same audio element. Opening a game from the homepage pauses the song until the game closes. Audible films and teasers temporarily pause the song so their dialogue stays clear; it resumes from the same position unless the visitor paused it. Reloading the browser document or leaving this host is outside uninterrupted playback.
 
-The arcade (`raven/arcade/`), Late Night, Ink Nights (`raven/late-night/*.html`) and the RAVEN Lab (`raven/lab/`) are whole pages. `site-player.js` opens them in the same content frame exactly as they are, under their own public address, so the song carries on inside them:
+The Studio and visual gallery, cinema games, Kin, Onair, standalone arcade, Late Night, Ink Nights and RAVEN Lab open in the persistent frame. They keep their public addresses and the current soundtrack.
 
 - Each of these pages loads `site-bridge.js` first in its `<head>`. A new page there needs that one line; `tests/worlds-music.cjs` fails without it.
 - A link shared to one of them opens the page alone, without the player. Refreshing a page that was open inside the player returns to the player around it, at the same place, with the song paused.
 - A page that makes its own sound without an `<audio>` or `<video>` element (speech, synthesised notes) calls `RavenArchiveAudio.hold(name, true)` while it sounds and `hold(name, false)` after. The song waits and then resumes, as it does for a film.
-- Pages the player does not know, such as `studio/`, open in the whole window.
+- The grid button in the player returns to the library. Unknown destinations open in the whole window.
 
 The reading position is written to the browser history once scrolling settles, not on every frame. Safari refuses more than 100 history changes in a few seconds, and a refused change also broke the next link.
 
@@ -55,6 +55,12 @@ On 2026-11-05 the owner had a former track and its files deleted from the site; 
 ## Entry gate
 
 On the first homepage visit in a session, `site-entry.js` opens the entrance film. It starts muted when motion and data settings permit. With reduced motion or a failed video the matching still remains visible. The top bar links to the games on the homepage and includes a language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
+
+## RAVEN library
+
+Open `raven/#home-arcade` or choose the library in the welcome menu. The library combines 258 public entries. These include 104 games, 124 activities and tools, three episodes, three clips, two case entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles or a game number. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
+
+`raven/assets/library.js` composes the home shelf from the featured covers, arcade, media and `world-catalog.js`. The public short cinema activities are separate editions of several workshop ideas. The library links only to playable activities, never the screening card generated at the end of a workshop or the server-only case tools. Run `node --test tests/library.cjs tests/featured-games.cjs tests/worlds-music.cjs` for catalogue, routing and audio checks.
 
 ## Games in the hall
 
@@ -78,7 +84,7 @@ The 100 Arabic games run as static browser modules with no account, backend or b
 
 `raven/content.html` loads `raven-home-stage.css` and `raven-hall-layout-v2.css` over the shared tokens in `raven-obsidian-noir.css`. The masthead uses the tall or wide Raven Wings artwork. `raven-home-stage.js` samples the film on a small canvas to light the surrounding space. A paused film or reduced motion uses the still image.
 
-- The six main destinations sit under the masthead. The four featured covers and 100 illustrated games follow, then the series, case, activities, studio, maker, contact and drawers.
+- The six main destinations sit under the masthead. The four featured covers and unified library follow, then the series, case, activities, studio, maker, contact and drawers.
 - `raven-visual-home.js` and `raven-deleted-name-home.js` own the words in both languages. The RAVEN 17 frames show how much of each episode this device has watched, read from the episode library's saved position; the homepage never writes it.
 - `raven/assets/home/` holds smaller copies and crops of artwork already in the project; it contains no new artwork. The page serves its own IBM Plex files (`raven/assets/fonts/`, SIL Open Font License) and contacts no font or icon service.
 - `raven-visual-home.css`, `raven-home-focus.css`, `raven-redesign-v1.css` and `raven-polish-v2.css` are no longer linked. They stay for one release so a homepage still held in a browser cache keeps its styles, and can then be deleted. `raven-homepage-v6.css` still serves the episode library.

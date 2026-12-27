@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
-import { createSoundtrack } from './site-audio.js?v=cinema-programme-1';
-import { createEntryGate } from './site-entry.js?v=hall-games-2';
+import { createSoundtrack } from './site-audio.js?v=hall-all-1';
+import { createEntryGate } from './site-entry.js?v=hall-all-1';
 
 const root = new URL('./', import.meta.url);
 // History navigation changes the document base even though the shell stays mounted.
@@ -22,13 +22,15 @@ musicSettings?.addEventListener('keydown', event => {
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
 const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
-// Late Night, Ink Nights, the RAVEN Lab, the Onair showcase and Kin are whole pages. They open in the same
-// frame exactly as they are, so the song carries on inside them.
+// Whole pages use their public URLs directly in the persistent frame.
+const studioPath = new URL('studio/', root).pathname;
 const labPath = new URL('raven/lab/', root).pathname;
 const onairPath = new URL('raven/onair/', root).pathname;
 const kinPath = new URL('raven/kin/', root).pathname;
 const gamesPath = new URL('raven/games/', root).pathname;
 const worlds = [
+  [studioPath, /^(?:visual-lab\/)?$/],
+  [new URL('raven/after-show-25/', root).pathname, /^(?:[\w-]+\.html)?$/],
   [new URL('raven/arcade/', root).pathname, /^$/],
   [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
   [labPath, /^(?:[\w-]+\/)?$/],
@@ -49,6 +51,7 @@ let loadedDocument = null;
 let departingDocument = null;
 let pending = null;
 let latestView = null;
+let libraryView = null;
 let viewTimer;
 let restoring = false;
 let reconciling = false;
@@ -105,6 +108,10 @@ function rememberView(child, view) {
   const y = Number.isFinite(view.y) ? view.y : 0;
   const focusId = typeof view.focusId === 'string' ? view.focusId : '';
   latestView = { x, y, focusId };
+  if (view.library) {
+    latestView.library = view.library;
+    if (view.library.inView) libraryView = latestView;
+  }
   // Safari refuses more than 100 history changes in a few seconds, and a refused
   // change would also break the next link. Scrolling is written once it settles.
   clearTimeout(viewTimer);
@@ -241,6 +248,11 @@ window.RavenSite = {
   navigate,
   gesture: soundtrack.gesture,
   toggleMusic: soundtrack.toggleMusic,
+  playTrack(child, position) {
+    if (currentChild() && child === frame.contentWindow && destination.url.pathname === homePath) {
+      soundtrack.playTrack(position);
+    }
+  },
   state: soundtrack.state,
   setMediaActive(child, source, active) {
     if (currentChild() && child === frame.contentWindow && source === loadedDocument) {
@@ -262,8 +274,17 @@ window.RavenSite = {
   rememberView,
   // A whole page finds its own address and history entry before its scripts run.
   arrival(child) {
-    if (child !== frame.contentWindow || !isWorld(destination.url.pathname) ||
-        route(child.location.href)?.pathname !== destination.url.pathname) return null;
+    if (child !== frame.contentWindow) return null;
+    const target = route(child.location.href);
+    // Studio's draft switcher uses location.assign. The child owns that
+    // history entry and the return trip, so adopt the arriving page and
+    // its query before the bridge reads it, without adding another entry.
+    if (!pending && target && isWorld(target.pathname) && child.document !== loadedDocument &&
+        (target.pathname === studioPath || destination.url.pathname === studioPath)) {
+      forgetView();
+      destination = {url:target, childState:child.history.state, view:null, focus:true};
+    }
+    if (!isWorld(destination.url.pathname) || target?.pathname !== destination.url.pathname) return null;
     return { href: destination.url.href, state: destination.childState };
   },
   childRoute(value, state, push = false) {
@@ -295,6 +316,9 @@ window.RavenSite = {
     document.documentElement.lang = source.documentElement.lang;
     document.documentElement.dir = source.documentElement.dir;
     frame.title = source.title;
+    libraryButton.hidden = destination.url.pathname === homePath;
+    libraryButton.title = source.documentElement.lang === 'en' ? 'RAVEN library' : 'مكتبة رايفن';
+    libraryButton.setAttribute('aria-label', libraryButton.title);
     document.head.querySelectorAll(pageMetadata).forEach(node => node.remove());
     source.head.querySelectorAll(pageMetadata).forEach(node => document.head.appendChild(node.cloneNode(true)));
     clearTimeout(loadTimer);
@@ -314,8 +338,24 @@ window.RavenSite = {
   }
 };
 
+// A single return control stays beside the player, even in the studio and cinema.
+const libraryButton = document.createElement('button');
+libraryButton.id = 'site-library';
+libraryButton.type = 'button';
+libraryButton.hidden = true;
+libraryButton.addEventListener('click', () => {
+  musicSettings.open = false;
+  const url = new URL('raven/#home-arcade', root);
+  url.searchParams.set('lang', document.documentElement.lang === 'en' ? 'en' : 'ar');
+  pendingFilm = null;
+  saveView();
+  updateHistory(url, true, null, libraryView);
+  show(url, null, libraryView, false, true);
+});
+document.querySelector('.site-player').append(libraryButton);
+
 retry.addEventListener('click', () => show(destination.url, destination.childState, destination.view, true));
-// A page's own script can send the frame somewhere the player does not cover, such as the studio.
+// A page script may still send the frame to an unsupported destination.
 frame.addEventListener('load', () => {
   let href;
   try { href = frame.contentWindow.location.href; } catch { return; }

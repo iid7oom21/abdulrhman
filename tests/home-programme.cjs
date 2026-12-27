@@ -37,7 +37,7 @@ const links = [
   ...worlds,
   {id:'arcade',source:'.arcadeDoor',target:'/raven/',framed:true,ready:'#games #home-arcade #home-shelf a.game img'},
   {id:'edit',source:'[data-after-show-play]',target:'/raven/after-show/',framed:true,ready:'[data-shot=exterior]',name:['العب آخر إرسال','Play Last Transmission']},
-  {id:'studio',source:'[data-home-studio]',target:'/studio/',ready:'#root button'},
+  {id:'studio',source:'[data-home-studio]',target:'/studio/',framed:true,ready:'#root button'},
   {id:'backstage',source:'[data-home-backstage]',target:'/raven/',framed:true,ready:'#behind-paper-phone [data-atmosphere-play]'}
 ];
 
@@ -127,8 +127,8 @@ test('the bilingual homepage exposes six worlds and leads to every published des
           const filter = surface.locator('#games #home-filter');
           await expect(query).toBeVisible();
           await expect(filter).toBeVisible();
-          await expect(query).toHaveAccessibleName(lang==='en'?'Find a game':'ابحث عن لعبة');
-          await expect(filter).toHaveAccessibleName(lang==='en'?'Filter games':'تصفية الألعاب');
+          await expect(query).toHaveAccessibleName(lang==='en'?'Search RAVEN':'ابحث في رايفن');
+          await expect(filter).toHaveAccessibleName(lang==='en'?'Filter library':'تصفية المكتبة');
           await expect(surface.locator('#games')).toBeInViewport();
         } else if(link.id==='backstage'){
           await expect.poll(()=>new URL(page.url()).hash).toBe('#behind-paper-phone');
