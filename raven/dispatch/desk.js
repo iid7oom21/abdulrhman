@@ -1,3 +1,4 @@
+import {installNotebook,applyMoon,record,logCommand} from './wave/shared.js';
 import {shareButton} from './share.js';
 import {store,save,solved,visits,resume,quietMode,shortcut} from './state.js';
 import {execute,print} from './terminal.js';
@@ -10,7 +11,7 @@ const t = (ar,eng)=>en?eng:ar;
 const name = ()=>t('أرشيف منتصف الليل','Midnight archive');
 let generation=0, cleanup;
 const sections=[
- ['desk','البداية','Home'],['cases','التحقيق','Cases'],['terminal','المحطة','Terminal'],
+ ['desk','البداية','Home'],['dunes','ليالي الطريق','Road nights'],['cases','التحقيق','Cases'],['terminal','المحطة','Terminal'],
  ['archive','السجل','Records'],['shorts','المقاطع','Shorts'],['community','المجتمع','Community'],['map','الخريطة','Map']
 ];
 function sync(){
@@ -44,6 +45,7 @@ function desk(){
   <span class="dstamp">RAVEN &nbsp; / &nbsp; 03:17</span><h1>${name()}</h1>
   <p>${t('انطفأ المصباح بعد فتح الدرج بدقيقة. مرّر الضوء فوق الوثيقة واقرأ ما تركه أحدهم على الهامش.','One minute after the drawer opened, the light went out. Scan the document and read what someone left in the margin.')}</p>
   <div class="drow"><a class="daction" href="#case-3">${t('افحص الوثيقة','Scan the document')} &nbsp; ◈</a><a class="dlink" href="${next||'#cases'}">${next?t('تابع من حيث توقفت','Resume'):t('جميع الملفات','All cases')}</a></div></section>
+  <a class="w-promo" href="#dunes"><img src="./noir/stills/5.webp" loading="lazy" alt=""><span>${t('ليالي الطريق','Road nights')}</span><bdi>101 — 200</bdi></a>
   ${meter()}<div class="dlist">${items.map(([url,cover,ar,eng,hint,info])=>`<a href="#${url}"><img width="320" height="200" loading="lazy" src="./covers/${cover}.webp" alt=""><strong>${t(ar,eng)}</strong><small>${t(hint,info)}</small></a>`).join('')}</div>
   <div class="drow"><a class="dlink" href="#case-24">${t('دفتر الفرضيات','My notebook')}</a><a class="dlink" href="#case-25">${t('رتبتي','My rank')}</a><a class="dlink" href="#archive">${t('ملاحظات محذوفة','Redacted notes')}</a><a class="dlink" href="#club-100">${t('شارك في رايفن','Contribute')}</a></div>`;
 }
@@ -55,11 +57,17 @@ function terminal(){
   <form id="dform"><input id="din" dir="auto" maxlength="90" autocomplete="off" autocapitalize="characters" placeholder="HELP" aria-label="${t('الأمر','Command')}"><button class="daction">${t('تنفيذ','Run')}</button></form>
   <div id="cmds" dir="ltr">${['HELP','TRACE','ARCHIVE','NIGHT','EYE','WEEK','MEMO','WALL','CLEAR'].map(x=>'<button>'+x+'</button>').join('')}</div>
   <label><input id="dglitch" type="checkbox" style="min-height:0" ${store('glitch',true)?'checked':''}> ${t('اهتزاز خفيف عند الخطأ','Brief error effect')}</label></section>`;
-  const run=cmd=>{
-    print($('dout'),execute(cmd,en));
+  const input=$('din');
+  import('./soundlab/keys.js').then(({installKeys})=>{
+    if(input.isConnected)cleanup=installKeys(input);
+  });
+  const run=(cmd,manual=true)=>{
+    const result=execute(cmd,en);
+    if(manual)logCommand(cmd.trim().toUpperCase(),!result.invalid);
+    print($('dout'),result);
     $('din').value='';
   };
-  run('HELP');
+  run('HELP',false);
   $('dform').onsubmit=e=>{e.preventDefault();run($('din').value)};
   $('cmds').onclick=e=>{if(e.target.matches('button')) run(e.target.textContent)};
   $('dglitch').onchange=e=>save('glitch',e.target.checked);
@@ -136,7 +144,9 @@ async function route(focus=true){
     const number=Number(hash.match(new RegExp('^'+prefix+'-([0-9]+)$'))?.[1]);
     if(number>=min && number<=max){section=key;id=number}
   }
-  if(!Object.hasOwn(mounts,section) && !['guide','map','archive','terminal','eye','reward','season'].includes(section))section='desk';
+  const entry=hash.match(/^entry-(1[0-9]{2}|200)(?:~[A-Za-z0-9_-]{1,38})?$/);
+  if(entry && Number(entry[1])>100){section='dunes';id=Number(entry[1])}
+  if(!Object.hasOwn(mounts,section) && !['dunes','guide','map','archive','terminal','eye','reward','season'].includes(section))section='desk';
   const nav=$('dnav');
   for(const a of nav.children){
     if(a.hash==='#'+section){a.setAttribute('aria-current','page');nav.scrollLeft+=a.offsetLeft-nav.offsetLeft-(nav.clientWidth-a.offsetWidth)/2}
@@ -146,7 +156,20 @@ async function route(focus=true){
   document.title=active+' · RAVEN';
   app.replaceChildren();
   const pane=document.createElement('div');pane.className='dispatch-content';
-  if(Object.hasOwn(mounts,section)){
+  if(section==='dunes'){
+    const controller=new AbortController();
+    cleanup=()=>controller.abort();
+    app.append(pane);
+    try{
+      const wave=await import('./wave/index.js');
+      if(v!==generation)return;
+      await wave.mount(pane,id,en,controller.signal);
+    }catch(error){
+      if(v!==generation)return;
+      console.error(error);
+      pane.innerHTML='<p>تعذّر فتح الملف. <a href="#dunes">العودة إلى الفهرس</a></p>';
+    }
+  }else if(Object.hasOwn(mounts,section)){
     style(section);
     if(en){const info=document.createElement('p');info.className='dintro';info.textContent='Arabic edition';app.append(info)}
     pane.lang='ar';pane.dir='rtl';app.append(pane);
@@ -164,6 +187,18 @@ async function route(focus=true){
     }
   } else ({desk,worldMap,map:worldMap,guide,archive,terminal,eye:bonus,reward:bonus,season:bonus})[section](section);
   if(v!==generation)return;
+  if(id && ['cases','shorts'].includes(section)){
+    const code=mounts[section][0]+'-'+id;
+    record(code);
+    let counted=false;
+    const finish=()=>{if(!counted&&v===generation){record(code,true);counted=true}};
+    if(section==='cases'){
+      const win=e=>{if(e.detail?.id===id)finish()};
+      document.addEventListener('dispatch-win',win);
+      const close=cleanup;
+      cleanup=()=>{document.removeEventListener('dispatch-win',win);close?.()};
+    }else pane.querySelector('video')?.addEventListener('ended',finish,{once:true});
+  }
   if(section==='cases' && id){
     const title=CASES[id-1].title;
     document.title=title+' · RAVEN';
@@ -186,4 +221,7 @@ document.addEventListener('keydown',shortcut);
 addEventListener('raven:quiet',sync);
 addEventListener('hashchange',()=>{if(location.hash!=='#desk-main')route()});
 addEventListener('pagehide',()=>{if(typeof cleanup==='function')cleanup()});
+installNotebook($('wave-float'));
+applyMoon();
+addEventListener('storage',applyMoon);
 sync();route(false);

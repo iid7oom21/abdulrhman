@@ -1,0 +1,46 @@
+.wave-objects .ws{max-width:732px;text-align:center}
+.wave-objects .ws canvas{display:block;width:100%;border-radius:12px}
+.wave-objects .ws table{border-collapse:collapse;width:100%}
+.wave-objects .ws td{border-bottom:1px dashed #8b7d65;padding:.6rem}
+.wave-objects .wo-phone{max-width:354px;border:7px solid #283744;border-radius:36px;background-size:cover;background-position:center;padding:20px 15px 38px}
+.wo-phone strong,.wo-symbol{display:block;font:400 3.6rem RavenText;line-height:1.7}
+.wo-symbol{color:var(--gold)}
+.wo-phone bdi{color:#f7cc98;font-size:.9rem}
+.wo-phone button,.wo-paper button{display:block;text-align:start;width:100%;border-color:#849eb448;background:#111d2bbb;font-size:.95rem;margin-top:8px}
+.wave-objects .wo-paper{max-width:500px;padding:clamp(22px,6vw,55px);background:repeating-linear-gradient(#ffffff09,#ffffff09 2px,#46300c04 3px),linear-gradient(40deg,#baa986,#fbf1d8 66%,#c2ae87);color:#2f291f;box-shadow:0 9px 22px #0007;transform:rotate(-.4deg);border-radius:3px}
+.wo-paper h2{border-block:2px solid #493827;margin:.7rem 0;padding:.55rem 0;color:#201b15}
+.wo-paper button,.wo-paper button:enabled:hover{background:#efe9d442;color:#30261b;border:1px solid #72634380}
+.wo-paper button:enabled:is(:hover,:focus-visible){background:#5d161920;color:#5f241c}
+.wo-paper p{margin-block:.8rem}
+.wo-news img{filter:grayscale(1) sepia(.43);mix-blend-mode:multiply;max-height:186px;margin-block:1rem}
+.wo-news h2{font-size:2.15rem}
+.wo-cams{display:grid;grid-template-columns:1fr 1fr;gap:6px;direction:ltr}
+.wo-cams button{position:relative;padding:0;overflow:hidden}
+.wo-cams img{width:100%;aspect-ratio:1.3;object-fit:cover;filter:grayscale(1)}
+.wo-cams bdi{position:absolute;bottom:6px;left:6px;color:#eefff2;font:clamp(.65rem,2.5vw,.95rem) monospace;background:#08100de3;padding:3px}
+.wo-cams button::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0002,#0002 1px,transparent 1px,transparent 3px)}
+.wave-objects .wo-qr,.wo-moon{display:block;margin:0 auto 14px;width:min(264px,85%);height:auto}
+.wo-moon{filter:drop-shadow(0 0 45px #c0e6ff55)}
+.wo-time{background-position:center;background-size:cover;border-radius:14px;padding:clamp(32px,9vw,92px) 12px}
+.wo-clock,.wo-screen time{display:block;color:#f9deaa;font:400 clamp(3.1rem,10vw,6.5rem) RavenText;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.wo-grade{position:relative;isolation:isolate;--split:50%;overflow:hidden;cursor:ew-resize;border-radius:12px}
+.wo-grade .wo-layer{position:absolute;inset:0;filter:brightness(.85) saturate(.35) contrast(1.32) sepia(.34) hue-rotate(155deg);clip-path:inset(0 0 0 var(--split))}
+.wo-grade i{position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:white}
+.wo-grade i:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);left:50%;background:white;color:#183549;border-radius:50%;width:32px;line-height:32px}
+.wo-grade p{position:absolute;bottom:9px;left:12px;padding:.3rem .75rem;background:#050609ab;color:white}
+.wo-grade p:last-child{left:auto;right:12px}
+.wo-mirror{background:linear-gradient(112deg,#132635,#51708644,#2a343a);border:5px double #ab9368;border-radius:35%;padding:3rem 1.25rem;font:500 clamp(1.2rem,4vw,2rem)/1.95 RavenKufi;transform:scaleX(-1);transition:transform .35s}
+.wo-clear{transform:none}
+.wo-calendar{display:grid;grid-template-columns:repeat(7,1fr);margin-top:18px;gap:6px}
+.wo-calendar button{color:#aac0cf;padding:0;border:1px solid #243342}
+.wo-calendar .wo-lit{color:#fbd59c;background:#3a2d19;border-color:#bb8d55}
+.wo-calendar [aria-current]{outline:1px solid #b6deef}
+.wave-objects textarea{width:100%;height:38vh}
+.wo-screen{margin:0;padding:0;inset:0;border:0;width:100%;height:100%;max-width:none;max-height:none;background-size:cover;background-position:center;color:white;overflow:hidden}
+.wo-screen[open]{display:grid;place-items:center;text-align:center}
+.wo-screen::before{content:'';position:absolute;inset:-15%;background:radial-gradient(ellipse at center,#bbc9d949,transparent 54%);animation:wo-mist 20s ease-in-out alternate infinite}
+@keyframes wo-mist{from{transform:translateX(-26%)}to{transform:translateX(25%)}}
+.wo-screen>div{z-index:1}
+.wo-screen button{margin-top:12vh}
+.wo-screen time{font-size:clamp(2.75rem,14vw,12rem);color:white}
+@media(print){.dh,.wave-head,.wave-tail,.wave-bar,.w-controls,.dfoot,#wave-float{display:none!important}body{background:white}}

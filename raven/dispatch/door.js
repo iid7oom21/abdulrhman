@@ -1,3 +1,4 @@
+import {applyMoon} from './wave/shared.js';
 import {shareButton} from './share.js';
 import {solved,resume,shortcut,quietMode} from './state.js';
 const get=id=>document.getElementById(id);
@@ -6,6 +7,8 @@ shareButton(get('desk-share'),'arcade',()=>get('home-arcade-title').textContent,
 function refresh(){
   const en=document.documentElement.lang==='en';
   get('desk-share').title=get('desk-share').ariaLabel=en?'Share the library':'مشاركة المكتبة';
+  get('wave-door').firstElementChild.textContent=en?'Road nights':'ليالي الطريق';
+  get('wave-menu').textContent=en?'Road nights · 101–200':'ليالي الطريق · 101–200';
   const label=en?'Midnight archive':'أرشيف منتصف الليل';
   const n=solved().size;
   get('desk-menu').textContent=door.querySelector('strong').textContent=label;
@@ -18,11 +21,17 @@ function refresh(){
   link.hidden=!next;
   link.textContent=en?'Resume':'تابع من حيث توقفت';
   if(next)link.href=next;
-  for(const a of [...door.querySelectorAll('a'),get('desk-menu')]){
+  for(const a of [...door.querySelectorAll('a'),get('desk-menu'),get('wave-menu')]){
     const url=new URL(a.href);url.searchParams.set('lang',en?'en':'ar');
     a.href=url;
   }
 }
+applyMoon();
+addEventListener('storage',applyMoon);
+import('./soundlab/keys.js').then(({installKeys})=>{
+  const term=get('rvnTermInput');
+  if(term)installKeys(term);
+});
 refresh();
 document.addEventListener('raven:language',()=>queueMicrotask(refresh));
 addEventListener('storage',refresh);

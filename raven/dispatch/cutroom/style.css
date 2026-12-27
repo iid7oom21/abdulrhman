@@ -1,0 +1,46 @@
+.wave-cutroom{color:#f1f5fa;line-height:1.85}
+.wave-cutroom :is(.cr-panel,.cr-tools){min-width:0;padding:clamp(.9rem,2.5vw,1.5rem);border-radius:1rem;background:linear-gradient(145deg,#101e2d,#08121d);border:1px solid var(--hair)}
+.wave-cutroom .cr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:1.15rem}
+.wave-cutroom :is(.cr-grid,.cr-panel,.cr-tools,.cr-note,.cr-row,.cr-field)+*{margin-block-start:.85rem}
+.wave-cutroom .cr-grid>*{min-width:0;margin-block:0}
+.wave-cutroom .cr-row{display:flex;flex-wrap:wrap;gap:.57rem;align-items:center;margin-top:.85rem}
+.wave-cutroom :is(h3,summary){color:var(--gold);font-size:1.12rem;line-height:1.7;margin-bottom:.65rem}
+.wave-cutroom :is(.cr-note,.cr-status){color:var(--muted);font-size:.95rem;line-height:1.9}
+.wave-cutroom .cr-note{margin-block:.7rem}
+.wave-cutroom .cr-status:not(:empty){padding-block:.7rem;color:var(--ice)}
+.wave-cutroom button[aria-pressed=true]{background:var(--gold);color:#0e1016}
+.wave-cutroom .cr-field{min-width:0;display:grid;gap:.35rem;margin-block:.75rem;color:var(--ice)}
+.wave-cutroom :is(textarea,select,input[type=file]){width:100%;max-width:100%;color:#e9eff6}
+.wave-cutroom input[type=range]{flex:auto;padding-inline:0;direction:ltr}
+.wave-cutroom textarea{resize:vertical}
+.wave-cutroom .cr-consent{display:flex;align-items:center;gap:.45rem;margin-block:.6rem}
+.wave-cutroom video,.wave-cutroom canvas,.wave-cutroom img,.wave-cutroom audio{display:block;width:100%;height:auto;max-width:100%;margin-inline:auto}
+.wave-cutroom :is(video,canvas,img){border-radius:.75rem;max-height:68svh;object-fit:contain;background:#040910}
+.wave-cutroom audio{height:45px;margin-block:.8rem}
+.wave-cutroom .cr-film{position:relative}
+.wave-cutroom .cr-film video{max-height:min(69svh,670px)}
+.wave-cutroom .cr-film img{position:absolute;top:0;left:0;width:50%;height:80%;background:#e9dfc6}
+.wave-cutroom .cr-refs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;max-width:40rem;margin:auto}
+.wave-cutroom .cr-refs figure{text-align:center}
+.wave-cutroom .cr-refs a{margin-top:.35rem}
+.wave-cutroom .cr-review,.wave-cutroom .cr-crop{position:relative;align-self:start}
+.wave-cutroom .cr-pin{position:absolute;display:block;width:12%;aspect-ratio:1;border:2px solid #ffda93;border-radius:50%;box-shadow:0 0 0 5px #18273770;transform:translate(-50%,-50%);pointer-events:none}
+.wave-cutroom .cr-overlay img{position:absolute;top:0;left:0;pointer-events:none;background:none}
+.wave-cutroom .cr-alert{position:absolute;top:9%;right:3%;padding:.32rem .8rem;color:#ffe4b2;background:#061321e9;border-right:3px solid var(--gold);font-size:.85rem}
+.wave-cutroom blockquote{font:500 clamp(1.2rem,2.4vw,2rem)/1.8 RavenKufi;text-align:center;color:#ffe7bd;padding:clamp(1rem,3vw,3rem);margin:0 0 1.2rem}
+.wave-cutroom .cr-crop{overflow:hidden;justify-self:center}
+.wave-cutroom .cr-crop video{position:absolute;inset:0;height:100%;max-height:none;object-fit:cover}
+.wave-cutroom .cr-guides{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(100% - 1px),#ffdc987e 0),linear-gradient(0deg,transparent calc(100% - 1px),#ffdc987e 0);background-size:33.333% 33.333%}
+.wave-cutroom .cr-sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin-block:.6rem}
+.wave-cutroom .cr-sequence>div{background:#030c14;text-align:center;padding:.4rem .12rem;font-size:.86rem;border-top:3px solid #476782}
+.wave-cutroom .cr-sequence>.cr-now{border-color:var(--gold)}
+.wave-cutroom .cr-sequence button{font-size:.82rem;color:var(--ice);padding:.22rem .45rem}
+.wave-cutroom output,.wave-cutroom bdi{font-variant-numeric:tabular-nums}
+.wave-cutroom details{margin-block:1rem;padding-top:.8rem;border-top:1px solid var(--hair)}
+.wave-cutroom summary{min-height:44px}
+.wave-cutroom [hidden]{display:none}
+@media(max-width:760px){
+ .wave-cutroom .cr-grid{grid-template-columns:1fr;gap:.85rem}
+ .wave-cutroom .cr-refs .dlink{padding:.38rem}
+ .wave-cutroom .cr-panel .dlink{padding:.5rem .67rem}
+}

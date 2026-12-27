@@ -20,6 +20,10 @@ Open `http://127.0.0.1:8786/raven/`.
 
 The [midnight archive](raven/dispatch/) adds 23 short challenges, a notebook, investigator ranks, a bilingual terminal, 25 video drafts and 25 community activities. [Feature index, verification and publishing notes](docs/MIDNIGHT.md). References to retired cases in practice exercises are independent of the removed stories.
 
+## Road nights · 101–200
+
+[Road nights](https://iid7oom21.github.io/abdulrhman/raven/dispatch/#dunes) brings 100 individually addressable entries to the archive. Explore desert mysteries, a sound studio, interactive evidence, editing exercises and a press room. [Arabic guide to the files, data and tests](docs/ROAD-NIGHTS.md).
+
 ## Written case continuation
 
 `raven/deleted-name/play/` is a generic bilingual case client, with the same persistent soundtrack shell. It receives only the current scene and earned materials from `/api/case/*`. The private story pack, unrevealed scenes and author solution are not included in this branch. GitHub Pages cannot run that API: without a configured server, the client shows an unavailable state and the static opening remains usable. The opening offers continuation only when the server reports a written case available.

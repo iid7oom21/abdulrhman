@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1500" width="2000" height="3000" role="img" aria-label="RAVEN 17 · Episode 03 · illustrated study">
+<defs>
+  <pattern id="engrave" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+    <path d="M0 0V10" stroke="#0b171c" stroke-width="4"/>
+  </pattern>
+  <pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.5" fill="#0b171c"/></pattern>
+  <linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#fce7bd"/><stop offset="1" stop-color="#a87c52"/></linearGradient>
+</defs>
+<rect width="1000" height="1500" fill="#0b171c"/>
+<path d="M0 0H1000V420L478 581L0 428Z" fill="#bf3b24"/>
+<path d="M0 0H515L0 185ZM563 0H1000L852 103Z" fill="url(#engrave)"/>
+<path d="M499 281L-25 1112H754Z" fill="url(#shaft)"/>
+<path d="M507 305L167 1045H560L0 1160L0 975Z" fill="url(#dots)" opacity=".5"/>
+<path d="M292 383L373 248H582L661 390L585 417H355Z" fill="#0b171c"/>
+<ellipse cx="478" cy="391" rx="176" ry="20" fill="#f7c674"/>
+<ellipse cx="478" cy="392" rx="95" ry="9" fill="#fff8de"/>
+<path d="M470 401L219 1062H662L503 401Z" fill="#ffe1a6" opacity=".66"/>
+<!-- An angular raven and a sealed envelope -->
+<path d="M1000 440L858 531Q737 449 617 532L581 547Q487 556 405 667L538 631L484 693L586 656L551 699L645 666Q604 766 698 864L657 831L708 956L639 1051H1000Z" fill="#0b171c"/>
+<path d="M410 663L581 548L681 525L570 584Z" fill="#d4472e"/>
+<path d="M428 651L533 595L577 591Z" fill="#fff2c4"/>
+<path d="M581 559Q709 465 827 540L698 524L658 547L760 537L606 576Z" fill="#fbdb99"/>
+<path d="M613 578L718 550L666 595Z" fill="#ab3629"/>
+<circle cx="661" cy="574" r="13" fill="#f5d99e"/><circle cx="659" cy="575" r="6" fill="#0b171c"/>
+<path d="M686 641L967 506L716 696L895 649L759 734L961 671L713 791L868 755L732 855Z" fill="#f3c288"/>
+<path d="M686 641L967 506L716 696L895 649L759 734L961 671L713 791L868 755L732 855Z" fill="url(#engrave)"/>
+<path d="M649 650L645 718L670 688L662 761L682 721L676 792L696 768L688 814L657 778L634 698Z" fill="#d2482b"/>
+<path d="M0 1022L1000 960V1155L0 1190Z" fill="#8d3526"/>
+<path d="M0 1112L1000 993V1150L0 1216Z" fill="url(#engrave)"/>
+<path d="M48 1148L290 900L653 949L767 1116L212 1182Z" fill="#0b171c"/>
+<path d="M100 1118L299 890L642 921L733 1083Z" fill="#f7dfb2"/>
+<path d="M100 1118L476 995L733 1083L418 963Z" fill="#311d1b"/>
+<path d="M299 890L468 1021L642 921L471 1000Z" fill="#261919"/>
+<circle cx="460" cy="1007" r="35" fill="#c13422"/><circle cx="460" cy="1007" r="27" fill="none" stroke="#f6d6a5" stroke-width="2"/>
+<path d="M459 1009L310 1500H402L464 1009Z" fill="#df4127"/><path d="M463 1006L358 1500H366Z" fill="#fff3ca"/>
+<g text-anchor="middle" font-family="Georgia,serif" fill="#fff1c9">
+  <text x="500" y="212" font-size="145" letter-spacing="-7" font-weight="bold" stroke="#0b171c" stroke-width="12" paint-order="stroke">RAVEN 17</text>
+  <text x="450" y="279" font-size="25" letter-spacing="9">EPISODE 03</text>
+  <text x="708" y="1348" font-size="99" lang="ar" direction="rtl">أثر الضوء</text>
+  <path d="M480 1385H916" stroke="#c13422" stroke-width="4"/>
+  <text x="696" y="1432" font-size="24" letter-spacing="5">POSTER STUDY</text>
+</g>
+<path d="M25 25H975V1475H25Z" stroke="#ead2a0" fill="none" stroke-width="6"/>
+</svg>

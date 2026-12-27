@@ -1,0 +1,98 @@
+.wave-soundlab{
+ --sl-amber:#f0c486;--sl-cool:#99ddea;--sl-line:#35495b;
+ width:min(46rem,100%);margin-inline:auto;overflow-wrap:anywhere;text-align:center;
+ border-radius:1.1rem;border:1px solid #2a3b4c;padding:clamp(.88rem,3vw,1.8rem);
+ background:radial-gradient(ellipse at 0 0,#182f4390,transparent 60%),linear-gradient(155deg,#101e2a,#090f19);
+ box-shadow:inset 0 1px 0 #ffffff0c,0 1.4rem 3rem #03050a59
+}
+.wave-soundlab *{min-width:0}
+.wave-soundlab .sl-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.88rem;align-items:center}
+.wave-soundlab :is(.sl-status,.sl-stage,.sl-row,.sl-notes,.sl-text,.sl-caption):empty{display:none}
+.wave-soundlab .sl-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.6rem}
+.wave-soundlab .sl-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border:1px solid var(--sl-line);min-height:44px;
+ max-width:100%;font:inherit;line-height:1.52;padding:.5rem .9rem;border-radius:.54rem;color:#e6f1fb;text-decoration:none;
+ background:linear-gradient(#16293a,#112033);box-shadow:inset 0 1px 0 #ffffff08;cursor:pointer
+}
+.wave-soundlab .sl-btn:disabled{opacity:.46;cursor:default}
+.wave-soundlab .sl-main{font-weight:bold;background:linear-gradient(140deg,#f6dcae,#dbad70);color:#151412;border-color:#ffd49c}
+.wave-soundlab .sl-btn:is([aria-pressed=true],[aria-current=true]){background:#133545;color:var(--sl-cool);border-color:var(--sl-cool)}
+.wave-soundlab .sl-btn:hover:not(:disabled){border-color:var(--sl-amber)}
+.wave-soundlab .sl-tuned::after{content:"✓";color:var(--sl-cool)}
+.wave-soundlab .sl-text{line-height:1.88;color:#c7d8e6}
+.wave-soundlab .sl-label{color:var(--sl-amber);font-size:.98rem}
+.wave-soundlab .sl-status{font-weight:500;color:var(--sl-amber);padding-block:.95rem .25rem}
+.wave-soundlab .sl-file,.wave-soundlab .sl-command,.wave-soundlab .sl-choice{padding:.59rem;max-width:100%;width:100%;border:1px solid var(--sl-line);background:#06111c;font-size:1rem;color:#def0fe}
+.wave-soundlab .sl-file::file-selector-button{border:none;background:#24445d;border-radius:.4rem;margin-inline-end:.7rem;padding:.5rem;color:white}
+.wave-soundlab .sl-command{font:1.23rem/1.75 monospace;letter-spacing:.08em;color:var(--sl-cool)}
+.wave-soundlab .sl-media{display:none}
+.wave-soundlab .sl-code{display:inline-block;font:600 .93rem/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.035em;color:var(--sl-cool);direction:ltr;white-space:nowrap}
+.wave-soundlab .sl-deck{padding:1rem .9rem;isolation:isolate;position:relative;border:1px solid #324454;border-radius:.85rem;background:linear-gradient(0deg,#091726,#070e18)}
+.wave-soundlab .sl-deck::before{content:"";position:absolute;top:1.25rem;right:1.13rem;width:.48rem;height:.48rem;border-radius:50%;background:#36434f}
+.wave-soundlab .sl-playing::before{background:#ffb07c;box-shadow:0 0 .7rem #ff8b5a}
+.wave-soundlab .sl-title{font:600 1.15rem/1.85 RavenText,sans-serif;padding-inline:1rem;margin:0}
+.wave-soundlab .sl-deck>.sl-row{justify-content:space-between;direction:ltr}
+.wave-soundlab .sl-deck>.sl-row>.sl-row{direction:rtl}
+.wave-soundlab .sl-deck>.sl-row:has(.sl-row[hidden]){padding-inline:1rem}
+.wave-soundlab .sl-range{width:100%;min-height:44px;padding:0;cursor:pointer;touch-action:pan-y;accent-color:var(--sl-amber)}
+.wave-soundlab .sl-wave{position:relative;direction:ltr;display:grid;height:clamp(5.2rem,15vw,8rem);border:1px solid #1e3543;border-radius:.64rem;background:linear-gradient(90deg,#87dce007 1px,transparent 1px) 0 0/8.333% 100%,linear-gradient(#0c222c,#07161d);overflow:hidden}
+.wave-soundlab .sl-wave>.sl-range{position:absolute;inset:0;margin:0;height:100%;opacity:0}
+.wave-soundlab .sl-wave:focus-within{outline:2px solid var(--sl-cool);outline-offset:2px}
+.wave-soundlab .sl-wave::after{content:"";position:absolute;top:0;bottom:0;left:clamp(0px,var(--pc,0%),calc(100% - 2px));width:2px;background:var(--sl-amber);pointer-events:none;box-shadow:0 0 8px #eeb87b}
+.wave-soundlab .sl-bars,.wave-soundlab .sl-scope{display:flex;align-items:center;justify-content:space-between;height:100%;gap:clamp(1px,.26vw,3px);padding:9px 0}
+.wave-soundlab .sl-bars{background:linear-gradient(90deg,#ffbc6315 var(--pc,0%),transparent 0)}
+.wave-soundlab .sl-bars>i,.wave-soundlab .sl-scope>i{flex:1;border-radius:.22rem;background:#75bacb;box-shadow:0 0 5px #63bdd740}
+.wave-soundlab .sl-playing .sl-bars>i{background:#9ce3e8}
+.wave-soundlab .sl-caption{font-size:1.16rem;color:#fff4d9;line-height:1.72;margin:0}
+.wave-soundlab .sl-drawer{width:100%;text-align:start;max-width:100%;overflow:auto}
+.wave-soundlab .sl-drawer>summary{color:var(--sl-cool);min-height:44px;padding:.49rem;cursor:pointer}
+.wave-soundlab .sl-drawer>.sl-stack{max-height:17rem;overflow-y:auto}
+.wave-soundlab .sl-line{justify-content:start;gap:.95rem;text-align:start;font-size:.95rem}
+.wave-soundlab .sl-tiles,.wave-soundlab .sl-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.wave-soundlab .sl-boxes{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wave-soundlab .sl-boxes>button{flex-direction:column;gap:.25rem;padding:.65rem .2rem}
+.wave-soundlab .sl-boxes .sl-label{font-size:.86rem}
+.wave-soundlab .sl-channel,.wave-soundlab .sl-track{display:grid;grid-template-columns:1fr auto auto;padding:.8rem 1rem;border:1px solid var(--sl-line);border-radius:.82rem;gap:.24rem .78rem;align-items:center;background:#0c1925;text-align:start}
+.wave-soundlab .sl-channel>.sl-range{grid-column:1/-1}
+.wave-soundlab .sl-track{padding:.55rem;grid-template-columns:minmax(0,1fr) auto auto}
+.wave-soundlab .sl-track:has(select){grid-template-columns:auto minmax(0,1fr)}
+.wave-soundlab .sl-track .sl-btn{font-size:.94rem}
+.wave-soundlab .sl-stairs{display:grid;justify-items:start;gap:.33rem}
+.wave-soundlab .sl-stairs>button{justify-content:space-between;border-radius:.38rem}
+.wave-soundlab .sl-steps{display:block;width:44px;height:21px;background:var(--sl-amber);clip-path:polygon(0 75%,25% 75%,25% 50%,50% 50%,50% 25%,75% 25%,75% 0,100% 0,100% 100%,0 100%)}
+.wave-soundlab .sl-dial{padding:1.4rem .85rem .65rem;border-radius:1rem;border:1px solid #786347;background:linear-gradient(160deg,#382b1f,#201c18 65%);box-shadow:inset 0 3px 16px #0006}
+.wave-soundlab .sl-dial>.sl-code{font-size:clamp(1.6rem,6.2vw,2.5rem);color:#f3c57f;letter-spacing:.07em;text-shadow:0 0 1rem #eaa95650}
+.wave-soundlab .sl-scale{height:3rem;position:relative;margin:.85rem .6rem 0;background:repeating-linear-gradient(90deg,#e2b478,transparent 1px,transparent 5%) left bottom/100% 90% no-repeat,repeating-linear-gradient(90deg,#b58e61,transparent 1px,transparent 1%) left bottom/100% 35% no-repeat;border-bottom:1px solid #bd8e58}
+.wave-soundlab .sl-scale::before{content:'';position:absolute;left:var(--pc,0%);width:3px;background:#ff8680;box-shadow:0 0 .55rem #ff605e;top:0;bottom:-.21rem}
+.wave-soundlab .sl-tiles{direction:ltr}
+.wave-soundlab .sl-scope{height:9rem;align-items:end;direction:ltr;border-bottom:1px solid #e1c89d;background:repeating-linear-gradient(0deg,#1f3341,transparent 1px,transparent 25%)}
+.wave-soundlab .sl-cassette{border-radius:.9rem;padding:2.3rem 1.1rem;box-shadow:inset 0 .19rem .2rem #fff2,inset 0 -.44rem .4rem #0007;border:3px solid #392d29;background:linear-gradient(#716458 0 14%,#ddcba6 14% 34%,#ad602c 34% 49%,#54382d 49% 58%,#ccb894 58% 80%,#594a42 80%);width:min(100%,27rem);margin:auto}
+.wave-soundlab .sl-window{display:flex;align-items:center;justify-content:space-between;gap:.4rem;border:4px solid #4d3a30;background:#121518;box-shadow:inset 0 0 2rem #000;border-radius:3rem;padding:.64rem}
+.wave-soundlab .sl-reel{width:24%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#071114 12%,transparent 14% 34%,#c1b498 35% 42%,#19100b 44% 61%,#534437 63% 70%,#0e0a08 71%),repeating-conic-gradient(#d4c4b6 0deg 30deg,#333 31deg 60deg)}
+.wave-soundlab .sl-rolling .sl-reel{animation:sl-wind 1.7s linear infinite}
+.wave-soundlab .sl-empty{background:#080b0e;border-color:#253343}
+.wave-soundlab .sl-empty .sl-window{visibility:hidden}
+.wave-soundlab .sl-hardware{display:grid;grid-template-columns:repeat(4,1fr);gap:.32rem;width:min(100%,27rem);margin:auto}
+.wave-soundlab .sl-hardware button{font-size:.88rem;font-weight:700;padding:.75rem .24rem;border-bottom:5px solid #263645}
+.wave-soundlab .sl-hardware button:active{border-bottom-width:1px}
+.wave-soundlab .sl-stage{display:flex;align-items:center;justify-content:center;gap:1rem}
+.wave-soundlab .sl-pan{flex:1;height:85px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#59c7ed5c 0 2px,transparent 2px 1.65rem),linear-gradient(0deg,transparent 49%,#ffc47766 50%,transparent 51%);border:1px solid #2e4956;border-radius:.6rem}
+.wave-soundlab .sl-stage:has(.sl-pan){direction:ltr}
+.wave-soundlab .sl-pan i{position:absolute;top:50%;width:1.1rem;height:1.1rem;transform:translate(-50%,-50%);background:#ffdb9e;border-radius:50%;box-shadow:0 0 1.5rem .5rem #ffd99b99;transition:left .3s linear}
+.wave-soundlab .sl-door{display:grid;place-items:center;position:relative;height:11rem;width:100%;overflow:hidden;border-radius:.75rem;background:radial-gradient(ellipse at 50% 100%,rgb(114 153 162 / var(--breath,.25)),#030609 60%)}
+.wave-soundlab .sl-door::before{content:'';width:5rem;height:8rem;transform:scaleX(var(--aperture,1)) perspective(300px) rotateY(36deg);transform-origin:left;background:linear-gradient(120deg,#ffd9a1,#644123);box-shadow:0 0 2rem #ffaf6155;transition:transform .25s linear}
+@keyframes sl-wind{to{transform:rotate(1turn)}}
+@media(max-width:525px){
+ .wave-soundlab .sl-deck{padding:.8rem .7rem}
+ .wave-soundlab .sl-deck>.sl-row>.sl-row{order:-1;flex-basis:100%}
+ .wave-soundlab .sl-btn{padding:.54rem .58rem}
+ .wave-soundlab .sl-track{gap:.45rem}
+ .wave-soundlab .sl-track .sl-btn{font-size:.9rem;padding-inline:.42rem}
+ .wave-soundlab .sl-boxes,.wave-soundlab .sl-tiles{gap:.39rem}
+ .wave-soundlab .sl-boxes .sl-label{font-size:.78rem}
+ .wave-soundlab .sl-hardware button{padding:.6rem 0}
+ .wave-soundlab .sl-hardware .sl-main{padding-inline:.1rem}
+ .wave-soundlab .sl-window .sl-code{font-size:.8rem}
+}
+@media(max-width:380px){.wave-soundlab .sl-boxes .sl-code{font-size:.8rem}.wave-soundlab .sl-track>.sl-code{display:none}}
+@media(prefers-reduced-motion:reduce){.wave-soundlab .sl-reel{animation:none!important}.wave-soundlab *{transition:none!important}}
