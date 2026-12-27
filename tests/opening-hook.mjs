@@ -188,6 +188,9 @@ test('written opening: choices, display boundaries, language and access',async t
           : {jonas:'You addressed the draft to Jonas alone in this scene.',both:'You addressed the draft to Jonas and Claire in this scene.',draft:'You kept the draft to yourself.',spoken:'You gave no one a written reply.'};
         assert.equal(await paragraphs.nth(2).innerText(),outcomes[recipient || 'spoken']);
         assert.equal(await ending.locator('#hook-open-notebook').innerText(),arabic ? 'افتح دفتري' : 'Open my notebook');
+        const activity = ending.locator('#hook-next-activity');
+        assert.match(await activity.innerText(),arabic ? /آخر إرسال/ : /Last Transmission/);
+        assert.equal(await activity.getAttribute('href'),'../after-show/?activity=edit&lang='+language);
       };
       assert.equal(await page.locator('#hook-summary').evaluate(node => node.open),false);
       await checkRecap(lang);
@@ -196,6 +199,10 @@ test('written opening: choices, display boundaries, language and access',async t
       const stable=await layers();await page.click('#lang-switch');assert.deepEqual(await layers(),stable);
       await checkRecap(lang === 'en' ? 'ar' : 'en');
       await page.click('#lang-switch');assert.deepEqual(await layers(),stable);await preservedStorage();
+      await page.locator('#hook-open-notebook').press('Enter');
+      assert.equal(await page.locator('#reading-details').evaluate(node=>node.open),true);
+      assert.equal(await page.locator('#reading-summary').evaluate(node=>node===document.activeElement),true);
+      assert.deepEqual(await layers(),stable);
     }
     return {choice,recipient,written};
   });

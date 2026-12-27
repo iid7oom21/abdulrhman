@@ -454,6 +454,7 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       endTitle:'نهاية الافتتاح المحلي',
       discovery:title => `اقتبست المسودة غير الموقّعة ملاحظتك عن نقص الصورة، وأضافت أن اختلاف النسخ لا يغيّر نتيجة الملف. لم تعتمد تلك النتيجة. ينتهي الافتتاح عند عنوان «${title}»، قبل أن ترى القيد نفسه.`,
       writtenReply:'ما كتبته في المسودة', spokenReply:'ما قلته في الصالة', notebook:'افتح دفتري',
+      nextActivity:'جرّب «آخر إرسال» في ورشة المونتاج',
       summary:'مراجعة اختياراتي وطبقات المعرفة الأربع', summaryWritten:'كتبت ردّك في المسودة.',
       summarySpoken:'ذكرت بصوت مسموع في الصالة أنك لم تفحص الأصل ولم تعتمد النتيجة المضافة.',
       layers:['قول مسموع في المشهد','مسودة كتبتها','مشاركة داخل المشهد','معرفة المستلم من المادة المكتوبة'], none:'لا يوجد.', heard:'سمع يوناس وكلير وإيلينا:', noWritten:'لم تستلم نص المسودة المكتوبة.',
@@ -503,6 +504,7 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       endTitle:'End of the local opening',
       discovery:title => `The unsigned draft quoted your note about the incomplete image, then claimed that differences between copies did not affect the file’s result. You never approved that claim. The opening ends at the title “${title}”, before you see the entry itself.`,
       writtenReply:'What you wrote in the draft', spokenReply:'What you said in the room', notebook:'Open my notebook',
+      nextActivity:'Try Last Transmission in the editing workshop',
       summary:'Review my choices and the four knowledge layers', summaryWritten:'You wrote your reply in the draft.',
       summarySpoken:'You said aloud in the room that you had not examined the original or approved the added conclusion.',
       layers:['Spoken aloud in the scene','Your written draft','Sharing within the scene','Recipient knowledge from the written material'], none:'None.', heard:'Jonas, Claire and Elena heard:', noWritten:'Did not receive the written draft.',
@@ -651,7 +653,15 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
       const notebook = element('a',c.notebook,'opening-main-action');
       notebook.id = 'hook-open-notebook';
       notebook.href = '#reading-summary';
-      notebook.addEventListener('click',() => { document.getElementById('reading-details').open = true; });
+      notebook.addEventListener('click',event => {
+        const details = document.getElementById('reading-details');
+        const target = document.getElementById('reading-summary');
+        if (!details || !target) return;
+        event.preventDefault();
+        details.open = true;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center'});
+      });
       ending.append(notebook);
     }
     ending.append(sceneArt('quiet-ending','investigation',2));
@@ -673,7 +683,10 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
     const back = element('a',c.back);back.id = 'hook-back-case';back.href = '#title';
     back.addEventListener('click',() => document.getElementById('title').focus({preventScroll:true}));
     const preview = element('a',c.preview);preview.id = 'hook-preview';preview.href = lang() === 'en' ? '../dialogue/?lang=en' : '../dialogue/';preview.target = '_blank';preview.rel = 'noopener';
-    nav.append(back,preview);ending.append(summary,nav);
+    const activity = element('a',c.nextActivity);
+    activity.id = 'hook-next-activity';
+    activity.href = '../after-show/?activity=edit&lang=' + lang();
+    nav.append(back,activity,preview);ending.append(summary,nav);
   }
   function renderScene() {
     const c = t();
