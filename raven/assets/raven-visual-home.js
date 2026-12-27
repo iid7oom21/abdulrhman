@@ -38,7 +38,12 @@
     enterAfterShow:['ادخل بعد العرض','Enter After the Show'],
     cinemaGames:['تجارب السينما','Cinema games'],enterCinemaGames:['تصفّح التجارب','Browse the games'],
     cinemaGamesPitch:['المونتاج والصورة، غرفة العرض، مكتب الإنتاج، وبرنامج الأمسية في محطات لعب قصيرة.','Editing and image, the projection room, the production desk, and the evening programme as short game stations.'],
-    gamesPlansNote:['عندي دقيقتين؟ ابدأ من «آخر الليل». عندك أمسية؟ القضية والمختبر بانتظارك.','Two minutes? Start with Late Night. A full evening? The case and the lab are waiting.']
+    gamesPlansNote:['عندي دقيقتين؟ ابدأ من «آخر الليل». عندك أمسية؟ القضية والمختبر بانتظارك.','Two minutes? Start with Late Night. A full evening? The case and the lab are waiting.'],
+    onairNav:['البوابة الاستعراضية','Showcase portal'],
+    onairEyebrow:['عرض بصري · Onair','Visual showcase · Onair'],
+    onairTitle:['بوابة RAVEN الاستعراضية','RAVEN Showcase Portal'],
+    onairPitch:['جولة تحريرية تفاعلية في هوية رايفن وحلقات RAVEN 17 والقضية والمحطات الإبداعية.','An interactive editorial showcase of RAVEN’s identity, RAVEN 17 episodes, the case, and creative stations.'],
+    onairEnter:['افتح البوابة','Open showcase']
   };
   const language = () => document.documentElement.lang === 'en' ? 1 : 0;
   const text = key => words[key]?.[language()] || '';

@@ -22,12 +22,14 @@ musicSettings?.addEventListener('keydown', event => {
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
 const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
-// Late Night, Ink Nights and the RAVEN Lab are whole pages. They open in the same
+// Late Night, Ink Nights, the RAVEN Lab and the Onair showcase are whole pages. They open in the same
 // frame exactly as they are, so the song carries on inside them.
 const labPath = new URL('raven/lab/', root).pathname;
+const onairPath = new URL('raven/onair/', root).pathname;
 const worlds = [
   [new URL('raven/late-night/', root).pathname, /^(?:[\w-]+\.html)?$/],
-  [labPath, /^(?:[\w-]+\/)?$/]
+  [labPath, /^(?:[\w-]+\/)?$/],
+  [onairPath, /^$/]
 ];
 const isWorld = path => worlds.some(([base, page]) => path.startsWith(base) && page.test(path.slice(base.length)));
 // Shell content follows a new query without reloading. A whole page reads its query once.
@@ -61,6 +63,10 @@ function route(value) {
     return url;
   }
   const path = page.replace(/\/?$/, '/');
+  if (isWorld(path)) {
+    url.pathname = path;
+    return url;
+  }
   if (!routes.includes(path)) return null;
   url.pathname = path;
   const oldFilmsAnchor = ['#films', '#episodeModal'].includes(url.hash);
