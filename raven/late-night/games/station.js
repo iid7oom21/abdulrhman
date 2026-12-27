@@ -122,4 +122,7 @@ function render(ui){
     window.removeEventListener('pageshow',resume);
   };
 }
-start(1,'station-shadow',['عشر ثوانٍ في المحطّة','Ten seconds at the station'],['سجّل طريقًا لظلك ثم خذ حقيبة البريد عبر باب العربة.','Record a path for your shadow, then carry the mailbag through the carriage door.'],render);
+start(1,'station-shadow',['عشر ثوانٍ في المحطّة','Ten seconds at the station'],[
+  'سجّل طريقًا لظلك ثم اعبر باب العربة بحقيبة البريد. خصّص نحو دقيقتين للتعليمات والمحاولة الأولى، وأعد المحاولة متى شئت.',
+  'Record a path for your shadow, then carry the mailbag through the carriage door. Allow about two minutes for the instructions and your first attempt. Retry at your own pace.'
+],render);

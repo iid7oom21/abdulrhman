@@ -140,10 +140,17 @@ function plan(ui,changes) {
     else saveDraft('festival-chair',program);
   }
   const heading=el('h2',t('برنامجك','Your programme'));heading.id='programme';
-  root.append(heading,el('p',t('نشاط من «بعد العرض» وآخر من «آخر الليل». المجموع التقريبي ','One After the Show workshop and one Late Night activity. About ')+(old.min+fresh.min)+t(' من ١٥ دقيقة.',' of 15 minutes.')+' '+(program.sound==='on'?t('تقدر تترك الصوت مكتومًا.','Sound is optional.'):t('الفقرتان تكتملان بالصورة والنص.','Both can be completed visually.'))));
+  const minutes=old.min+fresh.min;
+  const timing=t(
+    `ورشة من «بعد العرض» ونشاط من «آخر الليل». خصّص نحو ${minutes} دقائق للفقرتين، وخذ وقتك في كل محاولة.`,
+    `One After the Show workshop and one Late Night activity. Allow about ${minutes} minutes for both, with extra time for retries.`
+  );
+  root.append(heading,el('p',timing+' '+(program.sound==='on'?t('تقدر تترك الصوت مكتومًا.','Sound is optional.'):t('الفقرتان تكتملان بالصورة والنص.','Both can be completed visually.'))));
   for(const item of [old,fresh]){
     const box=el('article',null,'night-chapter'),siblings=options(item.group);
-    box.append(el('h3',t(...item.name)),el('p',item.min+' '+t('دقائق','min')+' · '+(item.two?t('تبادل الأدوار على جهاز واحد','Pass one device between players'):item.mood==='quiet'?t('اختيارات هادئة ووقت للمراجعة','Quiet decisions with time to review'):t('قرار يتبعه أثر مرئي','A decision with a visible result'))));
+    const part=item===old?t('الفقرة الأولى','Part 1'):t('الفقرة الثانية','Part 2');
+    const duration=t(item.min===2?'نحو دقيقتين':'نحو '+item.min+' دقائق','About '+item.min+' min');
+    box.append(el('small',part+' · '+duration),el('h3',t(...item.name)),el('p',item.two?t('تبادل الأدوار على جهاز واحد','Pass one device between players'):item.mood==='quiet'?t('اختيارات هادئة ووقت للمراجعة','Quiet decisions with time to review'):t('قرار يتبعه أثر مرئي','A decision with a visible result')));
     const row=el('div',null,'night-row');
     const path=item.group==='old' ? '../after-show/?activity='+item.id+'&festivalNext='+fresh.id : secondActivityPath(item);
     row.append(link(t('افتح الفقرة','Open activity'),ui.url(festivalURL(path,snapshot)),'night-cta'),action(t('استبدل الفقرة','Swap activity'),()=>{

@@ -134,6 +134,7 @@ test('two-minute visit includes instructions before recording, a crossing result
   await frame.getByRole('link', {name:'I have two minutes', exact:true}).tap();
   await expect(page).toHaveURL(home+'late-night/station-shadow.html?lang=en');
   await expect(status).toContainText('up once and right twice');
+  await expect(frame.locator('.night-intro')).toContainText('about two minutes for the instructions and your first attempt');
   const instructions = await frame.locator('#night-app').innerText();
   await game('record').tap();
   for (const key of ['up','right','right']) await game(key).tap();
@@ -152,6 +153,7 @@ test('two-minute visit includes instructions before recording, a crossing result
   await frame.getByRole('button', {name:'العربية'}).tap();
   await expect(frame.locator('html')).toHaveAttribute('dir','rtl');
   await expect(status).toContainText('وصلت الحقيبة');
+  await expect(frame.locator('.night-intro')).toContainText('نحو دقيقتين للتعليمات والمحاولة الأولى');
 
   // A fresh recording that misses the pedal explains why crossing would fail.
   await page.clock.install();
@@ -188,6 +190,8 @@ test('a muted festival visit keeps the chosen pair through both results and prog
   const second = cards.nth(1);
   for(let i=0;i<2;i++) await second.getByRole('button',{name:'استبدل الفقرة'}).tap();
   await expect(second.locator('h3')).toHaveText('القبة ذات السماء الناقصة');
+  await expect(cards.locator('small')).toHaveText(['الفقرة الأولى · نحو 3 دقائق','الفقرة الثانية · نحو 3 دقائق']);
+  await expect(frame.locator('#programme + p')).toContainText('نحو 6 دقائق');
   await cards.first().getByRole('link',{name:'افتح الفقرة'}).tap();
   await expect(page.locator('#site-soundtrack')).toHaveJSProperty('muted',true);
   await expect(frame.locator('html')).toHaveAttribute('dir','rtl');
@@ -221,6 +225,8 @@ test('a muted festival visit keeps the chosen pair through both results and prog
   await expect(frame.getByLabel('Sound')).toHaveValue('off');
   await expect(cards.first().locator('h3')).toHaveText('A building-sized cup');
   await expect(second.locator('h3')).toHaveText('The incomplete sky');
+  await expect(cards.locator('small')).toHaveText(['Part 1 · About 3 min','Part 2 · About 3 min']);
+  await expect(frame.locator('#programme + p')).toContainText('about 6 minutes for both');
   assert.ok(await frame.locator('html').evaluate(html => html.scrollWidth <= innerWidth));
   await second.getByRole('link',{name:'Open activity'}).tap();
   await frame.getByRole('button',{name:'العربية'}).tap();
