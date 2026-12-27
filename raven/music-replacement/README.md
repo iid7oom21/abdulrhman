@@ -23,3 +23,9 @@ Existing `gh-pages` playlist is safe to leave unchanged during these preparation
 ## Format
 
 All music is extracted as AAC in M4A containers via FFmpeg stream copy (`-map 0:a:0 -vn -c:a copy`), avoiding additional lossy re-encoding. Numeric labels are placeholders; the source videos have no verified song titles.
+
+## Separate 24-track MP3 set
+
+The MP3 inventory from #121 is in `mp3-24.json`. Its 24 recordings are pending. The published catalogue uses the 18 playable MP3s under `assets/audio/raven/`. The 32-file M4A plan above is a separate historical option.
+
+Run `node tests/music-mp3-stage.mjs` to check the live playlist, the staged inventory and any staged files already present. To reproduce the MP3s from the original files with FFmpeg, use `node scripts/prepare-raven-mp3.mjs /path/to/source-videos`. It checks for missing inputs before conversion, preserves existing files, and checks each result against the recorded size and SHA-256. The encoder version can affect the output bytes. Run `node tests/music-mp3-stage.mjs --require-media` to require all 24 verified files. Neither command switches playback.
