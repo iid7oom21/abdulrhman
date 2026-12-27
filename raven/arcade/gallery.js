@@ -38,7 +38,11 @@ export function createCards(prefix) {
       link.className = 'game';
       link.innerHTML = '<img width="320" height="200" alt="" loading="lazy" decoding="async">'+
         '<b dir="ltr"></b><span><strong></strong><small></small></span>';
-      link.querySelector('img').src = portrait(id);
+      // Both the standalone arcade and the hall resolve covers from this module.
+      // The original illustrations still work when a cover cannot be fetched.
+      const image = link.querySelector('img');
+      image.addEventListener('error', () => { image.src = portrait(id); }, {once:true});
+      image.src = new URL('../assets/game-covers/' + String(id).padStart(3, '0') + '.webp', import.meta.url).href;
       link.querySelector('b').textContent = number(id);
       link.querySelector('strong').textContent = title;
       previews.set(id,link);

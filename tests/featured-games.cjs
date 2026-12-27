@@ -20,7 +20,7 @@ const games = [
 async function fixture(route) {
   const url = new URL(route.request().url());
   if (!url.href.startsWith(base) || route.request().resourceType() === 'media') return route.abort();
-  if (route.request().resourceType() === 'image' && !url.pathname.includes('/game-icons/')) return route.abort();
+  if (route.request().resourceType() === 'image' && !url.pathname.includes('/game-icons/') && !url.pathname.includes('/game-covers/')) return route.abort();
   const pathname = url.pathname.slice(new URL(base).pathname.length);
   const file = path.resolve(root, pathname, pathname.endsWith('/') ? 'index.html' : '');
   if (!file.startsWith(root + path.sep)) return route.abort();
@@ -131,9 +131,10 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
         return image.decode();
       }));
       return {routes:cards.map(card => card.origin + card.pathname + card.hash),
-        artwork:new Set(images).size};
+        artwork:images};
     });
-    assert.equal(inventory.artwork, 100);
+    assert.deepEqual(inventory.artwork, Array.from({length:100}, (_, i) =>
+      home + 'assets/game-covers/' + String(i + 1).padStart(3, '0') + '.webp'));
     assert.deepEqual(inventory.routes, Array.from({length:100}, (_, i) => home + '#game-' + (i + 1)));
     const expand = arcade.locator('#home-expand');
     await expand.tap();
@@ -223,6 +224,21 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
       }
     });
   }
+
+  await t.test('missing widescreen covers fall back to the correct original artwork', async t => {
+    const page = await visit(t, 390);
+    await page.route('**/game-covers/*.webp', route => route.abort());
+    await page.goto(home + '#home-arcade');
+    const frame = page.frameLocator('#site-content');
+    await frame.locator('#home-filter').selectOption('games');
+    const first = frame.locator('#short-1 img');
+    const rise = frame.locator('#entry-ravnrise img');
+    await rise.scrollIntoViewIfNeeded();
+    await expect(first).toHaveAttribute('src', /^data:image\/svg/);
+    await expect(rise).toHaveAttribute('src', /game-icons\/ravnrise-sm\.webp$/);
+    await first.evaluate(image => image.decode());
+    await rise.evaluate(image => image.decode());
+  });
 
   await t.test('standalone arcade links still play and return to the selected card', async t => {
     const page = await visit(t, 360);

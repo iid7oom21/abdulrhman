@@ -30,6 +30,9 @@ test('the integrated RAVEN library', async t => {
   const filter = frame.locator('#home-filter');
   const query = frame.locator('#home-query');
   const tiles = frame.locator('#home-shelf > a');
+  const tabs = frame.locator('#library-groups button');
+  const shorts = frame.locator('#library-groups [data-choice="shorts"]');
+  const count = frame.locator('#home-count');
   await page.goto(hall);
   await page.locator('#archive-library').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
@@ -46,8 +49,61 @@ test('the integrated RAVEN library', async t => {
     if (item.image?.startsWith(mount)) assert.ok((await stat(localFile(item.image))).isFile(), item.image);
   }
   assert.equal(await frame.locator('html').evaluate(node => node.scrollWidth <= innerWidth), true);
+  assert.deepEqual(await tabs.evaluateAll(items => items.slice(0, 3).map(b => b.dataset.choice)), ['all','games','shorts']);
+  await expect(shorts).toBeInViewport({ratio:1});
+  await expect(shorts).toContainText('ألعاب قصيرة');
+  await expect(shorts.locator('small')).toHaveText('100');
+  await expect(frame.locator('#home-progress')).toContainText('الألعاب القصيرة');
+  await tabs.nth(1).tap();
+  await expect(count).toHaveText('1–4 / 104');
+  const gameIds = await tiles.evaluateAll(items => items.map(a => a.id));
+  assert.equal(new Set(gameIds).size, 104);
+  assert.deepEqual(gameIds.slice(0, 8), ['short-1','short-2','short-3','short-4',
+    'entry-deleted-name-night','entry-night-of-the-raven','entry-ravnrise','entry-space-worm']);
+  await frame.locator('#home-next').tap();
+  await expect(count).toHaveText('5–8 / 104');
+  const covers = frame.locator('#home-shelf [data-group="games"] img');
+  await expect(covers).toHaveCount(4);
+  for (const cover of await covers.all()) {
+    await expect(cover).toBeInViewport({ratio:1});
+    await expect(cover).toHaveAttribute('src', /^\.\/assets\/game-covers\/.+\.webp$/);
+    assert.equal(await cover.evaluate(async img => { await img.decode(); return img.naturalWidth / img.naturalHeight; }), 8/5);
+  }
+  await shorts.tap();
+  await expect(filter).toHaveValue('shorts');
+  await expect(count).toHaveText('1–4 / 100');
+  assert.deepEqual(await tiles.evaluateAll(items => items.map(a => a.id)), Array.from({length:100}, (_, i) => 'short-' + (i + 1)));
+  await query.fill('صعود رايفن');
+  await expect(tiles).toHaveCount(0);
+  await expect(frame.locator('#home-no-games')).toBeVisible();
+  await query.fill('٩١');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toHaveAttribute('href', '#game-91');
+  await query.clear();
+  await frame.locator('#home-next').tap();
+  await expect(count).toHaveText('5–8 / 100');
+  await frame.locator('#short-5').tap();
+  await page.waitForURL(url => url.hash === '#game-5');
+  await expect(frame.locator('#game-dialog')).toBeVisible();
+  await page.goBack();
+  await expect(frame.locator('#game-dialog')).toBeHidden();
+  await expect(filter).toHaveValue('shorts');
+  await expect(shorts).toHaveAttribute('aria-pressed','true');
+  await expect(count).toHaveText('5–8 / 100');
+  await expect(frame.locator('#short-5')).toBeInViewport({ratio:1});
+  for (let group = 0; group < 10; group++) {
+    await filter.selectOption(String(group));
+    await expect(tiles).toHaveCount(10);
+    await expect(tiles.first()).toHaveAttribute('href', '#game-' + (group * 10 + 1));
+    await expect(shorts).toHaveAttribute('aria-pressed','true');
+  }
+  await filter.selectOption('done');
+  await expect(tiles).toHaveCount(0);
+  await filter.selectOption('new');
+  await expect(tiles).toHaveCount(100);
+  await expect(shorts).toHaveAttribute('aria-pressed','true');
   for (const [group, count] of Object.entries({
-    games:104, screen:6, case:2, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
+    games:104, shorts:100, screen:6, case:2, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
   })) {
     await filter.selectOption(group);
     await expect(tiles).toHaveCount(count);
@@ -85,5 +141,16 @@ test('the integrated RAVEN library', async t => {
   await frame.locator('[data-raven-language="en"]').first().tap();
   await expect(frame.locator('#home-arcade-title')).toHaveText('RAVEN library');
   await expect(frame.locator('#entry-visual-lab')).toHaveAttribute('href', /visual-lab\/\?lang=en/);
+  await expect(shorts).toContainText('Quick games');
+  await expect(frame.locator('#home-progress')).toContainText('Quick games');
+  await shorts.tap();
+  await expect(frame.locator('#home-shelf')).toHaveAttribute('dir', 'ltr');
+  await expect(count).toHaveText('1–4 / 100');
+  await frame.locator('#home-next').tap();
+  await expect(count).toHaveText('5–8 / 100');
+  await expect(frame.locator('#short-5')).toBeInViewport({ratio:1});
+  await frame.locator('#home-prev').tap();
+  await expect(count).toHaveText('1–4 / 100');
+  await expect(frame.locator('#short-1')).toBeInViewport({ratio:1});
   assert.deepEqual(errors, []);
 });

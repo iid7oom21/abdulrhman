@@ -10,7 +10,13 @@
   align-items: center;
 }
 .gamesHeading { justify-content: space-between; margin-bottom: .75rem; }
-.gamesHeading h3 { font: 500 clamp(1.3rem, 2.4vw, 1.85rem)/1.55 var(--rvn-font-title); }
+.gamesHeading h3 { order: -1; font: 500 clamp(1.2rem, 2.4vw, 1.85rem)/1.55 var(--rvn-font-title); }
+.gamesHeading::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
 #games svg, .gameBar svg {
   flex: none;
   width: 1.28rem;
@@ -40,7 +46,15 @@
   outline: 2px solid var(--rvn-glint, #f4d39e);
   outline-offset: -2px;
 }
-#home-arcade #home-progress { color: var(--gold); font-size: .95rem; text-decoration: none; }
+#home-arcade #home-progress {
+  color: var(--gold);
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#home-progress small { color: #bdd0df; font-size: .86rem; }
+#home-progress:hover small { color: var(--gold); }
 .gamesTools label { flex: 1; min-width: 0; position: relative; }
 .gamesTools label svg { position: absolute; inset-inline-start: .72rem; top: calc(50% - .64rem); color: #adcae0; }
 #home-arcade #home-query, #home-filter, #home-arcade #home-shuffle {
@@ -56,6 +70,7 @@
 #home-arcade #home-expand { color: #c3e4fa; text-decoration: underline; text-underline-offset: .32rem; }
 #home-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: #aec5d8; font-size: .95rem; }
 #home-arcade :is(#home-next,#home-prev) { border: 1px solid var(--line); border-radius: 50%; }
+html[dir="ltr"] .gamesBrowse svg { transform: scaleX(-1); }
 #home-arcade button:disabled { opacity: .38; cursor: default; }
 #home-arcade button:enabled:hover, .gameBar button:hover { background: #193449; }
 #home-shelf {
@@ -124,14 +139,17 @@ html:has(.rvnGaming) { overflow: hidden; }
 @media (max-width: 780px) { #home-shelf { --cols: 3; } }
 @media (max-width: 640px) {
   #home-shelf { --cols: 2; --gap: 10px; }
+  #home-arcade #home-progress { display: grid; grid-template-columns: auto auto; gap: 0 .35rem; line-height: 1.2; }
+  #home-progress small { grid-column: 1 / -1; text-align: center; font-size: .78rem; }
   .gamesTools, .gamesBrowse { gap: .45rem; }
-  #home-filter { width: 30%; padding-inline: .35rem; }
+  #home-filter { width: 35%; padding-inline: .35rem; font-size: .92rem; }
   #home-arcade #home-shuffle { padding: 0; }
   #home-shuffle span { display: none; }
   #home-arcade #home-query { padding-inline-end: .2rem; padding-inline-start: 2rem; }
   .gamesTools label svg { inset-inline-start: .45rem; }
 }
 @media (max-width: 370px) {
+  .gamesHeading::before { display: none; }
   .gamesTools { flex-wrap: wrap; }
   .gamesTools label { flex-basis: 100%; }
   #home-filter { width: auto; max-width: none; flex: 1; }
@@ -142,7 +160,8 @@ html:has(.rvnGaming) { overflow: hidden; }
 /* A shared rail for the public collections, with the same focus and snap behaviour as the arcade. */
 #library-groups {
   display: flex;
-  gap: 1.1rem;
+  gap: .85rem;
+  justify-content: space-between;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: #384b5d transparent;
@@ -156,8 +175,21 @@ html:has(.rvnGaming) { overflow: hidden; }
   border-bottom: 2px solid transparent;
   padding: 0 .13rem;
   color: #a6bfd3;
+  font-size: .95rem;
 }
-#library-groups button[aria-pressed="true"] { color: var(--gold); border-color: currentColor; }
+#library-groups button small {
+  color: var(--gold);
+  background: #f4d39e13;
+  padding: .1rem .4rem;
+  font-size: .79rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: .4rem;
+}
+#home-arcade #library-groups button:is(:hover, [aria-pressed="true"]) {
+  background: linear-gradient(transparent, #f4d39e0d);
+  color: var(--gold);
+}
+#library-groups button[aria-pressed="true"] { border-color: currentColor; }
 #home-shelf .rvnItem {
   display: grid;
   grid-template-rows: auto 1fr;

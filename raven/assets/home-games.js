@@ -1,7 +1,7 @@
 import { featuredSource } from './featured-games.js?v=unified-1';
 import { games, groups } from '../arcade/catalog.js';
-import { key, readWins, createCards } from '../arcade/gallery.js?v=unified-1';
-import { collections, results, tile } from './library.js?v=unified-2';
+import { key, readWins, createCards } from '../arcade/gallery.js?v=cinema-1';
+import { collections, results, tile } from './library.js?v=cinema-1';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');
@@ -12,6 +12,8 @@ const previous = $('home-prev');
 const next = $('home-next');
 const shuffle = $('home-shuffle');
 const progress = $('home-progress');
+const progressLabel = document.createElement('small');
+progress.append(progressLabel);
 const dialog = $('game-dialog');
 const screen = dialog.querySelector('.gameScreen');
 const fullscreen = $('game-fullscreen');
@@ -26,6 +28,8 @@ let closing = false;
 let opener;
 
 const sections = $('library-groups');
+// Short labels keep all thirteen tabs visible at the hall's desktop width.
+const compactTabs = {screen:'Films & clips', case:'Case', cinema:'Cinema', extras:'Extras'};
 for (const [choice, [label]] of Object.entries(collections)) {
   if (choice !== 'all') filter.add(new Option(label, choice));
   const button = document.createElement('button');
@@ -38,33 +42,57 @@ for (const [choice, [label]] of Object.entries(collections)) {
   };
   sections.append(button);
 }
-groups.forEach((name, i) => filter.add(new Option(name, String(i))));
+const groupLabels = [
+  'Laws of space', 'Time and consequences', 'Cars and motion', 'Local life', 'Music and sound',
+  'Horror and mystery', 'Management and building', 'Multiplayer', 'Quick challenges', 'RAVEN worlds'
+];
+const completion = document.createElement('optgroup');
+completion.append(filter.querySelector('[value="done"]'), filter.querySelector('[value="new"]'));
+const quickGroups = document.createElement('optgroup');
+groups.forEach((name, i) => quickGroups.append(new Option(name, String(i))));
+filter.append(completion, quickGroups);
+document.querySelector('.arcadeAll')?.addEventListener('click', event => {
+  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  query.value = '';
+  filter.value = 'shorts';
+  list();
+});
 
 function translate() {
   $('home-arcade-title').textContent = text('مكتبة رايفن', 'RAVEN library');
   query.placeholder = text('ابحث في رايفن', 'Search RAVEN');
   query.setAttribute('aria-label', query.placeholder);
   filter.setAttribute('aria-label', text('تصفية المكتبة', 'Filter library'));
-  filter.options[1].text = text('الألعاب المكتملة', 'Completed games');
-  filter.options[2].text = text('الألعاب المتبقية', 'Unfinished games');
+  completion.label = text('تقدّم الألعاب القصيرة', 'Quick game progress');
+  completion.children[0].text = text('المكتملة', 'Completed');
+  completion.children[1].text = text('المتبقية', 'Unfinished');
+  quickGroups.label = text('تصنيفات الألعاب القصيرة', 'Quick game categories');
+  groups.forEach((name, i) => quickGroups.children[i].text = text(name, groupLabels[i]));
   sections.setAttribute('aria-label', text('أقسام المكتبة', 'Collections'));
   for (const button of sections.children) {
     const choice = button.dataset.choice;
     const label = collections[choice][en() ? 1 : 0];
-    button.textContent = label;
+    button.textContent = en() ? compactTabs[choice] || label : label;
+    button.title = button.textContent === label ? '' : label;
+    if (choice === 'shorts') {
+      const count = document.createElement('small');
+      count.textContent = games.length;
+      button.append(count);
+    }
     filter.querySelector('[value="' + choice + '"]').text = label;
   }
   const random = text('اختر لي', 'Surprise me');
   shuffle.setAttribute('aria-label', random);
   shuffle.querySelector('span').textContent = random;
-  progress.title = text('تمثالك وتقدّمك', 'Your statue and progress');
-  progress.setAttribute('aria-label', progress.title + ' ' + wins.size + ' / 100');
+  progressLabel.textContent = text('الألعاب القصيرة', 'Quick games');
+  progress.title = text('تمثالك وتقدّمك في الألعاب القصيرة', 'Your statue and quick game progress');
   previous.setAttribute('aria-label', text('السابق', 'Previous items'));
   next.setAttribute('aria-label', text('التالي', 'Next items'));
   $('home-no-games').textContent = text('ما فيه نتائج. جرّب اسمًا أو تصنيفًا ثانيًا.', 'No results. Try a different name or filter.');
   $('game-close').querySelector('span').textContent = text('الألعاب', 'Games');
   fullscreen.setAttribute('aria-label', text('ملء الشاشة', 'Full screen'));
   list(false);
+  revealSelection();
 }
 
 // Two rows by default, with native touch scrolling and an optional full grid.
@@ -89,24 +117,27 @@ function pageBy(direction) {
   if (!first) return;
   const step = first.offsetWidth + parseFloat(getComputedStyle(shelf).columnGap);
   const columns = Number(getComputedStyle(shelf).getPropertyValue('--cols'));
-  shelf.scrollBy({left: -direction * step * columns, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  const distance = (en() ? direction : -direction) * step * columns;
+  shelf.scrollBy({left: distance, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+}
+function revealSelection() {
+  const box = sections.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+  const parent = sections.getBoundingClientRect();
+  if (box.left < parent.left || box.right > parent.right) {
+    sections.scrollLeft += box.left - parent.left - (parent.width - box.width) / 2;
+  }
 }
 function list(reset = true) {
-  const left = shelf.scrollLeft;
+  const left = Math.abs(shelf.scrollLeft);
   matches = results(query.value, filter.value, wins);
-  const choice = filter.value in collections ? filter.value : 'games';
+  const choice = filter.value in collections ? filter.value : 'shorts';
   for (const button of sections.children) {
     const selected = button.dataset.choice === choice;
     button.setAttribute('aria-pressed', String(selected));
-    if (reset && selected) {
-      const box = button.getBoundingClientRect();
-      const parent = sections.getBoundingClientRect();
-      if (box.left < parent.left || box.right > parent.right) {
-        sections.scrollLeft += box.left - parent.left - (parent.width - box.width) / 2;
-      }
-    }
   }
+  if (reset) revealSelection();
   const english = en();
+  shelf.dir = english ? 'ltr' : 'rtl';
   shelf.replaceChildren(...matches.map(item => {
     if (typeof item.id === 'string') return tile(item, english);
     const link = card(item, wins);
@@ -114,11 +145,12 @@ function list(reset = true) {
     link.lang = 'ar';
     return link;
   }));
-  shelf.scrollLeft = reset ? 0 : left;
+  shelf.scrollLeft = reset ? 0 : (english ? left : -left);
   $('home-no-games').hidden = !!matches.length;
   shuffle.disabled = !matches.length;
-  progress.querySelector('span').textContent = wins.size + ' / 100';
-  progress.setAttribute('aria-label', progress.title + ' ' + wins.size + ' / 100');
+  const score = wins.size + ' / ' + games.length;
+  progress.querySelector('span').textContent = score;
+  progress.setAttribute('aria-label', progress.title + ' ' + score);
   updateRail();
 }
 previous.onclick = () => pageBy(-1);
@@ -156,8 +188,10 @@ window.RavenLibrary = {
     if (!filter.value) filter.value = 'all';
     shelf.classList.toggle('expanded', Boolean(saved.expanded));
     list(false);
-    shelf.scrollLeft = saved.left || 0;
-    sections.scrollLeft = saved.tabs || 0;
+    const direction = en() ? 1 : -1;
+    shelf.scrollLeft = direction * Math.abs(saved.left || 0);
+    sections.scrollLeft = direction * Math.abs(saved.tabs || 0);
+    updateRail();
   }
 };
 document.addEventListener('raven:language', translate);

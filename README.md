@@ -64,7 +64,7 @@ Open `raven/#home-arcade` or choose the library in the welcome menu. The library
 
 ## Games in the hall
 
-Open `raven/#games` for all 104 games. The entrance and homepage link to the same four featured games. Each square WebP cover in `raven/assets/game-icons/` has 270px and 627px variants. Browse the other 100 illustrated games by swiping, using the arrows, or expanding the grid. Search by Arabic title or number and filter by world or completion.
+Open `raven/#games` for all 104 games. The entrance and homepage link to the same four featured games. Each square WebP cover in `raven/assets/game-icons/` has 270px and 627px variants. The shelf uses 104 dedicated 320 × 200 WebP covers in `raven/assets/game-covers/`, keyed by the four slugs or a three-digit game number. Select Quick games to browse just the 100 numbered games by swiping, using the arrows, or expanding the grid. Each short game retains its original SVG artwork as a fallback. Search by Arabic title or number and filter by world or completion.
 
 `raven/assets/home-games.js` opens a single game on demand inside the homepage. `raven/#game-ravnrise` and `raven/#game-19` are examples of direct links. The game has its own rendering context. The hall keeps the search, selection and scroll position. Back or the close button returns to the catalogue. Run `node --test tests/featured-games.cjs` for the entry links, images, game history and completion checks.
 

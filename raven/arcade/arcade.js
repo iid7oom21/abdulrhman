@@ -1,5 +1,5 @@
 import {games, groups} from './catalog.js';
-import {key, readWins, filterGames, createCards} from './gallery.js';
+import {key, readWins, filterGames, createCards} from './gallery.js?v=cinema-1';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);

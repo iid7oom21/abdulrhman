@@ -2,11 +2,12 @@
 import { activities } from './world-catalog.js';
 import { featuredGames } from './featured-games.js?v=unified-1';
 import { TRACKS } from '../../site-audio.js?v=hall-all-2';
-import { clean, filterGames } from '../arcade/gallery.js?v=unified-1';
+import { clean, filterGames } from '../arcade/gallery.js?v=cinema-1';
 
 export const collections = {
   all: ['الكل', 'All'],
   games: ['الألعاب', 'Games'],
+  shorts: ['ألعاب قصيرة', 'Quick games'],
   screen: ['الحلقات والمقاطع', 'Films and clips'],
   case: ['التحقيق', 'Investigation'],
   studio: ['الاستوديو', 'Studio'],
@@ -35,7 +36,7 @@ const rooms = [
 ].map(([id, group, ar, en, path, image]) => ({id, group, ar, en, path, image}));
 
 const featured = featuredGames.map(([id, ar, en]) =>
-  ({id, group:'games', ar, en, path:'#game-' + id, image:'./assets/game-icons/' + id + '-sm.webp'}));
+  ({id, group:'games', ar, en, path:'#game-' + id, image:'./assets/game-covers/' + id + '.webp'}));
 
 const music = TRACKS.map(({title, file}, index) => ({
   id:'song-' + index, group:'music', ar:title, en:title, path:'../' + file, index
@@ -52,7 +53,7 @@ for (let i = 0; i < longest; i++) {
 
 export function results(value, choice, wins) {
   const term = clean(value);
-  if (!(choice in collections)) return filterGames(value, choice, wins);
+  if (choice === 'shorts' || !(choice in collections)) return filterGames(value, choice, wins);
   const includeGames = choice === 'all' || choice === 'games';
   const shorts = includeGames ? filterGames(value, 'all', wins) : [];
   // A bare number always opens up the corresponding numbered game, including Eastern Arabic digits.
@@ -63,7 +64,9 @@ export function results(value, choice, wins) {
     return clean(names).includes(term);
   }
   const covers = includeGames ? featured.filter(matches) : [];
-  if (choice === 'games') return [...covers, ...shorts];
+  // The four featured games already appear above the library. Start with a page
+  // of quick games on phones, then show the featured covers together.
+  if (choice === 'games') return [...shorts.slice(0, 4), ...covers, ...shorts.slice(4)];
   if (choice !== 'all') return other.filter(item => item.group === choice && matches(item));
   if (term) return [...covers, ...shorts, ...mixed.filter(matches)];
   // Keep the four covers in the full inventory as well as the featured row.
@@ -90,6 +93,9 @@ export function tile(item, english) {
       art.alt = '';
       art.loading = 'lazy';
       art.decoding = 'async';
+      if (group === 'games') {
+        art.addEventListener('error', () => { art.src = './assets/game-icons/' + id + '-sm.webp'; }, {once:true});
+      }
       art.src = image;
       link.append(art);
     } else {
