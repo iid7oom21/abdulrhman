@@ -228,6 +228,7 @@ try {
   await mark.click();
   assert.equal(await mark.getAttribute('aria-pressed'),null,'an unreadable marker must not be reported as saved or cleared');
   await expect(mark).toBeEnabled();
+  await expect(third).not.toHaveAttribute('aria-pressed', 'true');
   await expect(shelfFrame.locator('.rvnWatchLaterFeedback:visible').first()).toHaveText(/تعذّر تأكيد/);
   assert.equal(await shelfFrame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   await assertStorage(shelfFrame);
@@ -386,7 +387,17 @@ try {
       await expect(loading).toBeVisible();
       await expect(loading).toHaveText('Loading episode…');
       await expect(retry).toBeHidden();
+      // The request is still pending. A stale error event without a MediaError
+      // must not replace the loading indicator with a retry button.
+      await video.dispatchEvent('error');
+      await expect(retry).toBeHidden();
+      await expect(loading).toBeVisible();
+      // Seek while the response is held, then report stalled playback.
+      await video.evaluate(v => { v.currentTime=8; v.dispatchEvent(new Event('stalled')); });
+      await expect(loading).toHaveText('Buffering episode…');
       await film.locator('#episodeModal [data-rvn-lang="ar"]').click();
+      await expect(loading).toHaveText('جارٍ تحميل بقية الحلقة…');
+      await video.evaluate(v => { v.currentTime=0; v.dispatchEvent(new Event('waiting')); });
       await expect(loading).toHaveText('جارٍ تحميل الحلقة…');
       await film.locator('#episodeModal [data-rvn-lang="en"]').click();
       releaseResponse(false);
@@ -476,7 +487,8 @@ try {
       }, {mode});
       const requests = [];
       notesContext.on('request', request => requests.push(request.url() + '\n' + (request.postData() || '')));
-      await interceptFilms(notesContext);
+      let notesMediaAvailable = true;
+      await interceptFilms(notesContext, () => notesMediaAvailable);
       const notesPage = await notesContext.newPage(), pageErrors = [];
       notesPage.on('pageerror', error => pageErrors.push(error.message));
       await notesPage.goto(new URL('?episode=1&lang=en', base).href, {waitUntil:'domcontentloaded'});
@@ -524,9 +536,12 @@ try {
       await expect(note).toHaveValue(text1);
       await expect(status).toHaveText(expectedStatus('en'));
 
-      // Failure/retry uses the existing error control and reloads only the video.
-      await noteVideo.dispatchEvent('error');
+      // Fail the current film with a real 503, then retry with the note intact.
+      notesMediaAvailable = false;
+      await noteVideo.evaluate(v => { v.load(); return v.play().catch(() => {}); });
+      assert.ok(await noteVideo.evaluate(v => Boolean(v.error)));
       await expect(noteFrame.locator('#rvnRetryVideo')).toBeVisible();
+      notesMediaAvailable = true;
       await noteFrame.locator('#rvnRetryVideo').click();
       await revealNote();
       await expect(note).toHaveValue(text1);
@@ -534,7 +549,8 @@ try {
 
       await noteFrame.locator('.episodeClose').click();
       await expect(noteFrame.locator('#episodeModal')).toHaveAttribute('aria-hidden','true');
-      await noteFrame.locator('[data-visual-episode="1"]').click();
+      // At 320px the progress message occupies the middle of this card.
+      await noteFrame.locator('[data-visual-episode="1"] .ep-frame').click();
       await revealNote();
       assert.equal(await noteFrame.evaluate(() => window.noteTestDocument), 'same-document');
       await expect(note).toHaveValue(text1);

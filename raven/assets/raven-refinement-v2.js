@@ -6,6 +6,8 @@ const route=path=>window.RavenI18n?.route(path,language())||path;
 const words={
 deletedName:['الاسم المحذوف','The Deleted Name'],
 partComplete:['اكتمل الجزء.','Part complete.'],
+videoLoading:['جارٍ تحميل الحلقة…','Loading episode…'],
+videoBuffering:['جارٍ تحميل بقية الحلقة…','Buffering episode…'],
 watch:['شاهد RAVEN 17','Watch RAVEN 17'],studio:['خلف الكادر','Behind the Frame'],press:['للإعلام','Press'],vault:['المواد البصرية','Visual assets'],drops:['مقتنيات الأرشيف','Archive collection'],method:['منهج RAVEN','The RAVEN approach'],searchLabel:['ابحث في ملفات RAVEN','Search RAVEN files'],searchPlaceholder:['ابحث عن فيلم، الكواليس أو المواد…','Find the film, behind the scenes or press assets…'],searchEmpty:['لا توجد نتيجة مطابقة. جرّب: RAVEN.','No matching file. Try RAVEN.'],searchStart:['ابحث في المحتوى المتاح فقط.','Search the available content.'],terminal:['فتح محطة الأوامر','Open the terminal'],terminalHelp:['اكتب HELP للمساعدة. استخدم Enter للتنفيذ وEsc للإغلاق.','Type HELP for commands. Enter runs a command; Esc closes the terminal.'],creatorName:['عبدالرحمن العتيبي','Abdulrahman Alotaibi'],creatorNav:['صانع RAVEN','Creator'],aboutCreator:['كاتب وصانع محتوى سينمائي مستقل ومؤسس RAVEN.','Independent writer, cinematic content creator and founder of RAVEN.'],aboutBody:['أكتب قصصًا أصلية من الغموض والتشويق، وأطوّرها من النص إلى الصورة. كل لقطة تخدم الحكاية، وكل تفصيل يحتمل قراءة أخرى.','I write original mysteries and thrillers, developing each story from script to screen. Every frame serves the story. Every detail invites a second look.'],selectedWorks:['أعمال مختارة','Selected Works'],selectedRavenState:['متاح للمشاهدة · ثلاث حلقات','Now showing · Three episodes'],railWatch:['شاهد الحلقات','Watch the film'],skipContent:['انتقل إلى المحتوى','Skip to content'],siteTitle:['RAVEN — مشروع سينمائي مستقل','RAVEN — Independent cinematic studio'],fileInfo:['عن العمل وطريقة المشاهدة','About the film and viewing order'],fileCopy:['RAVEN 17 متاح هنا في ثلاث حلقات مرتبة 01 ثم 02 ثم 03.','RAVEN 17 is presented here in three episodes: 01, 02 and 03.'],previous:['السابق','Previous'],next:['التالي','Next'],share:['مشاركة الحلقة','Share episode'],again:['إعادة المشاهدة','Watch again'],nextEpisode:['شاهد الجزء التالي','Watch the next part'],endQuestion:['ما التفصيل الذي غيّر تفسيرك؟','Which detail changed your interpretation?'],endPrivacy:['ملاحظتك تُحفظ على جهازك فقط، ولا تُرسل تلقائيًا.','Your note stays on this device and is never submitted automatically.'],endSaved:['حُفظت ملاحظتك على هذا الجهاز.','Your note was saved on this device.'],endUnsaved:['تعذر الحفظ المحلي؛ انسخ ملاحظتك قبل المغادرة.','Local saving is unavailable. Copy your note before leaving.'],theory:['نظرية / تحليل حلقة','Theory / episode analysis'],theoryHelp:['اكتب اسم العمل أو رقم القضية، ثم الملاحظة والدليل وتفسيرك. الإرسال خاص؛ لن ننشر اسمك أو نظريتك دون موافقة لاحقة منك.','Include the work or case number, your observation, supporting evidence and interpretation. This is a private message; your name or theory will not be published without later approval.'],closedFile:['الملف القادم','Next file'],close:['إغلاق','Close'],retry:['إعادة المحاولة','Retry'],videoError:['تعذر تحميل الفيديو. جرّب مرة أخرى؛ ملاحظاتك وتقدمك لن يتغيرا.','The video could not load. Try again; your notes and progress are unchanged.'],duration:['مدة هذا الجزء','This part’s duration'],foldStudio:['الكواليس وسجل الإنتاج','Behind the scenes & production log'],foldVault:['الصور والخلفيات','Images & wallpapers'],foldPress:['المواد الإعلامية والتعاون','Press assets & collaboration'],foldDrops:['مقتنيات RAVEN','RAVEN collection'],foldMethod:['منهج العمل','Creative approach']
 };
 function t(k){return (words[k]||['',''])[language()==='en'?1:0];}
@@ -89,18 +91,32 @@ $('#rvnSubject')?.addEventListener('change',showTheoryHelp);$('#ravenContactForm
 window.RavenI18n?.subscribe(translate);$('#rvnTermForm')?.addEventListener('submit',()=>{if($('#rvnTermOutput'))$('#rvnTermOutput').dataset.used='1';});
 const videoLoading=$('#rvnVideoLoading');
 function syncVideoLoading(){
-  if(videoLoading)videoLoading.hidden=player.paused || player.ended || Boolean(player.error) ||
+  if(!videoLoading)return;
+  videoLoading.hidden=player.paused || player.ended || Boolean(player.error) ||
     !videoError.hidden || player.readyState>=player.HAVE_FUTURE_DATA;
+  if(!videoLoading.hidden){
+    const state=player.currentTime>0?'videoBuffering':'videoLoading';
+    if(videoLoading.dataset.rvnV2!==state){
+      videoLoading.dataset.rvnV2=state;
+      videoLoading.textContent=t(state);
+    }
+  }
 }
-for(const event of ['play','waiting','canplay','playing','pause','emptied','ended']){
+for(const event of ['play','waiting','stalled','canplay','playing','pause','emptied','ended']){
   player?.addEventListener(event,syncVideoLoading);
 }
 function showVideoError(){
   videoError.hidden=false;
   syncVideoLoading();
 }
-player?.addEventListener('error',showVideoError);
-player?.addEventListener('loadeddata',()=>{videoError.hidden=true;syncVideoLoading();});
+// Ignore stale error events from a previous source. A slow request can recover.
+player?.addEventListener('error',()=>{if(player.error)showVideoError();});
+for(const event of ['loadstart','loadeddata']){
+  player?.addEventListener(event,()=>{
+    if(!player.error)videoError.hidden=true;
+    syncVideoLoading();
+  });
+}
 $('#rvnRetryVideo')?.addEventListener('click',()=>{
   const attempt=++retryAttempt,source=player.getAttribute('src'),episode=current;
   videoError.hidden=true;

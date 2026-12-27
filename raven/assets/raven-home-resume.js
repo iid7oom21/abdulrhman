@@ -54,7 +54,7 @@
     button.setAttribute('aria-label',episodeLabel);
     if(saved===null)button.removeAttribute('aria-pressed');
     else button.setAttribute('aria-pressed',String(saved));
-    feedback.hidden=!laterFailed.has(id);
+    feedback.hidden=saved!==null&&!laterFailed.has(id);
     feedback.textContent=feedback.hidden?'':text('laterFailed');
   }
   function renderLater(){

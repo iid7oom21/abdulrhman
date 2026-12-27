@@ -2,7 +2,7 @@
   const copy = {
     library: ['الحلقات', 'Episodes'], genre: ['غموض نفسي', 'Psychological mystery'],
     first: ['شاهد الحلقة الأولى', 'Watch episode one'],
-    episode: ['الحلقة', 'Episode'], loading: ['جارٍ تحميل الحلقة…', 'Loading episode…'],
+    episode: ['الحلقة', 'Episode'],
     ep1: ['الحلقة الأولى', 'Episode one'], ep2: ['الحلقة الثانية', 'Episode two'],
     ep3: ['الحلقة الثالثة', 'Episode three'], behind: ['خلف الكادر', 'Behind the Frame'],
     return: ['العودة إلى رئيسية RAVEN', 'Back to RAVEN'], home: ['رئيسية RAVEN', 'RAVEN home'],
