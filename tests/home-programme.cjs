@@ -91,7 +91,7 @@ test('the bilingual homepage exposes six worlds and leads to every published des
           precedesCards:cards.length===6 && cards.every(card=>Boolean(video.compareDocumentPosition(card)&Node.DOCUMENT_POSITION_FOLLOWING)),
           firstCardTop:Math.min(...cards.map(card=>card.getBoundingClientRect().top))};
       });
-      assert.deepEqual(masthead.sources.slice(0,3),['.av1.mp4','.hevc.mp4','.mp4'].map(suffix=>cut+suffix));
+      assert.deepEqual(masthead.sources.slice(0,3),['.av1.mp4','.hevc.mp4','.mp4'].map(suffix=>cut+suffix+'?v=flight-2'));
       assert.equal(masthead.fit,'contain');
       assert.ok(masthead.muted && masthead.paused,'reduced motion shows the original still without starting the loop');
       assert.ok(masthead.precedesCards && Math.abs(masthead.top)<1 && masthead.firstCardTop>=masthead.navigationBottom-1,
@@ -175,7 +175,7 @@ test('a failed masthead video leaves its original poster and the episode entranc
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
-  const loop = /\/assets\/film\/raven-wings-(?:tall|wide)(?:\.(?:av1|hevc))?\.mp4$/;
+  const loop = /\/assets\/film\/raven-wings-(?:tall|wide)(?:\.(?:av1|hevc))?\.mp4\?v=flight-2$/;
   await page.route('**/*',route=>{
     const url = route.request().url();
     if(loop.test(url) || new URL(url).origin!==new URL(home).origin) return route.abort();
@@ -233,4 +233,50 @@ test('closing the welcome while the homepage is still loading starts the visible
     releaseScript();
   }
   await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+});
+
+test('the entrance and homepage play the uploaded film, with a direct tap when autoplay is restricted', async t=>{
+  const home = await serve(t);
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+  t.after(()=>browser.close());
+  for(const mode of ['reduced','blocked','compatibility']) await t.test(mode,async()=>{
+    const mobile = mode!=='compatibility';
+    const page = await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},
+      isMobile:mobile,hasTouch:true,reducedMotion:mode==='reduced'?'reduce':'no-preference'});
+    try{
+      await page.route('**/*',route=>{
+        const url = new URL(route.request().url());
+        const unsupported = mode==='compatibility' && /\.(av1|hevc)\.mp4$/.test(url.pathname);
+        return unsupported || url.origin!==new URL(home).origin ? route.abort() : route.continue();
+      });
+      if(mode==='blocked') await page.addInitScript(()=>{
+        const play = HTMLVideoElement.prototype.play;
+        let tapped = false;
+        addEventListener('click',event=>{if(event.isTrusted)tapped=true},true);
+        HTMLVideoElement.prototype.play = function(){
+          return tapped ? play.call(this) : Promise.reject(new DOMException('Tap required','NotAllowedError'));
+        };
+      });
+      const frame = page.frameLocator('#site-content');
+      const gate = page.locator('.archive-intro'), film = frame.locator('#ravenHeroMotion');
+      const check = async video=>{
+        await expect(video).toHaveCSS('opacity','1');
+        await expect(video).toHaveJSProperty('paused',false);
+        const summary = await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration*10),v.muted,v.loop]);
+        assert.deepEqual(summary,[mobile?680:1280,720,199,true,true]);
+        const position=await video.evaluate(v=>v.currentTime);
+        await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(position+.12);
+      };
+      await page.goto(home,{waitUntil:'domcontentloaded'});
+      if(mobile) await page.locator('#archive-play-film').tap();
+      await check(gate);
+      if(!mobile) assert.match(await gate.evaluate(v=>v.currentSrc),/raven-wings-wide\.mp4\?/);
+      await page.locator('#archive-sound').tap();
+      await expect(gate).toHaveJSProperty('muted',false);
+      await page.locator('#archive-skip').tap();
+      if(mode==='blocked') await frame.locator('#ravenPlayFilm').tap();
+      await check(film);
+      await expect(frame.locator('#ravenPlayFilm')).toBeHidden();
+    }finally{await page.close()}
+  });
 });

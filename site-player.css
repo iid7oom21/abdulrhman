@@ -318,6 +318,23 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 .archive-intro.is-playing { opacity:1; }
 .archive-entry.is-fallback .archive-intro { display:none; }
 
+.archive-screen, #archive-play-film { grid-area:1/1; }
+#archive-play-film {
+  z-index:1;
+  align-self:center;
+  transform:translateY(calc(var(--film-w) / var(--film) * .11));
+  cursor:pointer;
+  min-height:44px;
+  padding:.4rem 1rem;
+  border:1px solid #f4ce8f9c;
+  border-radius:2rem;
+  background:#080f19ed;
+  color:#ffdeab;
+  font-size:1rem;
+}
+#archive-play-film::before { content:""; display:inline-block; margin-inline-end:.6rem; border-block:.36em solid transparent; border-left:.55em solid currentColor; }
+.art-unavailable #archive-play-film { transform:none; margin-bottom:1rem; }
+
 /* Keep the welcome and the soundtrack choice together. The quick links
    follow in the normal scroll flow, never over the artwork or controls. */
 .archive-entry-content {

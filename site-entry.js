@@ -21,10 +21,11 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   const reduceMotion = document.documentElement.hasAttribute('data-quiet') || typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = !!(navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || '')));
   let intro = !reduceMotion && !saveData;
+  let requested = false;
   // The same question the homepage asks before it chooses a cut.
   const upright = matchMedia('(max-width: 700px) and (orientation: portrait)');
   const cut = () => upright.matches ? 'tall' : 'wide';
-  const film = ending => new URL(`assets/film/raven-wings-${cut()}${ending}`, root).href;
+  const film = ending => new URL(`assets/film/raven-wings-${cut()}${ending}${ending.endsWith(".mp4") ? "?v=flight-2" : ""}`, root).href;
   const dialog = document.createElement('dialog');
   dialog.id = 'archive-entry-gate';
   dialog.className = intro ? 'archive-entry is-intro' : 'archive-entry is-fallback';
@@ -36,6 +37,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       <img class="archive-entry-art" alt="">
       <video class="archive-intro" playsinline muted loop preload="metadata" aria-label="مقدمة رايفن"></video>
     </div>
+    <button id="archive-play-film" type="button" hidden>تشغيل الفيديو</button>
     <header class="archive-entry-bar">
       <span class="archive-wordmark" dir="ltr" translate="no">RAVEN</span>
       <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
@@ -67,6 +69,8 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     </nav>`;
   const video = dialog.querySelector('.archive-intro');
   const soundButton = dialog.querySelector('#archive-sound');
+  const playButton = dialog.querySelector('#archive-play-film');
+  playButton.hidden = intro;
   const skipButton = dialog.querySelector('#archive-skip');
   const languageButton = dialog.querySelector('#archive-language');
   const enterButton = dialog.querySelector('#archive-enter');
@@ -124,33 +128,55 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';
     skipButton.textContent = en ? 'Enter without music' : 'ادخل بدون موسيقى';
     video.setAttribute('aria-label',en?'RAVEN introduction':'مقدمة رايفن');
+    playButton.textContent = en ? 'Play video' : 'تشغيل الفيديو';
     soundButton.textContent = en
       ? (video.muted ? 'Unmute intro' : 'Mute intro') : (video.muted ? 'تشغيل صوت المقدمة' : 'كتم المقدمة');
     soundButton.setAttribute('aria-pressed',String(!video.muted));
   };
   let stall = 0;
-  const playFilm = () => {
-    clearTimeout(stall);
-    video.classList.remove('is-playing');
-    const [ending] = versions.find(([, codecs]) => !codecs || video.canPlayType(`video/mp4; codecs="${codecs[cut()]}"`));
-    video.src = film(ending);
-    stall = setTimeout(() => { if (video.readyState < 2) showFallback(); }, 12000);
-    // A change of cut stops the first start; only the film on screen now can fail it.
-    const asked = video.src;
-    video.play()?.catch?.(() => { if (video.src === asked) showFallback(); });
-  };
-  // A film that cannot play leaves its first frame, so the visitor is never stuck.
+  let attempt = 0;
   const showFallback = () => {
     if (!intro) return;
     intro = false;
+    ++attempt;
     clearTimeout(stall);
-    try { video.pause(); } catch {}
+    video.pause();
     video.classList.remove('is-playing');
     video.removeAttribute('src');
     video.load();
     dialog.classList.replace('is-intro', 'is-fallback');
-    if (document.activeElement === soundButton) enterButton.focus();
+    playButton.hidden = false;
+    if (document.activeElement === soundButton) playButton.focus({preventScroll:true});
   };
+  // A browser can advertise a codec it cannot decode. Try the universal MP4
+  // before asking for a tap. A permissions block needs a gesture immediately.
+  const recover = () => {
+    if (!intro || !dialog.open) return;
+    if (video.src !== film('.mp4')) playFilm(true);
+    else showFallback();
+  };
+  const playFilm = (compatible = false) => {
+    const run = ++attempt;
+    clearTimeout(stall);
+    video.classList.remove('is-playing');
+    const [ending] = versions.find(([, codecs]) => !codecs || video.canPlayType(`video/mp4; codecs="${codecs[cut()]}"`));
+    video.src = film(compatible ? '.mp4' : ending);
+    stall = setTimeout(() => { if (run === attempt && !video.classList.contains('is-playing')) showFallback(); }, 12000);
+    video.play().catch(error => {
+      if (run !== attempt || !dialog.open) return;
+      if (error.name === 'NotSupportedError') recover();
+      else showFallback();
+    });
+  };
+  playButton.addEventListener('click', () => {
+    requested = true;
+    intro = true;
+    dialog.classList.replace('is-fallback','is-intro');
+    playButton.hidden = true;
+    video.muted = true;
+    sync(dialog.lang);
+    playFilm();
+  });
   enterButton.addEventListener('click', event => {
     onEnter?.(event);
     dialog.close();
@@ -173,7 +199,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     sync(dialog.lang);
   });
   video.addEventListener('playing', () => { clearTimeout(stall); video.classList.add('is-playing'); });
-  video.addEventListener('error', () => { if (video.hasAttribute('src')) showFallback(); });
+  video.addEventListener('error', () => { if (video.error && video.hasAttribute('src')) recover(); });
   // Turning the phone changes the cut, exactly as it does on the homepage.
   const recut = () => { showArt(); if (intro) playFilm(); };
   upright.addEventListener?.('change', recut);
@@ -198,7 +224,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       video.removeAttribute('src');
       video.load();
     }
-    onClose?.(moment);
+    onClose?.(requested ? {...moment, requested:true} : moment);
     dialog.remove();
   }, { once: true });
   document.body.append(dialog);

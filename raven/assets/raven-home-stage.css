@@ -104,6 +104,12 @@ html[lang="en"] h3{font-size:clamp(1.5rem,2.5vw,2.25rem);line-height:1.25}
 .hallStill,.hallMotion{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
 .hallMotion{opacity:0}
 .hallMotion.is-playing{opacity:1}
+#ravenPlayFilm{
+  position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);
+  cursor:pointer;min-height:44px;padding:.4rem 1rem;border:1px solid #f4ce8f9c;
+  border-radius:2rem;background:#080f19ed;color:#ffdeab;font:inherit;font-size:1rem;white-space:nowrap;
+}
+#ravenPlayFilm::before{content:"";display:inline-block;margin-inline-end:.6rem;border-block:.36em solid transparent;border-left:.55em solid currentColor}
 .hallCaption,.worlds{position:relative}
 .hallCaption{display:grid;justify-items:center;gap:.875rem;width:min(100% - 2*var(--gutter),var(--hall-width));padding-block:.5rem 1rem;text-align:center}
 .hallLine{font-size:clamp(1.0625rem,4.55vw,1.5625rem);font-weight:300;line-height:1.6;text-wrap:balance}

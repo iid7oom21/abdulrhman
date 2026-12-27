@@ -62,7 +62,7 @@ On 2026-11-05 the owner had a former track and its files deleted from the site; 
 
 ## Entry gate
 
-On the first homepage visit in a session, `site-entry.js` opens the entrance film. It starts muted when motion and data settings permit. With reduced motion or a failed video the matching still remains visible. The top bar links to the games on the homepage and includes a language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
+On the first homepage visit in a session, `site-entry.js` opens the entrance film. It starts muted when motion and data settings permit. The owner’s 19.86-second clip loops in the welcome and on the homepage. The 1280×720 master and the 680×720 centre cut both retain the original audio, available from the welcome sound control. A visible Play video button starts playback when motion or data settings or browser autoplay rules prevent it. The first frame covers loading and network errors. The top bar links to the games on the homepage and includes a language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
 
 ## RAVEN library
 

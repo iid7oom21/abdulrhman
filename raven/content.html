@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<script src="../site-bridge.js?v=desk-1"></script>
+<script src="../site-bridge.js?v=flight-2"></script>
     <title>RAVEN — قصص سينمائية أصلية</title>
     <link rel="canonical" href="https://iid7oom21.github.io/abdulrhman/raven/" />
     <meta name="description" content="RAVEN مشروع سينمائي مستقل لعبدالرحمن العتيبي. شاهد RAVEN 17 بثلاث حلقات، والعب افتتاح «الاسم المحذوف».">
@@ -31,10 +31,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-obsidian-noir.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/raven-media-fallback.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/raven-home-resume.css?v=wings-1" rel="stylesheet"/>
-<link href="./assets/raven-home-stage.css?v=hall-covers-1" rel="stylesheet"/>
+<link href="./assets/raven-home-stage.css?v=flight-2" rel="stylesheet"/>
 <link href="./assets/featured-games.css?v=art-1" rel="stylesheet"/>
 <link href="./arcade/cards.css?v=desk-1" rel="stylesheet"/>
-<link href="./assets/home-games.css?v=roads-1" rel="stylesheet"/>
+<link href="./assets/home-games.css?v=flight-2" rel="stylesheet"/>
 <link rel="modulepreload" href="./assets/home-games.js?v=midnight-1">
 <link href="./assets/raven-hall-layout-v2.css?v=hall-covers-1" rel="stylesheet"/>
 <meta property="og:type" content="website">
@@ -120,13 +120,14 @@ window.ravenIntro={complete:true,finish:function(){}};
 <div class="hallFilm">
 <picture><source media="(max-width: 700px) and (orientation: portrait)" srcset="../assets/film/raven-wings-tall.webp" type="image/webp" width="680" height="720"><source media="(max-width: 700px) and (orientation: portrait)" srcset="../assets/film/raven-wings-tall.jpg" width="680" height="720"><source srcset="../assets/film/raven-wings-wide.webp" type="image/webp"><img class="hallStill" id="ravenHeroStill" src="../assets/film/raven-wings-wide.jpg" width="1280" height="720" alt="" fetchpriority="high"></picture>
 <video aria-hidden="true" class="hallMotion" disablepictureinpicture="" disableremoteplayback="" id="ravenHeroMotion" loop="" muted="" playsinline="" preload="none" tabindex="-1" webkit-playsinline="">
-<source media="(max-width: 700px) and (orientation: portrait)" src="../assets/film/raven-wings-tall.av1.mp4" type='video/mp4; codecs="av01.0.04M.08, mp4a.40.2"'/>
-<source media="(max-width: 700px) and (orientation: portrait)" src="../assets/film/raven-wings-tall.hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L90.B0, mp4a.40.2"'/>
-<source media="(max-width: 700px) and (orientation: portrait)" src="../assets/film/raven-wings-tall.mp4" type="video/mp4"/>
-<source src="../assets/film/raven-wings-wide.av1.mp4" type='video/mp4; codecs="av01.0.05M.08, mp4a.40.2"'/>
-<source src="../assets/film/raven-wings-wide.hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"'/>
-<source src="../assets/film/raven-wings-wide.mp4" type="video/mp4"/>
+<source media="(max-width: 700px) and (orientation: portrait)" src="../assets/film/raven-wings-tall.av1.mp4?v=flight-2" type='video/mp4; codecs="av01.0.04M.08, mp4a.40.2"'/>
+<source media="(max-width: 700px) and (orientation: portrait)" src="../assets/film/raven-wings-tall.hevc.mp4?v=flight-2" type='video/mp4; codecs="hvc1.1.6.L90.B0, mp4a.40.2"'/>
+<source media="(max-width: 700px) and (orientation: portrait)" src="../assets/film/raven-wings-tall.mp4?v=flight-2" type="video/mp4"/>
+<source src="../assets/film/raven-wings-wide.av1.mp4?v=flight-2" type='video/mp4; codecs="av01.0.05M.08, mp4a.40.2"'/>
+<source src="../assets/film/raven-wings-wide.hevc.mp4?v=flight-2" type='video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"'/>
+<source src="../assets/film/raven-wings-wide.mp4?v=flight-2" type="video/mp4"/>
 </video>
+<button type="button" id="ravenPlayFilm" hidden>تشغيل الفيديو</button>
 </div>
 </div>
 <div class="hallCaption">
@@ -545,25 +546,35 @@ window.ravenIntro={complete:true,finish:function(){}};
       const toggle=document.getElementById('ravenMotionToggle');
       const hero=video?.closest('.hallFilm');
       if(!video||!toggle||!hero)return;
+      const playButton=document.getElementById('ravenPlayFilm');
       const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
       const upright=window.matchMedia('(max-width: 700px) and (orientation: portrait)');
       const link=navigator.connection;
-      let userPaused=!!(link&&(link.saveData||/(^|-)2g$/.test(link.effectiveType||'')));
-      let reducedMotion=motion.matches;
+      const saveData=!!(link&&(link.saveData||/(^|-)2g$/.test(link.effectiveType||'')));
+      let requested=false;
+      let userPaused=false;
       let inView=false;
       let failed=false;
+      let stall=0;
+      const automaticOff=()=>!requested&&(saveData||motion.matches||document.documentElement.hasAttribute('data-quiet'));
       video.muted=true;
       video.defaultMuted=true;
       video.playsInline=true;
-      if(reducedMotion){video.autoplay=false;video.removeAttribute('autoplay');video.pause();}
       const syncToggle=()=>{
         const paused=video.paused;
-        const label=document.documentElement.lang==='en'?(paused?'Play background motion':'Pause background motion'):(paused?'تشغيل حركة الخلفية':'إيقاف حركة الخلفية');
+        const en=document.documentElement.lang==='en';
+        const label=en?(paused?'Play background motion':'Pause background motion'):(paused?'تشغيل حركة الخلفية':'إيقاف حركة الخلفية');
+        playButton.textContent=en?'Play video':'تشغيل الفيديو';
         toggle.setAttribute('aria-label',label);
         toggle.title=label;
         toggle.firstElementChild.textContent=paused?'▶':'Ⅱ';
-        const motionLabel=toggle.querySelector('[data-motion-label]');
-        if(motionLabel)motionLabel.textContent=label;
+        toggle.querySelector('[data-motion-label]').textContent=label;
+      };
+      const offerPlay=()=>{
+        clearTimeout(stall);
+        playButton.hidden=false;
+        toggle.hidden=false;
+        syncToggle();
       };
       let held=null;
       const release=()=>{held?.remove();held=null;};
@@ -577,51 +588,95 @@ window.ravenIntro={complete:true,finish:function(){}};
         video.before(held);
       };
       const play=()=>{
-        if(userPaused||reducedMotion||!inView||document.hidden||failed||document.body.classList.contains('rvnViewing'))return;
+        if(!inView||document.hidden||userPaused||failed||document.body.classList.contains('rvnViewing'))return;
         try {
           const site=window.parent.RavenSite;
-          if(site?.entryOpen) return;
-          // The entrance shows this same film. The page keeps the frame it closed on
-          // in view, and the film goes on from there.
+          if(site?.entryOpen)return;
+          // Carry a deliberate tap through the doorway, including on data saver.
           const seen=site?.takeFilmMoment?.();
-          if(seen&&!video.currentTime){ video.currentTime=seen.time; hold(seen.picture); }
-        } catch { /* A standalone view can play independently. */ }
-        const pending=video.play();
-        if(pending&&typeof pending.catch==='function')pending.catch(()=>{toggle.hidden=false;syncToggle();});
+          if(seen?.requested)requested=true;
+          if(seen?.time&&!video.currentTime){video.currentTime=seen.time;hold(seen.picture);}
+        } catch { /* Direct content can play independently. */ }
+        if(automaticOff()){offerPlay();return;}
+        if(!video.paused)return;
+        clearTimeout(stall);
+        stall=setTimeout(offerPlay,12000);
+        video.play().catch(error=>{
+          if(error.name!=='AbortError'&&video.paused)offerPlay();
+        });
       };
-      document.addEventListener('raven:theater',e=>{if(e.detail.open)video.pause();else play();});
-      document.addEventListener('raven:intro-complete',()=>{play();syncToggle();},{once:true});
-      video.addEventListener('playing',()=>{video.classList.add('is-playing');release();toggle.hidden=false;syncToggle();});
-      // Turning the phone changes the cut of the film; its still covers the change.
-      upright.addEventListener?.('change',()=>{release();video.classList.remove('is-playing');failed=false;video.load();play();});
-      video.addEventListener('pause',syncToggle);
-      video.addEventListener('loadeddata',()=>{toggle.hidden=false;syncToggle();if(!userPaused)play();});
-      const onError=()=>{failed=true;release();video.classList.remove('is-playing');toggle.hidden=true;};
-      video.addEventListener('error',onError);
-      // Only the last source in the list reports that no version could play.
-      const source=video.querySelector('source:last-of-type');
-      if(source)source.addEventListener('error',onError);
+      const startByHand=()=>{
+        requested=true;
+        userPaused=false;
+        if(failed||video.error||video.networkState===3){
+          failed=false;
+          video.removeAttribute('src');
+          video.load();
+        }else if(!video.paused&&video.readyState<2){
+          video.load();
+        }
+        play();
+      };
+      playButton.addEventListener('click',startByHand);
       toggle.addEventListener('click',()=>{
-        if(video.paused){userPaused=false;reducedMotion=false;play();}
-        else{userPaused=true;video.pause();}
+        if(video.paused)startByHand();
+        else{userPaused=true;video.pause();offerPlay();}
+      });
+      document.addEventListener('raven:language',()=>queueMicrotask(syncToggle));
+      document.addEventListener('raven:theater',e=>{if(e.detail.open)video.pause();else play();});
+      document.addEventListener('raven:intro-complete',play,{once:true});
+      video.addEventListener('playing',()=>{
+        clearTimeout(stall);
+        video.classList.add('is-playing');
+        release();
+        playButton.hidden=true;
+        toggle.hidden=false;
+        syncToggle();
+      });
+      video.addEventListener('pause',()=>{
+        clearTimeout(stall);
+        syncToggle();
+        if(inView&&!document.hidden)offerPlay();
+      });
+      const onError=()=>{
+        release();
+        video.classList.remove('is-playing');
+        // The browser tries the next <source> on load failures. A decoder
+        // failure after selection instead fires on the video itself.
+        if(video.error && /\.(?:av1|hevc)\.mp4/.test(video.currentSrc)){
+          video.src=video.currentSrc.replace(/\.(?:av1|hevc)\.mp4/,'.mp4');
+          play();
+          return;
+        }
+        failed=true;
+        offerPlay();
+      };
+      video.addEventListener('error',onError);
+      video.querySelector('source:last-of-type').addEventListener('error',onError);
+      upright.addEventListener?.('change',()=>{
+        release();
+        video.classList.remove('is-playing');
+        failed=false;
+        video.removeAttribute('src');
+        video.load();
+        play();
       });
       document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause();else play();});
-      document.addEventListener('pointerdown',play,{once:true,passive:true});
       if('IntersectionObserver' in window){
-        new IntersectionObserver(entries=>{
-          inView=entries[0].isIntersecting;
+        new IntersectionObserver(([entry])=>{
+          inView=entry.isIntersecting;
           if(inView)play();else video.pause();
         },{threshold:0.05}).observe(hero);
       }else{inView=true;}
       const onMotionChange=()=>{
-        reducedMotion=motion.matches;
-        if(reducedMotion)video.pause();else play();
-        syncToggle();
+        requested=false;
+        if(automaticOff()){video.pause();offerPlay();}
+        else play();
       };
       if(motion.addEventListener)motion.addEventListener('change',onMotionChange);
-      else if(motion.addListener)motion.addListener(onMotionChange);
-      // A film held still by choice, motion or data settings can still be started by hand.
-      if(userPaused||reducedMotion){toggle.hidden=false;syncToggle();}
+      else motion.addListener?.(onMotionChange);
+      new MutationObserver(onMotionChange).observe(document.documentElement,{attributes:true,attributeFilter:['data-quiet']});
+      syncToggle();
       play();
     })();
   </script>

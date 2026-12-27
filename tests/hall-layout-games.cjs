@@ -12,12 +12,12 @@ const { chromium, expect } = require('playwright/test');
 const root = path.resolve(__dirname, '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
 const HERO_SOURCES = [
-  '../assets/film/raven-wings-tall.av1.mp4',
-  '../assets/film/raven-wings-tall.hevc.mp4',
-  '../assets/film/raven-wings-tall.mp4',
-  '../assets/film/raven-wings-wide.av1.mp4',
-  '../assets/film/raven-wings-wide.hevc.mp4',
-  '../assets/film/raven-wings-wide.mp4',
+  '../assets/film/raven-wings-tall.av1.mp4?v=flight-2',
+  '../assets/film/raven-wings-tall.hevc.mp4?v=flight-2',
+  '../assets/film/raven-wings-tall.mp4?v=flight-2',
+  '../assets/film/raven-wings-wide.av1.mp4?v=flight-2',
+  '../assets/film/raven-wings-wide.hevc.mp4?v=flight-2',
+  '../assets/film/raven-wings-wide.mp4?v=flight-2',
 ];
 
 test('hall layout v2: games and plans, clear footer, untouched film', async t => {

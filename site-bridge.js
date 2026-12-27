@@ -11,9 +11,6 @@
   };
   applyQuiet();
   addEventListener('storage',applyQuiet);
-  document.addEventListener('play',e=>{
-    if(root.hasAttribute('data-quiet') && e.target.id==='ravenHeroMotion') e.target.pause();
-  },true);
   try {
     const path=location.pathname.replace(/(?:content|index)\.html$/,'');
     const page=path.match(/\/raven\/(?:((?:episodes|deleted-name))\/)?$/);
