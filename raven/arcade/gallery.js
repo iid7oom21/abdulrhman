@@ -1,3 +1,4 @@
+import {names, worlds, duration} from './labels.js';
 import {games, groups} from './catalog.js';
 import {portrait} from './portraits.js';
 
@@ -24,7 +25,7 @@ export function filterGames(queryString, choice, wins) {
   return games.filter(({id,title,group}) => {
     if (choice === 'done' && !wins.has(id) || choice === 'new' && wins.has(id)) return false;
     if (choice !== '' && Number.isInteger(+choice) && group !== +choice) return false;
-    return !term || clean(title).includes(term) || +term === id;
+    return !term || clean(title).includes(term) || clean(names[id-1]).includes(term) || +term === id;
   });
 }
 
@@ -49,7 +50,13 @@ export function createCards(prefix) {
     }
     const item = previews.get(id);
     item.classList.toggle('done',wins.has(id));
-    item.querySelector('small').textContent = groups[group]+(wins.has(id)?' · مكتملة':'');
+    const english = document.documentElement.lang === 'en';
+    item.dir = english ? 'ltr' : 'rtl';
+    item.lang = english ? 'en' : 'ar';
+    item.querySelector('strong').textContent = english ? names[id-1] : title;
+    const seconds = [60,90,60,90,60,90,120,120,30,90][group];
+    item.querySelector('small').textContent = (english?worlds:groups)[group] + ' · ≈ ' + duration(seconds,english)
+      + (wins.has(id)?(english?' · Done':' · مكتملة'):'');
     return item;
   };
 }

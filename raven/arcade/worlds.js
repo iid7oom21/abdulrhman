@@ -1,7 +1,8 @@
 import {games} from './catalog.js';
 
 const photo=name=>'url(../late-night/assets/photo/'+name+'.webp)';
-const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+const deviceMotion=matchMedia('(prefers-reduced-motion:reduce)');
+const reduced={get matches(){return deviceMotion.matches||document.documentElement.hasAttribute('data-quiet')}};
 const bird='<svg viewBox="0 0 130 77" aria-hidden="true"><g fill="#06121e" stroke="#f5d598" stroke-linejoin="round"><path d="M52 40 27 12 19 0 41 6 65 32 76 15 113 3 102 17 124 9 106 28 93 39 110 37 88 50 68 53 37 75 35 61 20 62 46 48 29 39 12 35 1 36 11 29 23 27Z"/><path d="m44 41 22 6 26-24-21 26"/><circle cx="16" cy="31" r="1.5" fill="#fee8aa"/></g></svg>';
 const icon=paths=>'<svg viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths+'"/></svg>';
 const symbols=[

@@ -1,8 +1,13 @@
 // The host owns one soundtrack while the content document changes.
-import { createSoundtrack } from './site-audio.js?v=hall-all-2';
-import { createEntryGate } from './site-entry.js?v=hall-all-1';
+import { createSoundtrack } from './site-audio.js?v=midnight-1';
+import { createEntryGate } from './site-entry.js?v=midnight-1';
 
 const root = new URL('./', import.meta.url);
+function readingMode(){
+  try { document.documentElement.toggleAttribute('data-quiet', localStorage.getItem('raven.dispatch.quiet')==='true'); } catch {}
+}
+readingMode();
+window.addEventListener('storage',readingMode);
 // History navigation changes the document base even though the shell stays mounted.
 const icon = document.querySelector('link[rel="icon"]');
 if (icon) icon.href = new URL(icon.getAttribute('href'), document.baseURI).href;
@@ -21,7 +26,7 @@ musicSettings?.addEventListener('keydown', event => {
 });
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
-const routes = [homePath, episodesPath, ...['raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
+const routes = [homePath, episodesPath, ...['raven/dispatch/', 'raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
 // Whole pages use their public URLs directly in the persistent frame.
 const studioPath = new URL('studio/', root).pathname;
 const labPath = new URL('raven/lab/', root).pathname;

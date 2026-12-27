@@ -58,7 +58,7 @@ noscript a { color:var(--shell-accent); }
   padding: 0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left));
 }
 .music-controls { grid-area:transport; display:flex; align-items:center; direction:ltr; gap:2px; }
-.music-controls button, .music-settings summary {
+.music-controls button, .music-settings > summary {
   position: relative;
   display: inline-grid;
   align-items: center;
@@ -74,7 +74,7 @@ noscript a { color:var(--shell-accent); }
   font-size: 0;
   transition: background-color 180ms ease, color 180ms ease;
 }
-.music-controls button::before, .music-settings summary::before {
+.music-controls button::before, .music-settings > summary::before {
   content: "";
   width: 14px;
   height: 14px;
@@ -101,7 +101,7 @@ noscript a { color:var(--shell-accent); }
 }
 #music-toggle::before { z-index:1; width:11px; height:12px; transform:translate(-40%,-50%); clip-path:polygon(0 0,100% 50%,0 100%); }
 #music-toggle[aria-pressed="true"]::before { transform:translate(-50%,-50%); clip-path:polygon(0 0,33% 0,33% 100%,0 100%,0 0,67% 0,100% 0,100% 100%,67% 100%,67% 0); }
-.music-controls button:hover, .music-settings summary:hover { background: rgba(140, 196, 228, 0.11); color: var(--shell-accent-bright); }
+.music-controls button:hover, .music-settings > summary:hover { background: rgba(140, 196, 228, 0.11); color: var(--shell-accent-bright); }
 #music-toggle:hover { color: var(--rvn-plate-ink); background: transparent; }
 .music-copy { grid-area:track; min-width:0; padding-inline:clamp(4px,1.5vw,20px) 0; }
 .music-track { display:flex; align-items:baseline; gap:.8em; min-width:0; margin:0; font-size:0; line-height:1.2; }
@@ -109,10 +109,10 @@ noscript a { color:var(--shell-accent); }
 #music-track-number { flex:none; margin-inline-start:.65rem; font:400 12px/1.4 RavenPlex,Arial,sans-serif; color:var(--shell-accent); font-variant-numeric:tabular-nums; }
 #music-status { margin:0; color:var(--shell-muted); font:400 11px/1.25 RavenPlex,Arial,sans-serif; }
 .music-settings { grid-area:settings; border-inline-start:1px solid var(--shell-rule); color:var(--shell-paper); }
-.music-settings summary { display:grid; gap:10px; grid-template-columns: auto 10px; font-size:13px; padding:0 12px; list-style:none; }
-.music-settings summary::-webkit-details-marker { display:none; }
-.music-settings summary::before { display:none; }
-.music-settings summary::after {
+.music-settings > summary { display:grid; gap:10px; grid-template-columns: auto 10px; font-size:13px; padding:0 12px; list-style:none; }
+.music-settings > summary::-webkit-details-marker { display:none; }
+.music-settings > summary::before { display:none; }
+.music-settings > summary::after {
   content:""; width:7px;height:7px;
   border-top:1.5px solid var(--shell-accent); border-left:1.5px solid var(--shell-accent); transform:translateY(2px) rotate(45deg);
   transition: transform 180ms ease;
@@ -167,7 +167,7 @@ html[dir="rtl"] .music-settings-panel { inset-inline-end:max(8px,env(safe-area-i
   #music-status:not(:empty):not([data-phase="error"]):not([data-phase="blocked"]) { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   .music-copy:has(#music-status:is([data-phase="error"],[data-phase="blocked"])) #music-track-number { display:none; }
   #music-status:is([data-phase="error"],[data-phase="blocked"]) { color:var(--shell-accent); font-size:10px; line-height:1.3; }
-  .music-settings summary { gap:5px; padding:0 6px; font-size:12px; }
+  .music-settings > summary { gap:5px; padding:0 6px; font-size:12px; }
 }
 
 /* The archive shares the track end of the dock. Keep the settings panel
@@ -521,13 +521,13 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 @media (max-width: 370px) {
   .site-player:has(#site-library:not([hidden])) { gap: 0; }
   .site-player:has(#site-library:not([hidden])) .music-copy { padding: 0; }
-  .site-player:has(#site-library:not([hidden])) .music-settings summary {
+  .site-player:has(#site-library:not([hidden])) .music-settings > summary {
     font-size: 0;
     grid-template-columns: 1fr;
     gap: 0;
     padding: 0;
   }
-  .site-player:has(#site-library:not([hidden])) .music-settings summary::after {
+  .site-player:has(#site-library:not([hidden])) .music-settings > summary::after {
     width: 20px;
     height: 20px;
     border: 0;
@@ -537,3 +537,18 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
   }
   #music-track-number { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+.mix-line,.mix-tools,#music-tip{grid-column:1/-1}
+.mix-line{display:flex;align-items:center;gap:.5rem}
+.mix-line label{flex:1}
+#music-explain{width:44px;height:44px;color:var(--shell-accent);background:#101e30;border:1px solid #47647b;border-radius:50%;font-size:1.04rem;cursor:pointer}
+#music-tip{margin:0;color:#c8d9e6;line-height:1.65;font-size:.9rem}
+.mix-tools{border-top:1px solid var(--shell-rule)}
+.mix-tools summary{display:flex;gap:8px;justify-content:space-between;min-height:44px;cursor:pointer;padding-inline:0;color:var(--shell-accent)}
+.mix-tools:not([open]) summary::after{transform:rotate(225deg)}
+.mix-tools label{display:flex;align-items:center;gap:.6rem;min-height:44px;color:var(--shell-paper)}
+.mix-tools input{min-width:18px;height:18px;accent-color:var(--shell-accent)}
+.mix-tools select{flex:1;min-width:0;border-radius:5px;padding:.4rem;font:inherit;background:var(--shell-elevated);color:var(--shell-paper);border:1px solid var(--shell-border-control);min-height:44px}
+.mix-tools canvas{width:100%;height:54px}
+.mix-tools output{color:#f1cf95}
+html[data-quiet] .site-player{filter:brightness(.83)}
+html[data-quiet] .site-player *{transition:none!important;animation:none!important}

@@ -1,5 +1,5 @@
 @font-face{font-family:SourceSerif;src:url(./source-serif-4.woff2) format("woff2");font-weight:600;font-display:swap}
-.game{position:relative;direction:rtl;color:#eef4f8;text-decoration:none;display:grid;align-content:start;border:1px solid #263749;background:#0b1723;border-radius:16px;overflow:hidden}
+.game{position:relative;color:#eef4f8;text-decoration:none;display:grid;align-content:start;border:1px solid #263749;background:#0b1723;border-radius:16px;overflow:hidden}
 .game img{display:block;width:100%;height:auto;aspect-ratio:8/5}
 .game b,.game::after{position:absolute;top:8px;display:grid;place-items:center;background:#030b17bb;border:1px solid #fff2;color:#fff;border-radius:50%;width:31px;height:31px}
 .game b{left:8px;font:600 .88rem SourceSerif,serif;color:#ffe3ab}

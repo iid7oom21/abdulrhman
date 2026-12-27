@@ -1,5 +1,5 @@
 import {games, groups} from './catalog.js';
-import {key, readWins, filterGames, createCards} from './gallery.js?v=cinema-1';
+import {key, readWins, filterGames, createCards} from './gallery.js?v=midnight-1';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -220,6 +220,22 @@ async function render(){
       $('win').querySelector('p').textContent=message;
       $('next').href='#'+(id%100+1);
       $('win').hidden=false;
+      let notes=$('arcade-notes');
+      if (!notes) {
+        notes=document.createElement('details');
+        notes.id='arcade-notes';
+        notes.className='dc';
+        $('win').append(notes);
+      }
+      notes.open=false;
+      notes.innerHTML='<summary>دوّن فرضيتك عن هذه الجولة</summary><div></div>';
+      const panel=notes.lastChild;
+      notes.ontoggle=async()=>{
+        if (!notes.open || panel.dataset.loaded) return;
+        panel.dataset.loaded='1';
+        const {mountNotes}=await import('../dispatch/cases/archive.js');
+        mountNotes(panel,'arcade-'+id,game.title);
+      };
       $('win').focus({preventScroll:true});
       $('win').scrollIntoView({block:'nearest'});
     }

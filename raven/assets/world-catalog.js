@@ -65,19 +65,19 @@ const alternateStills = {
 };
 const late = id => './late-night/'+id+'.html';
 
-function entry(group, slug, ar, en, path, image) {
-  return {id:group+'-'+slug, group, ar, en, path, image};
+function entry(group, slug, ar, en, path, image, minutes) {
+  return {id:group+'-'+slug, group, ar, en, path, image, minutes};
 }
 
 export const activities = [
-  ...night.map(([slug, ar, en]) =>
-    entry('night', slug, ar, en, late(slug), './late-night/thumbs/'+slug+'.webp?v=cinema')),
-  ...ink.map(({page, title, cover}) =>
-    entry('ink', page.replace(/^ink-/, ''), title[0], title[1], late(page), './late-night/ink/art/'+cover+'.webp')),
+  ...night.map(([slug, ar, en, minutes]) =>
+    entry('night', slug, ar, en, late(slug), './late-night/thumbs/'+slug+'.webp?v=cinema',minutes)),
+  ...ink.map(({page, title, cover, challengeMinutes}) =>
+    entry('ink', page.replace(/^ink-/, ''), title[0], title[1], late(page), './late-night/ink/art/'+cover+'.webp',challengeMinutes)),
   // The screening card appears after a visitor completes an activity.
   ...Object.entries(catalog).filter(([slug]) => slug !== 'card').map(([slug, data]) =>
     entry('workshops', slug, data[0], data[1], './after-show/?activity='+slug,
-      alternateStills[slug] ?? './after-show/assets/'+data[7]+'.webp')),
+      alternateStills[slug] ?? './after-show/assets/'+data[7]+'.webp',data[6])),
   ...cinema.map(([slug, ar, en]) =>
     entry('cinema', slug, ar, en, './after-show-25/'+slug+'.html', cinemaArt(slug))),
   ...lab.map(([slug, ar, en]) =>

@@ -137,6 +137,7 @@ pre.css .v{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertica
 @media (hover:none){.keys-sec{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
+<script type="module" data-raven-visitor-loader src="../../assistant/widget.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -144,7 +145,7 @@ pre.css .v{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertica
   <header class="top">
     <div>
       <h1>مولّد لوحات الألوان</h1>
-      <p class="sum">خمس عينات. ثبّت ما يعجبك منها وولّد الباقي، وانسخ أي قيمة بنقرة. <span class="hide-m">اضغط <kbd class="mono">Space</kbd> لتوليد لوحة جديدة.</span></p>
+      <p class="sum">خمس عينات. ثبّت ما يعجبك منها وولّد الباقي، وانسخ أي قيمة بنقرة. <span class="hide-m">ركّز على لوحة العينات واضغط <kbd class="mono">Space</kbd> لتوليد لوحة جديدة.</span></p>
     </div>
     <div class="tools">
       <label class="sr" for="mode">نمط التوليد</label>
@@ -163,7 +164,7 @@ pre.css .v{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertica
   </header>
 
   <main>
-    <section class="pal" id="pal" aria-label="عينات اللوحة"></section>
+    <section class="pal" tabindex="0" id="pal" aria-label="عينات اللوحة"></section>
 
     <section class="sec" aria-labelledby="h-cx">
       <h2 id="h-cx">فحص التباين</h2>
@@ -205,7 +206,7 @@ pre.css .v{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertica
       <h2 id="h-keys">اختصارات لوحة المفاتيح</h2>
       <p class="hint">تعمل مع أي تخطيط للوحة المفاتيح، العربي أيضًا.</p>
       <ul class="keys">
-        <li><kbd>Space</kbd> لوحة جديدة</li>
+        <li><kbd>Space</kbd> لوحة جديدة عند التركيز على العينات</li>
         <li><kbd>1</kbd>–<kbd>5</kbd> اختيار عينة</li>
         <li><kbd>←</kbd> <kbd>→</kbd> التنقل بين العينات</li>
         <li><kbd>L</kbd> تثبيت العينة المختارة أو فكّها</li>
@@ -589,7 +590,11 @@ document.addEventListener('keydown', e => {
   if (typing || mod || e.altKey) return;
   const rtl = getComputedStyle(pal).direction === 'rtl';
   switch (e.code){
-    case 'Space': e.preventDefault(); if (!e.repeat) regenerate(); break;
+    case 'Space':
+      if (!pal.contains(t) || t.closest('button,a,input,select,textarea,[contenteditable],[role="button"]')) return;
+      e.preventDefault();
+      if (!e.repeat) regenerate();
+      break;
     case 'KeyL': e.preventDefault(); toggleLock(cur); break;
     case 'KeyC': e.preventDefault(); copyVal(cur, 'hex', pal.children[cur].querySelector('[data-k=hex]')); break;
     case 'KeyR': e.preventDefault(); copyVal(cur, 'rgb', pal.children[cur].querySelector('[data-k=rgb]')); break;

@@ -1,4 +1,5 @@
 import './assets/texts/raven-texts.js?v=mati-1.0.1';
+import {installMix} from './mix-tools.js';
 let soundtrack;
 
 // Play order. Each file sits under the site root; titles come from the files' own tags.
@@ -67,6 +68,8 @@ export function createSoundtrack(rootURL) {
   let source = null;
   let filter = null;
   let output = null;
+  let master = null;
+  let mix;
   let graphTask = null;
   let unavailable = false;
   let resumeBlocked = false;
@@ -126,6 +129,7 @@ export function createSoundtrack(rootURL) {
   }
 
   function sync() {
+    mix?.update();
     const english = document.documentElement.lang === 'en';
     const musicTexts = window.RAVEN_ALL_TEXTS_BILINGUAL_MERGED['music_player_texts_bilingual_v1.0.0_8songs'];
     const mt = key => musicTexts[key][english ? 'en' : 'ar'];
@@ -221,9 +225,10 @@ export function createSoundtrack(rootURL) {
     // Keep a live destination connected before removing the processing path.
     // Disconnecting a MediaElementAudioSource does not restore native output.
     try {
-      source.connect(context.destination);
-      if (output && output !== context.destination) source.disconnect(output);
-      output = context.destination;
+      const dest = master || context.destination;
+      source.connect(dest);
+      if (output && output !== dest) source.disconnect(output);
+      output = dest;
     } catch { /* Keep the previously connected path if rerouting is unavailable. */ }
   }
 
@@ -245,7 +250,7 @@ export function createSoundtrack(rootURL) {
   // Only called from trusted clicks/keyboard interactions. A failed resume
   // leaves the media element on its native path until a context is running.
   function prepareGraph() {
-    if (graphTask || (unavailable && !source) || (!cinematic && !source)) return graphTask;
+    if (graphTask || (unavailable && !source) || (!cinematic && !source && !mix?.needsGraph())) return graphTask;
     graphTask = (async () => {
       try {
         if (!context) {
@@ -266,17 +271,19 @@ export function createSoundtrack(rootURL) {
         sync();
         return;
       }
-      if (!source && cinematic) {
+      if (!source && (cinematic || mix?.needsGraph())) {
         try {
           // Prepare the processing path before the irreversible element binding.
           filter = context.createBiquadFilter();
           filter.type = 'lowpass';
           filter.Q.value = Math.SQRT1_2;
           filter.frequency.value = Math.min(18000, context.sampleRate * 0.45);
-          filter.connect(context.destination);
+          master = context.createGain?.() || null;
+          master?.connect(context.destination);
+          filter.connect(master || context.destination);
           source = context.createMediaElementSource(audio);
-          source.connect(context.destination);
-          output = context.destination;
+          output = master || context.destination;
+          source.connect(output);
         } catch {
           unavailable = true;
           bypassFilter();
@@ -367,6 +374,7 @@ export function createSoundtrack(rootURL) {
   function setMediaActive(value) {
     const next = Boolean(value);
     if (mediaActive === next) return;
+    mix?.stop();
     mediaActive = next;
     ++attempt;
     if (mediaActive) {
@@ -402,6 +410,7 @@ export function createSoundtrack(rootURL) {
   }
 
   function toggleMusic() {
+    mix?.stop();
     if (active()) {
       enabled = false;
       ++attempt;
@@ -417,6 +426,11 @@ export function createSoundtrack(rootURL) {
 
   // A list that is playing keeps playing on the new track. A paused list stays paused.
   function selectTrack(position) {
+    if (!mix?.transition(() => changeTrack(position))) changeTrack(position);
+  }
+
+  function changeTrack(position) {
+    if (enabled && !mediaActive) mix?.start();
     const count = TRACKS.length;
     const number = Math.trunc(Number(position));
     index = ((Number.isFinite(number) ? number : 0) % count + count) % count;
@@ -440,7 +454,7 @@ export function createSoundtrack(rootURL) {
   }
 
   function step(delta) {
-    selectTrack(index + delta);
+    selectTrack(mix?.step(delta) ?? index + delta);
   }
 
   function setMuted(value, save = false) {
@@ -509,7 +523,7 @@ export function createSoundtrack(rootURL) {
     // The list runs in order and wraps from the last track back to the first.
     // Advance a completed track even while foreground media owns the speakers.
     // selectTrack/play preserve suspension and defer actual playback until it ends.
-    if (enabled) { selectTrack(index + 1); return; }
+    if (enabled) { step(1); return; }
     phase = enabled && mediaActive ? 'suspended' : 'paused';
     sync();
   });
@@ -529,6 +543,8 @@ export function createSoundtrack(rootURL) {
   audio.src = trackURL(index);
   trackPicker?.replaceChildren(...TRACKS.map((track, position) => new Option(`${position + 1}. ${track.title}`, String(position))));
   setDownload();
+  mix = installMix({audio, picker:trackPicker, tracks:TRACKS, prep:prepareGraph,
+    graph:()=>({source,master,context}), current:()=>index,choose:selectTrack});
   soundtrack = { gesture, enter, toggleMusic, playTrack, state, sync, setDepth, pulse, setMediaActive };
   sync();
   return soundtrack;

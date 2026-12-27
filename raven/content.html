@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<script src="../site-bridge.js?v=unified-1"></script>
+<script src="../site-bridge.js?v=desk-1"></script>
     <title>RAVEN — قصص سينمائية أصلية</title>
     <link rel="canonical" href="https://iid7oom21.github.io/abdulrhman/raven/" />
     <meta name="description" content="RAVEN مشروع سينمائي مستقل لعبدالرحمن العتيبي. شاهد RAVEN 17 بثلاث حلقات، والعب افتتاح «الاسم المحذوف».">
@@ -33,9 +33,9 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-home-resume.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/raven-home-stage.css?v=hall-covers-1" rel="stylesheet"/>
 <link href="./assets/featured-games.css?v=art-1" rel="stylesheet"/>
-<link href="./arcade/cards.css?v=home-1" rel="stylesheet"/>
-<link href="./assets/home-games.css?v=cinema-1" rel="stylesheet"/>
-<link rel="modulepreload" href="./assets/home-games.js?v=cinema-1">
+<link href="./arcade/cards.css?v=desk-1" rel="stylesheet"/>
+<link href="./assets/home-games.css?v=midnight-1" rel="stylesheet"/>
+<link rel="modulepreload" href="./assets/home-games.js?v=midnight-1">
 <link href="./assets/raven-hall-layout-v2.css?v=hall-covers-1" rel="stylesheet"/>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RAVEN">
@@ -89,6 +89,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 </div>
 <div class="homeMenuGroup"><p data-rvn-visual="playAndMake">العب واصنع</p>
 <a href="#home-arcade" data-rvn-visual="library">مكتبة رايفن</a>
+<a id="desk-menu" href="./dispatch/">أرشيف منتصف الليل</a>
 <a href="#games" data-rvn-visual="arcade">صالة الألعاب</a>
 <a data-rvn-visual="workshops" href="#workshops">ورش وتجارب</a>
 <a data-after-show-menu data-night-route="./after-show/" href="./after-show/" data-rvn-visual="afterShow">بعد العرض</a>
@@ -170,13 +171,22 @@ window.ravenIntro={complete:true,finish:function(){}};
 <h2 id="spotlight-name" data-rvn-visual="directPlay">ألعاب رايفن</h2>
 <nav class="featuredGames" id="featured-games" data-featured-games aria-label="ألعاب رايفن"></nav>
 <section id="home-arcade" aria-labelledby="home-arcade-title">
+  <div class="deskDoor">
+    <a class="doorMain" href="./dispatch/"><img src="./dispatch/covers/03.webp" width="320" height="200" loading="lazy" alt=""><span><strong>أرشيف منتصف الليل</strong><small>التحقيق والمقاطع والمجتمع</small></span></a>
+    <a id="desk-files" href="./dispatch/#cases"><span></span><progress max="23" value="0" aria-label="ملفات التحقيق"></progress></a>
+    <a id="desk-resume" href="./dispatch/" hidden>تابع من حيث توقفت</a>
+  </div>
   <div class="gamesHeading">
     <h3 id="home-arcade-title">مكتبة رايفن</h3>
+    <button type="button" id="desk-share" aria-label="مشاركة المكتبة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5 15.4 6.5m-6.8 7 6.8 4"/></svg>
+    </button>
     <a id="home-progress" href="#game-95">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v5a6 6 0 1 1-12 0V4Zm0 2H2v1q0 5 5 5m11-6h4v1q0 5-5 5m-5 3v5m-4 0h8"/></svg>
       <span dir="ltr">0 / 100</span>
     </a>
   </div>
+  <div id="desk-share-status" role="status" hidden></div>
   <div class="gamesTools">
     <label>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -518,14 +528,15 @@ window.ravenIntro={complete:true,finish:function(){}};
 </dialog>
 <script defer="" src="./assets/raven-i18n.js?v=screening-room-1"></script>
 
-<script defer="" src="./assets/raven-enhancements-v1.js?v=hall-covers-1"></script>
+<script defer="" src="./assets/raven-enhancements-v1.js?v=midnight-1"></script>
 <script defer="" src="./assets/raven-refinement-v2.js?v=episode-loading-2"></script>
 <script defer src="./assets/raven-media-fallback.js?v=screening-room-1"></script>
 <script defer src="./assets/raven-deleted-name-home.js?v=hall-1"></script>
 <script defer src="./assets/raven-visual-home.js?v=unified-1"></script>
 <script defer src="./assets/raven-home-stage.js?v=wings-1"></script>
 <script defer src="./assets/raven-home-resume.js?v=watch-2"></script>
-<script type="module" src="./assets/home-games.js?v=cinema-1"></script>
+<script type="module" src="./dispatch/door.js"></script>
+<script type="module" src="./assets/home-games.js?v=midnight-1"></script>
 <script>
     (()=>{
       const video=document.getElementById('ravenHeroMotion');

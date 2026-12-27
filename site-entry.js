@@ -1,4 +1,4 @@
-import { showGames } from './raven/assets/featured-games.js?v=unified-1';
+import { showGames } from './raven/assets/featured-games.js?v=midnight-1';
 
 // A session welcome, independent of the persistent soundtrack and page routing.
 // It opens on the homepage's own film, in the same place and size, so entering
@@ -18,7 +18,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   let seen = false;
   try { seen = sessionStorage.getItem('raven_studio_ident_v1') === '1'; } catch {}
   if (seen) return null;
-  const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = document.documentElement.hasAttribute('data-quiet') || typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const saveData = !!(navigator.connection && (navigator.connection.saveData || /(^|-)2g$/.test(navigator.connection.effectiveType || '')));
   let intro = !reduceMotion && !saveData;
   // The same question the homepage asks before it chooses a cut.

@@ -266,3 +266,32 @@ html:has(.rvnGaming) { overflow: hidden; }
   .rvnItem > span { padding: .6rem .55rem; }
   .rvnItem small { font-size: .77rem; }
 }
+
+/* A single entry from the main library, with progress independent of the 100 games. */
+.deskDoor { display:flex; align-items:center; gap:1rem; padding:.6rem .85rem; border:1px solid #574933; border-radius:1rem; margin-block-end:1.15rem; background:linear-gradient(105deg,#101d2a,#0e141b 72%,#241d15); }
+.deskDoor a { text-decoration:none; color:#efd4a8; display:grid; gap:.35rem; font-size:.94rem; align-content:center; min-height:44px; }
+.deskDoor a:hover { color:white; }
+.deskDoor .doorMain { flex:1; display:flex; align-items:center; gap:1rem; }
+.deskDoor img { width:clamp(64px,10vw,110px); height:auto; aspect-ratio:1.6; border-radius:.5rem; }
+.deskDoor strong { display:block; font:500 1.24rem/1.5 RavenKufi,RavenText; }
+.deskDoor small { display:block; color:#c1d3e0; font:400 .85rem/1.5 RavenText,Arial,sans-serif; }
+.deskDoor progress { width:100%; height:4px; accent-color:#e9c389; }
+.deskDoor progress::-webkit-progress-bar { background:#38434e; }
+.deskDoor progress::-webkit-progress-value { background:#e9c389; }
+#desk-resume { text-decoration:underline; text-underline-offset:.22em; }
+#desk-night[aria-pressed=true] { color:#ffd9a2;border-color:#f5c477; }
+#desk-files { white-space:nowrap; }
+#home-shelf small { font-size:.82rem; }
+#home-shelf .game span,#home-shelf .rvnItem span {padding:.55rem .67rem .7rem}
+@media(max-width:640px){
+.deskDoor {gap:.5rem;flex-wrap:wrap;padding:.65rem}
+.deskDoor .doorMain {gap:.52rem;}
+.deskDoor strong {font-size:1rem}
+.deskDoor small,#desk-files {font-size:.78rem;}
+#desk-resume {width:100%;min-height:33px;text-align:center}
+}
+@media(max-width:420px){.deskDoor img {width:48px;height:44px;object-fit:cover}}
+@media(max-width:365px){.deskDoor img {display:none}}
+#home-arcade #desk-share {width:44px;padding:0;order:-1;color:#b4d7ee;border-radius:50%}
+#desk-share-status:not(:empty) {color:var(--gold);margin-bottom:.8rem;font-size:.9rem}
+#desk-share-status input {width:100%}

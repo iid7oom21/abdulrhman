@@ -56,7 +56,7 @@ function gravity(g) {
     const [dx,dy]=[[0,1],[1,0],[0,-1],[-1,0]][(turns%4+4)%4]
     draw()
     const tile=g.stage.querySelector('svg > g')
-    const animate=!matchMedia('(prefers-reduced-motion: reduce)').matches
+    const animate=!document.documentElement.hasAttribute('data-quiet')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
     if(animate){
       tile.style.transformOrigin='360px 250px'
       tile.animate([{transform:'rotate('+(-90*n)+'deg)'},{transform:'rotate(0deg)'}],{duration:180,easing:'ease-out'})

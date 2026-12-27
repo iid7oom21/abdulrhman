@@ -1,7 +1,7 @@
-import { featuredSource } from './featured-games.js?v=unified-1';
+import { featuredSource } from './featured-games.js?v=midnight-1';
 import { games, groups } from '../arcade/catalog.js';
-import { key, readWins, createCards } from '../arcade/gallery.js?v=cinema-1';
-import { collections, results, tile } from './library.js?v=cinema-1';
+import { key, readWins, createCards } from '../arcade/gallery.js?v=midnight-1';
+import { collections, results, tile } from './library.js?v=midnight-1';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');
@@ -28,7 +28,7 @@ let closing = false;
 let opener;
 
 const sections = $('library-groups');
-// Short labels keep all thirteen tabs visible at the hall's desktop width.
+// Short labels keep the collection tabs visible at the hall's desktop width.
 const compactTabs = {screen:'Films & clips', case:'Case', cinema:'Cinema', extras:'Extras'};
 for (const [choice, [label]] of Object.entries(collections)) {
   if (choice !== 'all') filter.add(new Option(label, choice));
@@ -142,7 +142,7 @@ function list(reset = true) {
     if (typeof item.id === 'string') return tile(item, english);
     const link = card(item, wins);
     link.id = 'short-' + item.id;
-    link.lang = 'ar';
+    link.lang = english ? 'en' : 'ar';
     return link;
   }));
   shelf.scrollLeft = reset ? 0 : (english ? left : -left);

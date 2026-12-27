@@ -67,3 +67,7 @@ h1,h2{font-family:RavenKufi,RavenText,sans-serif;font-weight:500;line-height:1.4
   #controls{gap:6px}
   #controls button{padding-inline:11px}
 }
+
+/* Standalone games need the full touch surface. Keep the assistant below the stage. */
+body > [data-raven-visitor-widget] {width:min(1160px,100%);margin:20px auto}
+body > [data-raven-visitor-widget] .rvw-launcher {position:static}

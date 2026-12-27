@@ -28,7 +28,10 @@ export function mountMicrocase(config) {
     if (incompatible && !replace) {saveState = false; return false;}
     const ok = replace ? context.replaceDraft(clone(envelope)) : context.save(clone(envelope));
     saveState = ok;
-    if (ok) incompatible = false;
+    if (ok) {
+      incompatible = false;
+      context.setFinished?.(envelope.result !== null);
+    }
     return ok;
   }
   function clean() {
@@ -115,6 +118,7 @@ export function mountMicrocase(config) {
       const saved = ui.load();
       incompatible = saved !== null && !validate(saved);
       envelope = saved !== null && validate(saved) ? clone(saved) : fresh();
+      if (envelope.result) ui.setFinished?.(true);
       initialized = true;
     }
     draw();

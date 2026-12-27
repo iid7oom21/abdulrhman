@@ -6,6 +6,37 @@ const locationHeaders = new Set([
   'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller',
 ]);
 
+// The bridge records a visit, not a draft. Retire just that visit, leaving the
+// result, portfolio and any newer activity opened in another tab untouched.
+function trackCompletion(id) {
+  const key='raven.dispatch.night', path=id+'.html';
+  let visit;
+  try {
+    visit=localStorage.getItem(key);
+    if(JSON.parse(visit)?.path!==path) return () => {};
+  } catch { return () => {}; }
+  return finished => {
+    try {
+      if(localStorage.getItem(key)!==visit) return;
+      if(finished && visit) {
+        localStorage.removeItem(key);
+        visit=null;
+      } else if(!finished && !visit) {
+        // A replay has saved a new unfinished round on the same page.
+        visit=JSON.stringify({path,at:Date.now()});
+        localStorage.setItem(key,visit);
+      }
+    } catch { /* Storage may be unavailable in private browsing. */ }
+  };
+}
+
+// Some activities also record intermediate attempts. Only these report their
+// final state through recordEvent, and a dome projection can still be wrong.
+const finalEvents=new Set([
+  'station-shadow','last-minute-auction','lost-and-found','echo-two',
+  'reading-actor','puzzle-owner','director-sentence','ink-stars','ink-alley','ink-paint-room'
+]);
+
 export function element(tag, text, cls) {
   const node=document.createElement(tag);
   if(text!==undefined && text!==null) node.textContent=text;
@@ -19,6 +50,7 @@ export function link(text, href, cls) {
   const a=element('a',text,cls); a.href=href; return a;
 }
 export function mount({id,title,intro=['',''],render}) {
+  const setFinished=trackCompletion(id);
   const params=new URLSearchParams(location.search);
   let lang=params.get('lang') === 'en' ? 'en' : 'ar';
   const shell=document.querySelector('#night-app') || document.body.appendChild(element('main'));
@@ -108,7 +140,11 @@ export function mount({id,title,intro=['',''],render}) {
       const item=writePiece(id,p);
       if(item)showSaved(item);
       return item;
-    }, recordEvent:e=>recordEvent(id,e),
+    }, setFinished, recordEvent(e){
+      const item=recordEvent(id,e);
+      if(item && (finalEvents.has(id) || (id==='dome-sky' && e.data?.match===true))) setFinished(true);
+      return item;
+    },
     load:()=>loadDraft(id),save:data=>writeDraft(data),
     replaceDraft:data=>writeDraft(data,true)};
   function switchLanguage(){

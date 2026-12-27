@@ -30,7 +30,9 @@ export function showGames(container, language, compact = false) {
       image.alt = '';
       image.decoding = 'async';
       image.sizes = compact ? '(max-width: 580px) 22vw, 126px' : '(max-width: 640px) 45vw, (max-width: 1200px) 24vw, 270px';
-      image.srcset = url+'-sm.webp 270w, '+url+'.webp 627w';
+      image.loading = compact ? 'eager' : 'lazy';
+      image.srcset = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType)
+        ? url+'-sm.webp 270w' : url+'-sm.webp 270w, '+url+'.webp 627w';
       image.src = url+'.webp';
       tile.append(image);
       link.append(tile, document.createElement('strong'));

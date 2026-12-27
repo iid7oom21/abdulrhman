@@ -1,6 +1,30 @@
 // Same-origin content pages delegate navigation and sound to their persistent host.
 (() => {
   const script = document.currentScript?.src;
+  // Preserve the visit trail per tab. No visitor identifier or text leaves the browser.
+  const root = document.documentElement;
+  const css = document.createElement('style');
+  css.textContent = 'html[data-quiet]{background:#0e131b}html[data-quiet]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483647;background:rgba(59,65,74,.2)}html[data-quiet] *,html[data-quiet] *::before,html[data-quiet] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
+  document.head.append(css);
+  const applyQuiet = () => {
+    try { root.toggleAttribute('data-quiet', localStorage.getItem('raven.dispatch.quiet')==='true'); } catch {}
+  };
+  applyQuiet();
+  addEventListener('storage',applyQuiet);
+  document.addEventListener('play',e=>{
+    if(root.hasAttribute('data-quiet') && e.target.id==='ravenHeroMotion') e.target.pause();
+  },true);
+  try {
+    const path=location.pathname.replace(/(?:content|index)\.html$/,'');
+    const page=path.match(/\/raven\/(?:((?:episodes|deleted-name))\/)?$/);
+    if(page){
+      const key='raven.dispatch.trail';
+      const old=JSON.parse(sessionStorage.getItem(key)||'[]');
+      sessionStorage.setItem(key,JSON.stringify([...new Set([...(Array.isArray(old)?old:[]),page[1]||'home'])]));
+    }
+    const night=path.match(/\/raven\/late-night\/([a-z0-9-]+\.html)$/);
+    if(night) localStorage.setItem('raven.dispatch.night',JSON.stringify({path:night[1],at:Date.now()}));
+  }catch{}
   let host;
   try {
     if (window.parent === window) {

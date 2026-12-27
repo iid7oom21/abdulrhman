@@ -1,13 +1,16 @@
 // Public destinations only. Reuse the same labels, routes and music order as the individual rooms.
-import { activities } from './world-catalog.js';
-import { featuredGames } from './featured-games.js?v=unified-1';
-import { TRACKS } from '../../site-audio.js?v=hall-all-2';
-import { clean, filterGames } from '../arcade/gallery.js?v=cinema-1';
+import { activities } from './world-catalog.js?v=desk-1';
+import { CASES } from '../dispatch/cases/catalog.js';
+import { duration } from '../arcade/labels.js';
+import { featuredGames } from './featured-games.js?v=midnight-1';
+import { TRACKS } from '../../site-audio.js?v=midnight-1';
+import { clean, filterGames } from '../arcade/gallery.js?v=midnight-1';
 
 export const collections = {
   all: ['الكل', 'All'],
   games: ['الألعاب', 'Games'],
   shorts: ['ألعاب قصيرة', 'Quick games'],
+  files: ['ملفات الليل','Files'],
   screen: ['الحلقات والمقاطع', 'Films and clips'],
   case: ['التحقيق', 'Investigation'],
   studio: ['الاستوديو', 'Studio'],
@@ -26,8 +29,8 @@ const rooms = [
   ['episode-3', 'screen', 'RAVEN 17 · الحلقة الثالثة', 'RAVEN 17 · Episode 3', './episodes/?episode=3', './assets/home/episode-3.webp'],
   ['opening', 'case', 'الاسم المحذوف', 'The Deleted Name', './deleted-name/', './assets/home/case-record-780.webp'],
   ['cast', 'case', 'شخصيات الاسم المحذوف', 'The Deleted Name cast', '#faces-title', './assets/images/deleted-name/web/claire-600.webp'],
-  ['studio', 'studio', 'استوديو المشاهد', 'Scene studio', '../studio/', '../studio/visual-lab/media/poster-landscape.webp'],
-  ['visual-lab', 'studio', 'مكتبة الصور والمشاهد', 'Visual gallery', '../studio/visual-lab/', '../studio/visual-lab/assets/02-archive.webp'],
+  ['studio', 'studio', 'استوديو المشاهد', 'Scene studio', '../studio/', '../studio/visual-lab/assets/02-archive.webp'],
+  ['visual-lab', 'studio', 'مكتبة الصور والمشاهد', 'Visual gallery', '../studio/visual-lab/', './assets/home/tile-ink.webp'],
   ['kin', 'studio', 'مساحة رايفن × Kin', 'RAVEN × Kin', './kin/', './kin/media/gallery-places.webp'],
   ['onair', 'studio', 'بوابة رايفن · Onair', 'RAVEN Onair', './onair/', './onair/assets/gallery-posters-BiWNw02X.webp'],
   ['wide', 'screen', 'اللقطة الواسعة', 'Wide shot', '#atmosphere-archive-opening', './assets/atmosphere-v1/archive-opening.webp'],
@@ -43,7 +46,21 @@ const music = TRACKS.map(({title, file}, index) => ({
 }));
 
 // Start with recognisable items from each section and keep each collection in its own order.
-const other = [...rooms, ...activities, ...music];
+const headings = ['Cut one shot','Missing seconds','The fourth signature','Night watch','Light table','Witness angles','Light signals','Archive message','Three threads','Late platform','Remove a line','The time conflict','Mute the score','The other side','Waiting or fleeing','Desk microscope','Three questions','Rain courier','Opening shot','Silent witness','The signature safe','Cost of a clue','Hidden frequency','Hypotheses','Detective rank'];
+const times = [20,45,30,120,60,45,50,30,90,120,30,60,30,120,45,60,90,60,30,45,45,60,40,60,30];
+const files = CASES.map(({id,title,cover,tag},i)=>({
+  id:'file-'+id,group:'files',ar:title,en:headings[i],tag,seconds:times[i],
+  path:'./dispatch/#case-'+id,image:'./dispatch/'+cover.slice(2)
+}));
+const other = [...rooms, ...activities, ...music, ...files];
+const songTimes = [234,226,203,241,248,272,218,208,220,202,217,283,212,218,237,212,238,255];
+const filmTimes = {'episode-1':82,'episode-2':116,'episode-3':238,wide:10,shoulder:10,detail:10};
+function runtime(item,en) {
+  const sec = item.group==='music'?songTimes[item.index]:filmTimes[item.id];
+  if (sec) return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  const estimated = item.seconds || 60*(item.minutes || ({games:5,case:3,studio:5,night:3,ink:5,workshops:4,cinema:2,lab:3,extras:3})[item.group]);
+  return (item.seconds && [1,4,10].includes(+item.id.slice(5))?'':'≈ ')+duration(estimated,en);
+}
 const queues = Object.keys(collections).map(group => other.filter(item => item.group === group));
 const mixed = [];
 const longest = Math.max(...queues.map(queue => queue.length));
@@ -127,7 +144,7 @@ export function tile(item, english) {
   link.lang = english ? 'en' : 'ar';
   link.dir = english ? 'ltr' : 'rtl';
   link.querySelector('strong').textContent = english ? item.en : item.ar;
-  link.querySelector('small').textContent = collections[group][english ? 1 : 0]
-    + (group === 'music' ? ' · ' + (index + 1) : '');
+  const type = !english && item.tag || collections[group][english ? 1 : 0];
+  link.querySelector('small').textContent = type + ' · ' + runtime(item,english);
   return link;
 }
