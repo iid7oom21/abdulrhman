@@ -109,7 +109,16 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
     return page;
   }
 
-  await t.test('the gate opens 100 home cards, with Arabic search, filters and browser history', async t => {
+  await t.test('a fresh games link opens just the games in English', async t => {
+    const page = await visit(t, 390, 'en');
+    await page.goto(home + '?lang=en#games');
+    const hall = page.frameLocator('#site-content');
+    await expect(hall.locator('#library-groups [data-choice="games"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(hall.locator('#home-shelf > a')).toHaveCount(104);
+    await expect(hall.locator('#home-count')).toContainText('/ 104');
+  });
+
+  await t.test('the 104 games shortcut filters the shelf and preserves search through game history', async t => {
     const page = await visit(t, 360);
     await page.goto(home + '?v=hall-1');
     const arcadeLink = page.locator('#archive-arcade');
@@ -120,6 +129,9 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
     const hall = page.frameLocator('#site-content');
     const arcade = hall.locator('#games #home-arcade');
     const cards = arcade.locator('#home-shelf a.game');
+    await expect(arcade.locator('#home-filter')).toHaveValue('games');
+    await expect(arcade.locator('#home-shelf > a')).toHaveCount(104);
+    await expect(arcade.locator('#home-shelf [data-group="games"]')).toHaveCount(4);
     await expect(cards).toHaveCount(100);
     await expect(cards.locator('img')).toHaveCount(100);
     const inventory = await cards.evaluateAll(async cards => {
@@ -156,6 +168,7 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
     await expect(game.locator('#stage .rn-table')).toBeVisible();
     await page.goBack();
     await backToGrid(page);
+    await expect(filter).toHaveValue('all');
     await expect(query).toHaveValue('٧٩');
     await expect(card).toBeInViewport({ratio:1});
     await page.goForward();
@@ -218,6 +231,7 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
         assert.equal(await game.locator('body').evaluate(() => location.pathname), new URL(home + dest).pathname);
         await hall.locator('#game-close').click();
         await backToGrid(page);
+        if (touch) await expect(featured).toBeInViewport({ratio:1});
         assert.ok(await soundtrack.evaluate(track => track === document.querySelector('#site-soundtrack')));
         await soundtrack.dispose();
         if (gate) await page.evaluate(() => sessionStorage.removeItem('raven_studio_ident_v1'));

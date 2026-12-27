@@ -35,7 +35,9 @@ async function visit(context, url, errors) {
   const pick = id => shelf.locator('#' + id);
   async function checkList(expected) {
     await expect(cards).toHaveCount(expected.length);
-    assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(node => node.id)), expected);
+    // A preset and a personal tape can contain the same number of entries.
+    // Wait for the actual ordered IDs after the hash has changed.
+    await expect.poll(() => cards.evaluateAll(nodes => nodes.map(node => node.id))).toEqual(expected);
     assert.ok(await frame.locator('html').evaluate(html => html.scrollWidth <= innerWidth));
   }
   await page.goto(url);

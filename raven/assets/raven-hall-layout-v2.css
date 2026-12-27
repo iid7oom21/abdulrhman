@@ -295,4 +295,5 @@ html[dir="ltr"] .arcadeArrow { transform: scaleX(-1); }
   background: var(--rule);
   flex: 1;
 }
-#featured-games {scroll-margin-top: calc(var(--bar) + 5rem);}
+/* The document already reserves 5.25rem for the fixed header. */
+#featured-games {scroll-margin-top:2rem;}
