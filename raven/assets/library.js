@@ -1,7 +1,7 @@
 // Public destinations only. Reuse the same labels, routes and music order as the individual rooms.
 import { activities } from './world-catalog.js';
 import { featuredGames } from './featured-games.js?v=unified-1';
-import { TRACKS } from '../../site-audio.js?v=hall-all-1';
+import { TRACKS } from '../../site-audio.js?v=hall-all-2';
 import { clean, filterGames } from '../arcade/gallery.js?v=unified-1';
 
 export const collections = {

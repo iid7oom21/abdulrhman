@@ -1,7 +1,7 @@
 import { featuredSource } from './featured-games.js?v=unified-1';
 import { games, groups } from '../arcade/catalog.js';
 import { key, readWins, createCards } from '../arcade/gallery.js?v=unified-1';
-import { collections, results, tile } from './library.js';
+import { collections, results, tile } from './library.js?v=unified-2';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');

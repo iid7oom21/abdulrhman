@@ -72,7 +72,7 @@ test('the entry gate opens with One More Chair, then Bring Me the Roses Now',asy
     assert.equal(options.length,18);
     assert.deepEqual(options.slice(0,5),['1. One More Chair','2. Bring Me the Roses Now','3. They Call It a Living','4. Bring Me the Roses Now (II)','5. One More Chair (II)']);
     assert.equal(options[5],'6. Raven: Return of the Shadows');
-    assert.equal(options[17],'18. RAVEN — Keep Me Guessing');
+    assert.equal(options[17],'18. RAVEN — Keep Me Guessing (III)');
     assert.equal(await page.evaluate(()=>document.getElementById('site-soundtrack').paused),true,'pages still start paused');
     const fresh=await nowPlaying(page);
     assert.equal(fresh.picker,'0','a first visit selects the opening song');

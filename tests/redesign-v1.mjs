@@ -1,6 +1,6 @@
 // RAVEN homepage redesign v1: presentation checks against a served repository root.
 // Run: RAVEN_REDESIGN_URL=http://127.0.0.1:8080/ node tests/redesign-v1.mjs
-// Checks approved artwork, the portrait on the homepage and the contained behind-the-scenes film,
+// Checks approved artwork, the portrait on the homepage and the contained Raven Wings film,
 // no text is below 11px, no horizontal scroll at 320/390/1366, and the music bar still works.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -58,12 +58,12 @@ try {
         const fs = parseFloat(cs.fontSize);
         if (fs < 11) small.push(`${fs}px ${el.className || el.tagName}`);
       }
-      const hero = document.querySelector('.refHeroVideo');
-      return { overflow, small, fit: hero && getComputedStyle(hero).objectFit, ratio: getComputedStyle(document.querySelector('.refHeroBg')).aspectRatio };
+      const hero = document.querySelector('.hallMotion');
+      return { overflow, small, fit: hero && getComputedStyle(hero).objectFit, ratio: getComputedStyle(document.querySelector('.hallFilm')).aspectRatio };
     });
     assert.equal(metrics.overflow, 0, `${label}px: horizontal scroll ${metrics.overflow}px`);
     assert.deepEqual(metrics.small, [], `${label}px: text under 11px: ${metrics.small.slice(0, 5).join(', ')}`);
-    assert.equal(metrics.fit, 'contain', `${label}px: the behind-the-scenes film keeps its full frame`);
+    assert.equal(metrics.fit, 'contain', `${label}px: the Raven Wings film keeps its full frame`);
     console.log(`PASS: ${label}px layout — no horizontal scroll, no text under 11px, poster loaded, film contained`);
 
     if (label === '390') {
