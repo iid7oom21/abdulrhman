@@ -29,6 +29,9 @@ async function visit(t, path='', width=390, setup) {
     assert.deepEqual(errors, []);
   });
   context.on('weberror', e => errors.push(e.error().message));
+  context.on('response', r => {
+    if (r.url().includes('/home/velvet/') && !r.ok()) errors.push(r.status()+' '+r.url());
+  });
   await context.route('**/*', route => {
     const url = route.request().url();
     if (!url.startsWith(prefix)) return route.abort();
@@ -78,7 +81,8 @@ for (const lang of ['ar','en']) {
     const row = page.locator('.featuredGames.compact');
     await expect(welcome).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('html')).toHaveAttribute('data-reading','gold');
+    await expect(page.locator('html')).toHaveAttribute('data-reading','velvet');
+    await expect(page.locator('#archive-entry-gate')).toHaveCSS('background-image',/\/raven\/assets\/home\/velvet\/mulberry\.webp/);
     await legible(page.locator('#archive-entry-title'),22);
     await legible(page.locator('#archive-skip'),15);
     await expect(row).toBeInViewport({ratio:1});
@@ -86,9 +90,11 @@ for (const lang of ['ar','en']) {
     await press(welcome);
     await expect(panel).toBeVisible();
     await legible(panel.locator('.reading-sample'),17);
-    await expect(panel.locator('[data-theme=gold]')).toHaveText(lang==='ar'?'ذهبي':'Gold');
-    await expect(panel.locator('[data-theme=gold]')).toHaveAttribute('aria-pressed','true');
+    await expect(panel.locator('[data-theme=velvet]')).toHaveText(lang==='ar'?'مخملي':'Velvet');
+    await expect(panel.locator('[data-theme=velvet]')).toHaveAttribute('aria-pressed','true');
+    await expect(panel.locator('[data-theme=amber]')).toHaveText(lang==='ar'?'عنبري':'Amber');
     await press(panel.locator('[data-theme=night]'));
+    await expect(page.locator('#archive-entry-gate')).not.toHaveCSS('background-image',/url\(/);
     await press(panel.locator('[data-type=big]'));
     await press(panel.locator('.apply-reading'));
     await expect(panel).toBeHidden();
@@ -106,17 +112,17 @@ for (const lang of ['ar','en']) {
   });
 }
 
-test('a saved daylight preference opens on charcoal in the player, notebook and standalone rooms', async t => {
+test('a saved daylight preference opens on velvet in the player, notebook and standalone rooms', async t => {
   const {page,f,panel,press} = await visit(t,'deleted-name/taif/',390,() => {
     if (location.protocol==='http:' && !localStorage.getItem('raven.reading.v1'))
       localStorage.setItem('raven.reading.v1',JSON.stringify({theme:'day',large:true}));
   });
-  const goldLarge = async doc => {
-    await expect(doc.locator('html')).toHaveAttribute('data-reading','gold');
+  const velvetLarge = async doc => {
+    await expect(doc.locator('html')).toHaveAttribute('data-reading','velvet');
     await expect(doc.locator('html')).toHaveAttribute('data-large-type','');
   };
-  await goldLarge(page);
-  await goldLarge(f);
+  await velvetLarge(page);
+  await velvetLarge(f);
   await press(f.locator('.start .primary'));
   await legible(f.locator('.speech'),23);
   await legible(f.locator('.choice'),20);
@@ -124,15 +130,62 @@ test('a saved daylight preference opens on charcoal in the player, notebook and 
   await expect(f.locator('#overlay')).toBeVisible();
   await legible(f.locator('#dialog-title'),20);
   await page.goto(home+'lab/',{waitUntil:'domcontentloaded'});
-  await goldLarge(page);
+  await velvetLarge(page);
   await press(page.locator('#standalone-reading'));
   await press(panel.locator('[data-theme=night]'));
-  await press(panel.locator('[data-theme=gold]'));
+  await press(panel.locator('[data-theme=velvet]'));
   await press(panel.locator('.apply-reading'));
-  assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),displayKey),{theme:'gold',large:true});
+  assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),displayKey),{theme:'velvet',large:true});
   await page.reload({waitUntil:'domcontentloaded'});
-  await goldLarge(page);
+  await velvetLarge(page);
   await legible(page.locator('.card p'),20);
+});
+
+test('the amber fabric reaches the scene and notebook, and survives reopening with the same save', async t => {
+  const {page,f,panel,press} = await visit(t,'deleted-name/taif/',390,() => {
+    if (location.protocol==='http:' && !localStorage.getItem('raven.reading.v1'))
+      localStorage.setItem('raven.reading.v1',JSON.stringify({theme:'gold',large:false}));
+  });
+  const amber = /\/raven\/assets\/home\/velvet\/amber\.webp/;
+  await expect(f.locator('html')).toHaveAttribute('data-reading','velvet');
+  await press(f.locator('.start .primary'));
+  await expect(f.locator('[data-action=inspect]')).toBeVisible();
+  const slot = () => page.evaluate(()=>localStorage.getItem('raven.taif.t1'));
+  const original = await slot();
+  assert.ok(original);
+  await press(page.locator('#site-reading'));
+  await press(panel.locator('[data-theme=amber]'));
+  await expect(panel.locator('[data-theme=amber]')).toHaveAttribute('aria-pressed','true');
+  await expect(panel).toHaveCSS('background-image',amber);
+  await press(panel.locator('.apply-reading'));
+  await expect(f.locator('.scene .story')).toHaveCSS('background-image',amber);
+  await press(f.locator('.book-button'));
+  await expect(f.locator('#overlay')).toHaveCSS('background-image',amber);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(f.locator('html')).toHaveAttribute('data-reading','amber');
+  assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),displayKey),{theme:'amber',large:false});
+  assert.equal(await slot(),original);
+});
+
+test('unavailable textures leave the fallback gradients and controls in place', async t => {
+  const {context,page,panel,press} = await visit(t,'',320);
+  const blocked = new Set();
+  await context.route('**/home/velvet/*.webp', route => {
+    blocked.add(route.request().url().split('/').at(-1));
+    return route.abort();
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  const gate = page.locator('#archive-entry-gate');
+  for (const theme of ['velvet','amber']) {
+    await press(page.locator('#archive-reading'));
+    await press(panel.locator('[data-theme='+theme+']'));
+    await press(panel.locator('.apply-reading'));
+    await expect(gate).toHaveCSS('background-image', /webp".*linear-gradient/);
+    await legible(page.locator('#archive-skip'),15);
+  }
+  await expect.poll(()=>[...blocked].sort()).toEqual(['amber.webp','mulberry.webp']);
+  await press(page.locator('#archive-skip'));
+  await expect(gate).toBeHidden();
 });
 
 test('a keyboard change keeps the scene, the saved investigation and the music element intact', async t => {

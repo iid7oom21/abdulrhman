@@ -35,7 +35,7 @@
             large = prefs?.large;
           }
         } catch {}
-        root.dataset.reading = theme === 'night' ? 'night' : 'gold';
+        root.dataset.reading = theme === 'night' || theme === 'amber' ? theme : 'velvet';
         root.toggleAttribute('data-large-type', large === true);
         for (const child of document.querySelectorAll('iframe')) {
           try {
@@ -53,12 +53,12 @@
       for (const name of ['reading-controls','raven-reading']) {
         const sheet = document.createElement('link');
         sheet.rel = 'stylesheet';
-        sheet.href = new URL('assets/' + name + '.css?v=coal-1', base).href;
+        sheet.href = new URL('assets/' + name + '.css?v=velvet-1', base).href;
         document.head.append(sheet);
       }
       if (window === parent && ['night','ink','lab'].includes(surface)) {
         document.addEventListener('DOMContentLoaded', () => {
-          import(new URL('site-reading.js?v=coal-1', script).href);
+          import(new URL('site-reading.js?v=velvet-1', script).href);
         }, {once:true});
       }
     }

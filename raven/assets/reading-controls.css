@@ -1,19 +1,41 @@
-/* Shared by the player, the display sheet, and the editorial pages.
-   Keep the base colour opaque for legibility with and without the glow. */
+/* One fabric per reading surface. The last layer carries the colours
+   while the textile loads and if images are unavailable. */
 :root[data-reading] {
   color-scheme:dark;
-  --read-page:#1d1c1b;
-  --read-sheet:#2c2926;
-  --read-wash:#41372c;
-  --read-type:#fff4df;
-  --read-copy:#f6e9d7;
-  --read-detail:#e7d6bf;
-  --read-accent-ink:#ffd184;
-  --read-edge:#b69667;
-  --read-divider:#695944;
-  --read-glow:radial-gradient(ellipse at 88% 0%,#ffb2511a,transparent 65%);
+  --read-page:#1b1520;
+  --read-sheet:#302231;
+  --read-wash:#433040;
+  --read-type:#fff5e2;
+  --read-copy:#f9eede;
+  --read-detail:#efdfcf;
+  --read-accent-ink:#ffdb97;
+  --read-edge:#c1a071;
+  --read-divider:#78596a;
   --read-on-gold:#211507;
-  --read-gilded:linear-gradient(112deg,#e7ad4e,#ffdc94 46%,#f0b957);
+  --read-gilded:linear-gradient(112deg,#e7ad4e,#ffe1a2 46%,#efb450);
+  --read-panel:linear-gradient(112deg,#172938,#302232 54%,#411e31);
+  --read-trim:linear-gradient(105deg,#0c2233,#201929 46%,#361526);
+  --read-velvet:url("./home/velvet/mulberry.webp");
+  --read-amber:url("./home/velvet/amber.webp");
+  --read-fabric:var(--read-velvet);
+  --read-underlay:linear-gradient(113deg,#0d3c51,#211b34 44%,#52152d);
+  --read-shade:linear-gradient(90deg,#07142854,#10152791 23%,#190f20a8 58%,#210f2199 80%,#290e2257);
+  --read-drape:var(--read-shade),var(--read-fabric),var(--read-underlay);
+  --read-paper:linear-gradient(#120f1b4d,#0f101b66),var(--read-drape);
+  --read-fade:linear-gradient(transparent 68%,var(--read-page));
+}
+:root[data-reading=amber] {
+  --read-page:#1b1e19;
+  --read-sheet:#2b3028;
+  --read-wash:#384233;
+  --read-accent-ink:#ffdc92;
+  --read-divider:#716142;
+  --read-edge:#c8aa72;
+  --read-panel:linear-gradient(110deg,#402c1e,#2b3028 56%,#133329);
+  --read-trim:linear-gradient(110deg,#382213,#22201a 45%,#092b25);
+  --read-fabric:var(--read-amber);
+  --read-underlay:linear-gradient(112deg,#6b3811,#25241b 46%,#084433);
+  --read-shade:linear-gradient(90deg,#20120a82,#1e150eba 25%,#101b18aa 64%,#0a21179c 85%,#06241a68);
 }
 :root[data-reading=night] {
   --read-page:#141a21;
@@ -25,17 +47,25 @@
   --read-accent-ink:#ffda8f;
   --read-edge:#998e7b;
   --read-divider:#525d66;
-  --read-glow:none;
+  --read-trim:none;
+  --read-panel:none;
+  --read-drape:none;
+  --read-paper:none;
+  --read-fade:none;
 }
+
+/* Relative URLs in the fabric tokens resolve at the consuming rule.
+   Keep it alongside both the images and the reading sheet. */
+:root[data-reading] .archive-entry { background-image:var(--read-fade),var(--read-drape); }
 
 #reading-sheet {
   width:min(92vw,26rem); padding:clamp(16px,5vw,26px); margin:auto;
   max-height:90dvh; overflow:auto; overscroll-behavior:contain;
   border-radius:18px; border:1px solid var(--read-edge);
-  background:var(--read-glow) var(--read-page); color:var(--read-type); box-shadow:0 18px 70px #04101d57;
+  background-color:var(--read-page); background-image:var(--read-paper); background-size:100% 100%; color:var(--read-type); box-shadow:0 18px 70px #04101d57;
   font:400 17px/1.6 ReadingPlex,RavenPlex,Arial,sans-serif;
 }
-#reading-sheet::backdrop { background:#06142199; }
+#reading-sheet::backdrop { background:#050711b3; }
 #reading-sheet header { display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
 #reading-title { font-size:1.3em; margin:0; }
 #reading-sheet button {
@@ -53,16 +83,42 @@
 #reading-sheet button:focus-visible { outline:3px solid var(--read-accent-ink); outline-offset:2px; }
 #reading-sheet button:hover { border-color:var(--read-accent-ink); }
 #reading-sheet .apply-reading { width:100%; background:var(--read-gilded); }
+/* Swatches show the selected fabric. The label and check still work
+   without images, and the whole button is the touch target. */
+#reading-sheet .fabrics div { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#reading-sheet .fabrics button {
+  position:relative; display:grid; grid-template-rows:2.6rem 1fr; gap:.22rem;
+  align-items:center; padding:4px 4px .25rem; border-radius:.65rem;
+  font-size:1rem; line-height:1.45; overflow-wrap:anywhere;
+  background:var(--read-page); color:var(--read-type);
+}
+#reading-sheet .fabrics button[aria-pressed=true] {
+  color:var(--read-accent-ink); box-shadow:inset 0 0 0 1px currentColor;
+}
 #reading-sheet [data-theme]::before {
-  content:""; display:inline-block; width:.94em; height:.94em; margin-inline-end:.4em;
-  border:1px solid currentColor; border-radius:50%; vertical-align:-.13em;
-  background:linear-gradient(135deg,#fbc468 35%,#493827 36%,#1d1c1b 84%);
+  content:""; height:100%; border-radius:.4rem;
+  background:var(--read-velvet) center/100% 135%,linear-gradient(105deg,#0d506d,#661a38);
+}
+#reading-sheet [data-theme=amber]::before {
+  background:var(--read-amber) center/100% 135%,linear-gradient(105deg,#985114,#125140);
 }
 #reading-sheet [data-theme=night]::before {
-  background:linear-gradient(135deg,#bad4e9 35%,#34506e 36%,#141a21 84%);
+  background:radial-gradient(ellipse at top,#496481,transparent 73%),linear-gradient(130deg,#132738,#131620);
+}
+#reading-sheet .fabrics [aria-pressed=true]::after {
+  position:absolute; top:.4rem; inset-inline-end:.4rem; width:1.27rem; height:1.27rem;
+  line-height:1.27rem; border-radius:50%; font-size:.9rem;
+  color:var(--read-on-gold); background:var(--read-accent-ink); box-shadow:0 1px 4px #090712cc;
 }
 @media (forced-colors:active) {
+  :root[data-reading] {
+    --read-drape:none; --read-paper:none; --read-trim:none;
+    --read-panel:none; --read-fade:none;
+  }
+  #reading-sheet .fabrics button { display:block; }
   #reading-sheet [data-theme]::before { display:none; }
+  #reading-sheet .fabrics [aria-pressed=true]::after { position:static; }
+  #reading-sheet button[aria-pressed=true] { border:2px solid Highlight; }
 }
 .reading-sample { padding:.8rem; border-radius:.6rem; background:var(--read-wash); margin-block:1.25rem; }
 :root[data-large-type] .reading-sample { font-size:1.25em; }

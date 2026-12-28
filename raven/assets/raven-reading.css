@@ -94,11 +94,16 @@
 :root[data-rvn-screen=home] .hallScreen::before {
   content:""; position:absolute; z-index:-1; inset:0 -50vw; background:#060d16;
 }
-:root[data-rvn-screen=home][data-reading=gold] .hallCaption {
+:root[data-rvn-screen=home][data-reading] .hallCaption {
   width:100%;
   padding-inline:max(var(--gutter),(100% - var(--hall-width))/2);
-  background-image:var(--read-glow);
   box-shadow:inset 0 1px #be925977;
+}
+:root[data-rvn-screen=home] .hall {
+  background-image:var(--read-fade),var(--read-drape);
+  background-size:100% clamp(32rem,110vw,58rem);
+  background-position:center calc(var(--film-w) / var(--film));
+  background-repeat:no-repeat;
 }
 :root[data-rvn-screen=home] .hallLight { height:112%; }
 :root[data-rvn-screen=home] .hallCaption { margin-top:0; padding-top:.65rem; }
@@ -111,7 +116,11 @@
 :root[data-rvn-screen=home][data-large-type] :is(.hallLine,.reelStory p,.rvnCaseBlurb,.cuttingQuestion,.quote,.nightCopy p) { font-size:var(--read-story-size); }
 @media (min-width:1180px), (min-width:900px) and (orientation:landscape) {
   :root[data-rvn-screen=home] .hall { background:#060d16; padding-bottom:0; }
-  :root[data-rvn-screen=home] .hallCaption { width:100%; background:var(--read-page); padding-inline:var(--gutter); }
+  :root[data-rvn-screen=home][data-reading] .hallCaption {
+    background-color:var(--read-page); background-image:var(--read-drape);
+    background-position:center 18%; background-size:100% 46vw;
+    padding-inline:var(--gutter);
+  }
   :root[data-rvn-screen=home] .worlds {
     padding-bottom:.75rem; --ink:#fff; --muted:#f4f0ea; --soft:#f4f0ea; --bright:#ffdb95;
     --rvn-focus-ring:#ffdb95; color:#fff; text-shadow:0 1px 4px #000,0 1px 8px #000;
@@ -246,7 +255,7 @@
 }
 :root[data-rvn-screen=taif] :is(.inside,.cover) #tools { --read-accent-ink:#ffda8f; }
 :root[data-rvn-screen=taif] .inside #tools {
-  background:var(--read-page); color:var(--read-type);
+  background-color:var(--read-page); background-image:var(--read-trim); color:var(--read-type);
   border-bottom:1px solid var(--read-divider);
 }
 :root[data-rvn-screen=taif] .small { color:#fff; border-color:#a39276; background:#10151bea; }
@@ -263,9 +272,21 @@
 :root[data-rvn-screen=taif] .primary { background:var(--read-gilded); color:var(--read-on-gold); font-size:var(--read-copy-size); box-shadow:0 3px 12px #170f0824; }
 :root[data-rvn-screen=taif] .inside,
 :root[data-rvn-screen=taif] dialog {
-  background:var(--read-glow) var(--read-page);
-  background-size:100% min(100%,42rem); background-repeat:no-repeat;
+  background-color:var(--read-page); background-image:var(--read-paper);
+  background-size:100% 100%; background-repeat:no-repeat;
   color:var(--read-type); font-size:var(--read-copy-size);
+}
+:root[data-rvn-screen=taif] .inside {
+  background-image:var(--read-fade),var(--read-paper);
+  background-position:right top; background-size:54% max(100svh,45rem);
+}
+/* The fabric runs up to the edge of the photograph. Keep the printed
+   invitation and the raven, lamp and books in their original colours. */
+:root[data-rvn-screen=taif] .cover #case::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none; inset:0 0 0 auto; width:63%;
+  background-image:var(--read-drape); background-size:100% 100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000d 65%);
+  mask-image:linear-gradient(90deg,transparent,#000d 65%);
 }
 :root[data-rvn-screen=taif] :is(.story,dialog) {
   --gold:var(--read-accent-ink);
@@ -292,6 +313,9 @@
 :root[data-rvn-screen=taif] :is(.story,dialog) :is(.choice,.subtle,.small,.filter,input,select,textarea) {
   color:var(--read-type); background:var(--read-sheet); border-color:var(--read-edge);
 }
+:root[data-rvn-screen=taif] :is(.story,dialog) :is(.choice,.subtle,.filter) {
+  background-image:var(--read-panel);
+}
 :root[data-rvn-screen=taif] :is(.story,dialog) :is(.choice,.subtle,.text-button,label,input,select,textarea) {
   font-size:var(--read-copy-size); line-height:1.65;
 }
@@ -316,7 +340,17 @@
 }
 @media (max-width:740px),(max-aspect-ratio:4/5) {
   :root[data-rvn-screen=taif] .film-shade { background:none; }
-  :root[data-rvn-screen=taif] .scene .story { border-top:3px solid #c7984b; }
+  :root[data-rvn-screen=taif] .inside { background-image:none; }
+  :root[data-rvn-screen=taif] .scene .story {
+    flex:1 0 auto; border-top:2px solid #c7984b;
+    background-image:var(--read-fade),var(--read-paper); background-repeat:no-repeat;
+    background-size:100% max(100%,38rem);
+  }
+  :root[data-rvn-screen=taif] .cover #case::before {
+    inset:auto 0 0; width:100%; height:60%;
+    -webkit-mask-image:linear-gradient(transparent,#000b 40%,#000 100%);
+    mask-image:linear-gradient(transparent,#000b 40%,#000 100%);
+  }
   :root[data-rvn-screen=taif] .inside #tools { font-size:1rem; }
 }
 @media (max-width:380px) {
@@ -542,7 +576,7 @@
 @media(max-width:680px) {
   :root[data-rvn-screen=episodes] .ep-hero { --ep-art:min(60vw,56svh); }
 }
-/* Gold opens on the harbour, Night on the station platform. */
+/* The quiet Night preset opens on the station platform. */
 :root[data-rvn-screen=night][data-reading=night] [data-room=index] .night-heading {
   background-image:url(./home/gold/rail-1440.webp); background-position:center 30%;
 }
@@ -612,11 +646,41 @@
 :root[data-rvn-screen=case] #scene-body { font-size:var(--read-story-size); }
 :root[data-rvn-screen=case] :is(.speaker,.case-art figcaption,#save-status) { font-size:var(--read-hint-size); }
 
-/* A direct visit has no player. Leave both actions in the header, in flow. */
 @font-face {
   font-family:Cinzel; src:url("../terminal-preview/assets/cinzel.woff2") format("woff2");
   font-weight:400 700; font-display:swap;
 }
+/* A continuous coloured wash behind each lobby, clear of video,
+   story illustrations and playable canvases. */
+:root[data-reading]:is([data-rvn-screen=night],[data-rvn-screen=ink],[data-rvn-screen=lab],
+    [data-rvn-screen=archive],[data-rvn-screen=episodes],[data-rvn-screen=workshop],
+    [data-rvn-screen=opening],[data-rvn-screen=case]) body,
+:root[data-reading][data-rvn-screen=workshop] [data-as-lobby],
+:root[data-reading][data-rvn-screen=home] .rvnNavPanel {
+  background-color:var(--read-page);
+  background-image:var(--read-fade),var(--read-paper);
+  background-size:100% clamp(48rem,110vw,78rem); background-repeat:no-repeat;
+}
+:root[data-rvn-screen=episodes] #films,
+:root[data-rvn-screen=home] :is(#home-arcade, #shadow-files) {
+  background-image:var(--read-fade),var(--read-paper);
+  background-position:center top; background-size:100% clamp(44rem,100vw,75rem);
+  background-repeat:no-repeat;
+}
+:root[data-rvn-screen=home] .ravenNav::before,
+:root[data-rvn-screen=episodes] .ep-mast::before,
+:root[data-rvn-screen=archive] .dh,
+:root:is([data-rvn-screen=night],[data-rvn-screen=ink]) .night-mast,
+:root[data-rvn-screen=workshop] [data-as-lobby] .as-mast {
+  background-image:var(--read-trim);
+}
+:root[data-rvn-screen=lab] .card,
+:root[data-rvn-screen=home] #home-shelf :is(.rvnItem,.game),
+:root[data-rvn-screen=ink] .ink-programme[data-all] .ink-listing:first-child {
+  background-image:var(--read-panel);
+}
+
+/* A direct visit has no player. Leave both actions in the header, in flow. */
 :root[data-rvn-screen=lab] .wrap > header { flex-wrap:wrap; }
 :root[data-rvn-screen=lab] header .back { margin-inline-end:auto; }
 #standalone-reading {

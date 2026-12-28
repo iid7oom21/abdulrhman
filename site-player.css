@@ -1,4 +1,4 @@
-@import url("./raven/assets/reading-controls.css?v=coal-1");
+@import url("./raven/assets/reading-controls.css?v=velvet-1");
 @import url("./raven/assets/raven-obsidian-noir.css?v=wings-1");
 @import url("./raven/assets/featured-games.css?v=art-1");
 @import url("./raven/assets/raven-marks.css?v=1");
@@ -646,8 +646,7 @@ body.is-taif .site-player {
 /* Leave the original film untouched and light the entrance below it. */
 :root[data-reading] .archive-entry {
   background-color:var(--read-page);
-  background-image:var(--read-glow);
-  background-size:100% 32rem;
+  background-size:100% clamp(32rem,110vw,48rem);
   background-position:0 calc(var(--film-w) / var(--film));
   background-repeat:no-repeat;
   background-attachment:local;
@@ -663,6 +662,16 @@ body.is-taif .site-player {
 .archive-entry .archive-entry-content { margin-top:0; padding-top:.35rem; }
 .archive-entry .archive-entry-content h1:lang(ar) { font-family:RavenPlex,Arial,sans-serif; font-weight:600; font-size:clamp(1.65rem,3vw,2.45rem); }
 .archive-features { width:min(100%,23rem); }
+/* Tame the specular folds behind the two small case names even when
+   text wraps. Keep the outer fabric at its original brightness. */
+:root:is([data-reading=velvet],[data-reading=amber]) .archive-features {
+  position:relative;
+  isolation:isolate;
+}
+:root:is([data-reading=velvet],[data-reading=amber]) .archive-features::before {
+  content:""; pointer-events:none; position:absolute; z-index:-1; inset:-64% -4%;
+  background:radial-gradient(ellipse closest-side,#090a1673 47%,#090a164d 77%,transparent);
+}
 .archive-features span { color:var(--read-copy); font-size:.915rem; }
 .archive-features #archive-taif { border-color:var(--read-edge); }
 .archive-features :is(#archive-taif,#archive-entry-copy) strong { font-size:1.08rem; color:var(--read-accent-ink); font-weight:600; }
@@ -679,16 +688,21 @@ body.is-taif .site-player {
 :root[data-reading] #archive-enter { background:var(--read-gilded); color:var(--read-on-gold); box-shadow:inset 0 0 0 1px #72441480, 0 5px 14px #61340018; }
 :root[data-reading] #archive-enter:hover { background:#ffdb91; }
 :root[data-reading] #archive-skip {
-  color:var(--read-type); border-color:var(--read-edge); background:var(--read-sheet);
+  color:var(--read-type); border-color:var(--read-edge); background-color:var(--read-sheet);
+  background-image:var(--read-panel);
 }
 :root[data-reading] #archive-skip:hover { background:var(--read-wash); }
+:root[data-reading] .archive-entry.art-unavailable { background-position:center top; }
+:root[data-reading] .archive-entry .archive-features,
+:root[data-reading] .archive-entry .featuredGames { text-shadow:0 1px 4px #06040a; }
+:root[data-reading] .archive-entry .archive-doors { text-shadow:none; }
 :root[data-reading] .archive-entry :is(.archive-entry-content,.archive-destinations,.featuredGames) :focus-visible,
 :root[data-reading] .archive-jump:focus-visible { outline-color:var(--read-accent-ink); }
-:root[data-reading=gold] .archive-entry-content::before {
+:root[data-reading] .archive-entry-content::before {
   content:""; position:absolute; top:0; width:min(100%,26rem); height:1px;
   background:linear-gradient(90deg,transparent,#b4874e 30%,#ffeead,#b4874e 70%,transparent);
 }
-:root[data-reading=gold] .archive-entry-content h1 { color:var(--read-type); text-shadow:0 1px 5px #1a0f08; }
+:root[data-reading] .archive-entry-content h1 { color:var(--read-type); text-shadow:0 1px 5px #1a0f08; }
 :root[data-large-type] .archive-entry-content .archive-features strong { font-size:1.25rem; }
 :root[data-large-type] .archive-entry .gameIcon strong,
 :root[data-large-type] .archive-features span { font-size:1rem; }
@@ -728,7 +742,7 @@ body.is-taif .site-player {
 .reading-control:hover, #archive-reading:hover { background:#3b3325; }
 .site-player:has(#site-reading) { grid-template-columns:minmax(0,1fr) auto auto auto; grid-template-areas:"track transport settings display"; }
 .site-player:has(#site-reading):has(#site-library:not([hidden])) { grid-template-columns:minmax(0,1fr) auto auto auto auto; grid-template-areas:"track transport settings display library"; }
-.site-player { --shell-paper:#fff; --shell-muted:#dbe7f2; --shell-accent:#ffd88a; --shell-rule:#756b5d; background:#171b22; box-shadow:0 -2px 10px #07182920; }
+.site-player { --shell-paper:#fff; --shell-muted:#dbe7f2; --shell-accent:#ffd88a; --shell-rule:#756b5d; background-color:#171b22; background-image:var(--read-trim); box-shadow:0 -2px 10px #07182920; }
 #music-track-number { font-size:12px; }
 .music-settings > summary { font-size:14px; }
 @media(max-width:700px) {
