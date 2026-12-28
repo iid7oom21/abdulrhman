@@ -1,4 +1,4 @@
-// Line-drawn cover plates for the files. covers.cjs saves them, and a still of each scene (221–230), as WebP.
+// The gold drawing on each file’s cover. covers.cjs saves the covers, and a still of each scene (221–230), as WebP.
 
 const G='#eac68e',W='#f4efe6',R='#c4503f',D='#5d5547';
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -54,9 +54,7 @@ const plates={
 };
 
 export const ids=Object.keys(plates).map(Number);
+// The drawing alone, on a clear ground. covers.cjs lays it over one of RAVEN's own photographs.
 export function plate(id){
-  const art=`<g transform="translate(240 150)" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${plates[id]()}</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450" viewBox="0 0 480 300"><defs><radialGradient id="g" cx=".5" cy=".46" r=".72"><stop stop-color="#25221d"/><stop offset=".55" stop-color="#121317"/><stop offset="1" stop-color="#08090b"/></radialGradient></defs>
-  <rect width="480" height="300" fill="url(#g)"/>${art}
-  <path d="M16 38V16H38M442 16H464V38M16 262V284H38M442 284H464V262" fill="none" stroke="#b8935a" stroke-opacity=".5" stroke-width="1.5"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450" viewBox="0 0 480 300"><g transform="translate(240 150) scale(.84)" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${plates[id]()}</g></svg>`;
 }

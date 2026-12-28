@@ -1,6 +1,6 @@
 // 241–250 · أدوات الصانع. Everything typed here stays in this browser.
 import {stage,sheet,rnd,digits,copyText,LOCK,AVOID} from './kit.js';
-import {groups,items} from './catalog.js?v=shadow-1';
+import {groups,items} from './catalog.js?v=home-1';
 import {store,save} from '../state.js';
 
 const words=text=>text.trim().split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w));
@@ -295,6 +295,6 @@ export function mount(root,id,api){
     const rank=n>=50?'العمارة كلها مضاءة. لم يبقَ ظلّ لم تفتحه.':n>=25?'نصف العمارة مضاء. تستطيع أن تقرأ المدينة من هنا.':n?'أضأت '+digits(n)+' من ٥٠. تكتمل اللوحة عند النافذة الخامسة والعشرين.':'العمارة مظلمة. ابدأ بأي نافذة.';
     s.finish(rank,n>=25);
     const next=items.find(x=>x.id!==250&&!won.has(x.id));
-    if(next)s.add('افتح التالي: '+next.title,()=>{location.hash='#entry-'+next.id});
+    if(next)s.add('افتح التالي: '+next.title,()=>{if(window.RavenInside)window.RavenInside.go('entry-'+next.id);else location.hash='#entry-'+next.id});
   }
 }

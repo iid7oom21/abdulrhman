@@ -173,7 +173,7 @@ async function route(focus=true){
         signal.addEventListener('abort',()=>hold(false),{once:true});
         await mount(pane,{en,signal,hold});
       }else{
-        const wave=await import(section==='vault'?'./third/index.js':'./wave/index.js?v=atlas-1');
+        const wave=await import(section==='vault'?'./third/index.js?v=home-1':'./wave/index.js?v=home-1');
         if(v!==generation)return;
         await wave.mount(pane,id,en,controller.signal);
       }

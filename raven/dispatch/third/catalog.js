@@ -120,8 +120,8 @@ const labels=[
   ['The Wall of Fifty','progress completed إنجاز تقدم']
 ];
 export const shadowTitle=(id,en)=>en?labels[id-201]?.[0]:items[id-201]?.title;
-// Relative to dispatch/.
-export const shadowCover=id=>'./third/covers/'+id+'.webp';
+// Relative to dispatch/. The number changes with the pictures, so no one keeps an old set.
+export const shadowCover=id=>'./third/covers/'+id+'.webp?v=2';
 
 const normalize=s=>s.toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
   .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ً-ْـ’']/g,'').replace(/[^\p{L}\d]+/gu,' ').trim();

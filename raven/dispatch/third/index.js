@@ -1,6 +1,6 @@
 import {record,url,copy} from '../wave/shared.js';
 import {save,store} from '../state.js';
-import {groups,groupOf,items,shadowTitle,shadowCover,shadowFilter} from './catalog.js?v=shadow-1';
+import {groups,groupOf,items,shadowTitle,shadowCover,shadowFilter} from './catalog.js?v=home-1';
 
 const FIRST=201,LAST=250;
 const href=id=>'#entry-'+id;
@@ -44,13 +44,13 @@ function gallery(root,en){
 export async function mount(root,id,en,signal){
   if(!document.querySelector('link[data-section="third"]')){
     const css=document.createElement('link');
-    css.rel='stylesheet';css.href='./third/style.css';css.dataset.section='third';
+    css.rel='stylesheet';css.href='./third/style.css?v=home-1';css.dataset.section='third';
     await new Promise(resolve=>{css.onload=css.onerror=resolve;document.head.append(css)});
     if(signal.aborted)return;
   }
   if(!id)return gallery(root,en);
   const [folder,label]=groups[groupOf(id)];
-  const mod=await import('./'+folder+'.js');
+  const mod=await import('./'+folder+'.js?v=home-1');
   if(signal.aborted)return;
   const info=items[id-FIRST],key='entry-'+id;
   document.title=info.title+' · RAVEN';

@@ -2,7 +2,8 @@ import {store,save} from '../state.js';
 
 export const pad=n=>String(n).padStart(2,'0');
 export const day=(date=new Date())=>[date.getFullYear(),pad(date.getMonth()+1),pad(date.getDate())].join('-');
-export const publicBase='https://iid7oom21.github.io/abdulrhman/raven/dispatch/';
+// A file read inside the homepage is shared as a homepage link.
+export const publicBase='https://iid7oom21.github.io/abdulrhman/raven/'+(document.documentElement.classList.contains('inside')?'':'dispatch/');
 export const url=(id,suffix='')=>publicBase+'#entry-'+id+suffix;
 export function metrics(){
   const m=store('activity.v2',{});

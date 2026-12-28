@@ -75,7 +75,7 @@ export async function mount(root,id,en,signal){
     root.querySelector('.wave-bar bdi').textContent='R / '+id+' ✓';
   };
   signal.addEventListener('abort',()=>hold(false),{once:true});
-  const go=n=>{if(n>=101&&n<=200)location.hash=href(n)};
+  const go=n=>{if(n<101||n>200)return;if(window.RavenInside)window.RavenInside.go('entry-'+n);else location.hash=href(n)};
   const release=await mod.mount(root.querySelector('section'),id,{signal,en,done,go,hold,image:roadImage,url,metrics});
   if(typeof release==='function'){
     if(signal.aborted)release();

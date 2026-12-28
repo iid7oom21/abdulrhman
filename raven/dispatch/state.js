@@ -33,10 +33,19 @@ export function highlight(settings) {
   document.documentElement.toggleAttribute('data-quiet',quiet);
   if(quiet) document.querySelectorAll('#ravenHeroMotion,.archive-intro').forEach(v=>v.pause());
 }
+// The pages around this one, up to the player: one level for a page of its own, two inside the homepage.
+function around() {
+  const pages = [];
+  for (let page = window; page.parent !== page && !page.RavenSite;) pages.push(page = page.parent);
+  return pages.at(-1)?.RavenSite ? pages : [];
+}
 export function quietMode(quiet) {
   save('quiet', quiet);
   highlight(quiet);
-  if (parent !== window && parent.RavenSite) parent.document.documentElement.toggleAttribute('data-quiet',quiet);
+  for (const page of around()) {
+    page.document.documentElement.toggleAttribute('data-quiet',quiet);
+    if (!page.RavenSite) page.dispatchEvent(new CustomEvent('raven:quiet',{detail:quiet}));
+  }
   dispatchEvent(new CustomEvent('raven:quiet',{detail:quiet}));
 }
 export const reduced = () => document.documentElement.hasAttribute('data-quiet') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,13 +56,14 @@ export function shortcut(e) {
   const code = e.code;
   if (code === 'KeyM') {
     if (!window.RavenArchiveAudio) return;
-    parent.RavenSite?.toggleMusic?.();
+    around().at(-1)?.RavenSite.toggleMusic?.();
   } else if (code === 'KeyT' && document.getElementById('rvnOpenTerminal')) {
     document.getElementById('rvnOpenTerminal').click();
   } else if (code === 'KeyN') quietMode(!document.documentElement.hasAttribute('data-quiet'));
   else if (['KeyE','KeyT','Slash'].includes(code)) {
     const target = new URL('./' + ({KeyE:'#cases',KeyT:'#terminal',Slash:'#guide'})[code], import.meta.url);
-    if (target.pathname === location.pathname) location.hash = target.hash;
+    if (window.RavenInside) window.RavenInside.go(target.hash.slice(1));
+    else if (target.pathname === location.pathname) location.hash = target.hash;
     else if (!window.ravenNavigate?.(target.href)) location.href = target.href;
   } else return;
   e.preventDefault();

@@ -52,7 +52,7 @@ export function installMix({inventory, shelf, filter, query, redraw, text}) {
   function readHash(scroll = false) {
     const hash = location.hash;
     if (!hash.startsWith('#mix=')) {
-      if (lastHash && !hash.startsWith('#game-')) {
+      if (lastHash && !/^#(?:game|entry|open)-/.test(hash)) {
         lastHash = '';
         shared = [];
         notice('');

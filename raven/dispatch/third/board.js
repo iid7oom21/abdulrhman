@@ -99,7 +99,7 @@ export function mount(root,id,api){
   const [voice,english,shots,question,choices,answer]=scenes[id-221];
   const seen=new Set(),total=shots.reduce((n,x)=>n+x[3],0),lines=halves(voice);
   const prompt=english+' Cinematic, low-key lighting, charcoal black with aged gold and warm white accents, soft film grain, 16:9, '+total+' seconds, natural motion, one event at a time.\n'+LOCK+'\n'+AVOID;
-  let pos=0,at=0,last=0,cost=0,running=false,started=false,muted=false;
+  let pos=0,at=0,last=0,cost=0,running=false,started=false,muted=false,alone=false;
   s.board.className='ws v-board';
   s.board.innerHTML=`<figure><div class="v-film"><canvas width="960" height="540" role="img"></canvas><p class="v-sub"></p><button type="button" class="v-play"></button></div>
     <div class="v-time" aria-hidden="true">${shots.map(x=>`<i style="flex:${x[3]}"></i>`).join('')}</div><figcaption></figcaption></figure>
@@ -116,8 +116,20 @@ export function mount(root,id,api){
       const lastShot=c.where.at(-1)===pos,on=running&&c.where.includes(pos)&&at>=(pos===c.where[0]?c.from:0)&&(!lastShot||at<shots[pos][3]*c.until);
       if(on===c.on)continue;
       c.on=on;
-      if(on){c.audio??=s.sound(c.file,!!c.loop);c.audio.volume=c.volume;c.audio.muted=muted;c.audio.play().catch(()=>{})}
+      if(on){
+        c.audio??=s.sound(c.file,!!c.loop);c.audio.volume=c.volume;c.audio.muted=muted;
+        // Started from the homepage where sound needs a tap here first: wait at the first frame.
+        c.audio.play().catch(error=>{if(alone&&error.name==='NotAllowedError')still(0)});
+      }
       else{c.audio.pause();if(!c.where.includes(pos)||running||!started)c.audio.currentTime=0}
+    }
+  }
+  // Safari lets a later sound start only if its element was first played by the tap itself.
+  function unlock(){
+    for(const c of sounds)if(!c.audio){
+      const audio=c.audio=s.sound(c.file,!!c.loop);
+      audio.muted=true;
+      audio.play().then(()=>{if(!c.on){audio.pause();audio.currentTime=0}}).catch(()=>{}).then(()=>{audio.muted=muted});
     }
   }
   function paint(){
@@ -156,8 +168,10 @@ export function mount(root,id,api){
     }
     paint();listen();requestAnimationFrame(tick);
   }
-  play.onclick=()=>{
+  play.onclick=event=>{
     if(running)return pause();
+    alone=!event;
+    if(event)unlock();
     if(!started){if(pos===shots.length-1)enter(0);at=0;started=true}
     running=true;last=performance.now();label();paint();listen();requestAnimationFrame(tick);
   };
@@ -171,6 +185,7 @@ export function mount(root,id,api){
     s.finish(i===answer?'قرار في مكانه. المدة الكلية '+digits(total)+' ثانية.':'فكّر في ما يشعر به المشاهد، لا في ما يسهّل التصوير.',i===answer);
   },box));
   still(0);
+  if(window.RavenInside?.plays())play.onclick();
   document.fonts?.load('700 20px RavenMark','R').then(()=>{if(!running&&!api.signal.aborted)paint()}).catch(()=>{});
   return ()=>{running=false;sounds.forEach(c=>c.audio?.pause())};
 }

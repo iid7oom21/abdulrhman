@@ -153,8 +153,8 @@ test('saved RAVEN lists are personal until a recipient explicitly imports one', 
   await expect(saved.pick('short-5')).toContainText('Impossible Lift');
   await expect(saved.edit).toHaveAttribute('aria-pressed','false');
   await saved.pick('entry-road-121').tap();
-  await saved.page.waitForURL(url => url.pathname.endsWith('/raven/dispatch/') && url.hash === '#entry-121');
-  await expect(saved.frame.locator('.wave-soundlab')).toBeVisible();
+  await saved.page.waitForURL(url => url.pathname.endsWith('/raven/') && url.hash === '#entry-121');
+  await expect(saved.frame.frameLocator('#file-view iframe').locator('.wave-soundlab')).toBeVisible();
   await saved.page.goBack();
   await expect(saved.show).toHaveAttribute('aria-pressed','true');
   await saved.checkList(merged);

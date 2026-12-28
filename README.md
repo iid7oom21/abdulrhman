@@ -26,7 +26,7 @@ The [midnight archive](raven/dispatch/) adds 23 short challenges, a notebook, in
 
 ## Shadow files · 201–250
 
-[Shadow files](https://iid7oom21.github.io/abdulrhman/raven/dispatch/#vault) adds 50 files in five rooms: interrogation, a forensic lab, a director's board with ten short scenes drawn and played in the browser, field games, and tools for the maker. Every file is a training exercise with invented names, separate from the published stories. [Arabic guide to the files, rules and tests](docs/SHADOW-FILES.md)
+[Shadow files](https://iid7oom21.github.io/abdulrhman/raven/#shadow-files) is a section of the homepage with 50 files in five rooms: interrogation, a forensic lab, a director's board with ten short scenes drawn and played in the browser, field games, and tools for the maker. Every file is a training exercise with invented names, separate from the published stories. [Arabic guide to the files, rules and tests](docs/SHADOW-FILES.md)
 
 ## Written case continuation
 
@@ -71,6 +71,8 @@ On the first homepage visit in a session, `site-entry.js` opens the entrance fil
 ## RAVEN library
 
 Open `raven/#home-arcade` or choose the library in the welcome menu. The library combines 435 public entries. These include 104 games, 25 interactive case files, 100 Road nights, 50 Shadow files, 124 activities and tools, three episodes, three clips, four investigation entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles and both Arabic and Western digits. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
+
+Shadow files, Road nights, case files, The Last Shift and The Guest Key open in a window over the homepage, under addresses such as `raven/#entry-221` and `raven/#open-patrol`. One Back closes the window and returns to the same place. `raven/assets/home-files.js` owns the section and the window, and `raven/dispatch/inside.js` is the archive's side of it. The archive's own addresses under `raven/dispatch/` still open the full archive. Run `node --test tests/home-files.cjs` to check it.
 
 `raven/assets/library.js` composes the home shelf from the featured covers, arcade, media and `world-catalog.js`. The public short cinema activities are separate editions of several workshop ideas. The library links only to playable activities, never the screening card generated at the end of a workshop or the server-only case tools. Run `node --test tests/library.cjs tests/featured-games.cjs tests/worlds-music.cjs` for catalogue, routing and audio checks.
 

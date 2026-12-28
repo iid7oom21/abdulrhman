@@ -1,7 +1,7 @@
 // Public destinations only. Reuse the same labels, routes and music order as the individual rooms.
 import { activities } from './world-catalog.js?v=desk-1';
 import { roads, roadCover, roadTitle, roadFilter, groups, groupOf } from '../dispatch/wave/catalog.js?v=atlas-1';
-import { items as shadowFiles, shadowCover, shadowTitle, shadowFilter, groups as shadowRooms, groupOf as roomOf } from '../dispatch/third/catalog.js?v=shadow-1';
+import { items as shadowFiles, shadowCover, shadowTitle, shadowFilter, groups as shadowRooms, groupOf as roomOf } from '../dispatch/third/catalog.js?v=home-1';
 import { CASES } from '../dispatch/cases/catalog.js';
 import { duration } from '../arcade/labels.js';
 import { featuredGames } from './featured-games.js?v=midnight-1';

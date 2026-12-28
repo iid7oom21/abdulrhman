@@ -45,6 +45,7 @@ test('midnight archive inside the live player shell',async t=>{
   });
   const frame=page.frameLocator('#site-content');
   const el=s=>frame.locator(s);
+  const inside=s=>frame.frameLocator('#file-view iframe').locator(s);
   const open=hash=>el('#dnav a[href="#'+hash+'"]').tap();
   const cmd=async value=>{
     await el('#din').fill(value);
@@ -55,7 +56,10 @@ test('midnight archive inside the live player shell',async t=>{
     await expect(el('#desk-share')).toBeInViewport();
     await el('#desk-share').tap();
     assert.equal(await el('body').evaluate(()=>window.lastShare.url),archive+'share/arcade.html');
+    // From the homepage the archive opens in a window over it.
     await el('.doorMain').tap();
+    await expect(inside('.dhero')).toBeVisible();
+    await page.goto(archive);
     await expect(el('.dhero')).toBeVisible();
     await open('cases');
     await el('.dispatch-content [href="#case-8"]').first().tap();
@@ -146,7 +150,7 @@ test('midnight archive inside the live player shell',async t=>{
     await el('#rvnTermInput').press('Enter');
     await expect(el('#rvnTermOutput a')).toHaveAttribute('href',archive+'#case-3');
     await el('#rvnTermOutput a').tap();
-    await expect(el('.dc-head')).toBeVisible();
+    await expect(inside('.dc-head')).toBeVisible();
     await page.goto(home+'lab/palette/');
     await page.locator('#pal button').first().waitFor({state:'attached'});
     const prevented=await page.evaluate(()=>['body','#pal','#pal button','#gen'].map(sel=>{

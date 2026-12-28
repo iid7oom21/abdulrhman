@@ -296,15 +296,11 @@ html:has(.rvnGaming) { overflow: hidden; }
 #desk-share-status:not(:empty) {color:var(--gold);margin-bottom:.8rem;font-size:.9rem}
 #desk-share-status input {width:100%}
 #home-arcade .deskDoor{background:linear-gradient(105deg,rgba(11,22,32,.94),#0c141e 72%,#241d15),radial-gradient(#82a9ca,#010409)}
-#home-arcade :is(#wave-door,#vault-door){padding-inline:.85rem;border-inline-start:1px solid #594a39;gap:0}
-:is(#wave-door,#vault-door) bdi{font-size:.78rem;letter-spacing:.14em;color:#abc7d8}
+#home-arcade #wave-door{padding-inline:.85rem;border-inline-start:1px solid #594a39;gap:0}
+#wave-door bdi{font-size:.78rem;letter-spacing:.14em;color:#abc7d8}
 #home-arcade .deskDoor:before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(125deg,transparent,#a9dafa16);opacity:var(--lunar,0)}
 .deskDoor{position:relative}
 @media(max-width:670px){
-#home-arcade .doorMain{flex:1 0 60%}
-#home-arcade :is(#wave-door,#vault-door){order:2;display:flex;flex:1 0 calc(50% - .25rem);min-width:0;flex-flow:row wrap;justify-content:space-between;align-items:center;column-gap:.4rem;padding-inline:.65rem;border:1px solid #534234;border-radius:.6rem;font-size:.9rem;line-height:1.4}
-:is(#wave-door,#vault-door) bdi{font-size:.68rem;letter-spacing:.04em}
-#home-arcade #wave-door{background:linear-gradient(90deg,#071323b0,#071323d0),url('../dispatch/noir/stills/5.webp') center 45%/cover}
-#home-arcade #vault-door{background:linear-gradient(90deg,#0b0c0f9c,#0b0c0fcf),url('../dispatch/noir/stills/14.webp') center 40%/cover}
+#home-arcade #wave-door{order:2;display:flex;flex:1 0 100%;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#071323c4,#07132355 45%,#071323bf),url('../dispatch/noir/stills/5.webp') center 45%/cover;border:1px solid #534234;border-radius:.6rem}
 #desk-resume:not([hidden]){flex-basis:100%}
 }

@@ -42,14 +42,9 @@ test('volume 03 in the shell',async t=>{
   };
   const {items}=await import(pathToFileURL(resolve(third,'catalog.js')));
 
-  await t.test('the home page leads to the volume',async()=>{
-    await page.goto(mount+'raven/#home-arcade');
-    await expect(el('#vault-door')).toHaveAttribute('href',/#vault$/);
-    // The two volume doors share one row, so the game shelf stays where it was.
-    const box=await el('.deskDoor').evaluate(d=>({h:d.offsetHeight,main:d.querySelector('.doorMain').offsetWidth/d.offsetWidth,
-      row:document.getElementById('wave-door').offsetTop===document.getElementById('vault-door').offsetTop}));
-    assert.ok(box.h<=130&&box.main>.5&&box.row,JSON.stringify(box));
-    await el('#vault-door').click();
+  // The homepage has a section of its own for the volume (home-files.cjs). This is the archive's index.
+  await t.test('the archive has an index of the volume',async()=>{
+    await page.goto(mount+'raven/dispatch/#vault');
     await expect(el('.v-cover h1')).toHaveText('ملفات الظل');
     await expect(el('.w-card')).toHaveCount(50);
   });

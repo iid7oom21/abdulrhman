@@ -229,7 +229,7 @@ export function mount(root,id,api){
     });
     const mute=add('',()=>{enabled=!enabled;label();play()});
     function label(){mute.textContent=enabled?'كتم الصوت':'تفعيل الصوت';mute.setAttribute('aria-pressed',String(enabled))}
-    const enter=add('افتح ملف الشاهد',()=>{location.hash='#case-20'});
+    const enter=add('افتح ملف الشاهد',()=>{if(window.RavenInside)window.RavenInside.go('case-20');else location.hash='#case-20'});
     enter.hidden=true;
     add('إعادة',()=>{remain=duration*1000;end=0;toggle.disabled=false;toggle.textContent='ابدأ';enter.hidden=true;message.textContent='';play();sync()});
     sync();label();timer(sync,200,true);

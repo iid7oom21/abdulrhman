@@ -9,7 +9,6 @@ function refresh(){
   get('desk-share').title=get('desk-share').ariaLabel=en?'Share the library':'مشاركة المكتبة';
   get('wave-door').firstElementChild.textContent=en?'Road nights':'ليالي الطريق';
   get('wave-menu').textContent=en?'Road nights · 101–200':'ليالي الطريق · 101–200';
-  get('vault-door').firstElementChild.textContent=en?'Shadow files':'ملفات الظل';
   get('vault-menu').textContent=en?'Shadow files · 201–250':'ملفات الظل · 201–250';
   const label=en?'Midnight archive':'أرشيف منتصف الليل';
   const n=solved().size;
@@ -23,7 +22,7 @@ function refresh(){
   link.hidden=!next;
   link.textContent=en?'Resume':'تابع من حيث توقفت';
   if(next)link.href=next;
-  for(const a of [...door.querySelectorAll('a'),get('desk-menu'),get('wave-menu'),get('vault-menu')]){
+  for(const a of [...door.querySelectorAll('a'),get('desk-menu'),get('wave-menu')]){
     const url=new URL(a.href);url.searchParams.set('lang',en?'en':'ar');
     a.href=url;
   }

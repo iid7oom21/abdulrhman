@@ -37,7 +37,7 @@ test('each Shadow file is searchable by both titles and either digit set', async
     assert.equal(shadowTitle(id,false),title);
     assert.ok(shadowFilter(title)(id), title);
     assert.ok(shadowFilter(shadowTitle(id,true))(id), shadowTitle(id,true));
-    assert.ok((await stat(path.join(root,'raven/dispatch',shadowCover(id)))).size > 2000, shadowCover(id));
+    assert.ok((await stat(path.join(root,'raven/dispatch',shadowCover(id).split('?')[0]))).size > 2000, shadowCover(id));
     const eastern = String(id).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     for (const query of [String(id),eastern]) {
       const matches = shadowFilter(query);
@@ -210,9 +210,11 @@ test('the integrated RAVEN library', async t => {
   await expect(tiles.first().locator('small')).toContainText('5 د');
   await query.fill('The Last Shift');
   await expect(tiles).toHaveCount(1);
+  // Archive files open in a window over the hall, so closing one finds the same search.
+  const file = frame.frameLocator('#file-view iframe'), close = frame.locator('#file-close');
   await tiles.first().tap();
-  await expect(frame.locator('.pt-game h1')).toHaveText('الوردية الأخيرة');
-  await page.locator('#site-library').tap();
+  await expect(file.locator('.pt-game h1')).toHaveText('الوردية الأخيرة');
+  await close.tap();
   await expect(query).toHaveValue('The Last Shift');
   await query.clear();
   await filter.selectOption('cinema');
@@ -267,15 +269,15 @@ test('the integrated RAVEN library', async t => {
   }
   await expect(tiles.first()).toContainText('Midnight Radio 17');
   await tiles.first().tap();
-  await expect(frame.locator('.wave-head h1')).toContainText('راديو منتصف الليل');
-  await expect(frame.locator('.dispatch-content')).toHaveAttribute('lang','ar');
-  await page.locator('#site-library').tap();
+  await expect(file.locator('.wave-head h1')).toContainText('راديو منتصف الليل');
+  await expect(file.locator('.dispatch-content')).toHaveAttribute('lang','ar');
+  await close.tap();
   await expect(query).toHaveValue('راديو منتصف الليل');
   await expect(filter).toHaveValue('roads');
   await expect(tiles).toHaveCount(1);
   await tiles.first().tap();
-  await frame.locator('.wave-bar a').tap();
-  const grid = frame.locator('.w-grid');
+  await file.locator('.wave-bar a').tap();
+  const grid = file.locator('.w-grid');
   await expect(grid).toHaveAttribute('lang','en');
   await expect(grid).toHaveAttribute('dir','ltr');
   const cards = grid.locator('.w-card');
@@ -284,15 +286,15 @@ test('the integrated RAVEN library', async t => {
     id:'road-'+a.hash.slice(7), cover:a.querySelector('img').src,title:a.querySelector('strong').textContent
   })));
   assert.deepEqual(gallery,entries);
-  await frame.locator('.w-tools input').fill('١٤١');
+  await file.locator('.w-tools input').fill('١٤١');
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toContainText('The Lost Phone');
-  await frame.locator('.w-tools input').fill('Time Capsule');
+  await file.locator('.w-tools input').fill('Time Capsule');
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toHaveAttribute('href','#entry-198');
 
   // A Shadow file opens from the shelf, and Back returns to the same search.
-  await page.locator('#site-library').tap();
+  await close.tap();
   await expect(query).toHaveValue('راديو منتصف الليل');
   await query.clear();
   await filter.selectOption('shadow');
@@ -307,22 +309,24 @@ test('the integrated RAVEN library', async t => {
   await expect(tiles).toHaveCount(1);
   await expect(tiles.first().locator('small')).toHaveText('Forensics lab · 212');
   await tiles.first().tap();
-  await expect(frame.locator('.wave-head h1')).toHaveText('الحبر الخفي');
-  await expect(frame.locator('.wave-third .ws')).toBeVisible();
+  await expect(file.locator('.wave-head h1')).toHaveText('الحبر الخفي');
+  await expect(file.locator('.wave-third .ws')).toBeVisible();
   await page.goBack();
   await expect(filter).toHaveValue('shadow');
   await expect(query).toHaveValue('invisible ink');
   await expect(tiles.first()).toBeInViewport();
+  // Its index is the hall's own section, with the same names and pictures.
   await tiles.first().tap();
-  await frame.locator('.wave-bar a').tap();
-  await expect(grid).toHaveAttribute('lang','en');
-  await expect(grid).toHaveAttribute('dir','ltr');
-  await expect(cards).toHaveCount(50);
-  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(a=>({
-    id:'shadow-'+a.hash.slice(7), cover:a.querySelector('img').src,title:a.querySelector('strong').textContent
-  }))),shadows);
-  await frame.locator('.w-tools input').fill('two mirrors');
-  await expect(cards).toHaveCount(1);
-  await expect(cards.first()).toHaveAttribute('href','#entry-227');
+  await file.locator('.wave-bar a').tap();
+  await page.waitForURL(url => url.hash === '#shadow-files');
+  const section = [], rooms = frame.locator('#shadow-rooms button');
+  await expect(rooms).toHaveCount(5);
+  for (let i = 0; i < 5; i++) {
+    await rooms.nth(i).tap();
+    section.push(...await frame.locator('#shadow-shelf > a').evaluateAll(nodes=>nodes.map(a=>({
+      id:'shadow-'+a.hash.slice(7), cover:a.querySelector('img').src, title:a.querySelector('strong').textContent
+    }))));
+  }
+  assert.deepEqual(section.sort((a,b) => a.id.localeCompare(b.id)),shadows);
   assert.deepEqual(errors, []);
 });

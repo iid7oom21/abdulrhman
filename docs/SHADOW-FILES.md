@@ -1,6 +1,16 @@
 # ملفات الظل · RAVEN 201–250
 
-خمسون ملفًا في خمس غرف داخل أرشيف منتصف الليل. الفهرس على `#vault`، ولكل ملف رابط مثل `#entry-227`. تظهر الخمسون داخل مكتبة رايفن في الصفحة الرئيسية: قسم «ملفات الظل»، والبحث بالعنوان العربي أو الإنجليزي أو الرقم، والأشرطة مثل `raven/#mix=shadow-221,shadow-238`. وتُفتح أيضًا من قائمة الموقع ومن البطاقة فوق المكتبة.
+خمسون ملفًا في خمس غرف، ولها قسم في الصفحة الرئيسية: `raven/#shadow-files`، بين «الوردية الأخيرة» و«ألعاب رايفن». يفتح كل ملف في نافذة فوق الصفحة نفسها، وعنوانه مثل `raven/#entry-227`.
+
+تظهر الخمسون أيضًا في مكتبة رايفن: قسم «ملفات الظل»، والبحث بالعنوان العربي أو الإنجليزي أو الرقم، والأشرطة مثل `raven/#mix=shadow-221,shadow-238`. والروابط القديمة تعمل كما كانت: الفهرس `raven/dispatch/#vault` والملف `raven/dispatch/#entry-227`.
+
+## النافذة
+
+- `raven/assets/home-files.js` و`home-files.css`: القسم والنافذة. تفتح كذلك ليالي الطريق وملفات التحقيق والوردية الأخيرة ومفتاح النزيل وأرشيف منتصف الليل، بعناوين مثل `raven/#entry-121` و`raven/#open-case-3` و`raven/#open-patrol`.
+- `raven/dispatch/inside.js` و`inside.css`: جهة الأرشيف. لا تعمل إلا داخل النافذة، وتخفي ترويسة الأرشيف وتذييله.
+- الرجوع مرة واحدة يغلق النافذة دائمًا، حتى بعد التنقل بين عدة ملفات. وزر الإغلاق ومفتاح Escape يفعلان الشيء نفسه.
+- «نسخ الرابط» داخل النافذة ينسخ عنوان الصفحة الرئيسية، وفي الأرشيف ينسخ عنوان الأرشيف.
+- الأغنية تنتظر صوت الملف ثم تعود، ويبقى شريط الموسيقى ظاهرًا.
 
 كل الملفات تمارين متخيَّلة بأسماء وأحداث مخترعة. ليست من وقائع القصص المنشورة ولا تضيف إليها دليلًا أو شاهدًا.
 
@@ -16,12 +26,12 @@
 | 231–240 | `field.js` | ألعاب الميدان: تتبّع، قواطع، كشّاف، ردّ فعل، ذاكرة، تردد، متاهة، أسلاك |
 | 241–250 | `tools.js` | أدوات الصانع: مُركّب برومبت، قائمة لقطات، بذرة قصة، فحص عدالة المفاجأة، إيقاع، تباين، مُلقّن، مصفوفة، كتابة ١٧ دقيقة، العمارة |
 
-- `catalog.js` العناوين بالعربي والإنجليزي والأوصاف وكلمات البحث. تقرؤه المكتبة والفهرس معًا، فمن يغيّره يرفع رقم `?v=` في `third/index.js` و`third/tools.js` و`raven/assets/library.js`. `index.js` الفهرس وفتح الغرفة. `kit.js` القطع المشتركة. `style.css` التنسيق.
+- `catalog.js` العناوين بالعربي والإنجليزي والأوصاف وكلمات البحث. تقرؤه المكتبة والفهرس معًا، فمن يغيّره يرفع رقم `?v=` في `third/index.js` و`third/tools.js` و`raven/assets/library.js` و`raven/assets/home-files.js`. ومن يغيّر غلافًا يرفع الرقم في `shadowCover`. `index.js` الفهرس وفتح الغرفة. `kit.js` القطع المشتركة. `style.css` التنسيق.
 - `film.js` يرسم المشاهد على canvas بلا ملفات فيديو. ملامح رايفن فيه مطابقة للصورة المنشورة `raven/assets/home/raven17-1536.webp`، وتعديلها يحتاج موافقة صاحب المشروع.
-- `covers/` أغلفة الخمسين. الرسوم في `tools/shadow-files/plates.mjs`، وأغلفة 221–230 لقطات من `film.js`. بعد تغيير رسم أو مشهد: `node tools/shadow-files/covers.cjs 227`.
+- `covers/` أغلفة الخمسين. أغلفة الأربعين غير المشاهد صورة من صور الموقع نفسه، بدرجة لونية واحدة، فوقها رسم ذهبي من `tools/shadow-files/plates.mjs`. وأغلفة 221–230 لقطات من `film.js`. بعد تغيير رسم أو مشهد: `node tools/shadow-files/covers.cjs 227`.
 - الأصوات من تسجيلات `raven/dispatch/soundlab/audio/` الموجودة أصلًا. الأغنية تتوقف وحدها مع صوت المشهد ثم تعود.
 
-الربط مع الموقع: `raven/content.html` و`raven/assets/home-games.css` و`home-games.js` و`library.js` و`raven/dispatch/content.html` و`desk.js` و`door.js` و`press/desk.js` و`wave/shared.js`.
+الربط مع الموقع: `raven/content.html` و`raven/assets/home-files.js` و`home-games.js` و`library.js` و`mix.js` و`raven/dispatch/content.html` و`desk.js` و`door.js` و`press/desk.js` و`wave/shared.js`.
 
 ## الحفظ
 
@@ -30,6 +40,7 @@
 ## التحقق
 
 ```sh
+CHROMIUM_PATH=/usr/bin/chromium node --test tests/home-files.cjs    # القسم والنافذة: الفتح، الرجوع، الرابط المباشر، الصوت، الإنجليزية، الأشرطة
 CHROMIUM_PATH=/usr/bin/chromium node --test tests/third-files.cjs   # الفهرس، الفتح، العرض على الجوال، تشغيل مشهد، حفظ الإنجاز
 CHROMIUM_PATH=/usr/bin/chromium node --test tests/third-play.cjs    # يلعب الخمسين ملفًا حتى الفوز
 CHROMIUM_PATH=/usr/bin/chromium node --test tests/midnight.cjs tests/library.cjs tests/second-noir.cjs
@@ -39,4 +50,10 @@ CHROMIUM_PATH=/usr/bin/chromium node --test tests/midnight.cjs tests/library.cjs
 
 ## التراجع
 
-ابدأ بالأحدث: `git revert <رقم commit المكتبة>` يخفي الخمسين من مكتبة الصفحة الرئيسية وتبقى صفحاتها. ولإزالة الإضافة كلها بعده: `git revert -m 2 aab6e4a`. تحديثات الموقع الأخرى وإنجاز الزوار لا تتأثر.
+ابدأ بالأحدث، بالترتيب:
+
+1. `git revert <رقم commit القسم>` يزيل القسم والنافذة، وتعود الملفات تُفتح في صفحة الأرشيف.
+2. `git revert 958a3e4` يخفي الخمسين من مكتبة الصفحة الرئيسية وتبقى صفحاتها.
+3. `git revert -m 2 aab6e4a` يزيل الإضافة كلها.
+
+تحديثات الموقع الأخرى وإنجاز الزوار لا تتأثر.

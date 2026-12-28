@@ -1,8 +1,8 @@
-import { installMix } from './mix.js?v=atlas-1';
+import { installMix } from './mix.js?v=home-1';
 import { featuredSource } from './featured-games.js?v=midnight-1';
 import { games, groups } from '../arcade/catalog.js';
 import { key, readWins, createCards } from '../arcade/gallery.js?v=midnight-1';
-import { collections, results, tile } from './library.js?v=shadow-1';
+import { collections, results, tile } from './library.js?v=home-1';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');

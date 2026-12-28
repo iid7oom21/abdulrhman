@@ -37,6 +37,8 @@ async function checkIcons(container, lang, columns, standalone = false) {
   const links = container.locator('a.gameIcon');
   await expect(links).toHaveCount(4);
   await expect(links.locator('strong')).toHaveText(games.map(row => row[lang === 'en' ? 2 : 1]));
+  // The covers are lazy: they load as the visitor comes near them.
+  await links.first().scrollIntoViewIfNeeded();
   const artwork = await links.evaluateAll(async links => {
     await Promise.all(links.map(link => link.querySelector('img').decode()));
     return links.map(link => {

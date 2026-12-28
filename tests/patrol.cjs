@@ -133,8 +133,10 @@ test('The welcome link and the on-demand voice message lead to the same investig
   await listen.tap();
   assert.equal(await voice.evaluate(element => element.paused), true);
   await hall.locator('#shift-open').tap();
-  await expect(hall.locator('.pt-game')).toHaveAttribute('lang', 'ar');
-  await hall.locator('.pt-pin').first().tap();
+  // The case opens in a window over the homepage.
+  const inside = hall.frameLocator('#file-view iframe');
+  await expect(inside.locator('.pt-game')).toHaveAttribute('lang', 'ar');
+  await inside.locator('.pt-pin').first().tap();
   // A fresh tab gets the welcome again but shares the saved investigation.
   const next = await page.context().newPage();
   await next.route('**/*', fixture);
