@@ -16,7 +16,7 @@ test('fifty consecutive files, each with a title, a line and a picture',async()=
   assert.deepEqual(items.map(x=>x.id),Array.from({length:50},(_,i)=>201+i));
   assert.equal(new Set(items.map(x=>x.title)).size,50);
   for(const x of items)assert.ok(x.title.trim()&&x.desc.trim(),String(x.id));
-  for(let id=221;id<=230;id++)assert.ok((await readFile(resolve(third,'covers',id+'.webp'))).length>2000);
+  for(let id=201;id<=250;id++)assert.ok((await readFile(resolve(third,'covers',id+'.webp'))).length>2000);
 });
 
 test('volume 03 in the shell',async t=>{

@@ -1,6 +1,7 @@
 // Public destinations only. Reuse the same labels, routes and music order as the individual rooms.
 import { activities } from './world-catalog.js?v=desk-1';
 import { roads, roadCover, roadTitle, roadFilter, groups, groupOf } from '../dispatch/wave/catalog.js?v=atlas-1';
+import { items as shadowFiles, shadowCover, shadowTitle, shadowFilter, groups as shadowRooms, groupOf as roomOf } from '../dispatch/third/catalog.js?v=shadow-1';
 import { CASES } from '../dispatch/cases/catalog.js';
 import { duration } from '../arcade/labels.js';
 import { featuredGames } from './featured-games.js?v=midnight-1';
@@ -12,6 +13,7 @@ export const collections = {
   games: ['الألعاب', 'Games'],
   shorts: ['ألعاب قصيرة', 'Quick games'],
   roads: ['ليالي الطريق', 'Road nights'],
+  shadow: ['ملفات الظل', 'Shadow files'],
   files: ['ملفات الليل','Files'],
   screen: ['الحلقات والمقاطع', 'Films and clips'],
   case: ['التحقيق', 'Investigation'],
@@ -64,7 +66,12 @@ const nights = roads.map(({id,title}) => {
     image:cover.startsWith('../') ? cover.slice(1) : './dispatch/' + cover.slice(2)
   };
 });
-const other = [...rooms, ...activities, ...music, ...files, ...nights];
+const shadows = shadowFiles.map(({id,title}) => ({
+  id:'shadow-' + id, group:'shadow', ar:title, en:shadowTitle(id,true), number:id,
+  path:'./dispatch/#entry-' + id, image:'./dispatch/' + shadowCover(id).slice(2)
+}));
+const numbered = [...nights, ...shadows];
+const other = [...rooms, ...activities, ...music, ...files, ...numbered];
 const songTimes = [234,226,203,241,248,272,218,208,220,202,217,283,212,218,237,212,238,255];
 const filmTimes = {'episode-1':82,'episode-2':116,'episode-3':238,wide:10,shoulder:10,detail:10};
 function runtime(item,en) {
@@ -74,6 +81,9 @@ function runtime(item,en) {
   return (item.seconds && [1,4,10].includes(+item.id.slice(5))?'':'≈ ')+duration(estimated,en);
 }
 const queues = Object.keys(collections).map(group => other.filter(item => item.group === group));
+// In the mixed shelf the five Shadow file rooms take turns, starting with the film scenes.
+const turn = ({number}) => (number - 1) % 10 * 5 + (roomOf(number) + 3) % 5;
+queues[Object.keys(collections).indexOf('shadow')].sort((a, b) => turn(a) - turn(b));
 const mixed = [];
 const longest = Math.max(...queues.map(queue => queue.length));
 for (let i = 0; i < longest; i++) {
@@ -85,15 +95,15 @@ export function results(value, choice, wins) {
   if (choice === 'shorts' || !(choice in collections)) return filterGames(value, choice, wins);
   const includeGames = choice === 'all' || choice === 'games';
   const shorts = includeGames ? filterGames(value, 'all', wins) : [];
-  // 1–100 are quick games and 101–200 are Road nights, even with Arabic digits.
-  const inRoads = roadFilter(term);
+  // 1–100 are quick games, 101–200 Road nights and 201–250 Shadow files, even with Arabic digits.
+  const volumes = {roads:roadFilter(term), shadow:shadowFilter(term)};
   if (includeGames && /^\d+$/.test(term)) {
-    if (choice === 'all' && +term > 100) return nights.filter(item => inRoads(item.number));
+    if (choice === 'all' && +term > 100) return numbered.filter(item => item.number === +term);
     return shorts;
   }
   function matches(item) {
     if (!term) return true;
-    if (item.group === 'roads') return inRoads(item.number);
+    if (volumes[item.group]) return volumes[item.group](item.number);
     const names = [item.ar, item.en, ...collections[item.group]].join(' ');
     return clean(names).includes(term);
   }
@@ -162,8 +172,9 @@ export function tile(item, english) {
   link.dir = english ? 'ltr' : 'rtl';
   link.querySelector('strong').textContent = english ? item.en : item.ar;
   const type = !english && item.tag || collections[group][english ? 1 : 0];
-  link.querySelector('small').textContent = group === 'roads'
-    ? groups[groupOf(item.number)][english ? 2 : 1] + ' · ' + item.number
+  const room = group === 'roads' ? groups[groupOf(item.number)] : group === 'shadow' && shadowRooms[roomOf(item.number)];
+  link.querySelector('small').textContent = room
+    ? room[english ? 2 : 1] + ' · ' + item.number
     : type + ' · ' + runtime(item,english);
   return link;
 }

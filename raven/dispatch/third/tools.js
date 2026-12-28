@@ -1,6 +1,6 @@
 // 241–250 · أدوات الصانع. Everything typed here stays in this browser.
 import {stage,sheet,rnd,digits,copyText,LOCK,AVOID} from './kit.js';
-import {groups,items} from './catalog.js';
+import {groups,items} from './catalog.js?v=shadow-1';
 import {store,save} from '../state.js';
 
 const words=text=>text.trim().split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w));

@@ -29,6 +29,23 @@ test('each Road night is searchable by both titles and either digit set', async 
   }
 });
 
+test('each Shadow file is searchable by both titles and either digit set', async () => {
+  const {items,shadowFilter,shadowTitle,shadowCover} = await import('../raven/dispatch/third/catalog.js');
+  assert.deepEqual(items.map(item => item.id), Array.from({length:50}, (_, i) => i+201));
+  assert.equal(new Set(items.map(item => shadowTitle(item.id,true))).size, 50);
+  for (const {id,title} of items) {
+    assert.equal(shadowTitle(id,false),title);
+    assert.ok(shadowFilter(title)(id), title);
+    assert.ok(shadowFilter(shadowTitle(id,true))(id), shadowTitle(id,true));
+    assert.ok((await stat(path.join(root,'raven/dispatch',shadowCover(id)))).size > 2000, shadowCover(id));
+    const eastern = String(id).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    for (const query of [String(id),eastern]) {
+      const matches = shadowFilter(query);
+      assert.deepEqual(items.filter(item => matches(item.id)).map(item => item.id), [id]);
+    }
+  }
+});
+
 test('the integrated RAVEN library', async t => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
@@ -68,26 +85,29 @@ test('the integrated RAVEN library', async t => {
   await page.goto(hall);
   await page.locator('#archive-library').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
-  await expect(tiles).toHaveCount(385);
-  assert.deepEqual(fetched.filter(url => /dispatch\/(noir|soundlab|objects|cutroom|press|wave)\/(?!(catalog|shared|keys)\.js$).*\.js$/.test(url)), [],
-    'home loads the catalogues and shared controls without any Road nights experience modules');
+  await expect(tiles).toHaveCount(435);
+  assert.deepEqual(fetched.filter(url => /dispatch\/(noir|soundlab|objects|cutroom|press|wave|third)\/(?!(catalog|shared|keys)\.js$).*\.js$/.test(url)), [],
+    'home loads the catalogues and shared controls without any Road nights or Shadow files experience modules');
   const inventory = await tiles.evaluateAll(links => links.map(a => ({
     path:a.href, image:a.querySelector('img')?.src, label:a.innerText, id:a.id,
     target:a.pathname.endsWith('/raven/dispatch/')
       ? (a.dataset.group === 'roads' && /^#entry-(1\d\d|200)$/.test(a.hash) && a.dataset.entry === 'road-' + a.hash.slice(7))
+        || (a.dataset.group === 'shadow' && /^#entry-2([0-4]\d|50)$/.test(a.hash) && a.dataset.entry === 'shadow-' + a.hash.slice(7))
         || (a.dataset.group === 'files' && /^#case-([1-9]|1\d|2[0-5])$/.test(a.hash))
         || (['patrol','bell'].includes(a.dataset.entry) && a.hash === '#' + a.dataset.entry)
       : a.hash && !a.hash.startsWith('#game-') ? !!document.getElementById(a.hash.slice(1)) : true
   })));
-  assert.equal(new Set(inventory.map(item => item.id)).size, 385);
-  assert.equal(new Set(inventory.map(item => item.path)).size, 385);
+  assert.equal(new Set(inventory.map(item => item.id)).size, 435);
+  assert.equal(new Set(inventory.map(item => item.path)).size, 435);
   for (const item of inventory) {
     assert.ok(item.target && item.label && item.path.startsWith(mount), item.id);
     assert.ok((await stat(localFile(item.path))).isFile(), item.path);
     if (item.image?.startsWith(mount)) assert.ok((await stat(localFile(item.image))).isFile(), item.image);
   }
   assert.equal(await frame.locator('html').evaluate(node => node.scrollWidth <= innerWidth), true);
-  assert.deepEqual(await tabs.evaluateAll(items => items.slice(0, 4).map(b => b.dataset.choice)), ['all','games','shorts','roads']);
+  assert.deepEqual(await tabs.evaluateAll(items => items.slice(0, 5).map(b => b.dataset.choice)), ['all','games','shorts','roads','shadow']);
+  // The first screen of the mixed shelf holds games, a Road night and a film scene.
+  assert.deepEqual(await tiles.evaluateAll(links => links.slice(0, 4).map(a => a.id)), ['short-1','short-2','entry-road-101','entry-shadow-221']);
   await expect(shorts).toBeInViewport({ratio:1});
   await expect(roads).toContainText('ليالي الطريق');
   await expect(shorts).toContainText('ألعاب قصيرة');
@@ -144,7 +164,7 @@ test('the integrated RAVEN library', async t => {
   await expect(tiles).toHaveCount(100);
   await expect(shorts).toHaveAttribute('aria-pressed','true');
   for (const [group, count] of Object.entries({
-    games:104, shorts:100, roads:100, files:25, screen:6, case:4, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
+    games:104, shorts:100, roads:100, shadow:50, files:25, screen:6, case:4, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
   })) {
     await filter.selectOption(group);
     await expect(tiles).toHaveCount(count);
@@ -168,6 +188,18 @@ test('the integrated RAVEN library', async t => {
   await query.fill('200');
   await expect(tiles).toHaveCount(1);
   await expect(tiles.first()).toHaveAttribute('id','entry-road-200');
+  await query.fill('٢٢١');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toHaveAttribute('href', '/abdulrhman/raven/dispatch/?lang=ar#entry-221');
+  await expect(tiles.first()).toContainText('باب الأرشيف');
+  await expect(tiles.first().locator('small')).toHaveText('لوحة المخرج · 221');
+  await query.fill('250');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toHaveAttribute('id','entry-shadow-250');
+  await query.fill('251');
+  await expect(tiles).toHaveCount(0);
+  await query.fill('ملفات الظل');
+  await expect(tiles).toHaveCount(50);
   await query.fill('مفتاح النزيل');
   await expect(tiles).toHaveCount(1);
   await expect(tiles.first()).toHaveAttribute('href', '/abdulrhman/raven/dispatch/?lang=ar#bell');
@@ -258,5 +290,39 @@ test('the integrated RAVEN library', async t => {
   await frame.locator('.w-tools input').fill('Time Capsule');
   await expect(cards).toHaveCount(1);
   await expect(cards.first()).toHaveAttribute('href','#entry-198');
+
+  // A Shadow file opens from the shelf, and Back returns to the same search.
+  await page.locator('#site-library').tap();
+  await expect(query).toHaveValue('راديو منتصف الليل');
+  await query.clear();
+  await filter.selectOption('shadow');
+  await expect(tiles).toHaveCount(50);
+  const shadows = await tiles.evaluateAll(nodes=>nodes.map(a=>({
+    id:a.dataset.entry, cover:a.querySelector('img').src, title:a.querySelector('strong').textContent
+  })));
+  assert.deepEqual(shadows.map(x=>x.id),Array.from({length:50},(_,i)=>'shadow-'+(201+i)));
+  assert.equal(new Set(shadows.map(x=>x.cover)).size,50);
+  assert.ok(shadows.every(x=>/[a-z]/i.test(x.title)));
+  await query.fill('invisible ink');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first().locator('small')).toHaveText('Forensics lab · 212');
+  await tiles.first().tap();
+  await expect(frame.locator('.wave-head h1')).toHaveText('الحبر الخفي');
+  await expect(frame.locator('.wave-third .ws')).toBeVisible();
+  await page.goBack();
+  await expect(filter).toHaveValue('shadow');
+  await expect(query).toHaveValue('invisible ink');
+  await expect(tiles.first()).toBeInViewport();
+  await tiles.first().tap();
+  await frame.locator('.wave-bar a').tap();
+  await expect(grid).toHaveAttribute('lang','en');
+  await expect(grid).toHaveAttribute('dir','ltr');
+  await expect(cards).toHaveCount(50);
+  assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(a=>({
+    id:'shadow-'+a.hash.slice(7), cover:a.querySelector('img').src,title:a.querySelector('strong').textContent
+  }))),shadows);
+  await frame.locator('.w-tools input').fill('two mirrors');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toHaveAttribute('href','#entry-227');
   assert.deepEqual(errors, []);
 });

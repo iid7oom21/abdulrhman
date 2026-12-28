@@ -1,12 +1,9 @@
 import {record,url,copy} from '../wave/shared.js';
 import {save,store} from '../state.js';
-import {groups,items} from './catalog.js';
-import {cover} from './covers.js';
+import {groups,groupOf,items,shadowTitle,shadowCover,shadowFilter} from './catalog.js?v=shadow-1';
 
 const FIRST=201,LAST=250;
-const groupOf=id=>Math.floor((id-FIRST)/10);
 const href=id=>'#entry-'+id;
-const normalize=s=>s.toLowerCase().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[إأآ]/g,'ا').replace(/[ً-ّْـ]/g,'').trim();
 export const getWins=()=>new Set([].concat(store('vault.v1',[])).filter(n=>Number.isInteger(n)&&n>=FIRST&&n<=LAST));
 
 let selected=-1,term='';
@@ -19,20 +16,20 @@ function gallery(root,en){
     <p>${t('خمسون ملفًا في خمس غرف: استجواب، معمل، لوحة مخرج، ميدان وأدوات. افتح أي درج.','Fifty files in five rooms: interrogation, lab, storyboards, field games and tools.')}</p>
     <div class="w-quick"><a href="#entry-202">${t('ابدأ الاستجواب','Start questioning')}</a><a href="#entry-221">${t('افتح لوحة المخرج','Open the storyboard')}</a></div></div></section>
     <div class="w-tools"><h2>${t('فهرس الملفات','Index')} <bdi>${FIRST} — ${LAST}</bdi></h2>
-    <input type="search" aria-label="${t('ابحث عن عنوان أو رقم','Search by title or number')}" placeholder="${t('عنوان أو رقم الملف','Search by number')}" maxlength="70"></div>
+    <input type="search" aria-label="${t('ابحث عن عنوان أو رقم','Search by title or number')}" placeholder="${t('عنوان أو رقم الملف','Title or number')}" maxlength="70"></div>
     <div class="w-tabs">${[t('الكل','All'),...groups.map(g=>g[en?2:1])].map((name,i)=>`<button data-group="${i-1}">${name}</button>`).join('')}</div>
     <div class="w-count"><span role="status"></span><span>${t('أُنجز','Completed')} <bdi>${done.size} / 50</bdi></span></div>
-    <div class="w-grid" dir="rtl" lang="ar"></div>`;
+    <div class="w-grid" dir="${t('rtl','ltr')}" lang="${t('ar','en')}"></div>`;
   const input=root.querySelector('input'),grid=root.querySelector('.w-grid');
   input.value=term;
   const tabs=[...root.querySelectorAll('[data-group]')];
   function show(){
     tabs.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.group)===selected)));
-    const q=normalize(term);
-    const rows=items.filter(item=>(selected===-1||selected===groupOf(item.id))&&normalize(item.id+' '+item.title+' '+item.desc).includes(q));
-    grid.innerHTML=rows.map(({id,title})=>`<a class="w-card" href="${href(id)}">
-      <div><img loading="lazy" width="480" height="300" src="${cover(id)}" alt=""><bdi>${id}${done.has(id)?' ✓':''}</bdi></div>
-      <strong>${title}</strong><small>${groups[groupOf(id)][1]}</small></a>`).join('');
+    const matches=shadowFilter(term);
+    const rows=items.filter(({id})=>(selected===-1||selected===groupOf(id))&&matches(id));
+    grid.innerHTML=rows.map(({id})=>`<a class="w-card" href="${href(id)}">
+      <div><img loading="lazy" width="480" height="300" src="${shadowCover(id)}" alt=""><bdi>${id}${done.has(id)?' ✓':''}</bdi></div>
+      <strong>${shadowTitle(id,en)}</strong><small>${groups[groupOf(id)][en?2:1]}</small></a>`).join('');
     root.querySelector('[role=status]').textContent=rows.length+' '+t('نتيجة','results');
     if(!rows.length){
       const b=document.createElement('button');b.textContent=t('إظهار الجميع','Show all');

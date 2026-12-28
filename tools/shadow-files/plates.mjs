@@ -1,4 +1,4 @@
-// Line-drawn plates for the files. The ten scenes use a still saved from film.js instead (covers/221–230.webp).
+// Line-drawn cover plates for the files. covers.cjs saves them, and a still of each scene (221–230), as WebP.
 
 const G='#eac68e',W='#f4efe6',R='#c4503f',D='#5d5547';
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -53,15 +53,10 @@ const plates={
   250:()=>line('M-108 94V-88H108V94M-150 94H150M-108-88L-94-104H94L108-88')+many(50,i=>{const x=-96+i%10*19.6,y=-74+Math.floor(i/10)*31,on=i*17%50<21;return `<rect x="${x}" y="${y}" width="12" height="18" fill="${on?G:'#1a1d23'}" stroke="${on?G:D}" stroke-width="1.4"/>`})
 };
 
-const made=new Map();
-export function cover(id){
-  if(made.has(id))return made.get(id);
-  if(!plates[id])return './third/covers/'+id+'.webp';
+export const ids=Object.keys(plates).map(Number);
+export function plate(id){
   const art=`<g transform="translate(240 150)" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${plates[id]()}</g>`;
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300"><defs><radialGradient id="g" cx=".5" cy=".46" r=".72"><stop stop-color="#25221d"/><stop offset=".55" stop-color="#121317"/><stop offset="1" stop-color="#08090b"/></radialGradient></defs>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450" viewBox="0 0 480 300"><defs><radialGradient id="g" cx=".5" cy=".46" r=".72"><stop stop-color="#25221d"/><stop offset=".55" stop-color="#121317"/><stop offset="1" stop-color="#08090b"/></radialGradient></defs>
   <rect width="480" height="300" fill="url(#g)"/>${art}
   <path d="M16 38V16H38M442 16H464V38M16 262V284H38M442 284H464V262" fill="none" stroke="#b8935a" stroke-opacity=".5" stroke-width="1.5"/></svg>`;
-  const url='data:image/svg+xml,'+encodeURIComponent(svg);
-  made.set(id,url);
-  return url;
 }

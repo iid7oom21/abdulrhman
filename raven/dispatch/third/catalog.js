@@ -1,4 +1,5 @@
 // RAVEN 201–250 · ملفات الظل. Five rooms of ten. Names and events in the exercises are fictional.
+// Shared by the home library and the archive. Data only.
 export const groups=[
   ['ask','غرفة الاستجواب','Interrogation'],
   ['lab','المعمل الجنائي','Forensics lab'],
@@ -59,3 +60,76 @@ const entries=[
   ['لوحة الخمسين','ما أنجزته من الملفات الخمسين، وما بقي.']
 ];
 export const items=entries.map(([title,desc],i)=>({id:201+i,title,desc}));
+export const groupOf=id=>Math.floor((id-201)/10);
+
+// English titles and alternative search words, in the same order as the entries.
+const labels=[
+  ['The Guard’s Contradiction','statement report lie security إفادة بلاغ كذب'],
+  ['Just Three Questions','gallery painting theft suspects معرض سرقة لوحة'],
+  ['The Broken Timeline','order sequence events ترتيب أحداث تسلسل'],
+  ['Who Wrote the Letter?','handwriting anonymous author خط يد مجهول'],
+  ['The Locked Room','logic elimination suspects منطق استبعاد غرفة مغلقة'],
+  ['Two Witnesses, One Slow Clock','tower time alarm برج وقت إنذار'],
+  ['Only One Tells the Truth','liars key logic كذب حقيقة لغز منطق'],
+  ['Follow the Money','receipts cash box accounts إيصالات صندوق فلوس'],
+  ['The Train Alibi','station timetable ticket عذر غياب محطة قطار جدول'],
+  ['Closing the File','means motive opportunity tape وسيلة دافع فرصة شريط'],
+
+  ['Fingerprint Match','forensic prints بصمات أصابع'],
+  ['Invisible Ink','ultraviolet UV lamp hidden message فوق بنفسجي رسالة مخفية'],
+  ['The Angle of a Shadow','sun time photo شمس وقت صورة'],
+  ['The Safe Dial','combination lock numbers خزنة أرقام رمز'],
+  ['The Shift Cipher','caesar code decrypt تشفير شفرة قيصر'],
+  ['Morse by Lamplight','signal flash window code إشارات نافذة شفرة'],
+  ['The Torn Page','shredded paper reassemble قصاصات ورق ترتيب'],
+  ['The Length of a Stride','footprints height shoe آثار أقدام حذاء'],
+  ['Match the Tone','sound pitch frequency صوت تردد'],
+  ['The Altered Photo','spot the difference forgery فروق تزوير'],
+
+  ['The Archive Door','light entrance ضوء دخول'],
+  ['Rain on the Glass','window city نافذة مدينة'],
+  ['Old Quarter Rooftops','roof chase moon أسطح مطاردة قمر'],
+  ['One Light on the Desk','lamp interrogation مصباح طاولة'],
+  ['The Last Station of the Night','train platform clock قطار رصيف ساعة'],
+  ['The Lengthening Corridor','dolly zoom vertigo lens عدسة رواق'],
+  ['Two Mirrors','reflection انعكاس مرايا'],
+  ['A Raven on the Wire','bird crow point of view طائر'],
+  ['The Phone Rings','telephone call هاتف مكالمة تلفون'],
+  ['Before Dawn','ending finale road نهاية ختام فجر'],
+
+  ['Silent Surveillance','stealth follow tail تتبع تخفي'],
+  ['The Breaker Panel','lights out electricity power كهرباء إضاءة'],
+  ['The Courtyard Searchlight','stealth spotlight guard تسلل حارس'],
+  ['Night Brakes','reaction time driving car سيارة سواقة ردة فعل'],
+  ['Four Pins','lock picking timing قفل فتح توقيت'],
+  ['Scene Memory','observation recall ملاحظة تذكر'],
+  ['Catch the Signal','radio noise frequency راديو تشويش'],
+  ['Unlit Passages','maze labyrinth dark متاهة ظلام'],
+  ['The Briefcase Switch','shell game shuffle bags حقائب شنطة'],
+  ['The Training Panel','wires countdown timer أسلاك عداد'],
+
+  ['Scene Prompt Builder','AI video image generator ذكاء اصطناعي توليد فيديو صورة'],
+  ['Shot Planner','shot list storyboard director قائمة لقطات إخراج'],
+  ['Case Seed','story idea writing generator فكرة قصة كتابة'],
+  ['The Fair Play Scale','mystery twist clues writing مفاجأة غموض أدلة'],
+  ['The Pacing Counter','editing cuts shot length مونتاج قطع إيقاع'],
+  ['Contrast Checker','colour color accessibility ألوان'],
+  ['Voiceover Timer','narration script reading speed تعليق نص إلقاء'],
+  ['Suspect Matrix','means motive opportunity table وسيلة دافع فرصة جدول'],
+  ['Seventeen Minutes','writing sprint word count 17 ١٧ كتابة مسودة'],
+  ['The Wall of Fifty','progress completed إنجاز تقدم']
+];
+export const shadowTitle=(id,en)=>en?labels[id-201]?.[0]:items[id-201]?.title;
+// Relative to dispatch/.
+export const shadowCover=id=>'./third/covers/'+id+'.webp';
+
+const normalize=s=>s.toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ً-ْـ’']/g,'').replace(/[^\p{L}\d]+/gu,' ').trim();
+const search=items.map(({id,title,desc},i)=>normalize([id,title,desc,...labels[i],...groups[groupOf(id)].slice(1),
+  i>=20&&i<30?'مشهد سينمائي فيلم لقطات cinematic scene film storyboard':'','ملفات الظل Shadow files'].join(' ')));
+export function shadowFilter(query){
+  const term=normalize(query);
+  if(/^\d+$/.test(term))return id=>+term===id;
+  const words=term.split(' ');
+  return id=>words.every(word=>search[id-201].includes(word));
+}
