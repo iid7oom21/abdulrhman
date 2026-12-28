@@ -18,11 +18,11 @@ Open `http://127.0.0.1:8786/raven/`.
 
 ## Reading and artwork
 
-اختر **المظهر** عند الدخول أو رمز الشمس في الشريط السفلي. المظهر المخملي يمزج الأزرق والعنّابي. تقدر تختار «عنبري» للذهبي والزمردي، أو «ليلي» لخلفية هادئة. غيّر المظهر وحجم الخط وأنت تقرأ وكمّل من نفس المشهد. في «آخر الليل» و«ليالي الحبر» و«مختبر رايفن» يظهر الزر في أعلى الصفحة عند فتحها مباشرة.
+اختر **المظهر** عند الدخول أو رمز الشمس في الشريط السفلي. المظهر المخملي يمزج الأزرق والعنّابي. افتح [عوالم رايفن](https://iid7oom21.github.io/abdulrhman/raven/#worlds) لمشاهدة الأغلفة بإضاءة القمر. تقدر تختار «عنبري» للذهبي والزمردي، أو «ليلي» لخلفية هادئة. غيّر المظهر وحجم الخط وأنت تقرأ وكمّل من نفس المشهد. في «آخر الليل» و«ليالي الحبر» و«مختبر رايفن» يظهر الزر في أعلى الصفحة عند فتحها مباشرة.
 
 `site-reading.js` stores only the theme and large-text option under `raven.reading.v1`. The default `velvet` also replaces the old `day` and `gold` surfaces while preserving text size. The other choices are `amber` and `night`. The textures in `raven/assets/home/velvet/` have CSS gradient fallbacks. Night and system high contrast are texture-free. The player passes the active settings to same-origin editorial pages through `site-bridge.js`. Blocking storage keeps the controls usable for the current page. The motion setting, soundtrack and investigation saves have separate keys.
 
-The responsive section covers are in `raven/assets/home/gold/`. Keep the row order in `raven-marks.css` and `raven-marks.svg` in sync. Run `node --test tests/reading-browser.cjs` with Playwright and Chromium to check both languages, contrast, save preservation, illustrated navigation and cover recovery. Set `CHROMIUM_PATH` if the browser lives outside `/usr/bin/chromium`.
+The velvet and night displays use the moonlit section covers in `raven/assets/home/moon/`. Amber uses the warm artwork in `raven/assets/home/gold/`. The shared `raven/assets/home/covers.js` swaps picture sources when the display changes. It leaves film footage and audio alone. Keep the row order in `raven-marks.css` and `raven-marks.svg` in sync. Run `node --test tests/reading-browser.cjs` with Playwright and Chromium to check both languages, contrast, save preservation, illustrated navigation and cover recovery. Set `CHROMIUM_PATH` if the browser lives outside `/usr/bin/chromium`.
 
 ## Midnight archive
 

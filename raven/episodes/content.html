@@ -20,7 +20,8 @@
   <link rel="stylesheet" href="../assets/raven-home-resume.css?v=wings-1">
   <link rel="stylesheet" href="../assets/raven-media-fallback.css?v=wings-1">
   <link rel="stylesheet" href="./gallery.css?v=hall-covers-1">
-  <script src="../../site-bridge.js?v=velvet-1"></script>
+  <script src="../../site-bridge.js?v=moon-1"></script>
+  <script type="module" src="../assets/home/covers.js?v=moon-1"></script>
   <script defer src="../assets/raven-i18n.js?v=screening-room-1"></script>
   <script defer src="../assets/raven-enhancements-v1.js?v=episode-title-dec25"></script>
   <script defer src="../assets/raven-refinement-v2.js?v=episode-loading-2"></script>
@@ -44,8 +45,10 @@
   <main class="ep-main">
     <section class="ep-hero" aria-labelledby="ep-title">
       <picture class="ep-hero-image" aria-hidden="true">
-        <source media="(max-width: 600px)" srcset="../assets/home/gold/raven-840.webp" width="840" height="473">
-        <img src="../assets/home/gold/raven-1440.webp" width="1440" height="810" alt="" fetchpriority="high">
+        <source media="not all" data-amber="(max-width: 600px)" srcset="../assets/home/gold/raven-840.webp" width="840" height="473">
+        <source media="not all" data-amber="all" srcset="../assets/home/gold/raven-1440.webp" width="1440" height="810">
+        <source media="(max-width: 600px)" srcset="../assets/home/moon/raven-816.webp" width="816" height="459">
+        <img loading="lazy" src="../assets/home/moon/raven-1168.webp" width="1168" height="657" alt="" fetchpriority="high">
       </picture>
       <div class="ep-hero-copy">
         <p class="ep-genre" data-gallery-copy="genre">غموض نفسي</p>

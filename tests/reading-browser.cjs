@@ -30,7 +30,7 @@ async function visit(t, path='', width=390, setup) {
   });
   context.on('weberror', e => errors.push(e.error().message));
   context.on('response', r => {
-    if (r.url().includes('/home/velvet/') && !r.ok()) errors.push(r.status()+' '+r.url());
+    if (/\/home\/(?:velvet|moon|gold)\//.test(r.url()) && !r.ok()) errors.push(r.status()+' '+r.url());
   });
   await context.route('**/*', route => {
     const url = route.request().url();
@@ -273,10 +273,13 @@ test('every engraved navigation mark points to a unique row in the local vector 
   }
 });
 
-for (const [width,size] of [[320,840],[1200,1440]]) {
-  test('a failed '+width+'px episode cover retries only its own file', async t => {
+for (const [width,size,palette] of [[320,816,'moon'],[1200,1168,'moon'],[320,840,'gold'],[1200,1440,'gold']]) {
+  test('a failed '+width+'px '+palette+' episode cover retries only its own file', async t => {
     const {page,press} = await visit(t,'',width);
-    const url = home+'assets/home/gold/raven-'+size+'.webp';
+    if (palette === 'gold') {
+      await page.evaluate(key => localStorage.setItem(key,JSON.stringify({theme:'amber',large:false})),displayKey);
+    }
+    const url = home+'assets/home/'+palette+'/raven-'+size+'.webp';
     const paths = [];
     await page.route(url+'*',route => {
       paths.push(route.request().url());
@@ -328,4 +331,126 @@ test('high-contrast mode keeps the menu, soundtrack and archive glyphs visible',
     },pseudo);
     assert.ok(visible, String(target)+' must have a visible system-colour glyph');
   }
+});
+
+async function selectTheme({page,panel,press},control,theme) {
+  await press(page.locator(control));
+  await press(panel.locator('[data-theme='+theme+']'));
+  await press(panel.locator('.apply-reading'));
+}
+
+async function checkCovers(images,count,palette) {
+  await expect(images).toHaveCount(count);
+  await images.evaluateAll(items => items.forEach(img => img.loading='eager'));
+  await expect.poll(() => images.evaluateAll((items,part) => items.filter(img =>
+    img.complete && img.naturalWidth>0 && !img.hidden && img.currentSrc.includes(part)
+  ).length,'/home/'+palette+'/')).toBe(count);
+}
+
+test('the gate, six worlds, two features and directory covers follow the display in place', async t => {
+  const session = await visit(t,'',980);
+  const {page,f,press} = session;
+  const gate = page.locator('#archive-shadow img');
+  await checkCovers(gate,1,'moon');
+  await selectTheme(session,'#archive-reading','amber');
+  await checkCovers(gate,1,'gold');
+  await press(page.locator('#archive-skip'));
+  const art = f.locator('picture.rvn-cover img');
+  await checkCovers(art,13,'gold');
+  const root = f.locator('html'), music = page.locator('#site-soundtrack');
+  for (const target of [root,music]) await target.evaluate(node => node.dataset.instance='original');
+  for (const [theme,palette] of [['velvet','moon'],['night','moon'],['amber','gold']]) {
+    await selectTheme(session,'#site-reading',theme);
+    await expect(root).toHaveAttribute('data-reading',theme);
+    await checkCovers(art,13,palette);
+    for (const target of [root,music]) await expect(target).toHaveAttribute('data-instance','original');
+  }
+  await page.reload({waitUntil:'domcontentloaded'});
+  await checkCovers(art,13,'gold');
+});
+
+test('the episode poster and the workshop illustration switch on touch screens', async t => {
+  const session = await visit(t,'episodes/',390);
+  const {page,f} = session;
+  const cover = f.locator('.ep-hero-image img'), player = f.locator('#ravenEpisodePlayer');
+  await checkCovers(cover,1,'moon');
+  await selectTheme(session,'#site-reading','amber');
+  await checkCovers(cover,1,'gold');
+  await expect(player).toHaveAttribute('poster',await cover.evaluate(img => img.currentSrc));
+  await page.goto(home+'after-show/',{waitUntil:'domcontentloaded'});
+  await checkCovers(f.locator('.as-hero img'),1,'gold');
+  await selectTheme(session,'#site-reading','velvet');
+  await checkCovers(f.locator('.as-hero img'),1,'moon');
+});
+
+test('the station, inkwell and observatory match the selected lighting across tabs', async t => {
+  const session = await visit(t,'late-night/',320);
+  const {page,context} = session;
+  const ink = await context.newPage(), lab = await context.newPage();
+  await ink.goto(home+'late-night/ink-studio.html',{waitUntil:'domcontentloaded'});
+  await lab.goto(home+'lab/',{waitUntil:'domcontentloaded'});
+  const backgrounds = [
+    [page.locator('.night-heading'),null,'rail'],
+    [ink.locator('.night-heading'),'::before','ink'],
+    [lab.locator('.intro'),'::before','observatory']
+  ];
+  for (const [theme,palette] of [['velvet','moon'],['amber','gold'],['night','moon']]) {
+    if (theme !== 'velvet') await selectTheme(session,'#standalone-reading',theme);
+    const tile = page.locator('.night-ink-entry');
+    await checkCovers(tile.locator('img'),1,palette);
+    assert.ok(await tile.evaluate(el => {
+      const art = el.querySelector('img').getBoundingClientRect();
+      const copy = el.querySelector('div').getBoundingClientRect();
+      return art.top < copy.bottom && art.bottom > copy.top;
+    }), 'the inkwell and its caption share the same row');
+    for (const [target,pseudo,subject] of backgrounds) {
+      await expect.poll(() => target.evaluate((el,layer) => getComputedStyle(el,layer).backgroundImage,pseudo))
+        .toContain('/home/'+palette+'/'+subject+'-');
+    }
+  }
+});
+
+test('a saved amber display downloads only the warm section and episode covers', async t => {
+  const session = await visit(t,'late-night/',390);
+  const {page,f,context,press} = session;
+  await selectTheme(session,'#standalone-reading','amber');
+  await checkCovers(page.locator('.night-ink-entry img'),1,'gold');
+  const requests = [];
+  context.on('request', r => {
+    if (/\/home\/(?:moon|gold)\//.test(r.url())) requests.push(r.url());
+  });
+  await page.goto(home,{waitUntil:'domcontentloaded'});
+  await press(page.locator('#archive-skip'));
+  await checkCovers(f.locator('picture.rvn-cover img'),13,'gold');
+  await page.goto(home+'episodes/',{waitUntil:'domcontentloaded'});
+  await checkCovers(f.locator('.ep-hero-image img'),1,'gold');
+  assert.ok(requests.some(url => url.includes('/gold/journal-480.')));
+  assert.ok(requests.some(url => url.includes('/gold/raven-840.')));
+  assert.deepEqual(requests.filter(url => url.includes('/moon/')),[]);
+});
+
+for (const [path,file,selector,control] of [
+  ['after-show/','cinema-816.webp','.as-hero img','#site-reading'],
+  ['late-night/','ink-480.webp','.night-ink-entry img','#standalone-reading']
+]) {
+  test(path+' keeps a working variant visible after the first cover fails', async t => {
+    const session = await visit(t,'',390);
+    const {page,f} = session;
+    await page.route('**/home/moon/'+file, request => request.abort());
+    await page.goto(home+path,{waitUntil:'domcontentloaded'});
+    const img = (control==='#site-reading'?f:page).locator(selector);
+    await img.evaluate(i => {i.loading='eager';});
+    await expect.poll(() => img.evaluate(i => i.hidden)).toBe(true);
+    await selectTheme(session,control,'amber');
+    await checkCovers(img,1,'gold');
+    await expect(img).toBeVisible();
+  });
+}
+
+test('the worlds link opens directly at all six covers without starting the soundtrack', async t => {
+  const {page,f} = await visit(t,'#worlds',390);
+  await expect(page.locator('#archive-entry-gate')).toBeHidden();
+  await checkCovers(f.locator('#worlds img'),6,'moon');
+  await expect(f.locator('#worlds')).toBeInViewport({ratio:0.99});
+  await expect(page.locator('#site-soundtrack')).toHaveJSProperty('paused',true);
 });

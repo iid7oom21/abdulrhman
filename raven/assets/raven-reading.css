@@ -62,9 +62,9 @@
   box-shadow:inset 0 0 0 1px #72441480, 0 4px 12px #57320016;
 }
 :root[data-rvn-screen=home] .plateButton.hallShadow {
-  background:#21232b;
-  color:#ffdc96;
-  box-shadow:inset 0 0 0 1px #bf9858;
+  background:rgb(var(--read-matte));
+  color:var(--read-accent-ink);
+  box-shadow:inset 0 0 0 1px var(--read-edge);
 }
 :root[data-rvn-screen=home] .plateButton:hover { background:var(--rvn-plate-bright); color:var(--read-on-gold); }
 :root[data-rvn-screen=home] :is(.lineButton,.rvnPrivacyLinks a,.taif-jump a) {
@@ -97,17 +97,21 @@
 :root[data-rvn-screen=home][data-reading] .hallCaption {
   width:100%;
   padding-inline:max(var(--gutter),(100% - var(--hall-width))/2);
-  box-shadow:inset 0 1px #be925977;
 }
-:root[data-rvn-screen=home] .hall {
-  background-image:var(--read-fade),var(--read-drape);
-  background-size:100% clamp(32rem,110vw,58rem);
-  background-position:center calc(var(--film-w) / var(--film));
-  background-repeat:no-repeat;
+/* Carry a single piece of fabric from the edge of the film behind both
+   features. It fades into the page independently of the grid's height. */
+:root[data-rvn-screen=home] .hall { isolation:isolate; }
+:root[data-rvn-screen=home]:not([data-reading=night]) .hall::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:calc(var(--film-w) / var(--film)) 0 auto;
+  height:clamp(57rem,138vw,115rem);
+  background-image:linear-gradient(#060d16,transparent 6rem,#0c102036 44%,var(--read-page) 100%),var(--read-drape);
+  background-size:100% 100%;
 }
 :root[data-rvn-screen=home] .hallLight { height:112%; }
 :root[data-rvn-screen=home] .hallCaption { margin-top:0; padding-top:.65rem; }
 :root[data-rvn-screen=home] :is(.hallLine,.reelStory p,.rvnCaseBlurb,.cuttingQuestion,.quote,.nightCopy p,.rvnVisualArtCaption,.labDoor p) { font-weight:400; }
+:root[data-rvn-screen=home] #worlds { scroll-margin-block-start:clamp(6rem,20vw,15rem); }
 :root[data-rvn-screen=home] .worldName { font-size:1rem; font-weight:600; }
 :root[data-rvn-screen=home] :is(.worldKind,.homePoster>a) { font-size:.9rem; line-height:1.45; }
 :root[data-rvn-screen=home] #taif-poster .taif-badge { font-size:.8125rem; }
@@ -115,10 +119,8 @@
 :root[data-rvn-screen=home][data-large-type] :is(.worldKind,.homePoster>a) { font-size:1.025rem; }
 :root[data-rvn-screen=home][data-large-type] :is(.hallLine,.reelStory p,.rvnCaseBlurb,.cuttingQuestion,.quote,.nightCopy p) { font-size:var(--read-story-size); }
 @media (min-width:1180px), (min-width:900px) and (orientation:landscape) {
-  :root[data-rvn-screen=home] .hall { background:#060d16; padding-bottom:0; }
+  :root[data-rvn-screen=home] .hall { padding-bottom:0; }
   :root[data-rvn-screen=home][data-reading] .hallCaption {
-    background-color:var(--read-page); background-image:var(--read-drape);
-    background-position:center 18%; background-size:100% 46vw;
     padding-inline:var(--gutter);
   }
   :root[data-rvn-screen=home] .worlds {
@@ -146,6 +148,25 @@
 }
 
 /* Artwork has its own dark backing. Small captions on the page use ink. */
+:root[data-rvn-screen=home] :is(.shift-feature,.shadowCard) {
+  background:rgb(var(--read-matte)); border-color:var(--read-rim);
+  box-shadow:0 .6rem 1.8rem #05060d33;
+}
+:root[data-rvn-screen=home] .shift-feature { --light-direction:90deg; }
+:root[data-rvn-screen=home] .shadowCard { --light-direction:270deg; }
+:root[data-rvn-screen=home] :is(.shift-feature,.shadowCard)::before {
+  background:linear-gradient(var(--light-direction),transparent 28%,rgb(var(--read-matte) / .25) 40%,
+    rgb(var(--read-matte) / .87) 55%,rgb(var(--read-matte)) 83%);
+}
+:root[data-rvn-screen=home] :is(#shift-open,#shadow-play) {
+  background:var(--read-gilded); color:var(--read-on-gold); border-color:var(--read-accent-ink);
+}
+:root[data-rvn-screen=home] :is(#shift-listen,#shadow-any) {
+  background:rgb(var(--read-matte) / .78); color:var(--read-type); border-color:var(--read-edge);
+}
+:root[data-rvn-screen=home] :is(#shift-listen,#shadow-any):is(:hover,[aria-pressed=true]) {
+  background:var(--read-wash); color:var(--read-accent-ink);
+}
 :root[data-rvn-screen=home] #taif-menu { color:var(--read-accent-ink); font-weight:600; }
 :root[data-rvn-screen=home] :is(#field-title,.roomHead h3) {
   color:var(--read-accent-ink); font:600 max(1.25rem,var(--read-copy-size))/1.55 var(--text);
@@ -539,7 +560,7 @@
   color:var(--read-accent-ink); background:var(--read-wash); border-color:currentColor;
 }
 :root[data-rvn-screen=home] .world img {
-  outline-color:#ba8b47; box-shadow:0 2px 6px #3722081f;
+  outline-color:var(--read-rim); box-shadow:0 .24rem .75rem #05090f66;
 }
 
 /* The small destination art and each lobby use the same visual landmarks. */
@@ -576,12 +597,16 @@
 @media(max-width:680px) {
   :root[data-rvn-screen=episodes] .ep-hero { --ep-art:min(60vw,56svh); }
 }
-/* The quiet Night preset opens on the station platform. */
-:root[data-rvn-screen=night][data-reading=night] [data-room=index] .night-heading {
-  background-image:url(./home/gold/rail-1440.webp); background-position:center 30%;
+/* Match the station, inkwell and microscope seen at the entrance. */
+:root[data-rvn-screen=night] [data-room=index] .night-heading {
+  background-image:url(./home/moon/rail-1168.webp); background-position:center 30%;
+}
+:root[data-rvn-screen=night][data-reading=amber] [data-room=index] .night-heading {
+  background-image:url(./home/gold/rail-1440.webp);
 }
 @media(max-width:640px) {
-  :root[data-rvn-screen=night][data-reading=night] [data-room=index] .night-heading { background-image:url(./home/gold/rail-840.webp); }
+  :root[data-rvn-screen=night] [data-room=index] .night-heading { background-image:url(./home/moon/rail-816.webp); }
+  :root[data-rvn-screen=night][data-reading=amber] [data-room=index] .night-heading { background-image:url(./home/gold/rail-840.webp); }
 }
 :root[data-rvn-screen=night] [data-room=index] .night-heading { overflow:hidden; grid-template-columns:minmax(0,1fr); }
 :root[data-rvn-screen=night] [data-room=index] .night-heading::before { background:none; }
@@ -609,11 +634,13 @@
 :root[data-rvn-screen=ink] .ink-listing h2 { line-height:1.5; }
 :root[data-rvn-screen=ink] [data-room=ink-studio] .night-heading,
 :root[data-rvn-screen=lab] .intro {
-  --vignette:url(./home/gold/ink-840.webp);
+  --vignette:url(./home/moon/ink-816.webp);
   display:grid; grid-template-columns:minmax(0,1fr) minmax(35%,.8fr);
   align-content:center; column-gap:clamp(1rem,5vw,4rem); padding-block:1.75rem;
 }
-:root[data-rvn-screen=lab] .intro { --vignette:url(./home/gold/observatory-840.webp); }
+:root[data-rvn-screen=lab] .intro { --vignette:url(./home/moon/observatory-816.webp); }
+:root[data-rvn-screen=ink][data-reading=amber] [data-room=ink-studio] .night-heading { --vignette:url(./home/gold/ink-840.webp); }
+:root[data-rvn-screen=lab][data-reading=amber] .intro { --vignette:url(./home/gold/observatory-840.webp); }
 :root[data-rvn-screen=ink] [data-room=ink-studio] .night-heading::before,
 :root[data-rvn-screen=lab] .intro::before {
   content:""; grid-column:2; grid-row:1/span 3; width:100%; aspect-ratio:16/9;
@@ -662,7 +689,7 @@
   background-size:100% clamp(48rem,110vw,78rem); background-repeat:no-repeat;
 }
 :root[data-rvn-screen=episodes] #films,
-:root[data-rvn-screen=home] :is(#home-arcade, #shadow-files) {
+:root[data-rvn-screen=home] #home-arcade {
   background-image:var(--read-fade),var(--read-paper);
   background-position:center top; background-size:100% clamp(44rem,100vw,75rem);
   background-repeat:no-repeat;
@@ -737,6 +764,7 @@
   :root[data-rvn-screen=home] #ravenMenuToggle {
     forced-color-adjust:none; background:ButtonFace; border:1px solid ButtonText;
   }
+  :root[data-rvn-screen=home] .hall::before { display:none; }
   :root[data-rvn-screen=home] #ravenMenuToggle span { background:ButtonText; }
   :root[data-rvn-screen=home] #ravenPlayFilm::before {
     forced-color-adjust:none; border-left-color:ButtonText;

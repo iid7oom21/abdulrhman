@@ -1,3 +1,4 @@
+import { cover } from '../assets/home/covers.js?v=moon-1';
 import {activityStore} from './state.js';
 import {catalog, rooms, workshops} from './workshops.js';
 
@@ -149,14 +150,13 @@ function workshopShelf() {
 
 function hub() {
   const hero=node('div',null,'as-hero'),lead=node('div',null,'as-hero-copy'),img=node('img');
-  img.src='../assets/home/gold/cinema-900.webp';img.alt='';img.width=900;img.height=507;
+  img.alt='';img.width=816;img.height=459;
   const actions = node('div', null, 'as-hero-actions');
   const browse = node('a',t('تصفّح البرنامج','Browse the programme'),'as-section-link');
   browse.href = '#workshops';
   actions.append(link('edit',t('العب آخر إرسال','Play Last Transmission'),'as-play'), browse);
   lead.append(node('h1',t('بعد العرض','After the Show')),node('p',t('ثلاث لقطات واثنتا عشرة ثانية. اختر البداية، ركّب مشهدك، ثم شاهد ما صنعته.','Three shots. Twelve seconds. Choose the opening, cut the scene and watch what you made.')),actions);
-  img.addEventListener('error',()=>{img.hidden=true;},{once:true});
-  hero.append(lead,img);root.append(hero);
+  hero.append(lead,cover(img, 'cinema-816.webp', 'cinema-900.webp'));root.append(hero);
   const last=store.load('last-activity',null);
   if (typeof last==='string' && Object.hasOwn(catalog,last) && store.saved(last))
     root.append(link(last,t('أكمل · ','Continue · ')+t(...catalog[last].slice(0,2)),'as-continue'));

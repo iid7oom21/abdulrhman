@@ -4,7 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<script src="../site-bridge.js?v=velvet-1"></script>
+<script src="../site-bridge.js?v=moon-1"></script>
+<script type="module" src="./assets/home/covers.js?v=moon-1"></script>
     <title>RAVEN — قصص سينمائية أصلية</title>
     <link rel="canonical" href="https://iid7oom21.github.io/abdulrhman/raven/" />
     <meta name="description" content="RAVEN مشروع سينمائي مستقل لعبدالرحمن العتيبي. شاهد RAVEN 17 بثلاث حلقات، والعب «الاسم المحذوف» في ثمانية فصول.">
@@ -145,35 +146,53 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a class="plateButton hallShadow" id="hall-shadow" href="#shadow-files"><span id="hall-shadow-name">ملفات الظل</span><b>٥٠</b></a>
 </div>
 </div>
-<nav class="worlds" data-rvn-visual-label="worldsNav" aria-label="عوالم رايفن">
+<nav class="worlds" id="worlds" data-rvn-visual-label="worldsNav" aria-label="عوالم رايفن">
 <ul>
 <li class="world homePoster filmPoster">
-<img src="./assets/home/gold/raven-480.webp" width="480" height="270" alt="">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/raven-480.webp">
+  <img loading="lazy" src="./assets/home/moon/raven-480.webp" width="480" height="270" alt="">
+</picture>
 <p class="worldName" dir="ltr" translate="no">RAVEN 17</p>
 <a class="rvnHeroWatch" data-raven-route="./episodes/" data-rvn-visual="episodeList" href="./episodes/?lang=ar">تصفّح الحلقات</a>
 </li>
 <li class="world homePoster casePoster">
-<img src="./assets/home/gold/journal-480.webp" width="480" height="270" alt="">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/journal-480.webp">
+  <img loading="lazy" src="./assets/home/moon/journal-480.webp" width="480" height="270" alt="">
+</picture>
 <p class="worldName"><a href="./deleted-name/taif/" id="taif-poster"><span data-rvn-visual="caseName">الاسم المحذوف</span><span class="taif-badge" data-rvn-visual="taifBadge">٨ فصول</span></a></p>
 <a id="rvnHeroEnterDeletedName" data-dn-link="hero" href="./deleted-name/">العب افتتاح القضية</a>
 </li>
 <li class="world worldAfter">
-<img src="./assets/home/gold/cinema-480.webp" width="480" height="270" alt="">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/cinema-480.webp">
+  <img loading="lazy" src="./assets/home/moon/cinema-480.webp" width="480" height="270" alt="">
+</picture>
 <p class="worldName" id="after-show-title"><a data-after-show-hub data-rvn-visual="afterShow" href="./after-show/?lang=ar">بعد العرض</a></p>
 <p class="worldKind" data-rvn-visual="afterShowKind">مونتاج وورش</p>
 </li>
 <li class="world worldNight">
-<img src="./assets/home/gold/rail-480.webp" width="480" height="270" alt="">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/rail-480.webp">
+  <img loading="lazy" src="./assets/home/moon/rail-480.webp" width="480" height="270" alt="">
+</picture>
 <p class="worldName" id="late-night-title"><a href="./late-night/" data-night-route="./late-night/" data-rvn-visual="lateNight">آخر الليل</a></p>
 <p class="worldKind" data-rvn-visual="exploreNight">الألعاب والمحاكاة</p>
 </li>
 <li class="world worldInk">
-<img src="./assets/home/gold/ink-480.webp" width="480" height="270" alt="">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/ink-480.webp">
+  <img loading="lazy" src="./assets/home/moon/ink-480.webp" width="480" height="270" alt="">
+</picture>
 <p class="worldName" id="ink-title"><a href="./late-night/ink-studio.html" data-night-route="./late-night/ink-studio.html" data-rvn-visual="inkTitle">ليالي الحبر</a></p>
 <p class="worldKind" data-rvn-visual="animeManga">الأنمي والمانجا</p>
 </li>
 <li class="world worldLab">
-<img src="./assets/home/gold/observatory-480.webp" width="480" height="270" alt="">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/observatory-480.webp">
+  <img loading="lazy" src="./assets/home/moon/observatory-480.webp" width="480" height="270" alt="">
+</picture>
 <p class="worldName" id="lab-title"><a href="./lab/" data-rvn-visual="labName">مختبر رايفن</a></p>
 <p class="worldKind" data-rvn-visual="labKind">تسع تجارب</p>
 </li>
@@ -181,7 +200,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 </nav>
 </header>
 <section id="last-shift" class="wrap shift-feature" aria-labelledby="shift-title">
-  <img class="shift-art" src="./assets/home/gold/foundry-740.webp" srcset="./assets/home/gold/foundry-740.webp 740w, ./assets/home/gold/foundry-1440.webp 1440w" sizes="(max-width: 700px) 100vw, 74vw" width="1440" height="810" loading="lazy" alt="">
+  <picture class="rvn-cover">
+    <source media="not all" data-amber="all" srcset="./assets/home/gold/foundry-740.webp 740w, ./assets/home/gold/foundry-1440.webp 1440w" sizes="(max-width: 700px) 100vw, 74vw">
+    <img class="shift-art" src="./assets/home/moon/foundry-740.webp" srcset="./assets/home/moon/foundry-740.webp 740w, ./assets/home/moon/foundry-1168.webp 1168w" sizes="(max-width: 700px) 100vw, 74vw" width="1168" height="657" loading="lazy" alt="">
+  </picture>
   <div class="shift-copy">
     <div class="shift-slug"><bdi>03:17</bdi><span id="shift-genre">تحقيق تفاعلي · ٥ دقائق</span></div>
     <h2 id="shift-title">الوردية الأخيرة</h2>
@@ -202,7 +224,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 </section>
 <section id="shadow-files" class="wrap shadowFiles" aria-labelledby="shadow-title">
   <div class="shadowCard">
-    <img class="shadow-art" src="./assets/home/gold/shadow-740.webp" srcset="./assets/home/gold/shadow-740.webp 740w, ./assets/home/gold/shadow-1440.webp 1440w" sizes="(max-width: 740px) 100vw, 60rem" width="1440" height="810" loading="lazy" alt="">
+    <picture class="rvn-cover">
+      <source media="not all" data-amber="all" srcset="./assets/home/gold/shadow-740.webp 740w, ./assets/home/gold/shadow-1440.webp 1440w" sizes="(max-width: 740px) 100vw, 60rem">
+      <img class="shadow-art" src="./assets/home/moon/shadow-740.webp" srcset="./assets/home/moon/shadow-740.webp 740w, ./assets/home/moon/shadow-1168.webp 1168w" sizes="(max-width: 740px) 100vw, 60rem" width="1168" height="657" loading="lazy" alt="">
+    </picture>
     <div class="shadow-copy">
       <div class="shadow-slug"><bdi>201–250</bdi><span id="shadow-count">٥٠ ملفًا جديدًا</span></div>
       <h2 id="shadow-title">ملفات الظل</h2>
@@ -399,12 +424,18 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a class="arcadeAll" href="#home-arcade" data-rvn-visual="arcadeAll">تصفّح الألعاب المئة</a>
 <div class="gamesGrid">
 <a class="gp-card" href="./deleted-name/taif/">
-<img class="gp-art" src="./assets/home/gold/journal-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/journal-480.webp">
+  <img class="gp-art" src="./assets/home/moon/journal-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+</picture>
 <h3 data-rvn-visual="caseName">الاسم المحذوف</h3>
 <span class="gp-kind" data-rvn-visual="caseKind">تحقيق تفاعلي</span>
 </a>
 <a class="gp-card" data-after-show-hub href="./after-show/?lang=ar">
-<img class="gp-art" src="./assets/home/gold/cinema-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/cinema-480.webp">
+  <img class="gp-art" src="./assets/home/moon/cinema-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+</picture>
 <h3 data-rvn-visual="afterShow">بعد العرض</h3>
 <span class="gp-kind" data-rvn-visual="afterShowKind">مونتاج وورش</span>
 </a>
@@ -414,17 +445,26 @@ window.ravenIntro={complete:true,finish:function(){}};
 <span class="gp-kind" data-rvn-visual="cinemaKind">ألعاب الإنتاج والعرض</span>
 </a>
 <a class="gp-card" data-night-route="./late-night/#catalog" href="./late-night/#catalog">
-<img class="gp-art" src="./assets/home/gold/rail-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/rail-480.webp">
+  <img class="gp-art" src="./assets/home/moon/rail-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+</picture>
 <h3 data-rvn-visual="lateNight">آخر الليل</h3>
 <span class="gp-kind" data-rvn-visual="exploreNight">الألعاب والمحاكاة</span>
 </a>
 <a class="gp-card" data-night-route="./late-night/ink-studio.html" href="./late-night/ink-studio.html">
-<img class="gp-art" src="./assets/home/gold/ink-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/ink-480.webp">
+  <img class="gp-art" src="./assets/home/moon/ink-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+</picture>
 <h3 data-rvn-visual="inkTitle">ليالي الحبر</h3>
 <span class="gp-kind" data-rvn-visual="animeManga">الأنمي والمانجا</span>
 </a>
 <a class="gp-card" data-night-route="./lab/" href="./lab/">
-<img class="gp-art" src="./assets/home/gold/observatory-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+<picture class="rvn-cover">
+  <source media="not all" data-amber="all" srcset="./assets/home/gold/observatory-480.webp">
+  <img class="gp-art" src="./assets/home/moon/observatory-480.webp" alt="" width="84" height="84" loading="lazy" decoding="async">
+</picture>
 <h3 data-rvn-visual="labName">مختبر رايفن</h3>
 <span class="gp-kind" data-rvn-visual="labKind">تسع تجارب</span>
 </a>

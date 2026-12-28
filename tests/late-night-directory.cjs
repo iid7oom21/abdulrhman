@@ -94,8 +94,16 @@ test('Late Night public directory, both languages, real paths, recovery and navi
       await ready(page);
       await inspect(page, lang, 'directory');
       const mastStill = await page.locator('.night-heading').evaluate(e => getComputedStyle(e).backgroundImage);
-      const mastPath = base.pathname+'assets/photo/harbour-cinema'+(width <= 640 ? '-mobile' : '')+'.webp';
-      assert.ok(mastStill.includes(mastPath), 'the masthead selects the appropriate coastal still');
+      const mastWidth = width <= 640 ? 816 : 1168;
+      const mastPath = new URL('../assets/home/moon/rail-'+mastWidth+'.webp',base).pathname;
+      assert.ok(mastStill.includes(mastPath), 'the directory selects the station shown at the entrance');
+      const dimensions = await page.evaluate(async path => {
+        const image = new Image();
+        image.src = path;
+        await image.decode();
+        return [image.naturalWidth,image.naturalHeight];
+      },mastPath);
+      assert.deepEqual(dimensions,[mastWidth,mastWidth*9/16]);
       const featureRatio = await page.locator('.night-feature img').evaluate(async image => {
         await image.decode();
         const box = image.getBoundingClientRect();
@@ -117,7 +125,8 @@ test('Late Night public directory, both languages, real paths, recovery and navi
       }
       const largeStills = await page.evaluate(() => performance.getEntriesByType('resource')
         .map(item => new URL(item.name).pathname)
-        .filter(path => path.includes('/late-night/assets/photo/')));
+        .filter(path => path.includes('/late-night/assets/photo/') ||
+          /\/assets\/home\/(?:moon|gold)\/(?!.*-(?:320|480)\.webp$)/.test(path)));
       assert.deepEqual([...new Set(largeStills)], [mastPath],
         'only the masthead needs a full-size photograph in the directory');
       if (width === 320 && lang === 'en') {

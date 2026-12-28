@@ -1,3 +1,4 @@
+import { cover } from './raven/assets/home/covers.js?v=moon-1';
 import { shiftStep } from './raven/assets/shift-info.js';
 import { showGames } from './raven/assets/featured-games.js?v=midnight-1';
 
@@ -113,8 +114,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       const tile = document.createElement('span'), image = new Image(320, 320);
       tile.className = 'gameArt';
       image.alt = '';
-      image.src = new URL('raven/assets/home/gold/shadow-320.webp', root).href;
-      tile.append(image, document.createElement('i'));
+      tile.append(cover(image, 'shadow-320.webp', 'shadow-320.webp'), document.createElement('i'));
       files.append(tile, document.createElement('strong'));
       row.prepend(files);
     }

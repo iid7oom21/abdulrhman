@@ -2,9 +2,9 @@
    while the textile loads and if images are unavailable. */
 :root[data-reading] {
   color-scheme:dark;
-  --read-page:#1b1520;
-  --read-sheet:#302231;
-  --read-wash:#433040;
+  --read-page:#111521;
+  --read-sheet:#232637;
+  --read-wash:#34354b;
   --read-type:#fff5e2;
   --read-copy:#f9eede;
   --read-detail:#efdfcf;
@@ -12,7 +12,9 @@
   --read-edge:#c1a071;
   --read-divider:#78596a;
   --read-on-gold:#211507;
-  --read-gilded:linear-gradient(112deg,#e7ad4e,#ffe1a2 46%,#efb450);
+  --read-gilded:linear-gradient(112deg,#dba968,#ffe3b1 46%,#e5b879);
+  --read-matte:14 22 37;
+  --read-rim:#bb966888;
   --read-panel:linear-gradient(112deg,#172938,#302232 54%,#411e31);
   --read-trim:linear-gradient(105deg,#0c2233,#201929 46%,#361526);
   --read-velvet:url("./home/velvet/mulberry.webp");
@@ -31,6 +33,9 @@
   --read-accent-ink:#ffdc92;
   --read-divider:#716142;
   --read-edge:#c8aa72;
+  --read-gilded:linear-gradient(112deg,#e7ad4e,#ffe1a2 46%,#efb450);
+  --read-matte:23 30 26;
+  --read-rim:#d0a56188;
   --read-panel:linear-gradient(110deg,#402c1e,#2b3028 56%,#133329);
   --read-trim:linear-gradient(110deg,#382213,#22201a 45%,#092b25);
   --read-fabric:var(--read-amber);
@@ -47,12 +52,19 @@
   --read-accent-ink:#ffda8f;
   --read-edge:#998e7b;
   --read-divider:#525d66;
+  --read-matte:15 25 36;
+  --read-rim:#7793ad99;
   --read-trim:none;
   --read-panel:none;
   --read-drape:none;
   --read-paper:none;
   --read-fade:none;
 }
+
+/* Layout and focus targets belong to the image and its existing link. */
+picture.rvn-cover { display:contents; }
+/* A source must not take an empty grid cell when the picture is flattened. */
+picture.rvn-cover > source { display:none; }
 
 /* Relative URLs in the fabric tokens resolve at the consuming rule.
    Keep it alongside both the images and the reading sheet. */

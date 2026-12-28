@@ -45,6 +45,17 @@
         }
       }
       applyDisplay();
+      // Select saved amber art as the parser inserts the pictures, before
+      // lazy images enter the viewport. covers.js handles later changes.
+      if ((surface === 'home' || surface === 'episodes') && root.dataset.reading === 'amber') {
+        const firstLight = new MutationObserver(() => {
+          if (root.dataset.reading !== 'amber') return;
+          for (const source of document.querySelectorAll('source[data-amber][media="not all"]'))
+            source.media = source.dataset.amber;
+        });
+        firstLight.observe(root, {childList:true, subtree:true});
+        document.addEventListener('DOMContentLoaded', () => firstLight.disconnect(), {once:true});
+      }
       addEventListener('raven:reading', applyDisplay);
       addEventListener('storage', event => {
         if (event.key === 'raven.reading.v1' || event.key === null) applyDisplay();
@@ -53,12 +64,12 @@
       for (const name of ['reading-controls','raven-reading']) {
         const sheet = document.createElement('link');
         sheet.rel = 'stylesheet';
-        sheet.href = new URL('assets/' + name + '.css?v=velvet-1', base).href;
+        sheet.href = new URL('assets/' + name + '.css?v=moon-1', base).href;
         document.head.append(sheet);
       }
       if (window === parent && ['night','ink','lab'].includes(surface)) {
         document.addEventListener('DOMContentLoaded', () => {
-          import(new URL('site-reading.js?v=velvet-1', script).href);
+          import(new URL('site-reading.js?v=moon-1', script).href);
         }, {once:true});
       }
     }

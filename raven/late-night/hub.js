@@ -1,3 +1,4 @@
+import { cover } from '../assets/home/covers.js?v=moon-1';
 import {mount, element, link} from './night-shell.js';
 import {activities, sections, extras, featured} from './catalog.js';
 
@@ -67,14 +68,12 @@ mount({
     print.width = 520;
     print.height = 293;
     print.loading = 'lazy';
-    print.addEventListener('error', () => { print.hidden = true; }, {once:true});
-    print.src = '../assets/home/gold/ink-480.webp';
     const inkCopy = element('div');
     inkCopy.append(
       element('h2', t('ليالي الحبر', 'Ink Nights')),
       element('span', t('ادخل المرفأ المرسوم', 'Enter the ink-drawn harbour'))
     );
-    ink.append(print, inkCopy);
+    ink.append(cover(print, 'ink-480.webp', 'ink-480.webp'), inkCopy);
     root.append(ink,directory);
 
     sections.forEach((name, i) => {
