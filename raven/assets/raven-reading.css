@@ -13,34 +13,10 @@
   font-display: swap;
 }
 :root[data-rvn-screen] {
-  color-scheme: light;
-  --read-page: #f8f4eb;
-  --read-sheet: #fffefb;
-  --read-wash: #eee4d1;
-  --read-type: #191b20;
-  --read-copy: #34383f;
-  --read-detail: #494338;
-  --read-accent-ink: #784006;
-  --read-edge: #83715a;
-  --read-divider: #cfc2aa;
   --reading-font: ReadingPlex, RavenText, Arial, sans-serif;
-  --read-gilded: linear-gradient(115deg,#f8c262,#ffdf98 48%,#edb654);
-  --read-on-gold: #211507;
   --read-hint-size: .9375rem;
   --read-copy-size: 1.0625rem;
   --read-story-size: 1.1875rem;
-}
-:root[data-rvn-screen][data-reading=night] {
-  color-scheme: dark;
-  --read-page: #141a21;
-  --read-sheet: #202a34;
-  --read-wash: #303d4a;
-  --read-type: #fffdf8;
-  --read-copy: #f1eee7;
-  --read-detail: #d7dee6;
-  --read-accent-ink: #ffda8f;
-  --read-edge: #998e7b;
-  --read-divider: #525d66;
 }
 :root[data-rvn-screen][data-large-type] {
   --read-hint-size: 1.0625rem;
@@ -117,6 +93,12 @@
 :root[data-rvn-screen=home] .hallScreen { isolation:isolate; }
 :root[data-rvn-screen=home] .hallScreen::before {
   content:""; position:absolute; z-index:-1; inset:0 -50vw; background:#060d16;
+}
+:root[data-rvn-screen=home][data-reading=gold] .hallCaption {
+  width:100%;
+  padding-inline:max(var(--gutter),(100% - var(--hall-width))/2);
+  background-image:var(--read-glow);
+  box-shadow:inset 0 1px #be925977;
 }
 :root[data-rvn-screen=home] .hallLight { height:112%; }
 :root[data-rvn-screen=home] .hallCaption { margin-top:0; padding-top:.65rem; }
@@ -264,8 +246,8 @@
 }
 :root[data-rvn-screen=taif] :is(.inside,.cover) #tools { --read-accent-ink:#ffda8f; }
 :root[data-rvn-screen=taif] .inside #tools {
-  background:#151a20; color:#fff;
-  border-bottom:1px solid #ad96735c;
+  background:var(--read-page); color:var(--read-type);
+  border-bottom:1px solid var(--read-divider);
 }
 :root[data-rvn-screen=taif] .small { color:#fff; border-color:#a39276; background:#10151bea; }
 :root[data-rvn-screen=taif] .book-button { background:#352d23; border-color:#a39276; color:#ffdf9f; }
@@ -281,8 +263,9 @@
 :root[data-rvn-screen=taif] .primary { background:var(--read-gilded); color:var(--read-on-gold); font-size:var(--read-copy-size); box-shadow:0 3px 12px #170f0824; }
 :root[data-rvn-screen=taif] .inside,
 :root[data-rvn-screen=taif] dialog {
-  background:var(--read-page); color:var(--read-type);
-  font-size:var(--read-copy-size);
+  background:var(--read-glow) var(--read-page);
+  background-size:100% min(100%,42rem); background-repeat:no-repeat;
+  color:var(--read-type); font-size:var(--read-copy-size);
 }
 :root[data-rvn-screen=taif] :is(.story,dialog) {
   --gold:var(--read-accent-ink);
@@ -325,7 +308,7 @@
 :root[data-rvn-screen=taif] .notes { scrollbar-color:var(--read-edge) var(--read-page); }
 :root[data-rvn-screen=taif] .leaf { background:var(--read-sheet); border-color:var(--read-divider); }
 :root[data-rvn-screen=taif] .leaf[open] { border-color:var(--gold); }
-:root[data-rvn-screen=taif] .leaf summary { color:var(--read-type); }
+:root[data-rvn-screen=taif] .leaf summary { color:var(--read-type); -webkit-tap-highlight-color:#f7be6126; }
 :root[data-rvn-screen=taif] .leaf[open] summary { background:var(--read-wash); }
 :root[data-rvn-screen=taif] .filter { font-size:var(--read-hint-size); }
 :root[data-rvn-screen=taif] dialog .filter[aria-pressed=true] {
@@ -353,8 +336,7 @@
 }
 :root[data-rvn-screen=taif] .scene-title { padding-block-start:.36em; }
 :root[data-rvn-screen=taif] .stage .spot { --moon:#d9ecff; }
-:root[data-rvn-screen=taif] .cover dialog { --read-accent-ink:#784006; }
-:root[data-rvn-screen=taif][data-reading=night] .cover dialog { --read-accent-ink:#ffda8f; }
+:root[data-rvn-screen=taif] .cover dialog { --read-accent-ink:#ffda8f; }
 
 /* The screening room is dark around the video, with controls in light ink.
    The episode list outside the player follows the reader's preference. */
@@ -560,8 +542,7 @@
 @media(max-width:680px) {
   :root[data-rvn-screen=episodes] .ep-hero { --ep-art:min(60vw,56svh); }
 }
-/* The original harbour greets daytime visitors. At night the same city
-   opens on the station platform. Both use the same high-contrast caption. */
+/* Gold opens on the harbour, Night on the station platform. */
 :root[data-rvn-screen=night][data-reading=night] [data-room=index] .night-heading {
   background-image:url(./home/gold/rail-1440.webp); background-position:center 30%;
 }

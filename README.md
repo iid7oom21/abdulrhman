@@ -18,9 +18,9 @@ Open `http://127.0.0.1:8786/raven/`.
 
 ## Reading and artwork
 
-اختر **المظهر** عند الدخول أو رمز الشمس في الشريط السفلي. تقدر تغيّر الإضاءة وحجم الخط وأنت تقرأ، وتكمل من نفس المشهد. في «آخر الليل» و«ليالي الحبر» و«مختبر رايفن» يظهر الزر في أعلى الصفحة عند فتحها مباشرة.
+اختر **المظهر** عند الدخول أو رمز الشمس في الشريط السفلي. المظهر الذهبي هو الافتراضي، بخلفية فحمية وحروف عاجية. تقدر تختار المظهر الليلي المائل للأزرق وتغيّر حجم الخط وأنت تقرأ، وتكمل من نفس المشهد. في «آخر الليل» و«ليالي الحبر» و«مختبر رايفن» يظهر الزر في أعلى الصفحة عند فتحها مباشرة.
 
-`site-reading.js` stores only the theme and large-text option under `raven.reading.v1`. The player passes the active settings to same-origin editorial pages through `site-bridge.js`. Blocking storage keeps the controls usable for the current page. The motion setting, soundtrack and investigation saves have separate keys.
+`site-reading.js` stores only the theme and large-text option under `raven.reading.v1`. An old `day` choice now displays as `gold` while preserving large text. The player passes the active settings to same-origin editorial pages through `site-bridge.js`. Blocking storage keeps the controls usable for the current page. The motion setting, soundtrack and investigation saves have separate keys.
 
 The responsive section covers are in `raven/assets/home/gold/`. Keep the row order in `raven-marks.css` and `raven-marks.svg` in sync. Run `node --test tests/reading-browser.cjs` with Playwright and Chromium to check both languages, contrast, save preservation, illustrated navigation and cover recovery. Set `CHROMIUM_PATH` if the browser lives outside `/usr/bin/chromium`.
 

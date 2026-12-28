@@ -2,7 +2,7 @@
 import { createSoundtrack } from './site-audio.js?v=midnight-1';
 import { createEntryGate } from './site-entry.js?v=light-1';
 
-import { addReadingToGate } from './site-reading.js?v=light-1';
+import { addReadingToGate } from './site-reading.js?v=coal-1';
 
 const root = new URL('./', import.meta.url);
 function readingMode(){

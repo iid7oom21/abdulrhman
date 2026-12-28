@@ -311,37 +311,23 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   }
 }
 :root[data-reading] [data-raven-visitor-widget] .rvw-dialog {
-  --rvn-bg-base: #151b22;
-  --rvw-ink: #10161c;
-  --rvw-paper: #fffaf0;
-  --rvw-accent: #ffda8f;
+  --rvn-bg-base: var(--read-page);
+  --rvw-ink: var(--read-page);
+  --rvw-paper: var(--read-type);
+  --rvw-accent: var(--read-accent-ink);
   --rvw-accent-bright: #ffe5ad;
-  --rvw-muted: #e0e6ed;
-  --rvw-edge: #53606b;
-  --rvw-control-border: #93866d;
-  --rvw-surface: #202a34;
-  --rvw-elevated: #303d4a;
-  --rvn-plate: linear-gradient(115deg,#f8c262,#ffdf98 48%,#edb654);
+  --rvw-muted: var(--read-detail);
+  --rvw-edge: var(--read-divider);
+  --rvw-control-border: var(--read-edge);
+  --rvw-surface: var(--read-sheet);
+  --rvw-elevated: var(--read-wash);
+  --rvn-plate: var(--read-gilded);
   --rvn-plate-bright: linear-gradient(115deg,#ffd487,#ffe9bb);
   --rvn-sheen-edge: linear-gradient(90deg,#b4802e,#ffdb94);
   --widget-copy: 1.0625rem;
   --widget-detail: .9375rem;
   --widget-small: .875rem;
   font-family: RavenPlex, RavenText, RavenVisitorPlex, Arial, sans-serif;
-}
-:root[data-reading=day] [data-raven-visitor-widget] .rvw-dialog {
-  color-scheme: light;
-  --rvn-bg-base: #f8f4eb;
-  --rvw-ink: #f2ebdd;
-  --rvw-paper: #191b20;
-  --rvw-accent: #784006;
-  --rvw-accent-bright: #5a3107;
-  --rvw-muted: #44403a;
-  --rvw-edge: #cfc2aa;
-  --rvw-control-border: #83715a;
-  --rvw-surface: #fffefb;
-  --rvw-elevated: #eee4d1;
-  --rvw-crimson: #962b26;
 }
 :root[data-large-type] [data-raven-visitor-widget] .rvw-dialog {
   --widget-copy: 1.25rem;

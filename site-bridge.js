@@ -35,7 +35,7 @@
             large = prefs?.large;
           }
         } catch {}
-        root.dataset.reading = theme === 'night' ? 'night' : 'day';
+        root.dataset.reading = theme === 'night' ? 'night' : 'gold';
         root.toggleAttribute('data-large-type', large === true);
         for (const child of document.querySelectorAll('iframe')) {
           try {
@@ -49,17 +49,16 @@
       addEventListener('storage', event => {
         if (event.key === 'raven.reading.v1' || event.key === null) applyDisplay();
       });
-      const sheet = document.createElement('link');
-      sheet.rel = 'stylesheet';
-      sheet.href = new URL('assets/raven-reading.css?v=light-1', base).href;
-      document.head.append(sheet);
+      // The player and the content frame share one palette, even on a direct visit.
+      for (const name of ['reading-controls','raven-reading']) {
+        const sheet = document.createElement('link');
+        sheet.rel = 'stylesheet';
+        sheet.href = new URL('assets/' + name + '.css?v=coal-1', base).href;
+        document.head.append(sheet);
+      }
       if (window === parent && ['night','ink','lab'].includes(surface)) {
-        const controls = document.createElement('link');
-        controls.rel = 'stylesheet';
-        controls.href = new URL('assets/reading-controls.css?v=light-1', base).href;
-        document.head.append(controls);
         document.addEventListener('DOMContentLoaded', () => {
-          import(new URL('site-reading.js?v=light-1', script).href);
+          import(new URL('site-reading.js?v=coal-1', script).href);
         }, {once:true});
       }
     }

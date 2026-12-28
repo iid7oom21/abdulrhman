@@ -7,7 +7,8 @@ let prefs = decode();
 function decode(value) {
   let saved;
   try { saved = JSON.parse(value === undefined ? localStorage.getItem(key) : value); } catch {}
-  return {theme: saved?.theme === 'night' ? 'night' : 'day', large: saved?.large === true};
+  // The retired 'day' preference uses the new gold palette, keeping text size.
+  return {theme: saved?.theme === 'night' ? 'night' : 'gold', large: saved?.large === true};
 }
 function display(target) {
   target.dataset.reading = prefs.theme;
@@ -19,15 +20,15 @@ dialog.id = 'reading-sheet';
 dialog.setAttribute('aria-labelledby','reading-title');
 dialog.innerHTML = '<form method="dialog">' +
   '<header><h2 id="reading-title"></h2><button class="close-reading" value="close">×</button></header>' +
-  '<fieldset><legend></legend><div><button type="button" data-theme="day"></button><button type="button" data-theme="night"></button></div></fieldset>' +
+  '<fieldset><legend></legend><div><button type="button" data-theme="gold"></button><button type="button" data-theme="night"></button></div></fieldset>' +
   '<fieldset><legend></legend><div><button type="button" data-type="normal"></button><button type="button" data-type="big"></button></div></fieldset>' +
   '<p class="reading-sample"></p><p role="status" hidden></p><button class="apply-reading" value="done"></button></form>';
 document.body.append(dialog);
 const texts = {
-  ar: ['المظهر', 'الإضاءة وحجم النص','إغلاق','الإضاءة','نهاري','ليلي','حجم النص','عادي','كبير','لكلّ حكاية في رايفن بداية.','تم','لم يسمح المتصفّح بحفظ الإعدادات بعد إغلاق الصفحة.'],
-  en: ['Display','Display and text size','Close','Theme','Light','Dark','Text size','Regular','Large','Every RAVEN story has a beginning.','Done','This browser cannot keep your settings after you close this page.']
+  ar: ['المظهر', 'الإضاءة وحجم النص','إغلاق','المظهر','ذهبي','ليلي','حجم النص','عادي','كبير','لكلّ حكاية في رايفن بداية.','تم','لم يسمح المتصفّح بحفظ الإعدادات بعد إغلاق الصفحة.'],
+  en: ['Display','Display and text size','Close','Theme','Gold','Night','Text size','Regular','Large','Every RAVEN story has a beginning.','Done','This browser cannot keep your settings after you close this page.']
 };
-const labelSelectors = ['#reading-title',null,'fieldset:first-of-type legend','[data-theme="day"]','[data-theme="night"]','fieldset:last-of-type legend','[data-type="normal"]','[data-type="big"]','.reading-sample','.apply-reading','[role=status]'];
+const labelSelectors = ['#reading-title',null,'fieldset:first-of-type legend','[data-theme="gold"]','[data-theme="night"]','fieldset:last-of-type legend','[data-type="normal"]','[data-type="big"]','.reading-sample','.apply-reading','[role=status]'];
 const triggers = new Set();
 let opener;
 function language(lang) {

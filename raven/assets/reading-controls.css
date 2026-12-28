@@ -1,37 +1,45 @@
-/* Reading controls are shared by the player and stand-alone catalogues. */
+/* Shared by the player, the display sheet, and the editorial pages.
+   Keep the base colour opaque for legibility with and without the glow. */
 :root[data-reading] {
-  --reading-paper:#141a21;
-  --reading-ink:#fffdf8;
-  --reading-faint:#e7eaee;
-  --reading-link:#ffda8f;
-  --reading-rule:#998e7b;
-  --reading-note:#303d4a;
-  --reading-active:#ffda8f;
-  --reading-contrast:#211507;
+  color-scheme:dark;
+  --read-page:#1d1c1b;
+  --read-sheet:#2c2926;
+  --read-wash:#41372c;
+  --read-type:#fff4df;
+  --read-copy:#f6e9d7;
+  --read-detail:#e7d6bf;
+  --read-accent-ink:#ffd184;
+  --read-edge:#b69667;
+  --read-divider:#695944;
+  --read-glow:radial-gradient(ellipse at 88% 0%,#ffb2511a,transparent 65%);
+  --read-on-gold:#211507;
+  --read-gilded:linear-gradient(112deg,#e7ad4e,#ffdc94 46%,#f0b957);
 }
-:root[data-reading=day] {
-  --reading-paper:#f8f4eb;
-  --reading-ink:#191b20;
-  --reading-faint:#383833;
-  --reading-link:#784006;
-  --reading-rule:#937c60;
-  --reading-note:#eee4d1;
-  --reading-active:#362b1d;
-  --reading-contrast:#fff;
+:root[data-reading=night] {
+  --read-page:#141a21;
+  --read-sheet:#202a34;
+  --read-wash:#303d4a;
+  --read-type:#fffdf8;
+  --read-copy:#f1eee7;
+  --read-detail:#d7dee6;
+  --read-accent-ink:#ffda8f;
+  --read-edge:#998e7b;
+  --read-divider:#525d66;
+  --read-glow:none;
 }
 
 #reading-sheet {
   width:min(92vw,26rem); padding:clamp(16px,5vw,26px); margin:auto;
   max-height:90dvh; overflow:auto; overscroll-behavior:contain;
-  border-radius:18px; border:1px solid var(--reading-rule);
-  background:var(--reading-paper); color:var(--reading-ink); box-shadow:0 18px 70px #04101d57;
+  border-radius:18px; border:1px solid var(--read-edge);
+  background:var(--read-glow) var(--read-page); color:var(--read-type); box-shadow:0 18px 70px #04101d57;
   font:400 17px/1.6 ReadingPlex,RavenPlex,Arial,sans-serif;
 }
 #reading-sheet::backdrop { background:#06142199; }
 #reading-sheet header { display:flex; justify-content:space-between; align-items:center; gap:.6rem; }
 #reading-title { font-size:1.3em; margin:0; }
 #reading-sheet button {
-  font:inherit; font-weight:600; cursor:pointer; border:1px solid var(--reading-rule); border-radius:.65rem;
+  font:inherit; font-weight:600; cursor:pointer; border:1px solid var(--read-edge); border-radius:.65rem;
   min-height:48px; color:inherit; background:transparent; padding:.3em .6em;
 }
 #reading-sheet .close-reading { font:400 1.8rem/1 Arial,sans-serif; width:44px; min-height:44px; padding:0; border:0; }
@@ -39,11 +47,22 @@
 #reading-sheet legend { font-size:1em; margin-bottom:.35rem; font-weight:600; padding:0; }
 #reading-sheet fieldset div { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
 #reading-sheet button[aria-pressed=true], #reading-sheet .apply-reading {
-  background:var(--reading-active); color:var(--reading-contrast); border-color:var(--reading-active);
+  background:var(--read-accent-ink); color:var(--read-on-gold); border-color:var(--read-accent-ink);
 }
 #reading-sheet [aria-pressed=true]::after { content:'✓'; margin-inline-start:.45em; }
-#reading-sheet button:focus-visible { outline:3px solid var(--reading-link); outline-offset:2px; }
-#reading-sheet button:hover { border-color:var(--reading-link); }
-#reading-sheet .apply-reading { width:100%; }
-.reading-sample { padding:.8rem; border-radius:.6rem; background:var(--reading-note); margin-block:1.25rem; }
+#reading-sheet button:focus-visible { outline:3px solid var(--read-accent-ink); outline-offset:2px; }
+#reading-sheet button:hover { border-color:var(--read-accent-ink); }
+#reading-sheet .apply-reading { width:100%; background:var(--read-gilded); }
+#reading-sheet [data-theme]::before {
+  content:""; display:inline-block; width:.94em; height:.94em; margin-inline-end:.4em;
+  border:1px solid currentColor; border-radius:50%; vertical-align:-.13em;
+  background:linear-gradient(135deg,#fbc468 35%,#493827 36%,#1d1c1b 84%);
+}
+#reading-sheet [data-theme=night]::before {
+  background:linear-gradient(135deg,#bad4e9 35%,#34506e 36%,#141a21 84%);
+}
+@media (forced-colors:active) {
+  #reading-sheet [data-theme]::before { display:none; }
+}
+.reading-sample { padding:.8rem; border-radius:.6rem; background:var(--read-wash); margin-block:1.25rem; }
 :root[data-large-type] .reading-sample { font-size:1.25em; }

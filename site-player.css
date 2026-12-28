@@ -1,4 +1,4 @@
-@import url("./raven/assets/reading-controls.css?v=light-1");
+@import url("./raven/assets/reading-controls.css?v=coal-1");
 @import url("./raven/assets/raven-obsidian-noir.css?v=wings-1");
 @import url("./raven/assets/featured-games.css?v=art-1");
 @import url("./raven/assets/raven-marks.css?v=1");
@@ -643,14 +643,19 @@ body.is-taif .site-player {
   box-shadow:none;
 }
 
-/* The film stays in its original frame. Reading light starts below it. */
+/* Leave the original film untouched and light the entrance below it. */
 :root[data-reading] .archive-entry {
-  background:var(--reading-paper);
-  --shell-paper:var(--reading-ink);
-  --shell-accent-bright:var(--reading-link);
-  --rvn-border-hairline:var(--reading-rule);
-  --rvn-moon-400:var(--reading-faint);
-  --rvn-moon-300:var(--reading-faint);
+  background-color:var(--read-page);
+  background-image:var(--read-glow);
+  background-size:100% 32rem;
+  background-position:0 calc(var(--film-w) / var(--film));
+  background-repeat:no-repeat;
+  background-attachment:local;
+  --shell-paper:var(--read-type);
+  --shell-accent-bright:var(--read-accent-ink);
+  --rvn-border-hairline:var(--read-edge);
+  --rvn-moon-400:var(--read-copy);
+  --rvn-moon-300:var(--read-copy);
 }
 .archive-entry .archive-entry-bar { color:#fff; }
 .archive-entry .archive-entry-bar::before { background:linear-gradient(#030d1ee6,#030d1e99 52%,transparent); }
@@ -658,25 +663,32 @@ body.is-taif .site-player {
 .archive-entry .archive-entry-content { margin-top:0; padding-top:.35rem; }
 .archive-entry .archive-entry-content h1:lang(ar) { font-family:RavenPlex,Arial,sans-serif; font-weight:600; font-size:clamp(1.65rem,3vw,2.45rem); }
 .archive-features { width:min(100%,23rem); }
-.archive-features span { color:var(--reading-faint); font-size:.915rem; }
-.archive-features #archive-taif { border-color:var(--reading-rule); }
-.archive-features :is(#archive-taif,#archive-entry-copy) strong { font-size:1.08rem; color:var(--reading-link); font-weight:600; }
-:root[data-reading] .archive-entry .gameIcon { color:var(--reading-ink); }
+.archive-features span { color:var(--read-copy); font-size:.915rem; }
+.archive-features #archive-taif { border-color:var(--read-edge); }
+.archive-features :is(#archive-taif,#archive-entry-copy) strong { font-size:1.08rem; color:var(--read-accent-ink); font-weight:600; }
+:root[data-reading] .archive-entry .gameIcon { color:var(--read-type); }
 :root[data-reading] .archive-entry .gameIcon strong { font-family:RavenPlex,Arial,sans-serif; font-size:clamp(.86rem,3.65vw,1rem); line-height:1.45; }
-:root[data-reading] #archive-shadow strong { color:var(--reading-link); }
-:root[data-reading] .archive-jump:hover span { color:var(--reading-link); }
+:root[data-reading] #archive-shadow strong { color:var(--read-accent-ink); }
+:root[data-reading] .archive-jump:hover span { color:var(--read-accent-ink); }
 :root[data-reading] .archive-destinations a { font-size:1.025rem; }
-:root[data-reading=day] .archive-screen { background:#071526; }
+:root[data-reading] .archive-screen { background:#071526; }
 :root[data-reading] .archive-entry:not(.art-unavailable)::before {
   content:""; display:block; position:static; grid-area:1/1; z-index:-1; place-self:stretch;
   width:auto; height:auto; aspect-ratio:auto; background:#050b13; transform:none; opacity:1; filter:none;
 }
-:root[data-reading] #archive-enter { background:linear-gradient(115deg,#f8c262,#ffdf98 48%,#edb654); color:#211507; box-shadow:inset 0 0 0 1px #72441480, 0 5px 14px #61340018; }
+:root[data-reading] #archive-enter { background:var(--read-gilded); color:var(--read-on-gold); box-shadow:inset 0 0 0 1px #72441480, 0 5px 14px #61340018; }
 :root[data-reading] #archive-enter:hover { background:#ffdb91; }
-:root[data-reading=day] #archive-skip { color:#191b20; border-color:#83715a; background:#fff; }
-:root[data-reading=day] #archive-skip:hover { background:#eee4d1; }
-:root[data-reading=day] .archive-entry :is(.archive-entry-content,.archive-destinations,.featuredGames) :focus-visible,
-:root[data-reading=day] .archive-jump:focus-visible { outline-color:#096493; }
+:root[data-reading] #archive-skip {
+  color:var(--read-type); border-color:var(--read-edge); background:var(--read-sheet);
+}
+:root[data-reading] #archive-skip:hover { background:var(--read-wash); }
+:root[data-reading] .archive-entry :is(.archive-entry-content,.archive-destinations,.featuredGames) :focus-visible,
+:root[data-reading] .archive-jump:focus-visible { outline-color:var(--read-accent-ink); }
+:root[data-reading=gold] .archive-entry-content::before {
+  content:""; position:absolute; top:0; width:min(100%,26rem); height:1px;
+  background:linear-gradient(90deg,transparent,#b4874e 30%,#ffeead,#b4874e 70%,transparent);
+}
+:root[data-reading=gold] .archive-entry-content h1 { color:var(--read-type); text-shadow:0 1px 5px #1a0f08; }
 :root[data-large-type] .archive-entry-content .archive-features strong { font-size:1.25rem; }
 :root[data-large-type] .archive-entry .gameIcon strong,
 :root[data-large-type] .archive-features span { font-size:1rem; }

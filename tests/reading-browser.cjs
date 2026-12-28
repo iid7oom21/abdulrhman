@@ -45,7 +45,7 @@ async function visit(t, path='', width=390, setup) {
   return {context,page,f,panel,press};
 }
 
-// Applicable to text on an opaque paper surface. Art and film are reviewed separately.
+// Applicable to text with an opaque backing colour. Art and film are reviewed separately.
 async function legible(locator, minimumSize) {
   const result = await locator.first().evaluate(el => {
     const view = el.ownerDocument.defaultView;
@@ -62,11 +62,13 @@ async function legible(locator, minimumSize) {
     const light = luminance(style(surface).backgroundColor), ink = luminance(style(el).color);
     return {
       size:parseFloat(style(el).fontSize),
+      surface:light,
       contrast:(Math.max(light,ink)+.05)/(Math.min(light,ink)+.05)
     };
   });
   assert.ok(result.size >= minimumSize, 'font size '+result.size+'px');
   assert.ok(result.contrast >= 7, 'text contrast '+result.contrast.toFixed(1));
+  assert.ok(result.surface < .1, 'reading surface must stay dark');
 }
 
 for (const lang of ['ar','en']) {
@@ -76,11 +78,16 @@ for (const lang of ['ar','en']) {
     const row = page.locator('.featuredGames.compact');
     await expect(welcome).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('html')).toHaveAttribute('data-reading','gold');
+    await legible(page.locator('#archive-entry-title'),22);
+    await legible(page.locator('#archive-skip'),15);
     await expect(row).toBeInViewport({ratio:1});
     await expect(welcome).toHaveAccessibleName(lang==='ar'?'الإضاءة وحجم النص':'Display and text size');
     await press(welcome);
     await expect(panel).toBeVisible();
-    await expect(panel.locator('[data-theme=day]')).toHaveAttribute('aria-pressed','true');
+    await legible(panel.locator('.reading-sample'),17);
+    await expect(panel.locator('[data-theme=gold]')).toHaveText(lang==='ar'?'ذهبي':'Gold');
+    await expect(panel.locator('[data-theme=gold]')).toHaveAttribute('aria-pressed','true');
     await press(panel.locator('[data-theme=night]'));
     await press(panel.locator('[data-type=big]'));
     await press(panel.locator('.apply-reading'));
@@ -98,6 +105,35 @@ for (const lang of ['ar','en']) {
     assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),displayKey),{theme:'night',large:true});
   });
 }
+
+test('a saved daylight preference opens on charcoal in the player, notebook and standalone rooms', async t => {
+  const {page,f,panel,press} = await visit(t,'deleted-name/taif/',390,() => {
+    if (location.protocol==='http:' && !localStorage.getItem('raven.reading.v1'))
+      localStorage.setItem('raven.reading.v1',JSON.stringify({theme:'day',large:true}));
+  });
+  const goldLarge = async doc => {
+    await expect(doc.locator('html')).toHaveAttribute('data-reading','gold');
+    await expect(doc.locator('html')).toHaveAttribute('data-large-type','');
+  };
+  await goldLarge(page);
+  await goldLarge(f);
+  await press(f.locator('.start .primary'));
+  await legible(f.locator('.speech'),23);
+  await legible(f.locator('.choice'),20);
+  await press(f.locator('.book-button'));
+  await expect(f.locator('#overlay')).toBeVisible();
+  await legible(f.locator('#dialog-title'),20);
+  await page.goto(home+'lab/',{waitUntil:'domcontentloaded'});
+  await goldLarge(page);
+  await press(page.locator('#standalone-reading'));
+  await press(panel.locator('[data-theme=night]'));
+  await press(panel.locator('[data-theme=gold]'));
+  await press(panel.locator('.apply-reading'));
+  assert.deepEqual(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),displayKey),{theme:'gold',large:true});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await goldLarge(page);
+  await legible(page.locator('.card p'),20);
+});
 
 test('a keyboard change keeps the scene, the saved investigation and the music element intact', async t => {
   const {page,f,panel,press} = await visit(t,'deleted-name/taif/',1200,() => {
