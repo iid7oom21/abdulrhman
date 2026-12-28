@@ -30,6 +30,10 @@ The [midnight archive](raven/dispatch/) adds 23 short challenges, a notebook, in
 
 ## Written case continuation
 
+[الاسم المحذوف · مكتبة طيف](https://iid7oom21.github.io/abdulrhman/raven/deleted-name/taif/) is the eight-chapter Arabic investigation. Open it from the welcome screen or the case poster, then choose **تحقيق جديد**. **متابعة** resumes in the same browser on that device. The independent short opening remains available.
+
+Serve `raven/deleted-name/taif/` with the rest of the Pages tree over HTTPS or localhost. It reads published scene fragments on demand using the browser’s Web Crypto API. This avoids preloading spoilers, but public game assets are not a secret store. The authoring files, release tooling, and solution map stay outside this repository. Keep previous edition assets for existing saves.
+
 `raven/deleted-name/play/` is a generic bilingual case client, with the same persistent soundtrack shell. It receives only the current scene and earned materials from `/api/case/*`. The private story pack, unrevealed scenes and author solution are not included in this branch. GitHub Pages cannot run that API: without a configured server, the client shows an unavailable state and the static opening remains usable. The opening offers continuation only when the server reports a written case available.
 
 Local/private operation is documented on `main` in `docs/CASE-LOCAL.md`. A player may review a minimal opening-choice summary before starting a separate case session; it does not import private notebook entries or technical-dialogue state. There is no provider or payment dependency. New decorative case artwork is stored as preserved PNG originals and smaller WebP atlases; it is not forensic evidence or a reconstruction of the incident.

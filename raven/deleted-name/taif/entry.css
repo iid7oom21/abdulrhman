@@ -1,0 +1,59 @@
+/* The case artwork and its title open Taif. The caption is the short opening. */
+#taif-poster { color:var(--ink); }
+#taif-poster .taif-badge {
+  position:absolute;
+  inset-block-start:.25rem;
+  inset-inline-start:.25rem;
+  font-size:clamp(.6875rem,2.75vw,.8rem);
+  font-weight:500;
+  line-height:1.5;
+  padding:.05rem .4rem;
+  background:#120f0def;
+  border:1px solid #ddaf6a94;
+  border-radius:.3rem;
+  color:#ffdfad;
+}
+.casePoster #rvnHeroEnterDeletedName {
+  position:relative;
+  z-index:3;
+  min-height:24px;
+  text-decoration:underline;
+  text-underline-offset:.2em;
+  text-decoration-color:var(--rule);
+}
+.casePoster #rvnHeroEnterDeletedName::after { content:none; }
+.casePoster #rvnHeroEnterDeletedName:focus-visible { outline:2px solid var(--rvn-focus-ring); }
+.taif-doors {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:.625rem;
+}
+#taif-play {
+  background:linear-gradient(115deg,#edc282,#f8dcae 45%,#d5a76e);
+  color:#20160c;
+  padding-inline:1.25rem;
+}
+#taif-play:hover { filter:brightness(1.1); }
+#taif-menu { color:#ffdfad; }
+.taif-jump a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  padding:7px 14px;
+  margin-block:.5rem;
+  text-align:center;
+  line-height:1.55;
+  color:#ffdfad;
+  font-weight:600;
+  background:#d6a3630c;
+  border:1px solid #c8a46b70;
+  border-radius:.5rem;
+  text-decoration:none;
+}
+.taif-jump a:hover, .taif-jump a:focus-visible { border-color:currentColor; background:#d6a3631c; }
+@media(max-width:420px) {
+  .taif-doors { width:100%; }
+  .taif-doors a { width:100%; }
+}

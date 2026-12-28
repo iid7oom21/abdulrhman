@@ -31,7 +31,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   dialog.id = 'archive-entry-gate';
   dialog.className = intro ? 'archive-entry is-intro' : 'archive-entry is-fallback';
   dialog.setAttribute('aria-labelledby', 'archive-entry-title');
-  dialog.setAttribute('aria-describedby', 'archive-entry-copy');
+  dialog.setAttribute('aria-describedby', 'archive-taif archive-entry-copy');
   // Only static editorial content is inserted; visitor input never enters HTML.
   dialog.innerHTML = `
     <div class="archive-screen">
@@ -47,7 +47,10 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     </header>
     <div class="archive-entry-content">
       <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
-      <a id="archive-entry-copy"><span></span><strong></strong></a>
+      <div class="archive-features">
+        <a id="archive-taif"><span></span><strong></strong></a>
+        <a id="archive-entry-copy"><span></span><strong></strong></a>
+      </div>
       <div class="archive-doors">
         <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
         <button id="archive-skip" type="button">ادخل بدون موسيقى</button>
@@ -141,6 +144,10 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     }
     dialog.dir = en ? 'ltr' : 'rtl';
     dialog.querySelector('#archive-entry-title').textContent = en ? 'Where to tonight?' : 'أين تبدأ الليلة؟';
+    const taif = dialog.querySelector('#archive-taif');
+    taif.href = new URL('raven/deleted-name/taif/', root).href;
+    taif.firstElementChild.textContent = en ? '8 chapters · Arabic' : 'تحقيق من ٨ فصول';
+    taif.lastElementChild.textContent = en ? 'The Deleted Name' : 'الاسم المحذوف';
     const invitation = dialog.querySelector('#archive-entry-copy');
     const step = shiftStep();
     invitation.href = new URL('raven/dispatch/?lang='+dialog.lang+'#patrol', root).href;

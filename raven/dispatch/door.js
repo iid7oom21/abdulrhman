@@ -24,7 +24,7 @@ function refresh(){
   if(next)link.href=next;
   for(const a of [...door.querySelectorAll('a'),get('desk-menu'),get('wave-menu')]){
     const url=new URL(a.href);url.searchParams.set('lang',en?'en':'ar');
-    a.href=url;
+    a.href=url.pathname+url.search+url.hash;
   }
 }
 applyMoon();

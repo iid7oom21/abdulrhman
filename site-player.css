@@ -352,24 +352,35 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
   text-wrap:balance;
 }
 .archive-entry[lang="en"] h1 { font-size:clamp(1.75rem,3vw,2.5rem); }
-#archive-entry-copy {
+.archive-features {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  width:min(100%,21rem);
+  margin-block:.15rem;
+}
+.archive-features a {
+  position:relative;
+  display:grid;
+  align-content:center;
+  justify-items:center;
+  padding:.125rem .25rem;
   min-height:44px;
+  line-height:1.38;
   color:#efd3ac;
-  display:inline-flex;
-  flex-wrap:wrap;
-  justify-content:center;
-  align-items:center;
-  gap:.55rem;
-  margin-block:-.18rem;
   text-decoration:none;
   font-size:1rem;
 }
-#archive-entry-copy span { color:#b3c8db; font-size:.91em; display:inline-flex; align-items:center; gap:.45rem; }
+.archive-features span { color:#b3c8db; font-size:.825rem; display:inline-flex; align-items:center; gap:.4rem; }
+.archive-features strong { font-weight:500; }
+.archive-features a:hover strong { text-decoration:underline; text-underline-offset:.23rem; }
+#archive-taif { border-inline-end:1px solid #354452; }
+#archive-taif strong { color:#ffddab; font-weight:600; }
+#archive-taif span::before { content:""; border:.25rem solid #e4b477; transform:rotate(45deg); }
 #archive-entry-copy span::before { content:''; width:6px; height:6px; border-radius:50%; background:#fc9074; box-shadow:0 0 9px #ff754caa; }
-#archive-entry-copy strong { font-weight:500; }
-#archive-entry-copy:hover strong { text-decoration:underline; text-underline-offset:.23rem; }
-#archive-entry-copy::after { content:''; width:7px; height:7px; border-block-start:1px solid; border-inline-end:1px solid; transform:rotate(-45deg); }
-#archive-entry-copy:dir(ltr)::after { transform:rotate(45deg); }
+@media(max-width:380px) {
+  .archive-entry[lang=en] .archive-features a {font-size:.852rem}
+  .archive-entry[lang=en] .archive-features span {font-size:.746rem}
+}
 .archive-doors {
   display:flex;
   align-items:stretch;
@@ -608,3 +619,15 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 .mix-tools output{color:#f1cf95}
 html[data-quiet] .site-player{filter:brightness(.83)}
 html[data-quiet] .site-player *{transition:none!important;animation:none!important}
+
+/* Keep the shared transport, but free the reading frame from the public assistant. */
+body.is-taif > [data-raven-visitor-widget] { display:none; }
+body.is-taif:not(.is-lab):has(> [data-raven-visitor-widget]) .site-player,
+body.is-taif .site-player {
+  --shell-surface:#0d1014; --shell-elevated:#15191e; --shell-hover:#232225;
+  --shell-accent:#dcb67d; --shell-accent-bright:#ffe2b7;
+  --shell-muted:#cac1b4; --shell-rule:#bda57a38;
+  padding-inline-start:max(8px,env(safe-area-inset-right));
+  background:#0a0d10;
+  box-shadow:none;
+}

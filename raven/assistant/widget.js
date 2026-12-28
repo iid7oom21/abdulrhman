@@ -826,7 +826,7 @@ export function mountWidget(view = window) {
   listen(view, 'storage', event => { if (event.key === QUOTA_STORAGE_KEY || event.key === null) sync(); });
   sync();
   renderLog();
-  void checkAvailability(true);
+  if (!doc.querySelector("[data-visitor-on-demand]")) void checkAvailability(true);
   return { root, destroy };
 }
 

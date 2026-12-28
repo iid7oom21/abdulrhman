@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=midnight-1';
-import { createEntryGate } from './site-entry.js?v=home-files-3';
+import { createEntryGate } from './site-entry.js?v=taif-1';
 
 const root = new URL('./', import.meta.url);
 function readingMode(){
@@ -26,7 +26,7 @@ musicSettings?.addEventListener('keydown', event => {
 });
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
-const routes = [homePath, episodesPath, ...['raven/dispatch/', 'raven/deleted-name/', 'raven/deleted-name/play/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
+const routes = [homePath, episodesPath, ...['raven/dispatch/', 'raven/deleted-name/', 'raven/deleted-name/play/', 'raven/deleted-name/taif/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
 // Whole pages use their public URLs directly in the persistent frame.
 const studioPath = new URL('studio/', root).pathname;
 const labPath = new URL('raven/lab/', root).pathname;
@@ -170,6 +170,7 @@ function focusPage(source) {
 
 function show(url, childState = null, view = null, force = false, focus = false) {
   destination = { url, childState, view, focus };
+  document.body.classList.toggle('is-taif', url.pathname.endsWith('/raven/deleted-name/taif/'));
   const content = new URL(url);
   if (!isWorld(url.pathname)) content.pathname += 'content.html';
   if (contentVersion) content.searchParams.set('v', contentVersion);
