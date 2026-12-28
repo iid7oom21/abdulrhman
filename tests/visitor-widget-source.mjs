@@ -251,6 +251,9 @@ class ElementDouble extends EventTarget {
     this.className = ''; this.textContent = ''; this.value = ''; this.hidden = false; this.disabled = false;
     this.open = false; this.isConnected = true; this.scrollTop = 0; this.scrollHeight = 100; this.clientHeight = 100;
   }
+  // Read nested text too, including the isolated ratios in the bilingual counter.
+  get textContent() { return this.text + this.children.map(child => child.textContent).join(''); }
+  set textContent(value) { this.text = value; this.children = []; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   setAttribute(key, value) { this.attrs[key] = value; }
@@ -1047,8 +1050,15 @@ test('Node HTML-safe rendering keeps prompt and provider text literal without cr
   try {
     mounted = mountWidget(view);
     await flush(); byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
+    // The one static navigation link is present before any message is rendered.
+    const bar = byClass(mounted.root, 'rvw-quick-bar');
+    const terminal = bar.children.find(child => child.tag === 'a');
+    assert.equal(terminal.href, new URL('../raven/terminal-preview/', import.meta.url).href);
+    assert.deepEqual(tags.filter(tag => ['script', 'svg', 'foreignObject', 'a'].includes(tag)), ['a']);
+    tags.length = 0;
     submit(mounted.root, prompt); await flush();
     assert.equal(byClass(mounted.root, 'rvw-user').children[1].textContent, prompt);
+    assert.equal(byClass(mounted.root, 'rvw-user').children[1].children.length, 0);
     assert.equal(byClass(mounted.root, 'rvw-assistant').children[1].textContent, reply);
     assert.equal(byClass(mounted.root, 'rvw-assistant').children[1].children.length, 0);
     assert.ok(tags.every(tag => !['script', 'svg', 'foreignObject', 'a'].includes(tag)));

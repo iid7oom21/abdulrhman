@@ -1,0 +1,24 @@
+/* Keep Arabic letters joined without changing the Latin wordmarks. */
+:is(h1, h2, h3, h4, h5, h6, .rvnOnairEyebrow):lang(ar):not([dir="ltr"]) {
+  letter-spacing: 0;
+  font-kerning: normal;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* Keep the flexible space between the library heading and its controls. */
+.gameShowcase h2:lang(ar)::after,
+.gamesHeading:lang(ar)::before {
+  background: none;
+}
+
+/* Leave the first and last tabs and their focus rings inside the fade. */
+#home-arcade #library-groups {
+  padding-inline-start: 12px;
+  padding-inline-end: 28px;
+  scroll-padding-inline: 12px 28px;
+  mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+}
+
+@media (forced-colors: active) {
+  #home-arcade #library-groups { mask-image: none; }
+}

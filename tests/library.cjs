@@ -51,6 +51,20 @@ test('the integrated RAVEN library', async t => {
   const shorts = frame.locator('#library-groups [data-choice="shorts"]');
   const roads = frame.locator('#library-groups [data-choice="roads"]');
   const count = frame.locator('#home-count');
+  async function checkLastTab(label) {
+    const last = tabs.last();
+    await expect(last).toHaveText(label);
+    const clearance = await last.evaluate(button => {
+      const rail = button.parentElement;
+      button.scrollIntoView({inline:'end', block:'nearest', behavior:'instant'});
+      const bounds = rail.getBoundingClientRect();
+      const tab = button.getBoundingClientRect();
+      const gap = getComputedStyle(rail).direction === 'rtl' ? tab.left - bounds.left : bounds.right - tab.right;
+      rail.scrollLeft = 0;
+      return gap;
+    });
+    assert.ok(clearance >= 27, label + ' clears the edge fade'); // allow subpixel rounding
+  }
   await page.goto(hall);
   await page.locator('#archive-library').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
@@ -78,6 +92,8 @@ test('the integrated RAVEN library', async t => {
   await expect(roads).toContainText('ليالي الطريق');
   await expect(shorts).toContainText('ألعاب قصيرة');
   await expect(shorts.locator('small')).toHaveText('100');
+  await expect(frame.locator('#home-arcade-title')).toHaveCSS('font-kerning', 'normal');
+  await checkLastTab('خطط ودفاتر');
   await expect(frame.locator('#home-progress')).toContainText('الألعاب القصيرة');
   await tabs.nth(1).tap();
   await expect(count).toHaveText('1–4 / 104');
@@ -186,6 +202,7 @@ test('the integrated RAVEN library', async t => {
   assert.ok(await original.evaluate(a => a === document.querySelector('#site-soundtrack') && !a.paused));
   await frame.locator('[data-raven-language="en"]').first().tap();
   await expect(frame.locator('#home-arcade-title')).toHaveText('RAVEN library');
+  await checkLastTab('Extras');
   await expect(frame.locator('#entry-visual-lab')).toHaveAttribute('href', /visual-lab\/\?lang=en/);
   await expect(shorts).toContainText('Quick games');
   await expect(frame.locator('#home-progress')).toContainText('Quick games');
