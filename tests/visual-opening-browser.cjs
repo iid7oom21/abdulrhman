@@ -9,7 +9,8 @@ const crypto=require('node:crypto');
 const {chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..');
 const RESULTS=process.env.RAVEN_VISUAL_QA_DIR;
-const frozenScripts=['a5ff6904b872ea28a463d72e73d9ccc9a5dd3c646c8092f587f22bdff168f2cd','ca48dbe16416f826c12084feda7689e428fe987ae500574dc482bf9c17f2586e'];
+// Published opening at b86bc78 includes the notebook focus fix and workshop link.
+const frozenScripts=['a5ff6904b872ea28a463d72e73d9ccc9a5dd3c646c8092f587f22bdff168f2cd','a1ac281db8b053330964124cece61fb3d7db65ad03bf4f15bbe27e617a792c2c'];
 const activeFiles=['raven/deleted-name/content.html','raven/deleted-name/opening-visual.js','raven/deleted-name/opening-visual.css','raven/deleted-name/opening-artwork.js','raven/deleted-name/reading-tools.js','raven/deleted-name/case-entry.js'];
 const fingerprint=()=>Object.fromEntries(activeFiles.map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,file))).digest('hex')]));
 const readState=page=>page.locator('#hook').evaluate(hook=>({phase:hook.dataset.phase,choice:hook.dataset.choice,recipient:hook.dataset.recipient,share:hook.dataset.share,layers:JSON.parse(hook.dataset.layers),comparison:document.querySelector('#hook-comparison')?.hidden??null,notes:JSON.parse(document.querySelector('#reading-tools').dataset.notes).entries.map(({id,sourceId,kind,text})=>({id,sourceId,kind,text})),noteDraft:document.querySelector('#reading-note').value}));
@@ -38,7 +39,7 @@ test('visual opening keeps the approved script, readable cards and local choice 
   const context=await browser.newContext({viewport:{width,height:width<768?844:1000},reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[],writes=[],external=[];
   page.setDefaultTimeout(12000);page.on('pageerror',error=>errors.push(error.message));
-  await context.addInitScript(()=>{window.__visualWrites=[];for(const method of ['setItem','removeItem','clear']){const fn=Storage.prototype[method];Storage.prototype[method]=function(...args){window.__visualWrites.push({method,args});return fn.apply(this,args);};}});
+  await context.addInitScript(()=>{window.__visualWrites=[];for(const method of ['setItem','removeItem','clear']){const fn=Storage.prototype[method];Storage.prototype[method]=function(...args){window.__visualWrites.push({method,args,session:this===sessionStorage});return fn.apply(this,args);};}});
   await context.route('**/*',route=>{const req=route.request();if(!['GET','HEAD'].includes(req.method()))writes.push(req.url());if(new URL(req.url()).origin!==base){external.push({type:req.resourceType(),host:new URL(req.url()).host});return route.abort();}return route.continue();});
   const record={width,lang,status:'RUNNING',errors,writes,externalBlocked:external};results.push(record);
   try{
@@ -92,7 +93,9 @@ test('visual opening keeps the approved script, readable cards and local choice 
    assert.equal(await page.locator('#hook-share-review [data-part="correction"]').innerText(),await page.locator('#hook-draft>p').first().innerText());
    const beforeLanguage=await readState(page);await page.locator('#lang-switch').click();assert.deepEqual(await readState(page),beforeLanguage);await page.locator('#lang-switch').click();
    assert.deepEqual(writes,[],'visual controls must not send game writes or provider calls');assert.deepEqual(errors,[]);
-   const allowedWrites=await page.evaluate(()=>window.__visualWrites);assert.ok(allowedWrites.every(x=>x.method==='setItem'&&x.args[0]==='raven_language'),'visual controls must not persist or transmit notes');
+   const allowedWrites=await page.evaluate(()=>window.__visualWrites);
+   assert.deepEqual(allowedWrites.filter(w=>w.session),[{session:true,method:'setItem',args:['raven.dispatch.trail','["deleted-name"]']}]);
+   assert.ok(allowedWrites.filter(w=>!w.session).every(x=>x.method==='setItem'&&x.args[0]==='raven_language'),'visual controls must not persist or transmit notes');
    record.status='PASS';record.finalState=await readState(page);record.geometry=layout;
   }catch(error){record.status='FAIL';record.failure=error.message;throw error;}finally{await context.close();}
  });

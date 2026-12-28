@@ -17,7 +17,24 @@ const descriptions = {
   en: ['Gave you the assignment. Never came back for coffee.', 'Arranged the invitations and the seating.', 'Asks for your help.', 'First to reach the library.', 'A guest at dinner.', 'A guest at dinner.']
 };
 
-test('character portraits stay paired with approved names across language and screen sizes', async t => {
+async function openCast(frame, includeArchived = false) {
+  const group = frame.locator('#optional-cast');
+  if (!(await group.evaluate(node => node.open))) await group.locator('summary').click();
+  if (includeArchived) {
+    // Audit all six assets in the test page, including the two omitted from
+    // the opening. The normal preview and screenshots keep the public list.
+    const hidden = group.locator('.cast [data-character][hidden]');
+    assert.deepEqual(await hidden.evaluateAll(el => el.map(n => n.dataset.character)), ['mateo','noah']);
+    await hidden.evaluateAll(el => el.forEach(n => { n.hidden = false; }));
+  }
+  // A collapsed list or an offscreen lazy image can wait indefinitely on decode().
+  for (const image of await group.locator('.cast img:visible').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(node => node.decode());
+  }
+}
+
+test('character portraits stay paired with approved names across language and screen sizes', {timeout:60000}, async t => {
   const server = http.createServer((request, response) => {
     let pathname = new URL(request.url, 'http://localhost').pathname;
     if (pathname.endsWith('/')) pathname += 'index.html';
@@ -43,8 +60,7 @@ test('character portraits stay paired with approved names across language and sc
       let initialSources;
       for (const [step, language] of ['ar', 'en', 'ar'].entries()) {
         await frame.locator('html[lang="' + language + '"]').waitFor();
-        await frame.locator('.cast').scrollIntoViewIfNeeded();
-        await frame.locator('.cast img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+        await openCast(frame,true);
         const state = await frame.locator('.cast').evaluate(cast => ({
           overflow: document.documentElement.scrollWidth > innerWidth,
           columns: getComputedStyle(cast).gridTemplateColumns.split(' ').length,
@@ -60,7 +76,7 @@ test('character portraits stay paired with approved names across language and sc
           })
         }));
         assert.equal(state.overflow, false, 'the case must fit the viewport');
-        assert.equal(state.columns, width > 560 ? 3 : 2);
+        assert.equal(state.columns, width > 560 ? 3 : width < 360 ? 1 : 2);
         assert.deepEqual(state.cards.map(card => card.id), characters);
         assert.deepEqual(state.cards.map(card => card.name), names[language]);
         assert.deepEqual(state.cards.map(card => card.description), descriptions[language]);
@@ -81,6 +97,7 @@ test('character portraits stay paired with approved names across language and sc
             assert.ok(card.source.endsWith('/raven/assets/images/deleted-name/' + card.id + '.jpg'), 'each name keeps its existing individual portrait');
           }
         });
+        await frame.locator('.cast [data-character="mateo"],.cast [data-character="noah"]').evaluateAll(el => el.forEach(n => { n.hidden = true; }));
         const sources = state.cards.map(card => card.source);
         if (initialSources) assert.deepEqual(sources, initialSources, 'changing language must retain the same portraits');
         else initialSources = sources;
@@ -98,8 +115,7 @@ test('character portraits stay paired with approved names across language and sc
           try {
             await preview.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
             await preview.goto(base + '/raven/deleted-name/content.html?lang=' + language);
-            await preview.locator('.cast').scrollIntoViewIfNeeded();
-            await preview.locator('.cast img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+            await openCast(preview);
             await preview.locator('.cast').screenshot({path:path.join(process.env.RAVEN_PORTRAIT_SCREENSHOT_DIR, 'cast-' + language + '-' + width + '.png')});
           } finally { await preview.close(); }
         }

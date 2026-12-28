@@ -30,7 +30,7 @@ test('reading comfort changes display only and reports preference storage honest
   await context.addInitScript(({blocked,key})=>{
    window.__preferenceWrites=[];
    const set=Storage.prototype.setItem,get=Storage.prototype.getItem;
-   Storage.prototype.setItem=function(k,v){window.__preferenceWrites.push({key:k,value:v});if(blocked&&k===key)throw new DOMException('Synthetic preference policy','SecurityError');return set.call(this,k,v);};
+   Storage.prototype.setItem=function(k,v){window.__preferenceWrites.push({key:k,value:v,session:this===sessionStorage});if(blocked&&k===key)throw new DOMException('Synthetic preference policy','SecurityError');return set.call(this,k,v);};
    Storage.prototype.getItem=function(k){if(blocked&&k===key)throw new DOMException('Synthetic preference policy','SecurityError');return get.call(this,k);};
   },{blocked,key:KEY});
   await context.route('**/*',route=>{if(!['GET','HEAD'].includes(route.request().method()))writes.push(route.request().url());return new URL(route.request().url()).origin===base?route.continue():route.abort();});
@@ -65,7 +65,9 @@ test('reading comfort changes display only and reports preference storage honest
    await page.locator('[data-visual-open="paper"]').click();await openSettings();await page.locator('#opening-reading-size').selectOption('large');await page.keyboard.press('Escape');await settle(page);
    assert.equal(await page.locator('body').evaluate(n=>n.classList.contains('paper-focus')),true);assert.deepEqual(await state(page),expected);
    await page.locator('#paper-focus-exit').click();await settle(page);assert.ok(Math.abs((await page.locator('[data-visual-focus]').boundingBox()).y-focusTop)<=2,'leaving focus mode keeps the original reading position after size changes');
-   const allowedWrites=await page.evaluate(()=>window.__preferenceWrites);assert.ok(allowedWrites.every(w=>[KEY,'raven_language'].includes(w.key)),'only display preferences and existing language preference are written');
+   const allowedWrites=await page.evaluate(()=>window.__preferenceWrites);
+   assert.deepEqual(allowedWrites.filter(w=>w.session),[{key:'raven.dispatch.trail',value:'["deleted-name"]',session:true}]);
+   assert.ok(allowedWrites.filter(w=>!w.session).every(w=>[KEY,'raven_language'].includes(w.key)),'only display preferences and existing language preference persist');
    await page.reload({waitUntil:'domcontentloaded'});await page.locator('#opening-reading-settings').waitFor({state:'attached'});
    assert.equal(await page.locator('body').getAttribute('data-reading-size'),blocked?'standard':'large');assert.equal(await page.locator('body').getAttribute('data-reading-night'),blocked?'false':'true');
    assert.equal((await state(page)).phase,'start');assert.deepEqual((await state(page)).notes,[]);assert.equal((await state(page)).draft,'');

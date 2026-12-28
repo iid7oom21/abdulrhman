@@ -320,7 +320,10 @@ test('case play browser: fictional API, bilingual mobile reading, explicit actio
       if (openingRaw !== undefined) sessionStorage.setItem('raven.case.opening.v1', openingRaw);
     }, { opening: options.opening, openingRaw: options.openingRaw });
     try {
-      await page.goto(`http://127.0.0.1:${api.server.address().port}${PLAY_PATH}${options.suffix || ''}`);
+      // Static previews disable server session lookups on localhost and 127.0.0.1.
+      // Keep the API fixture on loopback with its own host for the server-backed home.
+      const host = options.serverHome ? 'case.localhost' : '127.0.0.1';
+      await page.goto(`http://${host}:${api.server.address().port}${PLAY_PATH}${options.suffix || ''}`);
       await run(page, api);
       assert.deepEqual(pageErrors, [], 'the production UI raises no uncaught browser errors');
       assert.deepEqual(await page.evaluate(() => [localStorage.getItem('fixture_unrelated_preference'), sessionStorage.getItem('fixture_unrelated_session'), localStorage.getItem('raven_music_cinematic_v1')]), ['keep-local', 'keep-session', 'off']);
@@ -633,7 +636,7 @@ test('case play browser: fictional API, bilingual mobile reading, explicit actio
     assert.equal(await page.evaluate(key => sessionStorage.getItem(key),OPENING_KEY),JSON.stringify(OPENING));
   }));
 
-  await t.test('home reads only resume availability and keeps private content off both case entry links', () => check({caseId:'deleted-name'}, async (page, api) => {
+  await t.test('home reads only resume availability and keeps private content off both case entry links', () => check({caseId:'deleted-name',serverHome:true}, async (page, api) => {
     await ready(page);
     const sentinel = 'PRIVATE_FIXTURE_FOR_HOME';
     api.state.notes = [{text:sentinel + '_NOTE'}];

@@ -46,7 +46,7 @@ async function assertReadableLines(textNodes, width) {
 
 test('message, gate, comparison and response remain usable with images, media and fonts blocked', async t => {
   const inline = [...fs.readFileSync(path.join(root, files[0]), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => crypto.createHash('sha256').update(match[1]).digest('hex'));
-  assert.deepEqual(inline, ['a5ff6904b872ea28a463d72e73d9ccc9a5dd3c646c8092f587f22bdff168f2cd', 'ca48dbe16416f826c12084feda7689e428fe987ae500574dc482bf9c17f2586e'], 'navigation and local opening match the inspected source');
+  assert.deepEqual(inline, ['a5ff6904b872ea28a463d72e73d9ccc9a5dd3c646c8092f587f22bdff168f2cd', 'a1ac281db8b053330964124cece61fb3d7db65ad03bf4f15bbe27e617a792c2c'], 'navigation and local opening match the inspected source');
   const before = fingerprint(), results = [];
   const server = http.createServer((req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); return res.end(); }

@@ -13,7 +13,7 @@ const walk = d => readdirSync(d).flatMap(n => {
   return statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') ? [p] : [];
 });
 const meta = (html, attr, name) => {
-  const m = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"\\s*\\/?>`));
+  const m = html.match(new RegExp(`<meta\\s+${attr}="${name}"\\s+content="([^"]*)"\\s*\\/?>`));
   return m ? m[1] : null;
 };
 

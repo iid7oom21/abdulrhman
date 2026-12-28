@@ -688,3 +688,12 @@
   :root:is([data-rvn-screen=night],[data-rvn-screen=ink]) .night-mast { position:static; }
   :root[data-rvn-screen=ink] .ink-listing-copy { overflow-wrap:anywhere; }
 }
+@media (forced-colors:active) {
+  :root[data-rvn-screen=home] #ravenMenuToggle {
+    forced-color-adjust:none; background:ButtonFace; border:1px solid ButtonText;
+  }
+  :root[data-rvn-screen=home] #ravenMenuToggle span { background:ButtonText; }
+  :root[data-rvn-screen=home] #ravenPlayFilm::before {
+    forced-color-adjust:none; border-left-color:ButtonText;
+  }
+}

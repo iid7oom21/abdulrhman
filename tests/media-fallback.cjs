@@ -19,7 +19,16 @@ test('artwork failures stay local to previews and recover only after an explicit
     const file = path.resolve(root, '.' + pathname);
     if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
     const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp'};
-    try { res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream'); res.end(fs.readFileSync(file)); }
+    try {
+      res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
+      // Emulate an explicit remote poster. The responsive cover used on the
+      // live episode page has its own offline tests in reading-browser.cjs.
+      if (pathname === '/raven/episodes/content.html') {
+        const html = fs.readFileSync(file,'utf8');
+        return res.end(html.replace('id="ravenEpisodePlayer"', 'id="ravenEpisodePlayer" poster="'+poster+'"'));
+      }
+      res.end(fs.readFileSync(file));
+    }
     catch { res.writeHead(404); res.end(); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

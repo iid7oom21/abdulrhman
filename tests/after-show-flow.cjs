@@ -164,8 +164,8 @@ test('a visitor edits and screens a timed cut through the real Pages project mou
       const home = page.frameLocator('#site-content');
       const launch = home.locator('[data-after-show-play]');
       await expect(launch).toBeVisible();
-      // The home may preload one promotional still, never an activity implementation.
-      assert.deepEqual(localRequests.filter(p => /\/after-show\/[^/]+\.js$/.test(p)), []);
+      // The home library imports the workshop directory. No editor or workbench runs here.
+      assert.deepEqual(localRequests.filter(p => /\/after-show\/.*\.js$/.test(p)), [mount + 'raven/after-show/workshops.js']);
       await launch.click();
       let frame = await activityFrame(page, '[data-shot="exterior"]');
       await expect(frame.locator('html')).toHaveAttribute('lang', lang);

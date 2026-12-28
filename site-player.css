@@ -756,3 +756,23 @@ body.is-taif .site-player {
 @media(max-width:350px) {
   #archive-reading span { display:none; }
 }
+
+/* Masked and clipped buttons need a system-colour fill in high contrast. */
+@media (forced-colors: active) {
+  .music-controls button::before,
+  #site-library::before,
+  #archive-arcade::before,
+  .archive-sound::before,
+  .archive-doors button::before {
+    forced-color-adjust:none;
+    background-color:ButtonText;
+  }
+  #music-toggle::after { border:1px solid ButtonText; }
+  #archive-play-film::before { forced-color-adjust:none; border-left-color:ButtonText; }
+}
+@media (forced-colors: active) and (max-width:450px) {
+  .site-player:has(#site-reading) .music-settings > summary::after {
+    forced-color-adjust:none;
+    background-color:ButtonText;
+  }
+}

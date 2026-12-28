@@ -108,7 +108,12 @@ test('atmosphere gallery remains optional, silent and independent of case state'
       await localized(scope,language);await fits(scope,width);
       assert.equal(await scope.locator('[data-atmosphere-video]').count(),3);
       assert.equal(await page.locator('#music-track-picker option').count(),18);
-      assert.equal(await scope.locator('#ravenHeroMotion').getAttribute('poster'),'./terminal-preview/assets/hero-poster.jpg');
+      // The film uses a responsive picture under the video, including its tall mobile still.
+      const cover = await scope.locator('#ravenHeroStill').evaluate(async image => {
+        await image.decode();
+        return new URL(image.currentSrc).pathname;
+      });
+      assert.ok(cover.endsWith('/assets/film/raven-wings-' + (width <= 700 ? 'tall' : 'wide') + '.webp'),cover);
       assert.equal(await scope.locator('#raven-atmosphere').evaluate(el=>Boolean(document.querySelector('#dialogue-preview').compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(el.compareDocumentPosition(document.querySelector('#archive-experience'))&Node.DOCUMENT_POSITION_FOLLOWING)),true);
       await scope.locator('#raven-atmosphere').scrollIntoViewIfNeeded();
       const initial=await scope.locator('[data-atmosphere-video]').evaluateAll(nodes=>nodes.map(media=>({paused:media.paused,muted:media.muted,auto:media.autoplay,loop:media.loop,preload:media.preload,currentTime:media.currentTime})));

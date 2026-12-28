@@ -370,3 +370,9 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   color: var(--rvw-accent-bright);
   border-color: currentColor;
 }
+@media (forced-colors: active) {
+  :root[data-reading] [data-raven-visitor-widget] .rvw-launcher::before {
+    forced-color-adjust:none;
+    background-color:ButtonText;
+  }
+}
