@@ -279,3 +279,44 @@ test('the archive in the window reaches the player, and a link out comes back to
   await expect(box).toBeHidden();
   clean();
 });
+
+test('the plain homepage address leads to the files from its first screens',async t=>{
+  for(const [options,lang,words] of [[phone,'?v=c561066','ملفات الظل'],[desk,'?lang=en','Shadow files']]){
+    const {page,hall,file,box,title,clean}=await visit(t,options,'',lang);
+    const gate=page.locator('#archive-entry-gate[open]'),first=gate.locator('.featuredGames > a').first();
+    // The entrance: first in the row of games, in view without scrolling.
+    await expect(gate.locator('.featuredGames > a')).toHaveCount(5);
+    await expect(first).toHaveAttribute('id','archive-shadow');
+    await expect(first).toContainText(words);
+    await expect(first).toBeInViewport({ratio:1});
+    await expect.poll(()=>first.locator('img').evaluate(x=>x.complete&&x.naturalWidth)).toBe(320);
+    await first.click();
+    await expect(gate).toHaveCount(0);
+    await at(page,'#shadow-files');
+    await expect(hall.locator('#shadow-title')).toBeInViewport();
+    // Under the poster: the button beside the first episode.
+    await hall.locator('html').evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    const door=hall.locator('#hall-shadow');
+    await expect(door).toHaveText(words);
+    await expect(door).toBeInViewport({ratio:1});
+    await expect(hall.locator('.hallWatch')).toBeInViewport({ratio:1});
+    await door.click();
+    await expect(hall.locator('#shadow-title')).toBeInViewport();
+    // With the site's own games: the ten field games open in place.
+    await expect(hall.locator('#featured-games > a')).toHaveCount(4);
+    await expect(hall.locator('#field-shelf > a')).toHaveCount(10);
+    assert.equal(new Set(await hall.locator('#field-shelf .gameArt').evaluateAll(a=>a.map(x=>Math.round(x.getBoundingClientRect().width)))).size,1);
+    const game=hall.locator('#field-game-232');
+    await game.scrollIntoViewIfNeeded();
+    const place=await hall.locator('html').evaluate(()=>Math.round(scrollY));
+    await game.click();
+    await expect(title).toHaveText('لوحة القواطع');
+    await at(page,'#entry-232');
+    await page.goBack();
+    await expect(box).toBeHidden();
+    await expect(game).toBeFocused();
+    assert.ok(Math.abs(await hall.locator('html').evaluate(()=>scrollY)-place)<=2);
+    assert.equal(await hall.locator('html').evaluate(()=>document.documentElement.scrollWidth-innerWidth<=1),true);
+    clean();
+  }
+});

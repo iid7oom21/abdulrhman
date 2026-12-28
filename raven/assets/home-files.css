@@ -1,3 +1,25 @@
+/* The poster's two doors share one line, so the six worlds keep their place in the first screen. */
+.posterDoors { display:flex; justify-content:center; gap:.6rem; max-width:100% }
+.plateButton.hallShadow { background:linear-gradient(120deg,#ffe4b8,#dba969); color:#110e0b; white-space:nowrap }
+.plateButton.hallShadow:hover { background:linear-gradient(120deg,#fff0d6,#e9bd82) }
+.posterDoors .hallWatch { white-space:nowrap }
+@media(max-width:519px) { .posterDoors .plateButton { min-width:0; padding-inline:clamp(.6rem,3.4vw,1.1rem); gap:.5em; font-size:clamp(.88rem,4vw,1rem) } }
+@media(max-width:359px) { .posterDoors .runtime { display:none } }
+
+/* Ten field games under the four large ones, in the same rounded tiles. */
+.fieldGames { margin-top:1.7rem }
+#field-title { margin:0 0 .7rem; font:500 1.2rem/1.5 var(--rvn-font-title); color:#f4d39e }
+#field-shelf { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:.85rem }
+#field-shelf a { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; min-width:0; color:#f5f7ff; text-align:center; text-decoration:none; text-wrap:balance }
+#field-shelf strong { margin-top:.45rem; font:500 .95rem/1.45 var(--rvn-font-title) }
+html[lang=en] #field-shelf strong { font:500 .84rem/1.4 RavenText,Arial,sans-serif }
+#field-shelf a:is(:hover,:focus-visible) { color:#f5d294 }
+#field-shelf a:is(:hover,:focus-visible) .gameArt::before { box-shadow:inset 0 0 0 2px #f5d294 }
+#field-shelf a:focus-visible { outline:2px solid #f5d294; outline-offset:2px; border-radius:1rem }
+@media(max-width:1000px) {
+  #field-shelf { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:clamp(5.4rem,24vw,8rem); padding-block-end:.5rem; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none }
+}
+
 /* ملفات الظل on the homepage: a feature card like the Last Shift's, five rooms and their covers. */
 .shadowFiles { --gold:#f4d39e; max-width:66rem; margin-top:clamp(1.3rem,4vw,3rem); scroll-margin-top:calc(var(--bar, 60px) + .7rem) }
 .shadowCard {

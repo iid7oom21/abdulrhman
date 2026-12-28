@@ -524,7 +524,27 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
   *, *::before, *::after { transition:none !important; animation:none !important; }
 }
 
-/* Keep the four direct game icons in view under the two entrance buttons. */
+/* ملفات الظل stands first in the same row as the four games. */
+.archive-entry .featuredGames.compact {
+  width:min(100% - 2*var(--gate-gutter),42rem);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+#archive-shadow .gameArt::before { box-shadow:inset 0 0 0 2px #f0c98c,inset 0 -10px 16px -9px #0009; }
+#archive-shadow i {
+  position:absolute;
+  bottom:7%;
+  left:50%;
+  transform:translateX(-50%);
+  padding:0 .5em;
+  border-radius:1em;
+  background:linear-gradient(120deg,#ffe4b8,#dba969);
+  color:#110e0b;
+  font:600 clamp(.66rem,2.4vw,.8rem)/1.6 RavenText,RavenPlex,Arial,sans-serif;
+  white-space:nowrap;
+}
+#archive-shadow strong { color:#f7d9a8; }
+@media(max-width:340px) { .archive-entry[lang=en] .featuredGames.compact .gameIcon strong { font-size:.7rem; line-height:1.35 } }
+/* Keep the direct game icons in view under the two entrance buttons. */
 @media (min-width: 701px) and (min-height: 560px) {
   .archive-entry { --below: 21rem; }
 }

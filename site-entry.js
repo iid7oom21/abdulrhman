@@ -99,7 +99,25 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     languageButton.lang = en ? 'ar' : 'en';
     languageButton.textContent = en ? 'AR' : 'EN';
     languageButton.setAttribute('aria-label', en ? 'اقرأ بالعربية' : 'Read in English');
-    showGames(dialog.querySelector('.featuredGames'), dialog.lang, true);
+    const row = dialog.querySelector('.featuredGames');
+    showGames(row, dialog.lang, true);
+    // ملفات الظل stands first beside the games and opens its section on the homepage.
+    let files = row.querySelector('#archive-shadow');
+    if (!files) {
+      files = document.createElement('a');
+      files.id = 'archive-shadow';
+      files.className = 'gameIcon';
+      const tile = document.createElement('span'), image = new Image(320, 320);
+      tile.className = 'gameArt';
+      image.alt = '';
+      image.src = new URL('raven/assets/home/shadow-icon.webp', root).href;
+      tile.append(image, document.createElement('i'));
+      files.append(tile, document.createElement('strong'));
+      row.prepend(files);
+    }
+    files.href = new URL('raven/?lang=' + dialog.lang + '#shadow-files', root).href;
+    files.querySelector('i').textContent = en ? 'New' : 'جديد';
+    files.querySelector('strong').textContent = en ? 'Shadow files' : 'ملفات الظل';
     const shortcuts = [
       ['archive-arcade','raven/#games','١٠٤ ألعاب','104 games'],
       ['archive-library','raven/#home-arcade','مكتبة رايفن','RAVEN library'],

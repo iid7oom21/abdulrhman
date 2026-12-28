@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=midnight-1';
-import { createEntryGate } from './site-entry.js?v=atlas-1';
+import { createEntryGate } from './site-entry.js?v=home-files-2';
 
 const root = new URL('./', import.meta.url);
 function readingMode(){

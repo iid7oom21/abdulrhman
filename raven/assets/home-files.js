@@ -71,6 +71,8 @@ function cards() {
 }
 function translate() {
   $('shadow-title').textContent = text('ملفات الظل', 'Shadow files');
+  // The same name leads here from under the poster and from the top menu.
+  $('hall-shadow').textContent = $('vault-nav').textContent = $('shadow-title').textContent;
   $('shadow-text').textContent = text('عشرة مشاهد تشغّلها وتقرّر فيها كمخرج، وتحقيقات قصيرة ومعمل أدلة وألعاب ميدان وأدوات كتابة.',
     'Ten scenes to play and direct, with short interrogations, a forensics lab, field games and writing tools. The files are in Arabic.');
   $('shadow-play').href = './dispatch/?lang=' + text('ar', 'en') + '#entry-221';
@@ -96,6 +98,28 @@ function translate() {
   $('file-notes').title = $('file-notes').ariaLabel = text('دفتر الشكوك', 'Notebook');
   fullscreen.ariaLabel = text('ملء الشاشة', 'Full screen');
   cards();
+  field();
+}
+// The ten field games also stand with the site's own games.
+function field() {
+  const games = $('field-shelf');
+  $('field-title').textContent = groups[3][text(1, 2)];
+  games.dir = text('rtl', 'ltr');
+  games.replaceChildren(...items.filter(({id}) => groupOf(id) === 3).map(({id}) => {
+    const link = document.createElement('a'), tile = document.createElement('span'), art = new Image(450, 450), title = document.createElement('strong');
+    link.id = 'field-game-' + id;
+    link.className = 'gameIcon';
+    link.href = './dispatch/?lang=' + text('ar', 'en') + '#entry-' + id;
+    tile.className = 'gameArt';
+    art.alt = '';
+    art.loading = 'lazy';
+    art.decoding = 'async';
+    art.src = './dispatch/' + shadowCover(id).slice(2);
+    title.textContent = shadowTitle(id, en());
+    tile.append(art);
+    link.append(tile, title);
+    return link;
+  }));
 }
 $('shadow-any').onclick = event => {
   const done = finished();

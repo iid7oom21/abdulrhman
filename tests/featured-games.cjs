@@ -34,7 +34,8 @@ async function fixture(route) {
 }
 
 async function checkIcons(container, lang, columns, standalone = false) {
-  const links = container.locator('a.gameIcon');
+  // ملفات الظل stands beside the four games on the entrance; home-files.cjs covers it.
+  const links = container.locator('a.gameIcon[data-game]');
   await expect(links).toHaveCount(4);
   await expect(links.locator('strong')).toHaveText(games.map(row => row[lang === 'en' ? 2 : 1]));
   // The covers are lazy: they load as the visitor comes near them.
@@ -225,7 +226,7 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
         if (!gate) await checkIcons(featured, lang, touch ? 2 : 4);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         const soundtrack = await page.locator('#site-soundtrack').elementHandle();
-        const icon = (gate ? welcome : featured).locator('.gameArt').nth(index);
+        const icon = (gate ? welcome : featured).locator('[data-game] .gameArt').nth(index);
         if (touch) await icon.tap(); else await icon.click();
         const game = await openGame(page, dest.split('/').at(-2));
         const canvas = ['games/night-of-the-raven/', 'ravnrise/'].includes(dest) ? '#canvas' : '#game';

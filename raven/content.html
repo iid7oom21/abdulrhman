@@ -36,7 +36,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./arcade/cards.css?v=desk-1" rel="stylesheet"/>
 <link href="./assets/home-games.css?v=home-1" rel="stylesheet"/>
 <link href="./assets/atlas.css?v=atlas-1" rel="stylesheet"/>
-<link href="./assets/home-files.css?v=home-1" rel="stylesheet"/>
+<link href="./assets/home-files.css?v=home-2" rel="stylesheet"/>
 <link rel="modulepreload" href="./assets/home-games.js?v=home-1">
 <link href="./assets/raven-hall-layout-v2.css?v=hall-2" rel="stylesheet"/>
 <meta property="og:type" content="website">
@@ -74,6 +74,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <a data-rvn-v2="deletedName" href="#deleted-name-experience">الاسم المحذوف</a>
 <a data-rvn-v2="studio" href="#studio">خلف الكادر</a>
 <a href="#home-arcade" data-rvn-visual="library">مكتبة رايفن</a>
+<a id="vault-nav" href="#shadow-files">ملفات الظل</a>
 </div>
 <div class="ravenNavTools">
 <div aria-label="اختيار لغة الموقع" class="rvnLanguage" role="group" translate="no">
@@ -136,7 +137,10 @@ window.ravenIntro={complete:true,finish:function(){}};
 </div>
 <div class="hallCaption">
 <p class="hallLine" data-rvn-visual="tagline">أصيغ الغموض فنيًا، وأبني عوالم خيالية لا تُنسى.</p>
+<div class="posterDoors">
 <a class="plateButton hallWatch" data-raven-route="./episodes/?episode=1" href="./episodes/?episode=1"><span data-rvn-visual="watchFirst">شاهد الحلقة الأولى</span> <span class="runtime" dir="ltr">1:22</span></a>
+<a class="plateButton hallShadow" id="hall-shadow" href="#shadow-files">ملفات الظل</a>
+</div>
 </div>
 <nav class="worlds" data-rvn-visual-label="worldsNav" aria-label="عوالم رايفن">
 <ul>
@@ -212,6 +216,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <section id="games" class="wrap gameShowcase" aria-labelledby="spotlight-name">
 <h2 id="spotlight-name" data-rvn-visual="directPlay">ألعاب رايفن</h2>
 <nav class="featuredGames" id="featured-games" data-featured-games aria-label="ألعاب رايفن"></nav>
+<nav class="fieldGames" aria-labelledby="field-title"><h3 id="field-title">ألعاب الميدان</h3><div id="field-shelf"></div></nav>
 <section id="home-arcade" aria-labelledby="home-arcade-title">
   <div class="deskDoor">
     <a class="doorMain" href="./dispatch/"><img src="./dispatch/covers/03.webp" width="320" height="200" loading="lazy" alt=""><span><strong>أرشيف منتصف الليل</strong><small>التحقيق والمقاطع والمجتمع</small></span></a>
@@ -614,7 +619,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <script type="module" src="./assets/shift.js?v=atlas-1"></script>
 <script type="module" src="./dispatch/door.js?v=home-1"></script>
 <script type="module" src="./assets/home-games.js?v=home-1"></script>
-<script type="module" src="./assets/home-files.js?v=home-1"></script>
+<script type="module" src="./assets/home-files.js?v=home-2"></script>
 <script>
     (()=>{
       const video=document.getElementById('ravenHeroMotion');
