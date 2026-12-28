@@ -319,14 +319,10 @@ test('the integrated RAVEN library', async t => {
   await tiles.first().tap();
   await file.locator('.wave-bar a').tap();
   await page.waitForURL(url => url.hash === '#shadow-files');
-  const section = [], rooms = frame.locator('#shadow-rooms button');
-  await expect(rooms).toHaveCount(5);
-  for (let i = 0; i < 5; i++) {
-    await rooms.nth(i).tap();
-    section.push(...await frame.locator('#shadow-shelf > a').evaluateAll(nodes=>nodes.map(a=>({
-      id:'shadow-'+a.hash.slice(7), cover:a.querySelector('img').src, title:a.querySelector('strong').textContent
-    }))));
-  }
+  await expect(frame.locator('#shadow-shelf .shadowItem')).toHaveCount(50);
+  const section = await frame.locator('#shadow-shelf .shadowItem').evaluateAll(nodes=>nodes.map(a=>({
+    id:'shadow-'+a.hash.slice(7), cover:a.querySelector('img').src, title:a.querySelector('strong').textContent
+  })));
   assert.deepEqual(section.sort((a,b) => a.id.localeCompare(b.id)),shadows);
   assert.deepEqual(errors, []);
 });

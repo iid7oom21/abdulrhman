@@ -30,31 +30,32 @@ async function visit(t,options=phone,hash='#shadow-files',lang=''){
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(home+lang+hash);
   const hall=page.frameLocator('#site-content'),file=hall.frameLocator('#file-view iframe');
-  await expect(hall.locator('#shadow-shelf > a')).toHaveCount(10);
+  await expect(hall.locator('#shadow-shelf .shadowItem')).toHaveCount(50);
   return {context,page,hall,file,box:hall.locator('#file-dialog'),name:hall.locator('#file-name'),
     title:file.locator('.wave-head h1'),
     clean(){assert.deepEqual(missing,[]);assert.deepEqual(errors,[])}};
 }
 const at=(page,end)=>page.waitForURL(url=>url.pathname+url.hash==='/abdulrhman/raven/'+end);
 
-test('the fifty live in a section of the homepage, in five rooms',async t=>{
+test('the fifty stand in a section of the homepage, all in view, in five rooms',async t=>{
   const {items}=await import(pathToFileURL(resolve(root,'raven/dispatch/third/catalog.js')));
   for(const options of [phone,desk]){
     const {hall,clean}=await visit(t,options);
-    const rooms=hall.locator('#shadow-rooms button');
+    const rooms=hall.locator('#shadow-shelf .shadowRoom');
     await expect(rooms).toHaveCount(5);
-    const seen=new Map();
-    for(let i=0;i<5;i++){
-      await rooms.nth(i).click();
-      await expect(rooms.nth(i)).toHaveAttribute('aria-pressed','true');
-      await expect(hall.locator('#shadow-shelf > a')).toHaveCount(10);
-      for(const [id,title] of await hall.locator('#shadow-shelf > a').evaluateAll(a=>a.map(x=>[+x.dataset.file,x.querySelector('strong').textContent])))seen.set(id,title);
-      await expect.poll(()=>hall.locator('#shadow-shelf img').evaluateAll(all=>{
-        all.forEach(x=>{x.loading='eager'});
-        return all.every(x=>x.complete&&x.naturalWidth===720);
-      })).toBe(true);
-    }
-    assert.deepEqual([...seen].sort((a,b)=>a[0]-b[0]),items.map(x=>[x.id,x.title]));
+    await expect(rooms.locator('h3')).toHaveText(['المشاهد','ألعاب الميدان','غرفة الاستجواب','المعمل الجنائي','أدوات الصانع']);
+    for(let i=0;i<5;i++)await expect(rooms.nth(i).locator('.shadowItem')).toHaveCount(10);
+    const seen=await hall.locator('#shadow-shelf .shadowItem').evaluateAll(all=>all.map(x=>[+x.dataset.file,x.querySelector('strong').textContent]));
+    assert.deepEqual(seen.sort((a,b)=>a[0]-b[0]),items.map(x=>[x.id,x.title]));
+    await expect.poll(()=>hall.locator('#shadow-shelf img').evaluateAll(all=>{
+      all.forEach(x=>{x.loading='eager'});
+      return all.every(x=>x.complete&&x.naturalWidth===720);
+    })).toBe(true);
+    // Nothing waits behind a button or a swipe: every one is inside the page's width.
+    assert.equal(await hall.locator('#shadow-shelf .shadowItem').evaluateAll(all=>all.filter(x=>{
+      const box=x.getBoundingClientRect();
+      return box.width>=44&&box.height>=44&&box.left>=0&&box.right<=innerWidth;
+    }).length),50);
     // It sits between the Last Shift and the games, and nothing pushes the page sideways.
     assert.deepEqual(await hall.locator('main').evaluate(main=>{
       const top=id=>document.getElementById(id).getBoundingClientRect().top;
@@ -67,7 +68,6 @@ test('the fifty live in a section of the homepage, in five rooms',async t=>{
 
 test('a cover opens over the homepage, and one Back returns to it',async t=>{
   const {page,hall,file,box,name,title,clean}=await visit(t);
-  await hall.locator('#shadow-rooms button').nth(1).click();
   const cover=hall.locator('#shadow-file-203');
   await cover.scrollIntoViewIfNeeded();
   const place=await hall.locator('html').evaluate(()=>scrollY);
@@ -153,7 +153,7 @@ test('a scene starts from its play sign, and the song waits for its sound',async
 
 test('the index link, finished files and the picker belong to the homepage',async t=>{
   const {page,hall,file,box,title,clean}=await visit(t);
-  await expect(hall.locator('#shadow-count')).toHaveText('٥٠ ملفًا · ٥ غرف');
+  await expect(hall.locator('#shadow-count')).toHaveText('٥٠ ملفًا جديدًا');
   await hall.locator('#shadow-file-223').tap();
   await expect(title).toHaveText('سطح الحيّ القديم');
   await file.locator('.v-play').tap();
@@ -224,7 +224,7 @@ test('nights, cases and the two investigations open the same way',async t=>{
 test('English, new tabs, the notebook and mixtape picks keep working',async t=>{
   const {context,page,hall,file,box,title,clean}=await visit(t,desk,'#shadow-files','?lang=en');
   await expect(hall.locator('#shadow-title')).toHaveText('Shadow files');
-  await expect(hall.locator('#shadow-rooms button')).toHaveText(['Scenes','Interrogation','Forensics lab','Field games','Maker tools']);
+  await expect(hall.locator('#shadow-shelf h3')).toHaveText(['Scenes','Field games','Interrogation','Forensics lab','Maker tools']);
   await expect(hall.locator('#shadow-shelf')).toHaveAttribute('dir','ltr');
   await expect(hall.locator('#shadow-file-221 strong')).toHaveText('The Archive Door');
   await hall.locator('#shadow-file-222').click();
@@ -281,13 +281,14 @@ test('the archive in the window reaches the player, and a link out comes back to
 });
 
 test('the plain homepage address leads to the files from its first screens',async t=>{
-  for(const [options,lang,words] of [[phone,'?v=c561066','ملفات الظل'],[desk,'?lang=en','Shadow files']]){
+  for(const [options,lang,words,news,count] of [[phone,'?v=c561066','ملفات الظل','٥٠ جديد','٥٠'],[desk,'?lang=en','Shadow files','50 new','50']]){
     const {page,hall,file,box,title,clean}=await visit(t,options,'',lang);
     const gate=page.locator('#archive-entry-gate[open]'),first=gate.locator('.featuredGames > a').first();
     // The entrance: first in the row of games, in view without scrolling.
     await expect(gate.locator('.featuredGames > a')).toHaveCount(5);
     await expect(first).toHaveAttribute('id','archive-shadow');
     await expect(first).toContainText(words);
+    await expect(first).toContainText(news);
     await expect(first).toBeInViewport({ratio:1});
     await expect.poll(()=>first.locator('img').evaluate(x=>x.complete&&x.naturalWidth)).toBe(320);
     await first.click();
@@ -297,7 +298,7 @@ test('the plain homepage address leads to the files from its first screens',asyn
     // Under the poster: the button beside the first episode.
     await hall.locator('html').evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     const door=hall.locator('#hall-shadow');
-    await expect(door).toHaveText(words);
+    await expect(door).toHaveText(words+count);
     await expect(door).toBeInViewport({ratio:1});
     await expect(hall.locator('.hallWatch')).toBeInViewport({ratio:1});
     await door.click();

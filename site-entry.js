@@ -116,7 +116,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       row.prepend(files);
     }
     files.href = new URL('raven/?lang=' + dialog.lang + '#shadow-files', root).href;
-    files.querySelector('i').textContent = en ? 'New' : 'جديد';
+    files.querySelector('i').textContent = en ? '50 new' : '٥٠ جديد';
     files.querySelector('strong').textContent = en ? 'Shadow files' : 'ملفات الظل';
     const shortcuts = [
       ['archive-arcade','raven/#games','١٠٤ ألعاب','104 games'],

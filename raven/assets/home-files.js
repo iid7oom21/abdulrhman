@@ -32,94 +32,79 @@ const names = [
   [/^/, 'أرشيف منتصف الليل', 'Midnight archive']
 ];
 
-/* The section */
-const order = [2, 0, 1, 3, 4];
-const rooms = $('shadow-rooms'), shelf = $('shadow-shelf');
-let room = order[0];
+/* The section: all fifty at once, room by room. */
+const shelf = $('shadow-shelf');
+const rooms = [
+  [2, 'شغّلها وقرّر فيها كمخرج', 'Play them, then make the director’s call'],
+  [3, 'ألعاب تركيز وسرعة', 'Games of focus and speed'],
+  [0, 'تحقيقات قصيرة تحلّها بنفسك', 'Short cases to solve yourself'],
+  [1, 'بصمات وشيفرات وأدلة تفحصها', 'Prints, ciphers and traces to examine'],
+  [4, 'أدوات تخطّط بها مشهدك', 'Tools for planning a scene of your own']
+];
+const named = index => index === 2 ? text('المشاهد', 'Scenes') : groups[index][text(1, 2)];
+const inRoom = index => items.filter(({id}) => groupOf(id) === index);
 const finished = () => new Set([].concat(store('vault.v1', [])).filter(Number.isInteger));
+function make(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.append(...children);
+  return node;
+}
+// A scene shows a still from its film. Every other file is a tile in the shape of the games' icons.
+function card({id, desc}, prefix = 'shadow-file-') {
+  const scene = groupOf(id) === 2, art = new Image(720, 450);
+  art.alt = '';
+  art.loading = 'lazy';
+  art.decoding = 'async';
+  art.src = './dispatch/' + shadowCover(id).slice(2);
+  const link = make('a', 'shadowItem ' + (scene ? 'scene' : 'gameIcon'),
+    scene ? art : make('span', 'gameArt', art), make('bdi'), make('strong', '', shadowTitle(id, en())));
+  link.id = prefix + id;
+  link.dataset.file = id;
+  link.href = './dispatch/?lang=' + text('ar', 'en') + '#entry-' + id;
+  if (!en()) link.title = desc;
+  return link;
+}
 function progress() {
   const done = finished(), n = items.filter(({id}) => done.has(id)).length;
-  for (const card of shelf.children) {
-    const id = Number(card.dataset.file);
-    card.querySelector('bdi').textContent = done.has(id) ? id + ' ✓' : id;
+  for (const link of document.querySelectorAll('.shadowItem')) {
+    const id = Number(link.dataset.file), tick = done.has(id) ? '✓' : '';
+    link.querySelector('bdi').textContent = link.classList.contains('scene') ? (id + ' ' + tick).trim() : tick;
   }
   $('shadow-count').textContent = n
     ? text('أنجزت ' + n.toLocaleString('ar-SA') + ' من ٥٠', n + ' of 50 completed')
-    : text('٥٠ ملفًا · ٥ غرف', '50 files · 5 rooms');
+    : text('٥٠ ملفًا جديدًا', '50 new files');
 }
 function cards() {
-  shelf.dir = text('rtl', 'ltr');
-  shelf.replaceChildren(...items.filter(({id}) => groupOf(id) === room).map(({id, desc}) => {
-    const link = document.createElement('a'), art = new Image(480, 300);
-    link.className = 'shadowItem' + (room === 2 ? ' scene' : '');
-    link.id = 'shadow-file-' + id;
-    link.dataset.file = id;
-    link.href = './dispatch/?lang=' + text('ar', 'en') + '#entry-' + id;
-    art.alt = '';
-    art.loading = 'lazy';
-    art.decoding = 'async';
-    art.src = './dispatch/' + shadowCover(id).slice(2);
-    const words = document.createElement('span'), title = document.createElement('strong'), hint = document.createElement('small');
-    title.textContent = shadowTitle(id, en());
-    hint.textContent = text(desc, '');
-    words.append(title, hint);
-    link.append(art, document.createElement('bdi'), words);
-    return link;
+  const games = $('field-shelf');
+  shelf.dir = games.dir = text('rtl', 'ltr');
+  shelf.replaceChildren(...rooms.map(([index, ar, english]) => {
+    const heading = make('h3', '', named(index));
+    heading.id = 'shadow-room-' + groups[index][0];
+    const row = make('section', 'shadowRoom', make('div', 'roomHead', heading, make('p', '', text(ar, english))),
+      make('div', index === 2 ? 'sceneGrid' : 'fileGrid', ...inRoom(index).map(item => card(item))));
+    row.setAttribute('aria-labelledby', heading.id);
+    return row;
   }));
-  shelf.scrollLeft = 0;
+  // The ten field games also stand with the site's own games.
+  $('field-title').textContent = named(3);
+  games.replaceChildren(...inRoom(3).map(item => card(item, 'field-game-')));
   progress();
 }
 function translate() {
   $('shadow-title').textContent = text('ملفات الظل', 'Shadow files');
   // The same name leads here from under the poster and from the top menu.
-  $('hall-shadow').textContent = $('vault-nav').textContent = $('shadow-title').textContent;
-  $('shadow-text').textContent = text('عشرة مشاهد تشغّلها وتقرّر فيها كمخرج، وتحقيقات قصيرة ومعمل أدلة وألعاب ميدان وأدوات كتابة.',
-    'Ten scenes to play and direct, with short interrogations, a forensics lab, field games and writing tools. The files are in Arabic.');
+  $('hall-shadow-name').textContent = $('vault-nav').textContent = $('shadow-title').textContent;
+  $('hall-shadow').querySelector('b').textContent = text('٥٠', '50');
+  $('shadow-text').textContent = text('عشرة مشاهد سينمائية، وعشر ألعاب، وعشرة تحقيقات قصيرة، وعشرة أدلة في المعمل الجنائي، وعشر أدوات للكتابة والإخراج.',
+    'Ten film scenes, ten games, ten short cases, ten pieces of lab evidence, and ten tools for writing and directing. The files are in Arabic.');
   $('shadow-play').href = './dispatch/?lang=' + text('ar', 'en') + '#entry-221';
   $('shadow-play').querySelector('span').textContent = text('شغّل «باب الأرشيف»', 'Play “The Archive Door”');
   $('shadow-any').querySelector('span').textContent = text('اختر لي ملفًا', 'Surprise me');
-  rooms.setAttribute('aria-label', text('غرف ملفات الظل', 'Shadow file rooms'));
-  rooms.replaceChildren(...order.map(index => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = index === 2 ? text('المشاهد', 'Scenes') : groups[index][text(1, 2)];
-    button.setAttribute('aria-pressed', String(index === room));
-    button.setAttribute('aria-controls', 'shadow-shelf');
-    button.onclick = () => {
-      if (room === index) return;
-      room = index;
-      for (const other of rooms.children) other.setAttribute('aria-pressed', String(other === button));
-      button.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
-      cards();
-    };
-    return button;
-  }));
   $('file-close').querySelector('span').textContent = text('رايفن', 'RAVEN');
   $('file-notes').title = $('file-notes').ariaLabel = text('دفتر الشكوك', 'Notebook');
   fullscreen.ariaLabel = text('ملء الشاشة', 'Full screen');
   cards();
-  field();
-}
-// The ten field games also stand with the site's own games.
-function field() {
-  const games = $('field-shelf');
-  $('field-title').textContent = groups[3][text(1, 2)];
-  games.dir = text('rtl', 'ltr');
-  games.replaceChildren(...items.filter(({id}) => groupOf(id) === 3).map(({id}) => {
-    const link = document.createElement('a'), tile = document.createElement('span'), art = new Image(450, 450), title = document.createElement('strong');
-    link.id = 'field-game-' + id;
-    link.className = 'gameIcon';
-    link.href = './dispatch/?lang=' + text('ar', 'en') + '#entry-' + id;
-    tile.className = 'gameArt';
-    art.alt = '';
-    art.loading = 'lazy';
-    art.decoding = 'async';
-    art.src = './dispatch/' + shadowCover(id).slice(2);
-    title.textContent = shadowTitle(id, en());
-    tile.append(art);
-    link.append(tile, title);
-    return link;
-  }));
 }
 $('shadow-any').onclick = event => {
   const done = finished();
