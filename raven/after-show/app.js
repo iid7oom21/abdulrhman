@@ -149,7 +149,7 @@ function workshopShelf() {
 
 function hub() {
   const hero=node('div',null,'as-hero'),lead=node('div',null,'as-hero-copy'),img=node('img');
-  img.src='./assets/hand.webp';img.alt='';img.width=832;img.height=468;
+  img.src='../assets/home/gold/cinema-900.webp';img.alt='';img.width=900;img.height=507;
   const actions = node('div', null, 'as-hero-actions');
   const browse = node('a',t('تصفّح البرنامج','Browse the programme'),'as-section-link');
   browse.href = '#workshops';

@@ -291,3 +291,82 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher {
   [data-raven-visitor-widget] .rvw-dialog { border-color: ButtonText; }
   [data-raven-visitor-widget] :focus-visible { outline-color: Highlight; }
 }
+
+/* The dialogue adopts the reading setting without recolouring the launcher
+   on the dark music dock. Standalone pages keep the same visible shortcut. */
+:root[data-reading] [data-raven-visitor-widget] .rvw-launcher {
+  color: #ffdf9a;
+  border-color: #947442;
+}
+@supports (mask-image:url("")) or (-webkit-mask-image:url("")) {
+  :root[data-reading] [data-raven-visitor-widget] .rvw-launcher .rvw-mark { display:none; }
+  :root[data-reading] [data-raven-visitor-widget] .rvw-launcher::before {
+    content:"";
+    flex:0 0 26px;
+    width:26px;
+    height:26px;
+    background:currentColor;
+    -webkit-mask:url(../assets/raven-marks.svg) 0 100%/100% 2600% no-repeat;
+    mask:url(../assets/raven-marks.svg) 0 100%/100% 2600% no-repeat;
+  }
+}
+:root[data-reading] [data-raven-visitor-widget] .rvw-dialog {
+  --rvn-bg-base: #151b22;
+  --rvw-ink: #10161c;
+  --rvw-paper: #fffaf0;
+  --rvw-accent: #ffda8f;
+  --rvw-accent-bright: #ffe5ad;
+  --rvw-muted: #e0e6ed;
+  --rvw-edge: #53606b;
+  --rvw-control-border: #93866d;
+  --rvw-surface: #202a34;
+  --rvw-elevated: #303d4a;
+  --rvn-plate: linear-gradient(115deg,#f8c262,#ffdf98 48%,#edb654);
+  --rvn-plate-bright: linear-gradient(115deg,#ffd487,#ffe9bb);
+  --rvn-sheen-edge: linear-gradient(90deg,#b4802e,#ffdb94);
+  --widget-copy: 1.0625rem;
+  --widget-detail: .9375rem;
+  --widget-small: .875rem;
+  font-family: RavenPlex, RavenText, RavenVisitorPlex, Arial, sans-serif;
+}
+:root[data-reading=day] [data-raven-visitor-widget] .rvw-dialog {
+  color-scheme: light;
+  --rvn-bg-base: #f8f4eb;
+  --rvw-ink: #f2ebdd;
+  --rvw-paper: #191b20;
+  --rvw-accent: #784006;
+  --rvw-accent-bright: #5a3107;
+  --rvw-muted: #44403a;
+  --rvw-edge: #cfc2aa;
+  --rvw-control-border: #83715a;
+  --rvw-surface: #fffefb;
+  --rvw-elevated: #eee4d1;
+  --rvw-crimson: #962b26;
+}
+:root[data-large-type] [data-raven-visitor-widget] .rvw-dialog {
+  --widget-copy: 1.25rem;
+  --widget-detail: 1.0625rem;
+  --widget-small: 1rem;
+}
+:root[data-reading] [data-raven-visitor-widget] .rvw-dialog :is(.rvw-intro,.rvw-message-text,.rvw-input,.rvw-label) {
+  font-size: var(--widget-copy);
+  line-height: 1.7;
+}
+:root[data-reading] [data-raven-visitor-widget] .rvw-dialog :is(.rvw-quick-chip,.rvw-empty,.rvw-clear,.rvw-status,.rvw-close,.rvw-error) {
+  font-size: var(--widget-detail);
+  line-height: 1.55;
+}
+:root[data-reading] [data-raven-visitor-widget] .rvw-dialog :is(.rvw-kicker,.rvw-count,.rvw-privacy,.rvw-speaker,.rvw-pending) {
+  font-size: var(--widget-small);
+  line-height: 1.6;
+  letter-spacing: normal;
+}
+:root[data-reading] [data-raven-visitor-widget] .rvw-quick-bar .rvw-quick-chip {
+  color: var(--rvw-accent);
+  border-color: var(--rvw-control-border);
+  overflow-wrap: anywhere;
+}
+:root[data-reading] [data-raven-visitor-widget] .rvw-quick-bar .rvw-quick-chip:hover:not(:disabled) {
+  color: var(--rvw-accent-bright);
+  border-color: currentColor;
+}

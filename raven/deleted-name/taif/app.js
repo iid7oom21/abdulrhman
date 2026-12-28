@@ -530,6 +530,21 @@ function notebook(source) {
   }
 }
 
+// These are the four historical accounts. Match only a revealed speaker or
+// an available sheet, never a suspect inferred from the player's choices.
+const portraits = new Map([
+  ['الأستاذ المسنّ', 'w1'],
+  ['التاجر العجوز', 'w2'],
+  ['الشابة الهادئة', 'w3'],
+  ['الضيف الخائف', 'w4'],
+]);
+function photograph(key) {
+  if (!/^w[1-4]$/.test(key)) return null;
+  const picture = el('i', 'photograph ' + key);
+  picture.setAttribute('aria-hidden', 'true');
+  return picture;
+}
+
 function showArt(scene) {
   const stage = el('div', 'stage ' + scene.art);
   const image = el('div', 'image');
@@ -548,6 +563,9 @@ function showArt(scene) {
     }
   }
   if (scene.art !== 'room') stage.append(el('div', 'film-shade'));
+  if (scene.chapter === 5 && portraits.has(scene.speaker)) {
+    stage.append(photograph(portraits.get(scene.speaker)));
+  }
   if (scene.panel === 'clock') stage.classList.add('zoom-clock');
   if (scene.panel === 'room') {
     stage.classList.add('searchable');
@@ -596,7 +614,7 @@ function itemCard(item) {
           el(
             'article',
             'slip',
-            el('strong', '', note.title),
+            el('strong', '', photograph(key), note.title),
             text(note.text),
             button('المصدر', 'text-button', () => notebook(key), 'notebook')
           )
@@ -628,7 +646,9 @@ function decision(a) {
   b.dataset.action = a.id;
   if (a.detail) b.firstElementChild.append(el('small', '', a.detail));
   if (!a.spot) {
-    b.prepend(a.seen ? icon('check') : icon('diamond'));
+    const photo = data.scene.panel === 'papers' && photograph(a.id);
+    if (photo && a.seen) photo.append(icon('check'));
+    b.prepend(photo || icon(a.seen ? 'check' : 'diamond'));
     b.append(icon('next'));
   }
   if (a.seen) {

@@ -8,8 +8,8 @@ function refresh(){
   const en=document.documentElement.lang==='en';
   get('desk-share').title=get('desk-share').ariaLabel=en?'Share the library':'مشاركة المكتبة';
   get('wave-door').firstElementChild.textContent=en?'Road nights':'ليالي الطريق';
-  get('wave-menu').textContent=en?'Road nights · 101–200':'ليالي الطريق · 101–200';
-  get('vault-menu').textContent=en?'Shadow files · 201–250':'ملفات الظل · 201–250';
+  get('wave-menu').querySelector('span').firstChild.nodeValue=en?'Road nights ':'ليالي الطريق ';
+  get('vault-menu').querySelector('span').firstChild.nodeValue=en?'Shadow files ':'ملفات الظل ';
   const label=en?'Midnight archive':'أرشيف منتصف الليل';
   const n=solved().size;
   get('desk-menu').textContent=door.querySelector('strong').textContent=label;
@@ -40,7 +40,7 @@ document.addEventListener('keydown',shortcut);
 const quiet=document.createElement('button');
 quiet.type='button';quiet.id='desk-night';
 function nightLabel(){
-  quiet.textContent=document.documentElement.lang==='en'?'Night reading':'القراءة الليلية';
+  quiet.textContent=document.documentElement.lang==='en'?'Reduce motion':'تقليل الحركة';
   quiet.setAttribute('aria-pressed',String(document.documentElement.hasAttribute('data-quiet')));
 }
 quiet.onclick=()=>quietMode(quiet.getAttribute('aria-pressed')!=='true');

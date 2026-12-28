@@ -79,7 +79,8 @@
         record.timedOut = true;
         render();
       }, RETRY_TIMEOUT_MS);
-      record.image.src = retry.href;
+      if (record.retry) record.retry(retry.href);
+      else record.image.src = retry.href;
     });
     row.append(label, button, result);
     parent.append(row);
@@ -114,7 +115,7 @@
       record.state = 'loaded';
       record.loaded();
       if (focusedRetry) {
-        const target = record.anchor || player;
+        const target = record.anchor || document.activeElement.closest('.ep-hero')?.querySelector('.ep-play') || player;
         target?.focus({preventScroll: true});
       }
       render();
@@ -139,12 +140,15 @@
   });
 
   const originalPoster = player?.getAttribute('poster');
-  if (remoteArtwork(originalPoster)) {
-    // Video posters have no error event. Probe once, then retry on request.
-    const image = new Image();
+  // Episodes normally reuse the responsive cover for the player. Observe
+  // that request directly instead of requesting a second copy of the art.
+  const cover = player && !originalPoster && document.querySelector('.ep-hero-image img');
+  if (cover || remoteArtwork(originalPoster)) {
+    const image = cover || new Image();
     const screen = player.closest('.rvnScreen');
     player.addEventListener('loadedmetadata', () => screen?.classList.remove('rvnMediaPosterUnavailable'));
     const posterPanel = element('div', 'rvnMediaPosterStatus');
+    if (originalPoster) posterPanel.dataset.explicit = '';
     screen?.after(posterPanel);
     const posterNote = notice(posterPanel);
     posterNote.id = 'rvnPosterLoadNotice';
@@ -153,6 +157,7 @@
     const record = {
       image, original: originalPoster, kind: 'poster', notices: [posterNote],
       failed() {
+        if (cover) record.original = cover.currentSrc || cover.src;
         if (player.getAttribute('poster') === originalPoster) {
           player.removeAttribute('poster');
           removedPoster = true;
@@ -161,7 +166,7 @@
       },
       loaded() {
         if (removedPoster && !player.hasAttribute('poster')) {
-          player.poster = image.src;
+          player.poster = image.currentSrc || image.src;
           removedPoster = false;
           screen?.classList.remove('rvnMediaPosterUnavailable');
         }
@@ -169,7 +174,26 @@
     };
     track(record);
     controls(record, posterPanel);
-    image.src = originalPoster;
+    if (cover) {
+      const caption = document.querySelector('.ep-hero-copy');
+      const recovery = element('div', 'ep-art-recovery');
+      caption?.append(recovery);
+      record.notices.push(notice(recovery));
+      controls(record, recovery);
+      // Only the active single-file <source> or the desktop <img> changes.
+      record.retry = url => {
+        const source = [...cover.parentElement.querySelectorAll('source')].find(s => matchMedia(s.media).matches);
+        if (source) source.srcset = url;
+        else cover.src = url;
+      };
+      if (cover.complete && !cover.naturalWidth) {
+        record.state = 'failed';
+        record.failed();
+      }
+    } else {
+      // Explicit remote video posters have no error event. Probe them once.
+      image.src = originalPoster;
+    }
   }
   document.addEventListener('raven:language', render);
   render();

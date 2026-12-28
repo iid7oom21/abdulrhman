@@ -25,7 +25,7 @@ function sync(){
   $('dback').href='../?lang='+t('ar','en')+'#home-arcade';
   $('dnav').ariaLabel=t('الأقسام','Sections');
   $('dnav').innerHTML=sections.map(([route,ar,eng])=>`<a href="#${route}">${t(ar,eng)}</a>`).join('');
-  $('dquiet').title=$('dquiet').ariaLabel=t('القراءة الليلية','Night reading');
+  $('dquiet').title=$('dquiet').ariaLabel=t('تقليل الحركة','Reduce motion');
   $('dquiet').setAttribute('aria-pressed',String(document.documentElement.hasAttribute('data-quiet')));
 }
 function meter(){
@@ -97,7 +97,7 @@ function worldMap(){
     <div class="drow"><a href="../#home-arcade" class="dlink">${t('الرئيسية','Home')} ${seen.includes('home')?'✓':''}</a><a href="#terminal" class="dlink">EYE</a></div>`,'RAVEN / ATLAS');
 }
 function guide(){
-  const keys=[['E','ملفات الأدلة','Case files'],['T','محطة الأوامر','Terminal'],['M','تشغيل الأغنية أو إيقافها','Toggle music'],['N','القراءة الليلية','Night reading'],['/','هذا الدليل','This guide'],['Tab','العنصر التالي','Next control'],['Esc','إغلاق النوافذ المنبثقة','Dismiss a dialog']];
+  const keys=[['E','ملفات الأدلة','Case files'],['T','محطة الأوامر','Terminal'],['M','تشغيل الأغنية أو إيقافها','Toggle music'],['N','تقليل الحركة','Reduce motion'],['/','هذا الدليل','This guide'],['Tab','العنصر التالي','Next control'],['Esc','إغلاق النوافذ المنبثقة','Dismiss a dialog']];
   article(t('دليل المحقّق الصامت','Silent detective guide'),`<p>${t('اختصارات الأرشيف تعمل خارج حقول الكتابة. يخفف زر القمر التباين ويوقف الحركة الزخرفية. يحترم الموقع تقليل الحركة من الجهاز.','Shortcuts work outside text fields. The moon dims contrast and stops decorative motion. Device motion preferences are respected.')}</p><ul style="list-style:none;padding:0">${keys.map(([key,ar,eng])=>`<li><kbd>${key}</kbd>${t(ar,eng)}</li>`).join('')}</ul><p>${t('يُحفظ تقدمك وملاحظاتك في هذا المتصفح. استخدم جهازًا خاصًا إن كانت ملاحظاتك شخصية.','Progress and notes live in this browser. Use a private device for personal notes.')}</p><div class="drow"><a class="dlink" href="#cases">${t('الأدلة','Files')}</a><a class="dlink" href="#terminal">${t('المحطة','Terminal')}</a></div>`,'FIELD GUIDE');
 }
 function bonus(hash){

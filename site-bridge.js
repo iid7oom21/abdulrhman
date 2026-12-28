@@ -4,8 +4,66 @@
   // Preserve the visit trail per tab. No visitor identifier or text leaves the browser.
   const root = document.documentElement;
   const css = document.createElement('style');
-  css.textContent = 'html[data-quiet]{background:#0e131b}html[data-quiet]::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2147483647;background:rgba(59,65,74,.2)}html[data-quiet] *,html[data-quiet] *::before,html[data-quiet] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
+  css.textContent = 'html[data-quiet] *,html[data-quiet] *::before,html[data-quiet] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
   document.head.append(css);
+  // A framed page uses the player’s preference, even with storage blocked.
+  // Apply the reading palette to editorial surfaces only. Game canvases,
+  // cinema playback and independent world palettes stay under their own CSS.
+  if (script) {
+    const base = new URL('raven/', script);
+    const path = location.pathname.slice(base.pathname.length).replace(/(?:index|content)\.html$/, '');
+    const screens = {
+      '': 'home', 'episodes/': 'episodes', 'deleted-name/': 'opening',
+      'deleted-name/taif/': 'taif', 'dispatch/': 'archive',
+      'late-night/': 'night', 'late-night/ink-studio.html': 'ink',
+      'after-show/': 'workshop', 'lab/': 'lab',
+      'deleted-name/play/': 'case', 'investigation-lab/': 'case'
+    };
+    const surface = location.pathname.startsWith(base.pathname) && screens[path];
+    if (surface) {
+      root.dataset.rvnScreen = surface;
+      function applyDisplay() {
+        let theme, large;
+        try {
+          const owner = window !== parent && parent.document.documentElement;
+          if (owner?.dataset?.reading) {
+            theme = owner.dataset.reading;
+            large = owner.hasAttribute('data-large-type');
+          } else {
+            const prefs = JSON.parse(localStorage.getItem('raven.reading.v1'));
+            theme = prefs?.theme;
+            large = prefs?.large;
+          }
+        } catch {}
+        root.dataset.reading = theme === 'night' ? 'night' : 'day';
+        root.toggleAttribute('data-large-type', large === true);
+        for (const child of document.querySelectorAll('iframe')) {
+          try {
+            if (child.contentDocument?.documentElement.dataset.rvnScreen)
+              child.contentWindow.dispatchEvent(new child.contentWindow.Event('raven:reading'));
+          } catch {}
+        }
+      }
+      applyDisplay();
+      addEventListener('raven:reading', applyDisplay);
+      addEventListener('storage', event => {
+        if (event.key === 'raven.reading.v1' || event.key === null) applyDisplay();
+      });
+      const sheet = document.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = new URL('assets/raven-reading.css?v=light-1', base).href;
+      document.head.append(sheet);
+      if (window === parent && ['night','ink','lab'].includes(surface)) {
+        const controls = document.createElement('link');
+        controls.rel = 'stylesheet';
+        controls.href = new URL('assets/reading-controls.css?v=light-1', base).href;
+        document.head.append(controls);
+        document.addEventListener('DOMContentLoaded', () => {
+          import(new URL('site-reading.js?v=light-1', script).href);
+        }, {once:true});
+      }
+    }
+  }
   const applyQuiet = () => {
     try { root.toggleAttribute('data-quiet', localStorage.getItem('raven.dispatch.quiet')==='true'); } catch {}
   };

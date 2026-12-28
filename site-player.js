@@ -1,6 +1,8 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=midnight-1';
-import { createEntryGate } from './site-entry.js?v=taif-1';
+import { createEntryGate } from './site-entry.js?v=light-1';
+
+import { addReadingToGate } from './site-reading.js?v=light-1';
 
 const root = new URL('./', import.meta.url);
 function readingMode(){
@@ -400,3 +402,4 @@ entryGate = createEntryGate({
     if (currentChild()) focusPage(frame.contentDocument);
   }
 });
+addReadingToGate();

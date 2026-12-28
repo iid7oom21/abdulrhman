@@ -48,8 +48,8 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     <div class="archive-entry-content">
       <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
       <div class="archive-features">
-        <a id="archive-taif"><span></span><strong></strong></a>
-        <a id="archive-entry-copy"><span></span><strong></strong></a>
+        <a id="archive-taif" data-rvn-mark="seal"><span></span><strong></strong></a>
+        <a id="archive-entry-copy" data-rvn-mark="lantern"><span></span><strong></strong></a>
       </div>
       <div class="archive-doors">
         <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
@@ -59,17 +59,17 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     <div class="featuredGames compact" role="navigation"></div>
     <button class="archive-jump" type="button" aria-controls="archive-destinations"><span>وصول سريع</span></button>
     <nav id="archive-destinations" class="archive-destinations">
-      <a id="archive-episodes">حلقات RAVEN 17</a>
-      <a id="archive-library">مكتبة رايفن</a>
-      <a id="archive-case">افتتاح الاسم المحذوف</a>
-      <a id="archive-play-edit">العب آخر إرسال</a>
-      <a id="archive-after-show">بعد العرض</a>
-      <a id="archive-night-hub">آخر الليل</a>
-      <a id="archive-ink">ليالي الحبر</a>
-      <a id="archive-night-short">عندي دقيقتين</a>
-      <a id="archive-night-evening">أبي أمسية كاملة</a>
-      <a id="archive-studio">الاستوديو</a>
-      <a id="archive-behind">خلف الكادر</a>
+      <a id="archive-episodes" data-rvn-mark="reel">حلقات RAVEN 17</a>
+      <a id="archive-library" data-rvn-mark="books">مكتبة رايفن</a>
+      <a id="archive-case" data-rvn-mark="ledger">افتتاح الاسم المحذوف</a>
+      <a id="archive-play-edit" data-rvn-mark="montage">العب آخر إرسال</a>
+      <a id="archive-after-show" data-rvn-mark="projector">بعد العرض</a>
+      <a id="archive-night-hub" data-rvn-mark="moon">آخر الليل</a>
+      <a id="archive-ink" data-rvn-mark="ink">ليالي الحبر</a>
+      <a id="archive-night-short" data-rvn-mark="clock">عندي دقيقتين</a>
+      <a id="archive-night-evening" data-rvn-mark="plan">أبي أمسية كاملة</a>
+      <a id="archive-studio" data-rvn-mark="studio">الاستوديو</a>
+      <a id="archive-behind" data-rvn-mark="camera">خلف الكادر</a>
     </nav>`;
   const video = dialog.querySelector('.archive-intro');
   const soundButton = dialog.querySelector('#archive-sound');
@@ -113,7 +113,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       const tile = document.createElement('span'), image = new Image(320, 320);
       tile.className = 'gameArt';
       image.alt = '';
-      image.src = new URL('raven/assets/home/shadow-icon.webp', root).href;
+      image.src = new URL('raven/assets/home/gold/shadow-320.webp', root).href;
       tile.append(image, document.createElement('i'));
       files.append(tile, document.createElement('strong'));
       row.prepend(files);

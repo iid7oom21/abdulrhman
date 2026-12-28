@@ -68,7 +68,7 @@ mount({
     print.height = 293;
     print.loading = 'lazy';
     print.addEventListener('error', () => { print.hidden = true; }, {once:true});
-    print.src = './ink/art/ferry-pier-print.webp';
+    print.src = '../assets/home/gold/ink-480.webp';
     const inkCopy = element('div');
     inkCopy.append(
       element('h2', t('ليالي الحبر', 'Ink Nights')),

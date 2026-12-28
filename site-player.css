@@ -1,5 +1,7 @@
+@import url("./raven/assets/reading-controls.css?v=light-1");
 @import url("./raven/assets/raven-obsidian-noir.css?v=wings-1");
 @import url("./raven/assets/featured-games.css?v=art-1");
+@import url("./raven/assets/raven-marks.css?v=1");
 :root{color-scheme:dark;background:#02060d;color:#e8eef3;font-family:Arial,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
@@ -375,8 +377,6 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 .archive-features a:hover strong { text-decoration:underline; text-underline-offset:.23rem; }
 #archive-taif { border-inline-end:1px solid #354452; }
 #archive-taif strong { color:#ffddab; font-weight:600; }
-#archive-taif span::before { content:""; border:.25rem solid #e4b477; transform:rotate(45deg); }
-#archive-entry-copy span::before { content:''; width:6px; height:6px; border-radius:50%; background:#fc9074; box-shadow:0 0 9px #ff754caa; }
 @media(max-width:380px) {
   .archive-entry[lang=en] .archive-features a {font-size:.852rem}
   .archive-entry[lang=en] .archive-features span {font-size:.746rem}
@@ -504,10 +504,22 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 .archive-entry.is-fallback.art-unavailable .archive-wordmark { display:block; }
 
 @media(max-width:700px) and (orientation:portrait) {
-  .archive-entry { --film:calc(680/720); --film-w:min(100vw,max(15rem,(100svh - var(--dock) - 19rem)*var(--film))); }
+  .archive-entry {
+    --film:calc(680/720);
+    --below:20rem;
+    --film-w:min(100vw,max(13rem,(100svh - var(--dock) - var(--below))*var(--film)));
+  }
   .archive-screen { --fade:clamp(0px,50vw - 50%,7%); }
-  @media(max-height:785px) {
-    .archive-entry[lang="en"] { --film-w:min(100vw,max(13rem,(100svh - var(--dock) - 20.5rem)*var(--film))); }
+  @media(max-width:519px) {
+    .archive-entry[lang=en] { --below:24rem; }
+    .archive-entry[lang=en] h1 { font:600 1.65rem/1.4 RavenPlex,Arial,sans-serif; }
+  }
+  @media(max-height:640px) {
+    .archive-entry[lang=en] { --below:21rem; }
+  }
+  @media(max-width:345px) {
+    .archive-entry { --below:19.5rem; }
+    .archive-entry[lang=en] { --below:20.5rem; }
   }
   .archive-entry-content { margin-top:-.75rem; }
   .art-unavailable .archive-entry-content { margin-top:0; }
@@ -617,7 +629,6 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 .mix-tools select{flex:1;min-width:0;border-radius:5px;padding:.4rem;font:inherit;background:var(--shell-elevated);color:var(--shell-paper);border:1px solid var(--shell-border-control);min-height:44px}
 .mix-tools canvas{width:100%;height:54px}
 .mix-tools output{color:#f1cf95}
-html[data-quiet] .site-player{filter:brightness(.83)}
 html[data-quiet] .site-player *{transition:none!important;animation:none!important}
 
 /* Keep the shared transport, but free the reading frame from the public assistant. */
@@ -630,4 +641,118 @@ body.is-taif .site-player {
   padding-inline-start:max(8px,env(safe-area-inset-right));
   background:#0a0d10;
   box-shadow:none;
+}
+
+/* The film stays in its original frame. Reading light starts below it. */
+:root[data-reading] .archive-entry {
+  background:var(--reading-paper);
+  --shell-paper:var(--reading-ink);
+  --shell-accent-bright:var(--reading-link);
+  --rvn-border-hairline:var(--reading-rule);
+  --rvn-moon-400:var(--reading-faint);
+  --rvn-moon-300:var(--reading-faint);
+}
+.archive-entry .archive-entry-bar { color:#fff; }
+.archive-entry .archive-entry-bar::before { background:linear-gradient(#030d1ee6,#030d1e99 52%,transparent); }
+.archive-entry .archive-entry-bar :is(#archive-language,.archive-sound):hover { color:#ffdda4; }
+.archive-entry .archive-entry-content { margin-top:0; padding-top:.35rem; }
+.archive-entry .archive-entry-content h1:lang(ar) { font-family:RavenPlex,Arial,sans-serif; font-weight:600; font-size:clamp(1.65rem,3vw,2.45rem); }
+.archive-features { width:min(100%,23rem); }
+.archive-features span { color:var(--reading-faint); font-size:.915rem; }
+.archive-features #archive-taif { border-color:var(--reading-rule); }
+.archive-features :is(#archive-taif,#archive-entry-copy) strong { font-size:1.08rem; color:var(--reading-link); font-weight:600; }
+:root[data-reading] .archive-entry .gameIcon { color:var(--reading-ink); }
+:root[data-reading] .archive-entry .gameIcon strong { font-family:RavenPlex,Arial,sans-serif; font-size:clamp(.86rem,3.65vw,1rem); line-height:1.45; }
+:root[data-reading] #archive-shadow strong { color:var(--reading-link); }
+:root[data-reading] .archive-jump:hover span { color:var(--reading-link); }
+:root[data-reading] .archive-destinations a { font-size:1.025rem; }
+:root[data-reading=day] .archive-screen { background:#071526; }
+:root[data-reading] .archive-entry:not(.art-unavailable)::before {
+  content:""; display:block; position:static; grid-area:1/1; z-index:-1; place-self:stretch;
+  width:auto; height:auto; aspect-ratio:auto; background:#050b13; transform:none; opacity:1; filter:none;
+}
+:root[data-reading] #archive-enter { background:linear-gradient(115deg,#f8c262,#ffdf98 48%,#edb654); color:#211507; box-shadow:inset 0 0 0 1px #72441480, 0 5px 14px #61340018; }
+:root[data-reading] #archive-enter:hover { background:#ffdb91; }
+:root[data-reading=day] #archive-skip { color:#191b20; border-color:#83715a; background:#fff; }
+:root[data-reading=day] #archive-skip:hover { background:#eee4d1; }
+:root[data-reading=day] .archive-entry :is(.archive-entry-content,.archive-destinations,.featuredGames) :focus-visible,
+:root[data-reading=day] .archive-jump:focus-visible { outline-color:#096493; }
+:root[data-large-type] .archive-entry-content .archive-features strong { font-size:1.25rem; }
+:root[data-large-type] .archive-entry .gameIcon strong,
+:root[data-large-type] .archive-features span { font-size:1rem; }
+:root[data-large-type] .archive-destinations a,
+:root[data-large-type] .archive-doors button { font-size:1.18rem; }
+@media(min-width:520px) {
+  .archive-features { width:min(100%,27rem); }
+}
+@media(max-width:380px) {
+  .archive-entry[lang=en] .archive-features :is(#archive-taif,#archive-entry-copy) strong { font-size:.9rem; }
+  .archive-entry .archive-entry-bar { gap:4px; }
+  .archive-entry .archive-features span { font-size:.86rem; }
+  .archive-entry .archive-destinations { column-gap:1rem; }
+}
+@media(max-width:700px) {
+  :root[data-reading] .archive-entry .archive-doors { width:min(100%,21rem); }
+  :root[data-reading] .archive-entry .featuredGames.compact { gap:clamp(.35rem,1.8vw,.75rem); }
+}
+@media(max-width:450px) {
+  :root[data-large-type] .archive-entry .featuredGames.compact { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:360px) {
+  :root[data-reading] .archive-entry .gameIcon strong { font-size:.83rem; }
+  :root[data-large-type] .archive-entry .gameIcon strong { font-size:1rem; }
+}
+
+/* A reading preference can be changed before entry or at any later point. */
+.reading-control, .archive-entry .reading-control {
+  min-height:44px; min-width:44px;
+  display:inline-flex; justify-content:center; align-items:center; gap:.45rem;
+  font:600 .94rem/1.45 RavenPlex,Arial,sans-serif;
+  color:#ffdda4; background:none; border:0; padding:0 .45rem;
+}
+#archive-reading { order:-1; border-radius:.75rem; color:#fff; background:#0a182dcc; border:1px solid #e0efff66; }
+#archive-reading svg { color:#ffdb99; }
+#site-reading { grid-area:display; border-inline-start:1px solid var(--shell-rule); }
+.reading-control:hover, #archive-reading:hover { background:#3b3325; }
+.site-player:has(#site-reading) { grid-template-columns:minmax(0,1fr) auto auto auto; grid-template-areas:"track transport settings display"; }
+.site-player:has(#site-reading):has(#site-library:not([hidden])) { grid-template-columns:minmax(0,1fr) auto auto auto auto; grid-template-areas:"track transport settings display library"; }
+.site-player { --shell-paper:#fff; --shell-muted:#dbe7f2; --shell-accent:#ffd88a; --shell-rule:#756b5d; background:#171b22; box-shadow:0 -2px 10px #07182920; }
+#music-track-number { font-size:12px; }
+.music-settings > summary { font-size:14px; }
+@media(max-width:700px) {
+  #site-reading { padding-inline:0; }
+  #site-reading span { display:none; }
+  .site-player:has(#site-reading) { gap:0; }
+  .music-copy { padding-inline-start:3px; }
+}
+@media(max-width:450px) {
+  .site-player:has(#site-reading) .music-settings > summary { padding:0; font-size:0; grid-template-columns:1fr; gap:0; }
+  .site-player:has(#site-reading) .music-settings > summary::after {
+    border:0; height:22px; width:22px; transform:none; background:currentColor;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+}
+/* The selected track is always available in Sound. In the compact dock
+   prefer its full name over a truncated title or a second row of controls. */
+@media(max-width:600px) {
+  .site-player .music-copy { container-type:inline-size; }
+  @container (max-width:100px) {
+    #music-track-title { white-space:normal; font-size:13px; text-align:center; line-height:1.35; }
+    #music-track-number { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .music-track { max-height:2.5rem; overflow:hidden; }
+  }
+  @container (max-width:66px) {
+    .music-track { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  }
+  .site-player .music-settings-panel { font-size:16px; }
+  .music-track-select > span, .music-volume > span,
+  #music-cinematic-hint, #music-volume-hint { font-size:14px; }
+}
+@media(max-width:375px) {
+  #archive-reading { padding:0 .45rem; }
+  .site-player:has(#site-reading),
+  .site-player:has(#site-reading):has(#site-library:not([hidden])) { justify-content:space-evenly; }
+}
+@media(max-width:350px) {
+  #archive-reading span { display:none; }
 }

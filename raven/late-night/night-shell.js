@@ -156,7 +156,7 @@ export function mount({id,title,intro=['',''],render}) {
   function paint(){
     if(typeof clean==='function')clean();
     document.documentElement.lang=lang; document.documentElement.dir=t('rtl','ltr');
-    document.title=t(...title)+' · '+t('آخر الليل','Late Night');
+    document.title=t(...title)+' · '+(id==='hub'?'RAVEN':t('آخر الليل','Late Night'));
     heading.textContent=t(...title); lead.textContent=t(...intro); lead.hidden=!lead.textContent;
     wing.textContent=t('آخر الليل','Late Night'); wing.href=url('./'); brand.href=url('../');
     tongue.textContent=t('EN','عربي'); tongue.lang=t('en','ar'); tongue.setAttribute('aria-label',t('English','العربية'));

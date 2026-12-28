@@ -1,0 +1,690 @@
+/* The reading settings are independent of the audio and motion preferences.
+   Colours apply to text and its backing, never to film frames or artwork. */
+@font-face {
+  font-family: ReadingPlex;
+  src: url("../terminal-preview/assets/ibm-plex-arabic.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: ReadingPlex;
+  src: url("fonts/plex-arabic-600.woff2") format("woff2");
+  font-weight: 600 800;
+  font-display: swap;
+}
+:root[data-rvn-screen] {
+  color-scheme: light;
+  --read-page: #f8f4eb;
+  --read-sheet: #fffefb;
+  --read-wash: #eee4d1;
+  --read-type: #191b20;
+  --read-copy: #34383f;
+  --read-detail: #494338;
+  --read-accent-ink: #784006;
+  --read-edge: #83715a;
+  --read-divider: #cfc2aa;
+  --reading-font: ReadingPlex, RavenText, Arial, sans-serif;
+  --read-gilded: linear-gradient(115deg,#f8c262,#ffdf98 48%,#edb654);
+  --read-on-gold: #211507;
+  --read-hint-size: .9375rem;
+  --read-copy-size: 1.0625rem;
+  --read-story-size: 1.1875rem;
+}
+:root[data-rvn-screen][data-reading=night] {
+  color-scheme: dark;
+  --read-page: #141a21;
+  --read-sheet: #202a34;
+  --read-wash: #303d4a;
+  --read-type: #fffdf8;
+  --read-copy: #f1eee7;
+  --read-detail: #d7dee6;
+  --read-accent-ink: #ffda8f;
+  --read-edge: #998e7b;
+  --read-divider: #525d66;
+}
+:root[data-rvn-screen][data-large-type] {
+  --read-hint-size: 1.0625rem;
+  --read-copy-size: 1.25rem;
+  --read-story-size: 1.4375rem;
+}
+:root[data-rvn-screen] :focus-visible {
+  outline: 3px solid var(--read-accent-ink);
+  outline-offset: 3px;
+}
+:root[data-rvn-screen] ::selection { color:#11151b; background:#ffda8f; }
+:root:is([data-rvn-screen=home],[data-rvn-screen=episodes]) {
+  --rvn-bg-void: var(--read-page);
+  --rvn-bg-base: var(--read-sheet);
+  --rvn-bg-surface: var(--read-sheet);
+  --rvn-bg-elevated: var(--read-sheet);
+  --rvn-bg-hover: var(--read-wash);
+  --rvn-bg-glass: var(--read-page);
+  --rvn-bg-glass-strong: var(--read-sheet);
+  --rvn-ink-primary: var(--read-type);
+  --rvn-ink-secondary: var(--read-copy);
+  --rvn-ink-muted: var(--read-detail);
+  --rvn-moon-300: var(--read-accent-ink);
+  --rvn-moon-400: var(--read-accent-ink);
+  --rvn-glint: var(--read-accent-ink);
+  --rvn-border-hairline: var(--read-divider);
+  --rvn-border-control: var(--read-edge);
+  --rvn-focus-ring: var(--read-accent-ink);
+  --rvn-plate: var(--read-gilded);
+  --rvn-plate-bright: linear-gradient(115deg,#ffd487,#ffe9bb);
+  --rvn-plate-ink: var(--read-on-gold);
+  --rvn-sheen-edge: linear-gradient(90deg,#c38a30,#ffdb94);
+  background: var(--read-page);
+}
+:root:is([data-rvn-screen=home],[data-rvn-screen=episodes]) body {
+  color:var(--read-type);
+  background:var(--read-page);
+  font-size:var(--read-copy-size);
+}
+:root[data-rvn-screen=home] .plateButton, :root[data-rvn-screen=home] #taif-play {
+  background:var(--read-gilded);
+  color:var(--read-on-gold);
+  box-shadow:inset 0 0 0 1px #72441480, 0 4px 12px #57320016;
+}
+:root[data-rvn-screen=home] .plateButton.hallShadow {
+  background:#21232b;
+  color:#ffdc96;
+  box-shadow:inset 0 0 0 1px #bf9858;
+}
+:root[data-rvn-screen=home] .plateButton:hover { background:var(--rvn-plate-bright); color:var(--read-on-gold); }
+:root[data-rvn-screen=home] :is(.lineButton,.rvnPrivacyLinks a,.taif-jump a) {
+  color:var(--read-accent-ink);
+  background:var(--read-sheet);
+  border-color:var(--read-edge);
+}
+:root[data-rvn-screen=home] :is(.lineButton,.quietLink,.rvnPrivacyLinks a,.rvnAtmosphereActions button,.taif-jump a):hover {
+  background:var(--read-wash);
+  color:var(--read-type);
+}
+:root[data-rvn-screen=home] .ravenNav::before { background:var(--read-page); inset-block-end:0; border-bottom:1px solid var(--read-divider); }
+:root[data-rvn-screen=home] .ravenNav.is-over-film::after { background:linear-gradient(#04080fef,#04080f8f 62%,transparent); }
+:root[data-rvn-screen=home] .ravenNav.is-over-film .ravenNavInner {
+  --ink:#fff;
+  --bright:#ffdc96;
+  --rvn-focus-ring:#ffdc96;
+  --read-accent-ink:#ffdc96;
+}
+:root[data-rvn-screen=home] .ravenNav:has([aria-expanded=true])::before { background:#111820; }
+:root[data-rvn-screen=home] .ravenNav:has([aria-expanded=true]) .ravenNavInner { --ink:#fff; --bright:#ffdc96; }
+:root[data-rvn-screen=home] .ravenWordmark { color:var(--bright); background:none; }
+:root[data-rvn-screen=home] .rvnNavPanel { color:var(--read-type); box-shadow:0 20px 36px #11161c40; }
+:root[data-rvn-screen=home] .homeMenuGroup p { font-weight:600; font-size:var(--read-hint-size); }
+:root[data-rvn-screen=home] .homeMenuGroup a { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=home] .hallScreen { isolation:isolate; }
+:root[data-rvn-screen=home] .hallScreen::before {
+  content:""; position:absolute; z-index:-1; inset:0 -50vw; background:#060d16;
+}
+:root[data-rvn-screen=home] .hallLight { height:112%; }
+:root[data-rvn-screen=home] .hallCaption { margin-top:0; padding-top:.65rem; }
+:root[data-rvn-screen=home] :is(.hallLine,.reelStory p,.rvnCaseBlurb,.cuttingQuestion,.quote,.nightCopy p,.rvnVisualArtCaption,.labDoor p) { font-weight:400; }
+:root[data-rvn-screen=home] .worldName { font-size:1rem; font-weight:600; }
+:root[data-rvn-screen=home] :is(.worldKind,.homePoster>a) { font-size:.9rem; line-height:1.45; }
+:root[data-rvn-screen=home] #taif-poster .taif-badge { font-size:.8125rem; }
+:root[data-rvn-screen=home][data-large-type] .worldName { font-size:1.15rem; }
+:root[data-rvn-screen=home][data-large-type] :is(.worldKind,.homePoster>a) { font-size:1.025rem; }
+:root[data-rvn-screen=home][data-large-type] :is(.hallLine,.reelStory p,.rvnCaseBlurb,.cuttingQuestion,.quote,.nightCopy p) { font-size:var(--read-story-size); }
+@media (min-width:1180px), (min-width:900px) and (orientation:landscape) {
+  :root[data-rvn-screen=home] .hall { background:#060d16; padding-bottom:0; }
+  :root[data-rvn-screen=home] .hallCaption { width:100%; background:var(--read-page); padding-inline:var(--gutter); }
+  :root[data-rvn-screen=home] .worlds {
+    padding-bottom:.75rem; --ink:#fff; --muted:#f4f0ea; --soft:#f4f0ea; --bright:#ffdb95;
+    --rvn-focus-ring:#ffdb95; color:#fff; text-shadow:0 1px 4px #000,0 1px 8px #000;
+  }
+}
+@media (max-width:360px) {
+  :root[data-rvn-screen=home] .worldName { font-size:.9375rem; }
+  :root[data-rvn-screen=home] :is(.worldKind,.homePoster>a) { font-size:.875rem; }
+}
+@media (max-width:485px) {
+  :root[data-rvn-screen=home][data-large-type] .worlds ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+:root[data-rvn-screen=home] :is(.reelFrame,.gp-kind,.rvnAtmosphereActions button) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=home] :is(.reelFrame .runtime,.rvnVisualArtCaption,.rvnPrivacyLinks a) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=home] .gamesGrid .gp-card h3:lang(ar) { font:600 max(1.25rem,var(--read-copy-size))/1.5 var(--text); }
+:root[data-rvn-screen=home] .labDoor img { mix-blend-mode:normal; }
+@media (min-width:761px) {
+  :root[data-rvn-screen=home] .nightCopy {
+    color:#fff; --ink:#fff; --soft:#f7f3ee; --bright:#ffdc98; --moon:#ffdc98; --muted:#f3eee6;
+    text-shadow:0 1px 5px #030609;
+  }
+  :root[data-rvn-screen=home] .nightCopy a { text-shadow:none; }
+}
+
+/* Artwork has its own dark backing. Small captions on the page use ink. */
+:root[data-rvn-screen=home] #taif-menu { color:var(--read-accent-ink); font-weight:600; }
+:root[data-rvn-screen=home] :is(#field-title,.roomHead h3) {
+  color:var(--read-accent-ink); font:600 max(1.25rem,var(--read-copy-size))/1.55 var(--text);
+}
+:root[data-rvn-screen=home] :is(.roomHead p,.featuredGames .gameIcon small,#home-no-games) {
+  color:var(--read-copy); font-size:var(--read-copy-size);
+}
+:root[data-rvn-screen=home] .gameIcon { color:var(--read-type); }
+:root[data-rvn-screen=home] .gameIcon:is(:hover,:focus-visible) { color:var(--read-accent-ink); }
+:root[data-rvn-screen=home] .gameIcon strong {
+  font:600 var(--read-copy-size)/1.5 var(--text); letter-spacing:normal;
+}
+:root[data-rvn-screen=home] .shadowItem.gameIcon strong { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=home] .shadowItem.scene strong {
+  color:#fff; font:600 var(--read-copy-size)/1.45 var(--text);
+  background:linear-gradient(transparent,#050a10ec 45%);
+}
+:root[data-rvn-screen=home] .shadowItem.scene { width:100%; min-height:7.5rem; }
+:root[data-rvn-screen=home] :is(#shadow-text,#shift-question) { color:#f6f4ef; font-size:var(--read-story-size); }
+:root[data-rvn-screen=home] :is(#shift-note,#shift-sub,.shadow-slug,.shift-slug) { color:#ffe2b0; font-size:var(--read-hint-size); }
+:root[data-rvn-screen=home] :is(.shift-copy,.shadow-copy,.deskDoor,#tape-banner,.recordSleeve,.gameBar) {
+  --gold:#ffda90; --read-accent-ink:#ffda90; --rvn-glint:#ffda90; color:#fffefa;
+}
+@media (max-width:1040px) {
+  :root[data-rvn-screen=home] .fileGrid { grid-template-columns:repeat(auto-fit,minmax(min(5.8rem,100%),1fr)); }
+}
+@media (max-width:640px) {
+  :root[data-rvn-screen=home] .fileGrid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  :root[data-rvn-screen=home][data-large-type] .fileGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:359px) {
+  :root[data-rvn-screen=home] .fileGrid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
+/* Search, playlists and the horizontal catalogue. */
+:root[data-rvn-screen=home] #home-arcade {
+  --gold:var(--read-accent-ink);
+  --line:var(--read-edge);
+  color-scheme:inherit;
+}
+:root[data-rvn-screen=home] #home-arcade-title { font:600 clamp(1.35rem,2.5vw,1.85rem)/1.5 var(--text); font-kerning:normal; }
+:root[data-rvn-screen=home] #home-arcade :is(#home-filter,#home-query,#home-shuffle),
+:root[data-rvn-screen=home] #home-arcade #list-desk .tape-tools button {
+  border-color:var(--read-edge); color:var(--read-type); background:var(--read-sheet);
+  font-size:var(--read-hint-size);
+}
+:root[data-rvn-screen=home] #home-arcade :is(#home-filter,#home-query) { font-size:max(1rem,var(--read-hint-size)); }
+:root[data-rvn-screen=home] #home-arcade :is(.gamesTools label svg,#home-progress small,#home-count,#list-desk p,#list-feedback:not(:empty)),
+:root[data-rvn-screen=home] #home-query::placeholder {
+  color:var(--read-detail); opacity:1; font-size:var(--read-hint-size);
+}
+:root[data-rvn-screen=home] #home-arcade :is(#home-expand,#home-progress,#desk-share,#home-shuffle) {
+  color:var(--read-accent-ink); font-size:var(--read-copy-size);
+}
+:root[data-rvn-screen=home] #home-arcade #library-groups button { color:var(--read-copy); font-size:var(--read-copy-size); }
+:root[data-rvn-screen=home] #home-arcade #library-groups button small {
+  color:var(--read-accent-ink); background:var(--read-wash); font-size:var(--read-hint-size);
+}
+:root[data-rvn-screen=home] #home-arcade #library-groups button[aria-pressed=true] {
+  color:var(--read-accent-ink); font-weight:600; border-bottom:3px solid currentColor;
+}
+:root[data-rvn-screen=home] #home-arcade button:enabled:hover,
+:root[data-rvn-screen=home] #home-arcade #library-groups button:hover {
+  color:var(--read-type); background:var(--read-wash);
+}
+:root[data-rvn-screen=home] #home-arcade #list-desk button:is([aria-expanded=true],[aria-pressed=true],:hover),
+:root[data-rvn-screen=home] #home-arcade #home-shelf > a[aria-pressed=true]::after {
+  background:var(--read-gilded); color:var(--read-on-gold); border-color:#956520;
+}
+:root[data-rvn-screen=home] #home-arcade #list-desk button:is([aria-expanded=true],[aria-pressed=true],:hover) bdi { color:inherit; }
+:root[data-rvn-screen=home] #home-shelf { scrollbar-color:var(--read-edge) var(--read-wash); }
+:root[data-rvn-screen=home] #home-shelf :is(.rvnItem,.game) {
+  background:var(--read-sheet); color:var(--read-type); border-color:var(--read-divider);
+}
+:root[data-rvn-screen=home] #home-shelf :is(.rvnItem,.game) strong {
+  font:600 var(--read-copy-size)/1.55 var(--text); overflow-wrap:anywhere;
+}
+:root[data-rvn-screen=home] #home-shelf :is(.rvnItem,.game) small {
+  color:var(--read-copy); font:400 var(--read-hint-size)/1.6 var(--text);
+}
+:root[data-rvn-screen=home] #home-shelf :is(.rvnItem,.game):is(:hover,:focus-visible) {
+  background:var(--read-wash); border-color:var(--read-edge);
+}
+:root[data-rvn-screen=home] #home-arcade .deskDoor :is(a,small,bdi) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=home] #home-arcade .deskDoor a { color:#ffda90; font-weight:600; font-family:var(--text); }
+:root[data-rvn-screen=home] #home-arcade .deskDoor small { color:#edf3f7; }
+:root[data-rvn-screen=home] .gamesBrowse { flex-wrap:wrap; }
+@media (max-width:490px) {
+  /* Keep both rows of cover art above the dock on a 390px phone. */
+  :root[data-rvn-screen=home] #home-arcade .deskDoor { padding-block:.4rem; margin-block-end:.6rem; }
+  :root[data-rvn-screen=home] #home-arcade :is(.gamesHeading,#list-desk) { margin-block-end:.45rem; }
+  :root[data-rvn-screen=home] #home-arcade #home-shelf > a > span { padding-block:.375rem .5rem; }
+  :root[data-rvn-screen=home][data-large-type] .gamesTools { flex-wrap:wrap; }
+  :root[data-rvn-screen=home][data-large-type] .gamesTools label { flex-basis:100%; }
+  :root[data-rvn-screen=home][data-large-type] #home-filter { width:auto; max-width:none; flex:1; }
+  :root[data-rvn-screen=home][data-large-type] #home-shuffle span { display:inline; }
+  :root[data-rvn-screen=home][data-large-type] #home-arcade #home-shuffle { padding-inline:.5rem; }
+}
+
+/* Taif Library. Leave the cover, scene art, antique props and map in their
+   original colour space. A separate reading surface supports long passages. */
+:root[data-rvn-screen=taif] {
+  --ui:var(--reading-font);
+  --gold:#ffda8f; --cream:#fff6e6; --soft:#e5e0d9; --moon:#d1e7f6;
+  color:#fffaf2;
+  font-family:var(--ui);
+}
+:root[data-rvn-screen=taif] :is(.inside,.cover) #tools { --read-accent-ink:#ffda8f; }
+:root[data-rvn-screen=taif] .inside #tools {
+  background:#151a20; color:#fff;
+  border-bottom:1px solid #ad96735c;
+}
+:root[data-rvn-screen=taif] .small { color:#fff; border-color:#a39276; background:#10151bea; }
+:root[data-rvn-screen=taif] .book-button { background:#352d23; border-color:#a39276; color:#ffdf9f; }
+:root[data-rvn-screen=taif] :is(.cover,.stage) { --read-accent-ink:#ffe3ae; }
+:root[data-rvn-screen=taif] .cover .tagline {
+  color:#fff8ea; font:400 var(--read-story-size)/1.72 var(--ui); text-shadow:0 2px 5px #000;
+}
+:root[data-rvn-screen=taif] .cover :is(.metadata,.resume-info) {
+  color:#f3e9d6; font-size:var(--read-hint-size); flex-wrap:wrap;
+}
+:root[data-rvn-screen=taif] .cover :is(.start button,.how button) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=taif] .cover .how button { color:#ffe5b7; }
+:root[data-rvn-screen=taif] .primary { background:var(--read-gilded); color:var(--read-on-gold); font-size:var(--read-copy-size); box-shadow:0 3px 12px #170f0824; }
+:root[data-rvn-screen=taif] .inside,
+:root[data-rvn-screen=taif] dialog {
+  background:var(--read-page); color:var(--read-type);
+  font-size:var(--read-copy-size);
+}
+:root[data-rvn-screen=taif] :is(.story,dialog) {
+  --gold:var(--read-accent-ink);
+  --soft:var(--read-detail);
+  --cream:var(--read-type);
+  --moon:var(--read-copy);
+  --fine:var(--read-divider);
+  scrollbar-color:var(--read-edge) var(--read-page);
+}
+:root[data-rvn-screen=taif] .film-shade { background:linear-gradient(90deg,transparent 90%,#16100b22); }
+:root[data-rvn-screen=taif] .story .chapter { color:var(--gold); font-size:var(--read-copy-size); }
+:root[data-rvn-screen=taif] .progress i { background:var(--read-divider); }
+:root[data-rvn-screen=taif] .progress .read { background:var(--read-edge); }
+:root[data-rvn-screen=taif] .progress .here { background:var(--gold); box-shadow:0 1px var(--gold); }
+:root[data-rvn-screen=taif] :is(.era,.voice,.prompt,.aside,.source,.limits dt,.jump,.index,.saved,.choice small,.relation,.kind) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=taif] :is(.index,.saved,.voice .relation,.end-title) { color:var(--read-detail); }
+:root[data-rvn-screen=taif] :is(.speech,.leaf .body,.limits dd,.guide li) {
+  font:400 clamp(var(--read-story-size),1.55vw,1.6rem)/1.92 var(--ui);
+  color:var(--read-type);
+}
+:root[data-rvn-screen=taif] .voice { font-size:var(--read-copy-size); flex-wrap:wrap; }
+:root[data-rvn-screen=taif] :is(.paper,.slip p) { font-size:calc(var(--read-story-size) + .16rem); }
+:root[data-rvn-screen=taif] :is(.invitation small,.register .blank-field) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=taif] :is(.story,dialog) :is(.choice,.subtle,.small,.filter,input,select,textarea) {
+  color:var(--read-type); background:var(--read-sheet); border-color:var(--read-edge);
+}
+:root[data-rvn-screen=taif] :is(.story,dialog) :is(.choice,.subtle,.text-button,label,input,select,textarea) {
+  font-size:var(--read-copy-size); line-height:1.65;
+}
+:root[data-rvn-screen=taif] :is(.story,dialog) .subtle { border:1px dashed var(--read-edge); }
+:root[data-rvn-screen=taif] :is(.story,dialog) :is(.choice,.subtle,.text-button,.small,.filter):hover {
+  background:var(--read-wash); color:var(--read-type); border-color:var(--read-accent-ink);
+}
+:root[data-rvn-screen=taif] .saved .text-button { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=taif] :is(.story,dialog) :is(.sequence li,.guide+.aside,.end-record,.annotation) {
+  color:var(--read-copy); background:var(--read-wash);
+}
+:root[data-rvn-screen=taif] :is(.story,dialog) .sequence .placed { color:var(--read-accent-ink); border-color:currentColor; }
+:root[data-rvn-screen=taif] :is(input,textarea)::placeholder { color:var(--read-detail); opacity:1; }
+:root[data-rvn-screen=taif] .notes { scrollbar-color:var(--read-edge) var(--read-page); }
+:root[data-rvn-screen=taif] .leaf { background:var(--read-sheet); border-color:var(--read-divider); }
+:root[data-rvn-screen=taif] .leaf[open] { border-color:var(--gold); }
+:root[data-rvn-screen=taif] .leaf summary { color:var(--read-type); }
+:root[data-rvn-screen=taif] .leaf[open] summary { background:var(--read-wash); }
+:root[data-rvn-screen=taif] .filter { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=taif] dialog .filter[aria-pressed=true] {
+  background:var(--read-gilded); border-color:#956520; color:var(--read-on-gold);
+}
+@media (max-width:740px),(max-aspect-ratio:4/5) {
+  :root[data-rvn-screen=taif] .film-shade { background:none; }
+  :root[data-rvn-screen=taif] .scene .story { border-top:3px solid #c7984b; }
+  :root[data-rvn-screen=taif] .inside #tools { font-size:1rem; }
+}
+@media (max-width:380px) {
+  :root[data-rvn-screen=taif] .cover .metadata { font-size:.88rem; }
+  :root[data-rvn-screen=taif] .inside .book-button { padding-inline:.55em; }
+  :root[data-rvn-screen=taif][data-large-type] .filters { display:grid; grid-template-columns:1fr 1fr; }
+}
+
+@media(max-width:425px) {
+  :root[data-rvn-screen=home][data-large-type] .shadowItem.scene {
+    aspect-ratio:auto; display:flex; flex-direction:column;
+  }
+  :root[data-rvn-screen=home][data-large-type] .shadowItem.scene img { aspect-ratio:8/5; height:auto; }
+  :root[data-rvn-screen=home][data-large-type] .shadowItem.scene strong {
+    position:static; padding:.4rem .5rem; font-size:var(--read-hint-size);
+  }
+}
+:root[data-rvn-screen=taif] .scene-title { padding-block-start:.36em; }
+:root[data-rvn-screen=taif] .stage .spot { --moon:#d9ecff; }
+:root[data-rvn-screen=taif] .cover dialog { --read-accent-ink:#784006; }
+:root[data-rvn-screen=taif][data-reading=night] .cover dialog { --read-accent-ink:#ffda8f; }
+
+/* The screening room is dark around the video, with controls in light ink.
+   The episode list outside the player follows the reader's preference. */
+:root[data-rvn-screen=episodes] .ep-wordmark { background:none; color:var(--read-accent-ink); }
+:root[data-rvn-screen=episodes] .ep-mast::before { background:var(--read-page); inset-block-end:0; border-bottom:1px solid var(--read-divider); }
+:root[data-rvn-screen=episodes] .ep-hero {
+  background:#10161d; color:#fffaf1;
+  padding-bottom:1.75rem; --read-accent-ink:#ffda8f;
+}
+:root[data-rvn-screen=episodes] .ep-hero :is(h1,h1 span) {
+  color:#ffda8f; background:none;
+  text-shadow:0 1px 8px #000;
+}
+:root[data-rvn-screen=episodes] .ep-hero .ep-genre { color:#ffdfa5; font-size:var(--read-copy-size); }
+:root[data-rvn-screen=episodes] .ep-hero .ep-intro { color:#fffaf2; font-weight:400; font-size:var(--read-story-size); }
+:root[data-rvn-screen=episodes] .ep-hero .ep-play { font-size:var(--read-copy-size); border-radius:.5rem; }
+:root[data-rvn-screen=episodes] #films { background:none; color:var(--read-type); }
+:root[data-rvn-screen=episodes] .ep-entry h3:lang(ar) { font:600 clamp(1.28rem,3vw,1.75rem)/1.5 var(--rvn-font-text); }
+:root[data-rvn-screen=episodes] :is(.ep-item .rvnEpisodeResumeControls button,.ep-entry time,.ep-language a) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=episodes] :is(.ep-behind,.ep-footer a,.ep-item .rvnEpisodeResumeControls button):hover { color:var(--read-accent-ink); }
+:root[data-rvn-screen=episodes] .ep-entry .ep-open { color:#ffe6ac; background:#0d131bf0; border-color:#e5c180; }
+:root[data-rvn-screen=episodes] .ep-entry:is(:hover,:focus-visible) .ep-open { background:var(--read-gilded); color:var(--read-on-gold); }
+:root[data-rvn-screen=episodes] .episodeModal {
+  color-scheme:dark;
+  --rvn-bg-void:#10171e; --rvn-bg-base:#1c252f; --rvn-bg-surface:#1b2631; --rvn-bg-elevated:#202e3b;
+  --rvn-ink-primary:#fffdf7; --rvn-ink-secondary:#f5eee1; --rvn-ink-muted:#dce5ec;
+  --rvn-moon-400:#ffda8f; --rvn-moon-300:#ffdc96; --rvn-border-control:#857d70; --rvn-focus-ring:#ffe2a4;
+  color:var(--rvn-ink-primary);
+}
+:root[data-rvn-screen=episodes] .episodeModal :is(.modalTitle p,.rvnNowPlaying span,.rvnNowPlaying small,.rvnEpisodeTabs small,.rvnTheaterBar button) { font-size:var(--read-hint-size); }
+
+/* The opening, the workshops and the two directories use their own tokens. */
+:root:is([data-rvn-screen=opening],[data-rvn-screen=night],[data-rvn-screen=workshop]) {
+  --rvn-plate:var(--read-gilded);
+  --rvn-plate-bright:linear-gradient(115deg,#ffd487,#ffe9bb);
+  --rvn-plate-ink:var(--read-on-gold);
+}
+:root[data-rvn-screen=opening] body.opening-visual {
+  --ink:var(--read-page); --alt:var(--read-wash); --panel:var(--read-sheet); --elevated:var(--read-sheet);
+  --line:var(--read-divider); --line-brass:var(--read-divider); --control:var(--read-edge);
+  --gold:var(--read-accent-ink); --gold-hi:var(--read-accent-ink); --text:var(--read-type);
+  --soft:var(--read-copy); --muted:var(--read-detail);
+  color-scheme:inherit; background:var(--ink);
+  font-family:var(--reading-font); font-size:var(--read-copy-size);
+}
+:root[data-rvn-screen=opening] body.opening-visual :is(.top,.opening-task-first) { background:var(--panel); box-shadow:0 3px 18px #0001; }
+:root[data-rvn-screen=opening] body.opening-visual[data-reading-night="true"] {
+  --paper:#181a19; --paper-ink:#fffdf8; --paper-muted:#e6ded0; --paper-line:#a9977b;
+}
+:root[data-rvn-screen=opening] .opening-visual :is(.lead,.msg p,.choice-with-effect>button,.hook-state,.opening-invitation p) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=opening] .opening-visual :is(.opening-chip,.who,.eyebrow,.status,.soft,.hook-review dt) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=opening] .taif-jump a { color:var(--read-accent-ink); border-color:var(--read-edge); background:var(--read-sheet); }
+
+:root[data-rvn-screen=workshop] [data-as-lobby] {
+  --dark:var(--read-page); --surface:var(--read-sheet); --elevated:var(--read-wash); --white:var(--read-type);
+  --copper:var(--read-accent-ink); --copper-hi:var(--read-accent-ink); --slate:var(--read-detail);
+  --edge:var(--read-divider); --edge-brass:var(--read-divider); --control:var(--read-edge);
+  color-scheme:inherit; color:var(--white); background:var(--dark); font-family:var(--reading-font);
+}
+:root[data-rvn-screen=workshop] [data-as-lobby] :is(.as-mast,.as-programme-nav,.as-other-wings) {
+  background:var(--surface);
+}
+:root[data-rvn-screen=workshop] [data-as-lobby] .as-hero { background:var(--surface); }
+:root[data-rvn-screen=workshop] [data-as-lobby] .as-hero p { color:var(--read-copy); font-size:var(--read-story-size); }
+:root[data-rvn-screen=workshop] [data-as-lobby] :is(.as-tile p,.as-tile .action,.as-programme-nav a,.as-room-filters button,.as-hero-actions a) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=workshop] [data-as-lobby] .as-tile small { font-size:var(--read-hint-size); }
+
+:root[data-rvn-screen=night] {
+  --night:var(--read-page); --surface:var(--read-sheet); --wood:var(--read-wash); --hover:var(--read-wash);
+  --paper:var(--read-type); --muted:var(--read-detail); --edge:var(--read-divider);
+  --edge-brass:var(--read-divider); --control:var(--read-edge); --gold:var(--read-accent-ink); --gold-hi:var(--read-accent-ink);
+}
+:root[data-rvn-screen=night] body { background:var(--night); font-family:var(--reading-font); font-size:var(--read-copy-size); }
+:root[data-rvn-screen=night] :is(.night-mast,.night-feature,.night-filters) { background:var(--surface); }
+/* The featured still rotates between different aspect ratios. Keep the
+   outline out of the image dimensions even on the narrowest displays. */
+:root[data-rvn-screen=night] .night-feature img { border:0; box-shadow:0 0 0 1px var(--edge); }
+:root[data-rvn-screen=night] [data-room=index] .night-heading { --paper:#fff; --muted:#f2f0e8; }
+:root[data-rvn-screen=night] :is(.night-intro,.night-card p,.night-ink-entry span,.night-filters a,.night-links a) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=night] :is(.night-search,.night-feature-meta,.night-card small) { font-size:var(--read-hint-size); }
+
+:root[data-rvn-screen=lab] {
+  --bg:var(--read-page); --card:var(--read-sheet); --gold:var(--read-accent-ink);
+  --ink:var(--read-type); --dim:var(--read-copy); --line:var(--read-divider);
+}
+:root[data-rvn-screen=lab] body { font:400 var(--read-copy-size)/1.8 var(--reading-font); background:var(--bg); }
+:root[data-rvn-screen=lab] :is(.lead,.card p) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=lab] :is(.go,.back,.num,.kicker,footer) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=lab] .card h2 { font-size:var(--read-story-size); }
+:root[data-rvn-screen=lab] .card:hover { background:var(--read-wash); border-color:var(--read-edge); }
+
+
+/* Keep the full poster and all six destinations visible at the default
+   size on short portrait screens. Only the poster scales down. */
+@media(max-width:700px) and (orientation:portrait) {
+  :root[data-rvn-screen=home]:not([data-large-type]) .hall {
+    --rows:24.5rem;
+    --film-w:min(100vw,max(10.75rem,(100svh - var(--rows))*var(--film)));
+  }
+  :root[data-rvn-screen=home][lang=en]:not([data-large-type]) .hall { --rows:26.5rem; }
+}
+@media(max-width:700px) and (max-height:740px) and (orientation:portrait) {
+  :root[data-rvn-screen=home][lang]:not([data-large-type]) .hall { --rows:21rem; }
+}
+
+@media(min-width:350px) and (max-width:700px) and (max-height:740px) and (orientation:portrait) {
+  :root[data-rvn-screen=home][lang=en]:not([data-large-type]) .hall { --rows:23.5rem; }
+}
+
+/* The archive lists and articles share the paper. A loaded experiment keeps
+   its own lighting and colours, including any colours denoting game state. */
+:root[data-rvn-screen=archive] {
+  background:var(--read-page); color:var(--read-type);
+  --gold:var(--read-accent-ink); --ice:var(--read-accent-ink); --muted:var(--read-detail);
+  --panel:var(--read-sheet); --hair:var(--read-divider);
+}
+:root[data-rvn-screen=archive] body {
+  font:400 var(--read-copy-size)/1.75 var(--reading-font);
+  background:var(--read-page);
+}
+:root[data-rvn-screen=archive] body::before { content:none; }
+:root[data-rvn-screen=archive] :is(.dh,.darticle,.dterminal,.dmap a,#wave-notes) {
+  background:var(--read-sheet); color:var(--read-type); border-color:var(--read-divider);
+}
+:root[data-rvn-screen=archive] .dh #dname { color:var(--read-copy); border-color:var(--read-divider); }
+:root[data-rvn-screen=archive] .dh .dbar { color:var(--read-type); font-size:1rem; }
+:root[data-rvn-screen=archive] .dh #dquiet[aria-pressed=true] { background:var(--read-wash); }
+:root[data-rvn-screen=archive] :is(.dhero,.w-cover,.w-promo,.skip) {
+  --gold:#ffda8f; --read-accent-ink:#ffda8f; color:#fff;
+}
+:root[data-rvn-screen=archive] :is(.dhero,.w-cover) p { color:#f1eee7; font-size:var(--read-copy-size); }
+:root[data-rvn-screen=archive] :is(.dhero,.drow) .daction { background:var(--read-gilded); color:var(--read-on-gold); }
+:root[data-rvn-screen=archive] .dlink { color:#fffaf2; background:#172332; }
+:root[data-rvn-screen=archive] :is(.darticle,.dterminal,.w-tools,#wave-notes) :is(button,input,select,textarea):not(.daction,[data-reel]) {
+  background:var(--read-sheet); color:var(--read-type); border-color:var(--read-edge);
+}
+:root[data-rvn-screen=archive] :is(.dintro,.dlist small,.dmeter,.w-count,.w-card small,.dfoot,.darticle del) {
+  color:var(--read-detail); font-size:var(--read-hint-size);
+}
+:root[data-rvn-screen=archive] :is(.dlist a,.w-card strong) { font:600 var(--read-copy-size)/1.55 var(--reading-font); }
+:root[data-rvn-screen=archive] :is(.darticle p,.darticle li,.dterminal p) { font-size:var(--read-story-size); color:var(--read-copy); }
+:root[data-rvn-screen=archive] :is(.dmap a,.darticle,.dterminal) :is(input,textarea)::placeholder { color:var(--read-detail); opacity:1; }
+:root[data-rvn-screen=archive] .w-tabs button[aria-pressed=true] { color:var(--read-accent-ink); background:var(--read-wash); border-color:currentColor; }
+:root[data-rvn-screen=archive] .dispatch-content:not(:has(.w-grid,.w-cover,.darticle)) {
+  color-scheme:dark;
+  background:#131c26; color:#fffdf9;
+  --gold:#ffda8f; --ice:#c1e9ff; --muted:#d7dee6; --panel:#192632; --hair:#5a6772;
+  --read-accent-ink:#ffda8f;
+  padding:clamp(.5rem,2vw,1.25rem); border-radius:.65rem;
+}
+:root[data-rvn-screen=archive] .dispatch-content :is(.wave-head p,.w-answer) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=archive] .dispatch-content .w-promo bdi { color:#ffdfa6; }
+:root[data-rvn-screen=archive] .dispatch-content .w-card>div { border-color:var(--read-edge); }
+@media(max-width:390px) {
+  :root[data-rvn-screen=archive] .dh .dbar { gap:2px; }
+  :root[data-rvn-screen=archive] .dh .dbar #dname { font-size:.875rem; line-height:1.4; text-wrap:balance; }
+  :root[data-rvn-screen=archive] .dfoot { flex-wrap:wrap; }
+}
+
+
+:root[data-rvn-screen=home] .homeMenuGroup bdi {
+  display:inline-block; white-space:nowrap; font-size:var(--read-hint-size);
+  color:var(--read-detail); font-variant-numeric:tabular-nums;
+}
+:root[data-rvn-screen=home] #desk-night[aria-pressed=true] {
+  color:var(--read-accent-ink); background:var(--read-wash); border-color:currentColor;
+}
+:root[data-rvn-screen=home] .world img {
+  outline-color:#ba8b47; box-shadow:0 2px 6px #3722081f;
+}
+
+/* The small destination art and each lobby use the same visual landmarks. */
+:root[data-rvn-screen=home] .rvnSeriesBadge {
+  background:radial-gradient(circle at 32% 26%,#41382e,#191919 66%);
+  color:#ffda8f; border-color:#9c6d30; box-shadow:inset 0 0 0 3px #211b13,inset 0 0 0 4px #94672d;
+}
+:root[data-rvn-screen=home] .rvnSeriesIconText small { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=home] .contactAsk :is(p,.rvnContactNote) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=home] .contactAsk .plateButton::after {
+  content:""; display:inline-block; width:.74em; height:.74em;
+  background:linear-gradient(currentColor,currentColor) right top / 100% 2px no-repeat,
+             linear-gradient(currentColor,currentColor) right top / 2px 100% no-repeat,
+             linear-gradient(135deg,transparent 42%,currentColor 43% 56%,transparent 57%);
+}
+:root[data-rvn-screen=episodes] .ep-hero {
+  --ep-art:min(61svh,41vw,40rem); margin-top:0; background:#101216;
+}
+:root[data-rvn-screen=episodes] .ep-hero-image {
+  mask-image:linear-gradient(#000 45%,transparent);
+  -webkit-mask-image:linear-gradient(#000 45%,transparent);
+}
+:root[data-rvn-screen=episodes] .ep-hero-image img { object-position:50% 4%; }
+:root[data-rvn-screen=episodes] .ep-art-recovery { order:5; }
+:root[data-rvn-screen=episodes] .ep-art-recovery:not(:has(.rvnMediaRetryRow:not([hidden]))) { display:none; }
+:root[data-rvn-screen=episodes] .ep-art-recovery .rvnMediaRetryLabel { display:none; }
+:root[data-rvn-screen=episodes] .ep-art-recovery .rvnMediaRetryRow { justify-content:center; }
+:root[data-rvn-screen=episodes] :is(.ep-art-recovery,.rvnMediaPosterStatus) :is(.rvnMediaNotice,.rvnMediaRetryResult,.rvnMediaRetryLabel) {
+  color:#f7eedf; font:400 var(--read-hint-size)/1.6 var(--reading-font);
+}
+:root[data-rvn-screen=episodes] .rvnMediaRetry {
+  color:#ffda8f; border-color:#aa834a; background:#161719; font:600 var(--read-copy-size)/1.5 var(--reading-font);
+}
+@media(max-width:680px) {
+  :root[data-rvn-screen=episodes] .ep-hero { --ep-art:min(60vw,56svh); }
+}
+/* The original harbour greets daytime visitors. At night the same city
+   opens on the station platform. Both use the same high-contrast caption. */
+:root[data-rvn-screen=night][data-reading=night] [data-room=index] .night-heading {
+  background-image:url(./home/gold/rail-1440.webp); background-position:center 30%;
+}
+@media(max-width:640px) {
+  :root[data-rvn-screen=night][data-reading=night] [data-room=index] .night-heading { background-image:url(./home/gold/rail-840.webp); }
+}
+:root[data-rvn-screen=night] [data-room=index] .night-heading { overflow:hidden; grid-template-columns:minmax(0,1fr); }
+:root[data-rvn-screen=night] [data-room=index] .night-heading::before { background:none; }
+:root[data-rvn-screen=night] [data-room=index] .night-heading h1 {
+  position:relative; color:#ffdf9d; text-shadow:0 2px 8px #000;
+}
+/* Anchor the shade to the first line so it grows with the caption. */
+:root[data-rvn-screen=night] [data-room=index] .night-heading h1::before {
+  content:""; position:absolute; inset:-3rem -100vw -100vh; z-index:-1;
+  background:linear-gradient(transparent,#0e1016bd 3.6rem,#0e1016f2 10rem);
+}
+:root[data-rvn-screen=night] [data-room=index] .night-heading .night-intro { text-shadow:0 2px 6px #000; }
+:root[data-rvn-screen=ink] {
+  --night:var(--read-page); --surface:var(--read-sheet); --elevated:var(--read-wash);
+  --wood:var(--read-wash); --hover:var(--read-wash);
+  --paper:var(--read-type); --muted:var(--read-copy); --edge:var(--read-divider);
+  --edge-brass:var(--read-divider); --control:var(--read-edge); --gold:var(--read-accent-ink); --gold-hi:var(--read-accent-ink);
+}
+:root[data-rvn-screen=ink] body { color:var(--paper); font:400 var(--read-copy-size)/1.7 var(--reading-font); }
+:root[data-rvn-screen=ink] :is(.ink-filters,.night-mast,.ink-programme[data-all] .ink-listing:first-child) {
+  background:var(--surface); box-shadow:none;
+}
+:root[data-rvn-screen=ink] :is(.ink-count,.ink-listing-copy small) { font-size:var(--read-hint-size); }
+:root[data-rvn-screen=ink] :is(.ink-entry-action,.ink-listing-copy p,.ink-filters button,.night-heading .night-intro) { font-size:var(--read-copy-size); }
+:root[data-rvn-screen=ink] .ink-listing h2 { line-height:1.5; }
+:root[data-rvn-screen=ink] [data-room=ink-studio] .night-heading,
+:root[data-rvn-screen=lab] .intro {
+  --vignette:url(./home/gold/ink-840.webp);
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(35%,.8fr);
+  align-content:center; column-gap:clamp(1rem,5vw,4rem); padding-block:1.75rem;
+}
+:root[data-rvn-screen=lab] .intro { --vignette:url(./home/gold/observatory-840.webp); }
+:root[data-rvn-screen=ink] [data-room=ink-studio] .night-heading::before,
+:root[data-rvn-screen=lab] .intro::before {
+  content:""; grid-column:2; grid-row:1/span 3; width:100%; aspect-ratio:16/9;
+  align-self:center; background:var(--vignette) center / cover no-repeat;
+  box-shadow:inset 0 0 0 1px #a978407a,0 5px 20px #442c1217; border-radius:.5rem;
+}
+:root[data-rvn-screen=ink] .night-heading h1,
+:root[data-rvn-screen=lab] .kicker { align-self:end; }
+:root[data-rvn-screen=lab] #lab-title { align-self:center; }
+@media(max-width:684px) {
+  :root[data-rvn-screen=ink] [data-room=ink-studio] .night-heading,
+  :root[data-rvn-screen=lab] .intro {
+    grid-template-columns:1fr; padding-block:1.2rem;
+  }
+  :root[data-rvn-screen=ink] [data-room=ink-studio] .night-heading::before,
+  :root[data-rvn-screen=lab] .intro::before {
+    grid-area:1/1; max-height:12rem; aspect-ratio:2.4; margin-bottom:1.1rem;
+  }
+  :root[data-rvn-screen=ink] [data-room=ink-studio] .night-heading h1 { font-size:2.35rem; }
+}
+/* Original case reader and its workbench use the same paper and controls. */
+:root[data-rvn-screen=case], :root[data-rvn-screen=case] body {
+  --ink:var(--read-page); --panel:var(--read-sheet); --elevated:var(--read-wash);
+  --text:var(--read-type); --soft:var(--read-copy); --muted:var(--read-detail);
+  --line:var(--read-divider); --line-brass:var(--read-edge); --control:var(--read-edge);
+  --gold:var(--read-accent-ink); --gold-hi:var(--read-accent-ink);
+  color:var(--text); background:var(--ink);
+}
+:root[data-rvn-screen=case] body { font:400 var(--read-copy-size)/1.8 var(--reading-font); }
+:root[data-rvn-screen=case] #scene-body { font-size:var(--read-story-size); }
+:root[data-rvn-screen=case] :is(.speaker,.case-art figcaption,#save-status) { font-size:var(--read-hint-size); }
+
+/* A direct visit has no player. Leave both actions in the header, in flow. */
+@font-face {
+  font-family:Cinzel; src:url("../terminal-preview/assets/cinzel.woff2") format("woff2");
+  font-weight:400 700; font-display:swap;
+}
+:root[data-rvn-screen=lab] .wrap > header { flex-wrap:wrap; }
+:root[data-rvn-screen=lab] header .back { margin-inline-end:auto; }
+#standalone-reading {
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+  min-width:44px; min-height:44px; padding-inline:.5rem; cursor:pointer;
+  border:1px solid var(--read-edge); border-radius:.4rem;
+  color:var(--read-accent-ink); background:var(--read-sheet); font:600 1rem/1.5 var(--reading-font);
+}
+#standalone-reading:hover { background:var(--read-wash); }
+:root[data-rvn-screen] :is(.night-bar,.wrap>header) [data-raven-visitor-widget] .rvw-launcher {
+  position:static; display:flex; border-radius:.4rem;
+  box-shadow:none; min-width:44px; min-height:44px; justify-content:center;
+}
+@media(max-width:680px) {
+  :root[data-rvn-screen] :is(.night-bar,.wrap>header) [data-raven-visitor-widget] .rvw-launcher {
+    padding:0; gap:0;
+  }
+  #standalone-reading { padding-inline:0; }
+  #standalone-reading span,
+  :root[data-rvn-screen] :is(.night-bar,.wrap>header) .rvw-launcher span {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  :root[data-rvn-screen] :is(.night-bar,.wrap>header) { gap:.35rem; }
+  :root[data-rvn-screen] .night-bar .night-brand { letter-spacing:.09em; font-size:1.06rem; }
+  :root[data-rvn-screen] .night-bar .night-wing { font-size:1rem; padding-inline-start:.45rem; }
+  :root[data-rvn-screen] .night-bar .night-lang { padding-inline:.3rem; }
+  :root[data-rvn-screen=lab] .brand { letter-spacing:.12em; }
+}
+:root[data-rvn-screen=ink] .ink-programme[data-all] .ink-listing:first-child .ink-entry-action {
+  background:var(--read-gilded); color:var(--read-on-gold); line-height:1.6;
+}
+@media(max-width:510px) {
+  :root[data-rvn-screen=ink] .ink-programme[data-all] .ink-listing:first-child {
+    grid-template-columns:1fr;
+  }
+  :root[data-rvn-screen=ink] .ink-programme[data-all] .ink-listing:first-child img {
+    max-height:12rem; aspect-ratio:2; height:auto;
+  }
+}
+
+/* At 200% browser type size, allow long words to wrap inside their grid cell. */
+:root:is([data-rvn-screen=ink],[data-rvn-screen=night]) :is(h1,h2,h3,.ink-entry-action,.night-intro) {
+  min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere;
+}
+@media(max-width:470px) {
+  :root[data-rvn-screen=night]:lang(en) [data-room=index] .night-heading h1 {
+    font-size:calc(1.68rem + 5vw);
+  }
+  :root[data-rvn-screen=night]:lang(en) .night-directory-head h2 { font-size:calc(.95rem + 3vw); }
+  :root:is([data-rvn-screen=night],[data-rvn-screen=ink]) .night-mast { position:static; }
+  :root[data-rvn-screen=ink] .ink-listing-copy { overflow-wrap:anywhere; }
+}

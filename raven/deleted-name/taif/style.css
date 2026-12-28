@@ -123,8 +123,8 @@ body[data-wait] main :is(button,select){pointer-events:none;cursor:progress}
 .film-shade{z-index:0;pointer-events:none;background:linear-gradient(90deg,transparent 55%,#0c1015),linear-gradient(0deg,#070c11a8,transparent 36%,transparent 81%,#070c1166)}
 .court .image{background-image:url(art/court.webp)}
 .threshold .image{background-image:url(art/threshold.webp)}
-.keeper .image{background-image:url(art/keeper.webp);background-position:64% 32%}
-.visitor .image{background-image:url(art/visitor.webp);background-position:51% 27%}
+.keeper .image{background-image:url(art/lamplight.webp);background-position:center 36%}
+.visitor .image{background-image:url(art/rainlight.webp);background-position:center 36%}
 .table .image{background-image:url(art/table.webp);background-position:56% 57%}
 .night .image{background-image:url(art/night.webp);background-position:5% center}
 .letter .image,.ledger .image{top:0;bottom:auto;height:300%;background-size:max(100%,100dvh + 100dvh) 100%;background-position:center top}
@@ -184,6 +184,32 @@ body[data-wait] main :is(button,select){pointer-events:none;cursor:progress}
 .slip p{font:400 1.2rem/1.6 var(--serif)}
 .slip .text-button{color:#573717;font-size:.88em;margin-top:auto;align-self:flex-start;padding:0}
 .slip .text-button:focus-visible{outline-color:#2d1706}
+.photograph{
+ display:block;flex:none;position:relative;width:clamp(3rem,12vw,4.5rem);aspect-ratio:1;
+ background:url(art/witnesses.webp) 0 0 / 200% 200% no-repeat;
+ border-radius:3px;box-shadow:0 0 0 1px #b79256,0 2px 7px #2f1b1030
+}
+.photograph.w2{background-position:100% 0}
+.photograph.w3{background-position:0 100%}
+.photograph.w4{background-position:100% 100%}
+.choice .photograph .icon{
+ position:absolute;bottom:-.25rem;inset-inline-end:-.26rem;
+ color:#292012;background:#ffda90;border:1px solid #714400;
+ width:1.4rem;height:1.4rem;border-radius:50%;padding:.15rem
+}
+.slip strong{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+.slip .photograph{width:2.75rem}
+.stage:has(.photograph){display:grid;place-items:center}
+.stage .photograph{
+ width:min(52%,42vh,24rem);transform:rotate(-4deg);border-radius:1px;
+ border:clamp(6px,.75vw,11px) solid #f5e6c9;border-bottom-width:clamp(15px,2.3vw,32px);
+ box-shadow:1px 1px 1px 1px #b79b73,0 6px 25px #170802aa
+}
+.stage .photograph::before{
+ content:"";position:absolute;inset-inline-start:13%;top:-1rem;
+ width:4.6%;height:19%;border:2px solid #9b733a;border-radius:1rem;
+ box-shadow:1px 1px 2px #221706,inset 1px 1px 1px #f7dca7;transform:rotate(6deg)
+}
 .sequence{list-style:none;display:grid;gap:.46rem;margin-top:1rem}
 .sequence li{display:flex;align-items:center;gap:1em;min-height:44px;padding:.45rem .78rem;background:#0b1016;border:1px dashed #706144;color:var(--soft);border-radius:3px}
 .sequence .placed{border-style:solid;color:var(--gold);font-weight:600}
@@ -296,7 +322,8 @@ dialog::backdrop{background:#04090dcf;backdrop-filter:blur(5px)}
  .inside{background:#0b1015}
  .stage{position:relative;height:clamp(165px,32dvh,330px);width:100%;flex:none}
  .image{background-position:center 46%}
- .visitor .image,.keeper .image{background-position:50% 19%;background-size:clamp(100%,54dvh,620px) auto}
+ .visitor .image,.keeper .image{background-position:50% 26%;background-size:cover}
+ .stage .photograph{width:clamp(126px,24dvh,250px);justify-self:end;margin-inline-end:12%}
  .table .image{background-position:center 66%}
  .threshold .image{background-position:54% 65%}
  .letter .image,.ledger .image{background-size:max(100%,min(64dvh,660px)) 100%}

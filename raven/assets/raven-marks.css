@@ -1,0 +1,81 @@
+/* A single strip of 26 engraved 32-unit signs. Each row advances the mask
+   by 1 / (26 - 1). Labels stay as ordinary text when the language changes. */
+[data-rvn-mark="door"] { --mark-row:0; }
+[data-rvn-mark="reel"] { --mark-row:1; }
+[data-rvn-mark="seal"] { --mark-row:2; }
+[data-rvn-mark="ledger"] { --mark-row:3; }
+[data-rvn-mark="books"] { --mark-row:4; }
+[data-rvn-mark="lantern"] { --mark-row:5; }
+[data-rvn-mark="road"] { --mark-row:6; }
+[data-rvn-mark="evidence"] { --mark-row:7; }
+[data-rvn-mark="archive"] { --mark-row:8; }
+[data-rvn-mark="games"] { --mark-row:9; }
+[data-rvn-mark="tools"] { --mark-row:10; }
+[data-rvn-mark="projector"] { --mark-row:11; }
+[data-rvn-mark="moon"] { --mark-row:12; }
+[data-rvn-mark="ink"] { --mark-row:13; }
+[data-rvn-mark="microscope"] { --mark-row:14; }
+[data-rvn-mark="plan"] { --mark-row:15; }
+[data-rvn-mark="camera"] { --mark-row:16; }
+[data-rvn-mark="broadcast"] { --mark-row:17; }
+[data-rvn-mark="ticket"] { --mark-row:18; }
+[data-rvn-mark="studio"] { --mark-row:19; }
+[data-rvn-mark="creator"] { --mark-row:20; }
+[data-rvn-mark="pictures"] { --mark-row:21; }
+[data-rvn-mark="post"] { --mark-row:22; }
+[data-rvn-mark="montage"] { --mark-row:23; }
+[data-rvn-mark="clock"] { --mark-row:24; }
+[data-rvn-mark="raven"] { --mark-row:25; }
+
+@supports (mask-image:url("")) or (-webkit-mask-image:url("")) {
+  [data-rvn-mark]::before {
+    --mark-scale:1.45rem;
+    content:"";
+    display:block;
+    flex:none;
+    width:var(--mark-scale);
+    height:var(--mark-scale);
+    pointer-events:none;
+    background:var(--reading-link,var(--read-accent-ink,#b78642));
+    -webkit-mask:url(./raven-marks.svg) 0 calc(var(--mark-row)*4%) / 100% 2600% no-repeat;
+    mask:url(./raven-marks.svg) 0 calc(var(--mark-row)*4%) / 100% 2600% no-repeat;
+  }
+  .homeMenuGroup [data-rvn-mark], .archive-destinations [data-rvn-mark] {
+    column-gap:clamp(.4rem,1.45vw,.75rem);
+    justify-content:flex-start;
+    overflow-wrap:anywhere;
+  }
+  .archive-destinations [data-rvn-mark]::after { margin-inline-start:auto; }
+  .archive-entry .archive-features [data-rvn-mark] {
+    grid-template-columns:auto auto;
+    gap:0 clamp(.28rem,1.6vw,.6rem);
+    justify-content:center;
+    align-items:center;
+    justify-items:start;
+    border-radius:0;
+  }
+  .archive-entry .archive-features [data-rvn-mark]::before {
+    grid-area:1/1/3/2;
+    --mark-scale:clamp(1.6rem,7vw,2.2rem);
+  }
+  .archive-entry .archive-features [data-rvn-mark] span::before { content:none; }
+  @media(max-width:365px) {
+    .homeMenuGroup [data-rvn-mark]::before,.archive-destinations [data-rvn-mark]::before { --mark-scale:1.25rem; }
+    .archive-entry .archive-features [data-rvn-mark]::before { --mark-scale:1.38rem; }
+  }
+  @media(max-width:406px) {
+    .archive-entry:lang(en) .archive-features [data-rvn-mark]::before { --mark-scale:1.22rem; }
+    .archive-entry .archive-destinations a::after { content:none; }
+  }
+  @media(max-width:490px) {
+    :root[data-large-type] .archive-entry .archive-features [data-rvn-mark] {
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+    :root[data-large-type] .archive-entry .archive-features [data-rvn-mark]::before { --mark-scale:1.65rem; }
+  }
+}
+@media(forced-colors:active) {
+  [data-rvn-mark]::before { background:LinkText; forced-color-adjust:none; }
+}
