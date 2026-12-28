@@ -38,7 +38,7 @@ export function execute(command, en, at = new Date()) {
     case 'RAVEN':return {line:t('النسخة العامة من أرشيف رايفن.','The public RAVEN archive.')};
     case 'PLAY 1':return {line:'RAVEN 17',href:new URL('../episodes/?episode=1',import.meta.url).href,label:t('الحلقة الأولى','Episode one')};
     case 'CLEAR':return {line:''};
-    default: return {invalid:true,line:t('أمر غير معروف. اكتب HELP لعرض الأوامر.','Unknown command. Type HELP for the list.')};
+    default: return {invalid:true,line:t('أمر غير معروف. اكتب HELP لعرض الأوامر.','UNKNOWN COMMAND. Type HELP for the list.')};
   }
 }
 export function print(out, data){

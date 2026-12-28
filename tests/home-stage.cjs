@@ -145,7 +145,7 @@ test('the homepage hall', async t => {
     assert.deepEqual(sheets.filter(name => /raven-(homepage-v6|home-focus|redesign-v1|polish-v2|visual-home)\.css/.test(name)), [], 'the retired layers stay unlinked');
   }));
 
-  for (const [width, height] of [[844,390],[320,640]]) await t.test(`${width}×${height}: the welcome keeps its words clear of the bar and every door in reach`, () => visit({width, height, touch:true, seen:false}, async ({page}) => {
+  for (const [width, height] of [[844,390],[320,640],[320,568]]) await t.test(`${width}×${height}: the welcome keeps its words clear of the bar and every door in reach`, () => visit({width, height, touch:true, seen:false}, async ({page}) => {
     const gate = page.locator('#archive-entry-gate');
     await expect(gate).toBeVisible();
     await page.waitForTimeout(400);
@@ -153,6 +153,9 @@ test('the homepage hall', async t => {
     assert.ok((await box('h1')).top >= (await box('.archive-entry-bar')).bottom - 1, 'the question starts below the bar');
     assert.ok((await box('#archive-enter')).height <= 60, 'the main door keeps its words on one line');
     assert.equal(await gate.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth), true);
+    if (width === 320) {
+      await expect(gate.locator('.featuredGames.compact')).toBeInViewport({ratio:1});
+    }
     const last = gate.locator('.archive-destinations a').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ratio:1});

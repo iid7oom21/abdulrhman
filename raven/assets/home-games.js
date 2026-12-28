@@ -53,6 +53,18 @@ completion.append(filter.querySelector('[value="done"]'), filter.querySelector('
 const quickGroups = document.createElement('optgroup');
 groups.forEach((name, i) => quickGroups.append(new Option(name, String(i))));
 filter.append(completion, quickGroups);
+// A bookmark already has a hash. The welcome can also select its first
+// destination after the hall loads. Only apply the default on fresh entry.
+const gameDoor = () => location.hash === '#games' || location.hash.startsWith('#game-');
+function enterFromWelcome(event) {
+  if (!gameDoor() || new URL(event.oldURL).hash || query.value || filter.value !== 'all') return;
+  if (mix.editing || mix.snapshot().personal) return;
+  filter.value = 'games';
+  list();
+}
+if (gameDoor()) filter.value = 'games';
+else if (!location.hash) window.addEventListener('hashchange', enterFromWelcome, {once:true});
+
 document.querySelector('.arcadeAll')?.addEventListener('click', event => {
   if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   query.value = '';
@@ -189,6 +201,7 @@ window.RavenLibrary = {
     };
   },
   restore(saved) {
+    window.removeEventListener('hashchange', enterFromWelcome);
     mix.restore(saved.tape);
     query.value = saved.query || '';
     filter.value = saved.filter;
@@ -212,10 +225,19 @@ window.addEventListener('storage', event => {
 
 // The shell owns Back/Forward. A game entered from the gallery gets one history
 // entry, even if the visitor plays several rounds or follows a next-game link.
+function focusCover(link) {
+  if (!link?.isConnected) return;
+  link.focus({preventScroll:true});
+  const row = link.closest('#featured-games');
+  if (row) row.scrollIntoView({block:'start', behavior:'instant'});
+  else link.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+}
+
 function launch(id, from) {
   if (!active) {
     opener = from;
-    from?.focus({preventScroll:true});
+    // The shell will restore the exact scroll position saved by pushState.
+    focusCover(from);
     if (!mix.keepHash && location.hash !== '#games') history.replaceState(null, '', '#games');
     history.pushState({fromGames:true}, '', '#game-' + id);
   } else {
@@ -257,8 +279,7 @@ function syncPlayer() {
     dialog.close();
     theater(false);
     if ((location.hash === '#games'||mix.keepHash) && opener?.isConnected) {
-      opener.focus({preventScroll:true});
-      opener.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+      focusCover(opener);
       const target = opener;
       fullscreenExit?.then(() => {
         if (!active) target.focus({preventScroll:true});

@@ -324,10 +324,16 @@ const COPY = {
     response: 'وصل رد غير صالح للعرض. بقي سؤالك هنا؛ يمكنك إعادة المحاولة.',
     rate: 'بلغ المساعد حد الاستخدام المؤقت. انتظر قليلًا قبل المحاولة مرة أخرى.',
     localRate: 'بلغت حد هذا الزائر: ١٠ أسئلة خلال ١٠ دقائق. انتظر انتهاء النافذة؛ مسح المحادثة لا يصفّر الحد.',
-    quotaCount: 'أسئلة متبقية في نافذة ١٠ دقائق',
+    count: 'حرف', quotaCount: 'أسئلة متبقية',
+    quick: 'اختصارات الأرشيف', terminal: 'الطرفية السرية',
+    prompts: [
+      ['🎯 رشّح لي تجربة (2–5 د)', 'عندي من دقيقتين إلى خمس دقائق ومزاجي غموض. رشّح لي 3 تجارب من مكتبة رايفن، ورتّبها حسب الوقت مع سبب قصير لكل ترشيح.'],
+      ['🕵️ تلميح عادل للقضية', 'أعطني تلميحًا عادلًا لافتتاح «الاسم المحذوف». اسألني عمّا لاحظت وساعدني أفرّق بين الدليل والافتراض، بدون حرق أو اختلاق حل.'],
+      ['🎬 ناقد بعد العرض', 'في تحدّي قطع اللقطة من «بعد العرض»، قارن بين افتتاح المشهد بلقطة واسعة، أو من خلف الكتف، أو بتفصيل الورق والهاتف. أيها يبني التوتر أفضل خلال 12–20 ثانية، ولماذا؟'],
+    ],
     secure: 'تعذّر إنشاء مفتاح طلب آمن في هذا المتصفح. لم يُرسل السؤال لتجنب طلبات مكررة. استخدم HTTPS ومتصفحًا حديثًا ثم حاول مجددًا.',
     input: 'اكتب سؤالًا من 1 إلى 1200 حرف.', limit: 'بلغت هذه المحادثة 12 سؤالًا. امسحها لبدء محادثة جديدة.',
-    done: 'وصل رد الأرشيف.', count: 'حرف من 1200', unsupported: 'متصفحك لا يدعم نافذة المساعد. جرّب متصفحًا حديثًا.',
+    done: 'وصل رد الأرشيف.', unsupported: 'متصفحك لا يدعم نافذة المساعد. جرّب متصفحًا حديثًا.',
   },
   en: {
     launcher: 'Ask the archive', title: 'Ask the archive', kicker: 'RAVEN visitor assistant', close: 'Close assistant',
@@ -353,10 +359,16 @@ const COPY = {
     response: 'The reply could not be safely displayed. Your question is still here; you can retry.',
     rate: 'The assistant has reached a temporary usage limit. Wait a little before trying again.',
     localRate: 'This visitor has reached 10 questions in 10 minutes. Wait for the rolling window; clearing the conversation does not reset it.',
-    quotaCount: 'questions remaining in the rolling 10-minute window',
+    count: 'chars', quotaCount: 'left',
+    quick: 'Archive shortcuts', terminal: 'Secret terminal',
+    prompts: [
+      ['🎯 Pick an experience (2–5 min)', 'I have 2–5 minutes and I’m in the mood for mystery. Recommend 3 experiences from the RAVEN library, sorted by time, with a short reason for each.'],
+      ['🕵️ Fair case hint', 'Give me a fair hint for the opening of The Deleted Name. Ask what I noticed and help separate evidence from assumptions without spoilers or invented solutions.'],
+      ['🎬 After-Show critic', 'For the After-Show cut challenge, compare opening with a wide shot, an over-the-shoulder shot, or a detail of the paper and phone. Which builds tension best in 12–20 seconds, and why?'],
+    ],
     secure: 'This browser could not create a secure request key. Your question was not sent, to avoid duplicate requests. Use HTTPS and a current browser, then try again.',
     input: 'Write a question between 1 and 1200 characters.', limit: 'This conversation has reached 12 questions. Clear it to start a new conversation.',
-    done: 'The archive replied.', count: 'characters of 1200', unsupported: 'Your browser does not support the assistant dialog. Try a current browser.',
+    done: 'The archive replied.', unsupported: 'Your browser does not support the assistant dialog. Try a current browser.',
   },
 };
 
@@ -428,6 +440,15 @@ export function mountWidget(view = window) {
   error.setAttribute('role', 'alert');
   const form = node('form', 'rvw-form');
   form.noValidate = true;
+  const quickBar = node('div', 'rvw-quick-bar');
+  quickBar.setAttribute('role', 'group');
+  const shortcuts = COPY.ar.prompts.map(() => button('rvw-quick-chip'));
+  const terminal = node('a', 'rvw-quick-chip');
+  const symbol = node('bdi', '', '>_');
+  symbol.dir = 'ltr';
+  const terminalLabel = node('span');
+  terminal.append(symbol, terminalLabel);
+  quickBar.append(...shortcuts, terminal);
   const label = node('label', 'rvw-label');
   label.htmlFor = 'raven-visitor-question';
   const input = node('textarea', 'rvw-input');
@@ -441,13 +462,20 @@ export function mountWidget(view = window) {
   input.setAttribute('aria-describedby', 'raven-visitor-privacy raven-visitor-count raven-visitor-status raven-visitor-error');
   const count = node('p', 'rvw-count');
   count.id = 'raven-visitor-count';
+  // Keep each ratio in reading order inside the surrounding Arabic text.
+  const characters = node('bdi');
+  const questions = node('bdi');
+  characters.dir = questions.dir = 'ltr';
+  const characterUnit = node('span');
+  const questionUnit = node('span');
+  count.append(characters, characterUnit, questions, questionUnit);
   const actions = node('div', 'rvw-actions');
   const send = button('rvw-send');
   send.type = 'submit';
   const retry = button('rvw-retry');
   const cancel = button('rvw-cancel');
   actions.append(send, retry, cancel);
-  form.append(label, input, count, actions);
+  form.append(quickBar, label, input, count, actions);
   const footer = node('div', 'rvw-footer');
   const clear = button('rvw-clear');
   const confirmation = node('div', 'rvw-confirm');
@@ -531,7 +559,10 @@ export function mountWidget(view = window) {
     transcript.setAttribute('aria-label', t('log'));
     label.textContent = t('label');
     input.placeholder = t('placeholder');
-    count.textContent = `${input.value.length} / 1200 — ${t('count')} · ${allowance.remaining} / 10 ${t('quotaCount')}`;
+    characters.textContent = `${input.value.length} / ${LIMITS.prompt}`;
+    characterUnit.textContent = ` ${t('count')} · `;
+    questions.textContent = `${allowance.remaining} / ${LIMITS.visitorQuestions}`;
+    questionUnit.textContent = ` ${t('quotaCount')}`;
     send.textContent = t('send');
     cancel.textContent = t('cancel');
     clear.textContent = t('clear');
@@ -543,6 +574,7 @@ export function mountWidget(view = window) {
     const quotaBlocked = !allowance.remaining && !samePendingPayload();
     input.disabled = !ready;
     input.readOnly = Boolean(task);
+    for (const chip of shortcuts) chip.disabled = input.disabled || input.readOnly;
     send.disabled = !ready || Boolean(task) || quotaBlocked || !input.value.trim() || input.value.trim().length > LIMITS.prompt;
     clear.disabled = Boolean(task) || (!history.length && !pending && !input.value);
     retry.hidden = Boolean(task) || (service === 'ready' && !pending && !errorKey);
@@ -704,7 +736,34 @@ export function mountWidget(view = window) {
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog();
   });
-  listen(input, 'input', () => { if (errorKey === 'input') errorKey = ''; sync(); });
+  function translateShortcuts() {
+    quickBar.setAttribute('aria-label', t('quick'));
+    shortcuts.forEach((chip, i) => { chip.textContent = t('prompts')[i][0]; });
+    terminalLabel.textContent = ' ' + t('terminal');
+    terminal.href = new URL('../terminal-preview/' + (lang === 'en' ? '?lang=en' : ''), import.meta.url).href;
+  }
+  translateShortcuts();
+  function draftChanged() {
+    if (errorKey === 'input') errorKey = '';
+    sync();
+  }
+  shortcuts.forEach((chip, i) => listen(chip, 'click', () => {
+    if (chip.disabled) return;
+    input.value = t('prompts')[i][1];
+    draftChanged();
+    input.focus();
+  }));
+  // Keep the soundtrack and conversation alive in the persistent site player.
+  listen(terminal, 'click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = new URL('../dispatch/#terminal', import.meta.url);
+    target.searchParams.set('lang', lang);
+    if (view.RavenSite?.navigate?.(target.href)) {
+      event.preventDefault();
+      closeDialog();
+    }
+  });
+  listen(input, 'input', draftChanged);
   // Enter creates a newline in the textarea; submission uses the native form.
   listen(form, 'submit', event => { event.preventDefault(); void sendMessage(input.value); });
   listen(retry, 'click', () => {
@@ -735,6 +794,7 @@ export function mountWidget(view = window) {
     const next = language(doc.documentElement.lang);
     if (next === lang) return;
     lang = next;
+    translateShortcuts();
     sync();
     renderLog();
   });
