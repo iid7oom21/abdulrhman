@@ -1,3 +1,4 @@
+import { shiftStep } from './raven/assets/shift-info.js';
 import { showGames } from './raven/assets/featured-games.js?v=midnight-1';
 
 // A session welcome, independent of the persistent soundtrack and page routing.
@@ -46,7 +47,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     </header>
     <div class="archive-entry-content">
       <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
-      <p id="archive-entry-copy">سينما وألعاب وورش</p>
+      <a id="archive-entry-copy"><span></span><strong></strong></a>
       <div class="archive-doors">
         <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
         <button id="archive-skip" type="button">ادخل بدون موسيقى</button>
@@ -122,7 +123,12 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     }
     dialog.dir = en ? 'ltr' : 'rtl';
     dialog.querySelector('#archive-entry-title').textContent = en ? 'Where to tonight?' : 'أين تبدأ الليلة؟';
-    dialog.querySelector('#archive-entry-copy').textContent = en ? 'Cinema, games and workshops' : 'سينما وألعاب وورش';
+    const invitation = dialog.querySelector('#archive-entry-copy');
+    const step = shiftStep();
+    invitation.href = new URL('raven/dispatch/?lang='+dialog.lang+'#patrol', root).href;
+    invitation.firstElementChild.textContent = step === 3 ? (en ? 'Your ending' : 'نهايتك') :
+      step >= 0 ? (en ? 'Continue' : 'تابع التحقيق') : (en ? 'New case' : 'تحقيق جديد');
+    invitation.lastElementChild.textContent = en ? 'The Last Shift' : 'الوردية الأخيرة';
     jump.querySelector('span').textContent = en ? 'Quick access' : 'وصول سريع';
     destinations.setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';

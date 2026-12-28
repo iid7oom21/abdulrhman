@@ -353,18 +353,30 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 }
 .archive-entry[lang="en"] h1 { font-size:clamp(1.75rem,3vw,2.5rem); }
 #archive-entry-copy {
-  margin:0;
-  color:var(--rvn-ink-secondary);
+  min-height:44px;
+  color:#efd3ac;
+  display:inline-flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:.55rem;
+  margin-block:-.18rem;
+  text-decoration:none;
   font-size:1rem;
-  line-height:1.5;
 }
+#archive-entry-copy span { color:#b3c8db; font-size:.91em; display:inline-flex; align-items:center; gap:.45rem; }
+#archive-entry-copy span::before { content:''; width:6px; height:6px; border-radius:50%; background:#fc9074; box-shadow:0 0 9px #ff754caa; }
+#archive-entry-copy strong { font-weight:500; }
+#archive-entry-copy:hover strong { text-decoration:underline; text-underline-offset:.23rem; }
+#archive-entry-copy::after { content:''; width:7px; height:7px; border-block-start:1px solid; border-inline-end:1px solid; transform:rotate(-45deg); }
+#archive-entry-copy:dir(ltr)::after { transform:rotate(45deg); }
 .archive-doors {
   display:flex;
   align-items:stretch;
   justify-content:center;
   flex-wrap:wrap;
   gap:.75rem;
-  margin-block:1rem .5rem;
+  margin-block:.28rem .5rem;
 }
 .archive-doors button {
   display:inline-flex;

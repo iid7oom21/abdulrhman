@@ -35,7 +35,8 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/featured-games.css?v=art-1" rel="stylesheet"/>
 <link href="./arcade/cards.css?v=desk-1" rel="stylesheet"/>
 <link href="./assets/home-games.css?v=vault-1" rel="stylesheet"/>
-<link rel="modulepreload" href="./assets/home-games.js?v=midnight-1">
+<link href="./assets/atlas.css?v=atlas-1" rel="stylesheet"/>
+<link rel="modulepreload" href="./assets/home-games.js?v=atlas-1">
 <link href="./assets/raven-hall-layout-v2.css?v=hall-covers-1" rel="stylesheet"/>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RAVEN">
@@ -89,6 +90,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 </div>
 <div class="homeMenuGroup"><p data-rvn-visual="playAndMake">العب واصنع</p>
 <a href="#home-arcade" data-rvn-visual="library">مكتبة رايفن</a>
+<a id="shift-menu" href="./dispatch/#patrol">الوردية الأخيرة</a>
 <a id="wave-menu" href="./dispatch/#dunes">ليالي الطريق · 101–200</a><a id="vault-menu" href="./dispatch/#vault">ملفات الظل · 201–250</a>
 <a id="desk-menu" href="./dispatch/">أرشيف منتصف الليل</a>
 <a href="#games" data-rvn-visual="arcade">صالة الألعاب</a>
@@ -169,6 +171,26 @@ window.ravenIntro={complete:true,finish:function(){}};
 </ul>
 </nav>
 </header>
+<section id="last-shift" class="wrap shift-feature" aria-labelledby="shift-title">
+  <img class="shift-art" src="./assets/home/last-shift-sm.webp" srcset="./assets/home/last-shift-sm.webp 740w, ./assets/home/last-shift.webp 1440w" sizes="(max-width: 700px) 100vw, 74vw" width="1440" height="810" loading="lazy" alt="">
+  <div class="shift-copy">
+    <div class="shift-slug"><bdi>03:17</bdi><span id="shift-genre">تحقيق تفاعلي · ٥ دقائق</span></div>
+    <h2 id="shift-title">الوردية الأخيرة</h2>
+    <p id="shift-question">سلّم الحارس الصندوق عند آخر مضخّة. بعد ساعة، اتصل صاحبه من بيته وقال إنه ما استلمه.</p>
+    <div class="shift-actions">
+      <a id="shift-open" href="./dispatch/#patrol"><span>ابدأ التحقيق</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12H4m7-7-7 7 7 7" stroke="currentColor" stroke-width="2" fill="none"/></svg></a>
+      <button id="shift-listen" type="button" aria-controls="shift-voice" aria-pressed="false">
+        <i aria-hidden="true"></i><span>اسمع الرسالة</span><bdi>0:15</bdi>
+      </button>
+    </div>
+    <audio id="shift-voice" preload="none" src="./dispatch/soundlab/audio/mail3.mp3"></audio>
+    <div id="shift-line" hidden>
+      <svg id="shift-wave" width="330" height="34" viewBox="0 0 384 92" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p id="shift-sub" role="status"></p>
+      <small id="shift-note"></small>
+    </div>
+  </div>
+</section>
 <section id="games" class="wrap gameShowcase" aria-labelledby="spotlight-name">
 <h2 id="spotlight-name" data-rvn-visual="directPlay">ألعاب رايفن</h2>
 <nav class="featuredGames" id="featured-games" data-featured-games aria-label="ألعاب رايفن"></nav>
@@ -191,6 +213,28 @@ window.ravenIntro={complete:true,finish:function(){}};
     </a>
   </div>
   <div id="desk-share-status" role="status" hidden></div>
+  <div id="list-desk">
+    <div class="tape-tools">
+      <button type="button" id="list-show" aria-pressed="false" aria-controls="home-shelf">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="5.5" y="7.5" width="13" height="5" rx="2.5"/><path d="M8 10h.1m7.9 0h.1M6 20l1.5-4h9l1.5 4"/></svg>
+        <span>شريطي</span><bdi>0</bdi>
+      </button>
+      <button type="button" id="list-edit" aria-pressed="false" aria-controls="home-shelf"><span>أضف للشريط</span></button>
+      <button type="button" id="list-presets" aria-controls="tapes-panel" aria-expanded="false" aria-label="أشرطة رايفن الجاهزة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v10m4-6v12m5-17v17m5-15v11m4-7v10"/></svg><span>أشرطة جاهزة</span>
+      </button>
+      <button type="button" id="list-share" aria-label="انسخ رابط الشريط" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14a5 5 0 0 0 7.5.5l4-4a5 5 0 0 0-7-7L11 6M15 10a5 5 0 0 0-7.5-.5l-4 4a5 5 0 0 0 7 7L13 18"/></svg>
+      </button>
+    </div>
+    <div id="tapes-panel" hidden></div>
+    <div id="tape-banner" hidden>
+      <div class="tape-art" dir="ltr" aria-hidden="true"><div>R A V E N <b id="tape-size"></b></div><i></i></div>
+      <div><h4 id="tape-title"></h4><p id="tape-desc"></p></div>
+      <div><button type="button" id="list-import" hidden>أضف إلى شريطي</button><button id="list-leave" type="button">كل المكتبة</button></div>
+    </div>
+    <p id="tape-tip" hidden></p><p id="tape-local" hidden></p><div id="list-feedback" role="status"></div>
+  </div>
   <div class="gamesTools">
     <label>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -539,8 +583,9 @@ window.ravenIntro={complete:true,finish:function(){}};
 <script defer src="./assets/raven-visual-home.js?v=unified-1"></script>
 <script defer src="./assets/raven-home-stage.js?v=wings-1"></script>
 <script defer src="./assets/raven-home-resume.js?v=watch-2"></script>
+<script type="module" src="./assets/shift.js?v=atlas-1"></script>
 <script type="module" src="./dispatch/door.js?v=vault-1"></script>
-<script type="module" src="./assets/home-games.js?v=midnight-1"></script>
+<script type="module" src="./assets/home-games.js?v=atlas-1"></script>
 <script>
     (()=>{
       const video=document.getElementById('ravenHeroMotion');

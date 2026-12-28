@@ -14,11 +14,28 @@ function localFile(url) {
   assert.ok(file.startsWith(root + path.sep));
   return file;
 }
+test('each Road night is searchable by both titles and either digit set', async () => {
+  const {roads,roadFilter,roadTitle} = await import('../raven/dispatch/wave/catalog.js');
+  assert.deepEqual(roads.map(item => item.id), Array.from({length:100}, (_, i) => i+101));
+  for (const {id,title} of roads) {
+    assert.equal(roadTitle(id,false),title);
+    assert.ok(roadFilter(title)(id), title);
+    assert.ok(roadFilter(roadTitle(id,true))(id), roadTitle(id,true));
+    const eastern = String(id).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    for (const query of [String(id),eastern]) {
+      const matches = roadFilter(query);
+      assert.deepEqual(roads.filter(item => matches(item.id)).map(item => item.id), [id]);
+    }
+  }
+});
+
 test('the integrated RAVEN library', async t => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const errors = [];
+  const fetched = [];
+  page.on('request', req => fetched.push(new URL(req.url()).pathname));
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
     const url = route.request().url();
@@ -32,26 +49,33 @@ test('the integrated RAVEN library', async t => {
   const tiles = frame.locator('#home-shelf > a');
   const tabs = frame.locator('#library-groups button');
   const shorts = frame.locator('#library-groups [data-choice="shorts"]');
+  const roads = frame.locator('#library-groups [data-choice="roads"]');
   const count = frame.locator('#home-count');
   await page.goto(hall);
   await page.locator('#archive-library').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
-  await expect(tiles).toHaveCount(283);
+  await expect(tiles).toHaveCount(385);
+  assert.deepEqual(fetched.filter(url => /dispatch\/(noir|soundlab|objects|cutroom|press|wave)\/(?!(catalog|shared|keys)\.js$).*\.js$/.test(url)), [],
+    'home loads the catalogues and shared controls without any Road nights experience modules');
   const inventory = await tiles.evaluateAll(links => links.map(a => ({
     path:a.href, image:a.querySelector('img')?.src, label:a.innerText, id:a.id,
-    target:a.pathname.endsWith('/raven/dispatch/') ? /^#case-([1-9]|1\d|2[0-5])$/.test(a.hash)
+    target:a.pathname.endsWith('/raven/dispatch/')
+      ? (a.dataset.group === 'roads' && /^#entry-(1\d\d|200)$/.test(a.hash) && a.dataset.entry === 'road-' + a.hash.slice(7))
+        || (a.dataset.group === 'files' && /^#case-([1-9]|1\d|2[0-5])$/.test(a.hash))
+        || (['patrol','bell'].includes(a.dataset.entry) && a.hash === '#' + a.dataset.entry)
       : a.hash && !a.hash.startsWith('#game-') ? !!document.getElementById(a.hash.slice(1)) : true
   })));
-  assert.equal(new Set(inventory.map(item => item.id)).size, 283);
-  assert.equal(new Set(inventory.map(item => item.path)).size, 283);
+  assert.equal(new Set(inventory.map(item => item.id)).size, 385);
+  assert.equal(new Set(inventory.map(item => item.path)).size, 385);
   for (const item of inventory) {
     assert.ok(item.target && item.label && item.path.startsWith(mount), item.id);
     assert.ok((await stat(localFile(item.path))).isFile(), item.path);
     if (item.image?.startsWith(mount)) assert.ok((await stat(localFile(item.image))).isFile(), item.image);
   }
   assert.equal(await frame.locator('html').evaluate(node => node.scrollWidth <= innerWidth), true);
-  assert.deepEqual(await tabs.evaluateAll(items => items.slice(0, 3).map(b => b.dataset.choice)), ['all','games','shorts']);
+  assert.deepEqual(await tabs.evaluateAll(items => items.slice(0, 4).map(b => b.dataset.choice)), ['all','games','shorts','roads']);
   await expect(shorts).toBeInViewport({ratio:1});
+  await expect(roads).toContainText('ليالي الطريق');
   await expect(shorts).toContainText('ألعاب قصيرة');
   await expect(shorts.locator('small')).toHaveText('100');
   await expect(frame.locator('#home-progress')).toContainText('الألعاب القصيرة');
@@ -104,7 +128,7 @@ test('the integrated RAVEN library', async t => {
   await expect(tiles).toHaveCount(100);
   await expect(shorts).toHaveAttribute('aria-pressed','true');
   for (const [group, count] of Object.entries({
-    games:104, shorts:100, files:25, screen:6, case:2, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
+    games:104, shorts:100, roads:100, files:25, screen:6, case:4, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
   })) {
     await filter.selectOption(group);
     await expect(tiles).toHaveCount(count);
@@ -121,6 +145,27 @@ test('the integrated RAVEN library', async t => {
   await expect(tiles.first()).toHaveAttribute('href', '#game-ravnrise');
   await query.fill('٩١');
   await expect(tiles.first()).toHaveAttribute('href', '#game-91');
+  await query.fill('١٢١');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toHaveAttribute('href', /dispatch\/\?lang=ar#entry-121$/);
+  await expect(tiles.first()).toContainText('راديو منتصف الليل');
+  await query.fill('200');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toHaveAttribute('id','entry-road-200');
+  await query.fill('مفتاح النزيل');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toHaveAttribute('href', '/abdulrhman/raven/dispatch/?lang=ar#bell');
+  await query.fill('الوردية الأخيرة');
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first()).toHaveAttribute('id','entry-patrol');
+  await expect(tiles.first()).toHaveAttribute('href', '/abdulrhman/raven/dispatch/?lang=ar#patrol');
+  await expect(tiles.first().locator('small')).toContainText('5 د');
+  await query.fill('The Last Shift');
+  await expect(tiles).toHaveCount(1);
+  await tiles.first().tap();
+  await expect(frame.locator('.pt-game h1')).toHaveText('الوردية الأخيرة');
+  await page.locator('#site-library').tap();
+  await expect(query).toHaveValue('The Last Shift');
   await query.clear();
   await filter.selectOption('cinema');
   await query.fill('طاولة');
@@ -153,5 +198,48 @@ test('the integrated RAVEN library', async t => {
   await frame.locator('#home-prev').tap();
   await expect(count).toHaveText('1–4 / 100');
   await expect(frame.locator('#short-1')).toBeInViewport({ratio:1});
+  await filter.selectOption('case');
+  await expect(frame.locator('#entry-patrol strong')).toHaveText('The Last Shift');
+  await expect(frame.locator('#entry-patrol')).toHaveAttribute('href', '/abdulrhman/raven/dispatch/?lang=en#patrol');
+  await roads.tap();
+  await expect(roads).toContainText('Road nights');
+  await expect(tiles).toHaveCount(100);
+  const entries = await tiles.evaluateAll(nodes=>nodes.map(a=>({
+    id:a.dataset.entry, cover:a.querySelector('img').src, title:a.querySelector('strong').textContent
+  })));
+  assert.deepEqual(entries.map(x=>x.id),Array.from({length:100},(_,i)=>'road-'+(101+i)));
+  assert.equal(new Set(entries.map(x=>x.cover)).size,100);
+  assert.equal(new Set(entries.map(x=>x.title)).size,100);
+  assert.ok(entries.every(x=>/[a-z]/i.test(x.title)));
+  for (const [term,number] of [['جوال مفقود',141],['١٠٥',105],['Press Kit',182],['sound effects',185],['راديو منتصف الليل',121]]) {
+    await query.fill(term);
+    await expect(tiles).toHaveCount(1);
+    await expect(tiles.first()).toHaveAttribute('href', '/abdulrhman/raven/dispatch/?lang=en#entry-'+number);
+  }
+  await expect(tiles.first()).toContainText('Midnight Radio 17');
+  await tiles.first().tap();
+  await expect(frame.locator('.wave-head h1')).toContainText('راديو منتصف الليل');
+  await expect(frame.locator('.dispatch-content')).toHaveAttribute('lang','ar');
+  await page.locator('#site-library').tap();
+  await expect(query).toHaveValue('راديو منتصف الليل');
+  await expect(filter).toHaveValue('roads');
+  await expect(tiles).toHaveCount(1);
+  await tiles.first().tap();
+  await frame.locator('.wave-bar a').tap();
+  const grid = frame.locator('.w-grid');
+  await expect(grid).toHaveAttribute('lang','en');
+  await expect(grid).toHaveAttribute('dir','ltr');
+  const cards = grid.locator('.w-card');
+  await expect(cards).toHaveCount(100);
+  const gallery = await cards.evaluateAll(nodes=>nodes.map(a=>({
+    id:'road-'+a.hash.slice(7), cover:a.querySelector('img').src,title:a.querySelector('strong').textContent
+  })));
+  assert.deepEqual(gallery,entries);
+  await frame.locator('.w-tools input').fill('١٤١');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText('The Lost Phone');
+  await frame.locator('.w-tools input').fill('Time Capsule');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toHaveAttribute('href','#entry-198');
   assert.deepEqual(errors, []);
 });

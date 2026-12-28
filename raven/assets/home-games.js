@@ -1,7 +1,8 @@
+import { installMix } from './mix.js?v=atlas-1';
 import { featuredSource } from './featured-games.js?v=midnight-1';
 import { games, groups } from '../arcade/catalog.js';
 import { key, readWins, createCards } from '../arcade/gallery.js?v=midnight-1';
-import { collections, results, tile } from './library.js?v=midnight-1';
+import { collections, results, tile } from './library.js?v=atlas-1';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');
@@ -27,6 +28,7 @@ let active = '';
 let closing = false;
 let opener;
 
+const mix = installMix({inventory:results('', 'all', wins), shelf, filter, query, redraw:list, text});
 const sections = $('library-groups');
 // Short labels keep the collection tabs visible at the hall's desktop width.
 const compactTabs = {screen:'Films & clips', case:'Case', cinema:'Cinema', extras:'Extras'};
@@ -129,7 +131,8 @@ function revealSelection() {
 }
 function list(reset = true) {
   const left = Math.abs(shelf.scrollLeft);
-  matches = results(query.value, filter.value, wins);
+  matches = mix.narrow(results(query.value, filter.value, wins));
+  mix.render();
   const choice = filter.value in collections ? filter.value : 'shorts';
   for (const button of sections.children) {
     const selected = button.dataset.choice === choice;
@@ -139,15 +142,18 @@ function list(reset = true) {
   const english = en();
   shelf.dir = english ? 'ltr' : 'rtl';
   shelf.replaceChildren(...matches.map(item => {
-    if (typeof item.id === 'string') return tile(item, english);
-    const link = card(item, wins);
-    link.id = 'short-' + item.id;
-    link.lang = english ? 'en' : 'ar';
+    const quick = typeof item.id === 'number';
+    const link = quick ? card(item, wins) : tile(item, english);
+    if (quick) {
+      link.id = 'short-' + item.id;
+      link.lang = english ? 'en' : 'ar';
+    }
+    mix.mark(link, String(item.id));
     return link;
   }));
   shelf.scrollLeft = reset ? 0 : (english ? left : -left);
-  $('home-no-games').hidden = !!matches.length;
-  shuffle.disabled = !matches.length;
+  $('home-no-games').hidden = !!matches.length || mix.empty;
+  shuffle.disabled = !matches.length || mix.editing;
   const score = wins.size + ' / ' + games.length;
   progress.querySelector('span').textContent = score;
   progress.setAttribute('aria-label', progress.title + ' ' + score);
@@ -178,11 +184,12 @@ window.RavenLibrary = {
   snapshot() {
     const box = $('home-arcade').getBoundingClientRect();
     return {
-      query: query.value, filter: filter.value, expanded: shelf.classList.contains('expanded'),
+      tape: mix.snapshot(), query: query.value, filter: filter.value, expanded: shelf.classList.contains('expanded'),
       left: shelf.scrollLeft, tabs: sections.scrollLeft, inView: box.top < innerHeight && box.bottom > 0
     };
   },
   restore(saved) {
+    mix.restore(saved.tape);
     query.value = saved.query || '';
     filter.value = saved.filter;
     if (!filter.value) filter.value = 'all';
@@ -209,7 +216,7 @@ function launch(id, from) {
   if (!active) {
     opener = from;
     from?.focus({preventScroll:true});
-    if (location.hash !== '#games') history.replaceState(null, '', '#games');
+    if (!mix.keepHash && location.hash !== '#games') history.replaceState(null, '', '#games');
     history.pushState({fromGames:true}, '', '#game-' + id);
   } else {
     history.replaceState(history.state, '', '#game-' + id);
@@ -249,7 +256,7 @@ function syncPlayer() {
     view.replaceChildren();
     dialog.close();
     theater(false);
-    if (location.hash === '#games' && opener?.isConnected) {
+    if ((location.hash === '#games'||mix.keepHash) && opener?.isConnected) {
       opener.focus({preventScroll:true});
       opener.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
       const target = opener;
@@ -319,5 +326,6 @@ document.addEventListener('fullscreenchange', () => {
 window.addEventListener('hashchange', syncPlayer);
 document.addEventListener('DOMContentLoaded', () => {
   translate();
+  mix.readHash(true);
   syncPlayer();
 });
