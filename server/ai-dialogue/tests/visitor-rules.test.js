@@ -48,6 +48,23 @@ test('curated public activity overview supports recommendations without clue ans
   assert.doesNotMatch(JSON.stringify(context.activities), /R1|K-R1|HOLD|C,A,E,B,D|checkpoint|localStorage/);
 });
 
+test('library guide uses the current total and public timings for recommendations', () => {
+  const {scope, activities} = visitorContext('/raven/');
+  assert.match(scope, /#home-arcade.*385 entries.*283 base entries/u);
+  assert.match(scope, /100 short games.*ليلة الاسم المحذوف.*ليلة الغراب.*صعود رايفن.*مسار الظلال/u);
+  assert.match(scope, /Midnight Archive has 23 challenges.*18 tracks.*RAVEN 17.*1:22, 1:56, 3:58/u);
+  assert.match(scope, /آخر الليل.*ليالي الحبر.*مختبر رايفن.*9 experiments.*استوديو المشاهد/u);
+  assert.match(scope, /2–3 experiences.*time and mood/u);
+  assert.deepEqual(activities.map(({theme}) => parseInt(theme, 10)), [5, 4, 6, 4]);
+});
+
+test('investigation and editing guidance protects the answers to public activities', () => {
+  const {scope} = visitorContext('/raven/after-show/');
+  assert.match(scope, /observed directly.*assumed.*Never spoil.*invent evidence or suggest solutions/u);
+  assert.match(scope, /بعد العرض.*12–20 second.*تحدّي قطع اللقطة/u);
+  assert.match(scope, /wide shot.*over-the-shoulder.*paper-and-phone.*without choosing the winning cut/u);
+});
+
 test('trusted public scope describes the standalone opening without a connected continuation promise', () => {
   for (const page of ['/raven/', '/raven/episodes/', '/raven/deleted-name/']) {
     const {scope} = visitorContext(page);

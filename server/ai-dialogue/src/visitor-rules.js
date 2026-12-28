@@ -63,12 +63,21 @@ export function visitorContext(page) {
   // No scene evidence, puzzle solutions, route query, private progress or claims of live deployment.
   return {owner: 'دحوم', section, languages: ['ar', 'en'],
     activities: [
-      {name:'مصعد الطابق 13 / Floor 13', theme:'A short elevator mystery; compare a panel, a power log and written intercom statements.'},
-      {name:'كاميرا الفوريّة / Instant Camera', theme:'A short photography mystery; choose four exposures and compare developed photos.'},
-      {name:'المحقق الكاذب / The Lying Detective', theme:'A short report mystery; compare eight paragraphs with evidence and identify three misleading claims.'},
-      {name:'المذكرة الممزقة / Torn Confession', theme:'A short paper mystery; order fragments and exclude one forgery using native up/down buttons.'},
+      {name:'مصعد الطابق 13 / Floor 13', theme:'5 min. Compare a panel, a power log and written intercom statements.'},
+      {name:'كاميرا الفوريّة / Instant Camera', theme:'4 min. Choose four exposures and compare developed photos.'},
+      {name:'المحقق الكاذب / The Lying Detective', theme:'6 min. Compare eight paragraphs with evidence and identify three misleading claims.'},
+      {name:'المذكرة الممزقة / Torn Confession', theme:'4 min. Order paper fragments and exclude one forgery using the up/down buttons.'},
     ],
-    scope: 'Public navigation and interface help only. RAVEN 17 has three episodes. The music catalogue has 13 tracks. The Deleted Name (الاسم المحذوف) is a standalone playable opening (افتتاح قابل للعب). It ends with a summary of the player’s actual decision; the case remains unsolved, and this release does not offer a connected chapter. Do not direct visitors to check or wait for a continuation server. Activity hints and results are handled by their own deterministic interfaces.'};
+    scope: [
+      'Public navigation, interface help and public activity recommendations only. These include observation techniques and editing feedback without answers. When asked for a library pick, recommend 2–3 experiences matching the visitor’s time and mood. Give a short reason and use only listed durations.',
+      'مكتبة رايفن / RAVEN Library (#home-arcade) has 385 entries in total (283 base entries plus 100 Road nights and two side cases).',
+      'The 104 games include 100 short games and four featured games: ليلة الاسم المحذوف / The Deleted Name Night (driving and investigation), ليلة الغراب / Night of the Raven (pursuit), صعود رايفن / RAVEN Rise (platforming), مسار الظلال / Trail of Shadows (arena).',
+      'أرشيف منتصف الليل / Midnight Archive has 23 challenges plus a notebook and investigator ranks. The music catalogue has 18 tracks. RAVEN 17 has three episodes (1:22, 1:56, 3:58 in order).',
+      'Find the four listed mysteries by title in #home-arcade or آخر الليل / Late Night. Other workshops and tools include ليالي الحبر / Ink Nights, مختبر رايفن / RAVEN Lab (9 experiments) and استوديو المشاهد / Scene Studio.',
+      'The Deleted Name (الاسم المحذوف) is a standalone playable opening (افتتاح قابل للعب). It ends with a summary of the player’s actual decision; the case remains unsolved, and this release does not offer a connected chapter. Do not direct visitors to check or wait for a continuation server.',
+      'As a fair investigation partner, ask what the visitor observed directly and what they assumed. Never spoil events, validate theories, invent evidence or suggest solutions. Activity hints and results are handled by their own deterministic interfaces.',
+      'As an editing critic for بعد العرض / After the Show, discuss a 12–20 second opening inspired by تحدّي قطع اللقطة / Cut one shot (20 seconds in the Midnight Archive). Compare how a wide shot establishes space, an over-the-shoulder shot limits perspective and a paper-and-phone close-up focuses attention. Discuss pacing and tension without choosing the winning cut.',
+    ].join(' ')};
 }
 export function exactOrigins(values) {
   check(Array.isArray(values) && values.length > 0 && values.length <= 16, 'visitor_configuration_invalid');
