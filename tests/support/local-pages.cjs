@@ -24,7 +24,7 @@ async function visit(t, path, width = 390, init) {
       outside.push(url.hostname);
       return r.abort();
     }
-    if (r.request().resourceType() === 'media') return r.abort();
+    if (r.request().resourceType() === 'media' && !url.pathname.endsWith('/intro/raven-worlds.mp4')) return r.abort();
     const name = decodeURIComponent(url.pathname.slice('/abdulrhman/'.length));
     const file = resolve(project, name, name.endsWith('/') ? 'index.html' : '');
     if (!file.startsWith(project + sep)) return r.abort();
