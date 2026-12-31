@@ -79,7 +79,8 @@ test('the 30 stories reach their original endings inside one persistent shell an
   const handles=frame.locator('[data-story]');
   const placements=[0,0,0];
   await expect(handles).toHaveCount(30);
-  await tap(frame,'#featured');
+  // The nightly recommendation rotates, so start the complete run at the first card.
+  await tap(frame,'#tale-01');
   for(const [index,tale] of tales.entries()) {
     const b=boards[tale.id];
     await expect(frame.locator('.case-text h1')).toHaveText(tale.ar);

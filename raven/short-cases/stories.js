@@ -1,4 +1,5 @@
 import { tales } from './catalog.js';
+import { nightly, untilNextNight } from './nightly.js';
 import { boards } from './boards.js';
 import { createJournal, fresh, pickCount, play, points, progressPrefix } from '../raven-upgrades.js';
 
@@ -145,21 +146,43 @@ function drawShelf() {
   for (const btn of document.querySelectorAll('[data-filter]'))
     btn.setAttribute('aria-pressed',String(filter===btn.dataset.filter));
 }
-function renderShelf() {
-  const stats=journal.stats();
+let midnight;
+const dateLabel=new Intl.DateTimeFormat(t('ar-EG','en-GB'),{
+  day:'numeric',month:'long',timeZone:'Asia/Riyadh'
+});
+function refreshNight(force=false) {
+  clearTimeout(midnight);
+  const slot=$('night-pick');
+  if(!slot || view!=='shelf') return;
+  const now=Date.now();
+  const tonight=nightly(now);
+  midnight=setTimeout(refreshNight,untilNextNight(now)+50);
+  if(!force && slot.dataset.night===tonight.id) return;
+  const selected=slot.contains(document.activeElement) ? document.activeElement.id : '';
   const recent=tales.filter(a=>status(journal.get(a.id))==='active')
     .sort((a,b)=>journal.get(b.id).lastPlayed-journal.get(a.id).lastPlayed)[0];
-  const featured=recent || tales.find(a=>!journal.get(a.id).lastPlayed) || tales[0];
-  const next=recent ? t('كمّل من وين وقفت','Resume story') :
-    journal.get(featured.id).chapter===4 ? t('ارجع للحكاية','Revisit story') : t('ابدأ الحكاية','Start story');
+  const resume=recent && recent!==tonight;
+  const stateName=status(journal.get(tonight.id));
+  const next=stateName==='active' ? t('كمّل من وين وقفت','Resume story') :
+    stateName==='new' ? t('ابدأ الحكاية','Start story') : t('راجع الحكاية','Revisit story');
+  const label=stateName==='new' ? '' : '<span class="night-state">'+statusName[stateName]+'</span>';
+  slot.dataset.night=tonight.id;
+  slot.innerHTML='<section class="feature" aria-labelledby="featured-title"><div class="feature-art">'+art(tonight,true)+'</div>'+
+    '<div class="feature-copy"><p class="kicker">'+t('لغز الليلة','Tonight’s puzzle')+' · '+dateLabel.format(now)+label+'</p>'+
+    '<h2 id="featured-title">'+name(tonight)+'</h2>'+
+    '<p class="hook" dir="rtl" lang="ar">'+tonight.hook+'</p>'+
+    '<div class="night-actions"><a class="primary" id="'+(resume?'tonight':'featured')+'" href="'+storyURL(tonight)+'">'+next+icon('arrow')+'</a></div>'+
+    '<p class="night-time">'+t('يتغيّر كل ليلة عند منتصف الليل بتوقيت الرياض.','Changes at midnight in Riyadh. Stories in Arabic.')+'</p>'+
+    '</div></section>'+
+    (resume ? '<a class="resume-line" id="featured" href="'+storyURL(recent)+'">'+icon('book')+
+      '<span>'+t('كمّل من وين وقفت','Keep playing')+'</span><strong>'+name(recent)+'</strong>'+icon('arrow')+'</a>' : '');
+  if(selected) focus($(selected)?selected:'featured');
+}
+function renderShelf() {
+  const stats=journal.stats();
   const total=number(tales.length);
   const count=number(stats.solved);
-  main.innerHTML='<section class="feature" aria-labelledby="featured-title"><div class="feature-art">'+art(featured,true)+'</div>'+
-    '<div class="feature-copy"><p class="kicker">'+(recent ? t('آخر حكاية فتحتها','Continue playing') :
-      t('٣٠ حكاية قصيرة مستقلة','30 short stories in Arabic'))+'</p>'+
-    '<h2 id="featured-title">'+name(featured)+'</h2>'+
-    '<p class="hook" dir="rtl" lang="ar">'+featured.hook+'</p>'+
-    '<a class="primary" id="featured" href="'+storyURL(featured)+'">'+next+icon('arrow')+'</a></div></section>'+
+  main.innerHTML='<div id="night-pick"></div>'+
     '<section class="shelf" aria-labelledby="collection-label"><div class="shelf-heading">'+
     '<div><h2 id="collection-label">'+t('كل الحكايات','Story collection')+'</h2>'+
     '<p>'+t('حلّيت '+count+' من '+total,count+' of '+total+' solved')+
@@ -172,6 +195,7 @@ function renderShelf() {
     '<span class="sr" role="status" id="result-count"></span></div>'+
     '<div id="story-list"></div><div id="empty" hidden><p>'+t('ما فيه حكايات تطابق اختيارك.','No stories match your selection.')+
     '</p><button data-show-all class="subtle">'+t('اعرض الكل','Show all')+'</button></div></section>';
+  refreshNight(true);
   $('search').value=search;
   $('search').addEventListener('input',e=>{search=e.target.value; drawShelf()});
   drawShelf();
@@ -330,6 +354,7 @@ function resume() {
     started=performance.now();
 }
 function renderRoute() {
+  clearTimeout(midnight);
   pause();
   document.querySelector('#story-dialog')?.close();
   practice=null;
@@ -517,9 +542,12 @@ function sync() {
   updateScore();
 }
 window.addEventListener('storage',e=>{if (!e.key||e.key.startsWith(progressPrefix)) sync()});
-document.addEventListener('visibilitychange',()=>{if (document.hidden) pause(); else resume()});
-window.addEventListener('pagehide',pause);
-window.addEventListener('pageshow',e=>{if(e.persisted) {sync();resume()}});
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) pause();
+  else { refreshNight(); resume(); }
+});
+window.addEventListener('pagehide',()=>{clearTimeout(midnight);pause()});
+window.addEventListener('pageshow',e=>{if(e.persisted) {sync();refreshNight();resume()}});
 window.addEventListener('popstate',renderRoute);
 document.addEventListener('error',e=>{
   if (e.target instanceof HTMLImageElement) e.target.hidden=true;
