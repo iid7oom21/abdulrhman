@@ -168,7 +168,14 @@ test('the nightly invite can be copied manually, cancelled, restored with histor
   await expect(frame.locator('#link-1-1')).toBeFocused();
   for(const [width,height] of [[320,640],[390,844],[844,390],[768,1024],[1366,768]]) {
     await page.setViewportSize({width,height});
-    await expect.poll(()=>frame.locator('html').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
+    // Sample the requested size, not a stale width from the last orientation.
+    // Include both dimensions in failures so a delayed resize is distinguishable
+    // from content overflowing an already-resized frame.
+    await expect.poll(()=>frame.locator('html').evaluate(async el=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return {viewport:innerWidth,content:el.scrollWidth};
+    }),{message:'partner role at '+width+' × '+height}).toEqual({viewport:width,content:width});
     assert.equal(await frame.locator('.link-set button').evaluateAll(btn=>btn.every(b=>{
       const r=b.getBoundingClientRect(); return r.height>=44 && r.width>=44;
     })),true);
