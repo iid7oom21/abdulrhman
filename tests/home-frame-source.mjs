@@ -21,8 +21,8 @@ test('homepage reuses exactly one recovery panel, retry and direct link with nat
   assert.match(player, /if \(force && sameContent\) frame.contentWindow.location.reload\(\)/);
 });
 
-test('only homepage content is noindex; robots is never propagated as page metadata to the shell', () => {
-  assert.match(read('raven/content.html'), /<meta name="robots" content="noindex">/);
+test('homepage content carries no generic robots noindex; robots is never propagated as page metadata to the shell', () => {
+  assert.doesNotMatch(read('raven/content.html'), /name="robots"/);
   assert.doesNotMatch(read('raven/index.html'), /name="robots"[^>]*noindex/);
   const metadata = player.slice(player.indexOf('const pageMetadata'), player.indexOf('let destination;'));
   assert.doesNotMatch(metadata, /robots/);
