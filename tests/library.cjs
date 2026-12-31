@@ -86,20 +86,22 @@ test('the integrated RAVEN library', async t => {
   await page.frameLocator('#site-content').locator('#ravenMenuToggle').tap();
   await page.frameLocator('#site-content').locator('#ravenNavPanel [href="#home-arcade"]').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
-  await expect(tiles).toHaveCount(436);
+  await expect(tiles).toHaveCount(466);
   assert.deepEqual(fetched.filter(url => /dispatch\/(noir|soundlab|objects|cutroom|press|wave|third)\/(?!(catalog|shared|keys)\.js$).*\.js$/.test(url)), [],
     'home loads the catalogues and shared controls without any Road nights or Shadow files experience modules');
   const inventory = await tiles.evaluateAll(links => links.map(a => ({
     path:a.href, image:a.querySelector('img')?.src, label:a.innerText, id:a.id,
-    target:a.pathname.endsWith('/raven/dispatch/')
+    target:a.dataset.group === 'tales'
+      ? a.pathname.endsWith('/raven/short-cases/') && 'tale-' + new URL(a.href).searchParams.get('story') === a.dataset.entry
+      : a.pathname.endsWith('/raven/dispatch/')
       ? (a.dataset.group === 'roads' && /^#entry-(1\d\d|200)$/.test(a.hash) && a.dataset.entry === 'road-' + a.hash.slice(7))
         || (a.dataset.group === 'shadow' && /^#entry-2([0-4]\d|50)$/.test(a.hash) && a.dataset.entry === 'shadow-' + a.hash.slice(7))
         || (a.dataset.group === 'files' && /^#case-([1-9]|1\d|2[0-5])$/.test(a.hash))
         || (['patrol','bell'].includes(a.dataset.entry) && a.hash === '#' + a.dataset.entry)
       : a.hash && !a.hash.startsWith('#game-') ? !!document.getElementById(a.hash.slice(1)) : true
   })));
-  assert.equal(new Set(inventory.map(item => item.id)).size, 436);
-  assert.equal(new Set(inventory.map(item => item.path)).size, 436);
+  assert.equal(new Set(inventory.map(item => item.id)).size, 466);
+  assert.equal(new Set(inventory.map(item => item.path)).size, 466);
   for (const item of inventory) {
     assert.ok(item.target && item.label && item.path.startsWith(mount), item.id);
     assert.ok((await stat(localFile(item.path))).isFile(), item.path);

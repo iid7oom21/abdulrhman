@@ -61,6 +61,15 @@
         ['قبل اعتماد الإجابة، وين الفجوة؟','راجع شرط المهمة. هل أثبتّه بدليل أو بتوقّع؟','اسأل نفسك وش أقوى اعتراض على اختيارك. هل عندك قرينة ترد عليه؟']
       ]
     },
+    tales: {
+      name:'ألغاز الحكايات', character:'raven',
+      start:'اختر حكاية وافتح الأدلة الثلاثة. اربطها ثم اختر التفسير الأقرب. تلميحات اللغز تلقاها تحت الخيارات.',
+      hints:[
+        ['ابدأ بالسؤال اللي في العنوان.','افتح كل دليل واقرأ السطر اللي تحته.','وش الفرق بين اللي تلاحظه واللي تتوقّعه؟'],
+        ['اقرأ المطلوب قبل ما تختار.','في الترتيب قدّم السبب. في المطابقة ابحث عن معنى كل دليل.','تقدر تلغي اختيار بالضغط عليه. للتلميح الخاص بحكايتك استخدم زر التلميح داخل اللعبة.'],
+        ['ارجع للملاحظات من «راجع الأدلة».','استبعد التفسير اللي يناقض أحد الأدلة.','تأكد إن التفسير يشرح كل الملاحظات. قراءة النهاية قبل الحل تنهي الجولة بدون نقاط.']
+      ]
+    },
     r17: {
       name:'RAVEN 17',character:'raven',
       start:'من الحلقات اختر الحلقة الأولى واضغط تشغيل. تقدر ترجع لأي لقطة من شريط الوقت.',
@@ -89,6 +98,7 @@
     const page=location.pathname.slice(rootPath.length);
     if(page.startsWith('deleted-name/'))return 'taif';
     if(page.startsWith('episodes/')||page.startsWith('arcade/')||page.startsWith('games/'))return 'r17';
+    if(page.startsWith('short-cases/'))return 'tales';
     if(page.startsWith('dispatch/'))return location.hash==='#patrol'?'shift':'shadow';
     return null;
   }
@@ -170,7 +180,7 @@
     cards(api);
     const sync=()=>{
       const game=route();
-      if(game)host.document.dispatchEvent(new host.CustomEvent('raven-ai:route',{detail:{game}}));
+      host.document.dispatchEvent(new host.CustomEvent('raven-ai:route',{detail:{game}}));
     };
     sync();
     addEventListener('hashchange',sync);
@@ -180,7 +190,7 @@
 
   // تقدّم يحدده اللاعب. إن كان الفصل مفتوحًا أمامنا فهو الحد الأعلى.
   let game=route()||'r17',character=GAMES[game].character,tab='ask',blocked=0;
-  const reached={shift:0,taif:1,shadow:0,r17:0};
+  const reached={shift:0,taif:1,shadow:0,r17:0,tales:0};
   let localOnly=!ONLINE, task=null, trigger=null, ui=null;
   const arabicDigits='٠١٢٣٤٥٦٧٨٩',persianDigits='۰۱۲۳۴۵۶۷۸۹';
   const normal=text=>String(text).normalize('NFKC').toLowerCase()
@@ -229,6 +239,7 @@
     shift:['قارن مصدر المعلومة بسطر السجل. وش تقدر تتحقق منه؟','وش وقت كل خطوة بعد تصحيح الساعة؟ رتّب اللي تقدر تثبته.','راجع آخر قرار. وش بيختلف لو كان ترتيبك معكوس؟'],
     taif:['اقرأ الدعوة كأنها أول دليل. وش اللي ما تقوله؟','رجّع كل معلومة لمصدرها. هل هذي مشاهدة أو إفادة؟','عندك قول وعندك دليل. وش اللي يربط بينهم؟'],
     shadow:['اقرأ المطلوب من الملف قبل ما تتصفح الأدلة. وش الشيء اللي لازم تثبته؟','قارن دليلين من نفس الملف. هل يتفقان؟','وش تقدر تستبعد بناءً على اللي عندك؟ اختبر فرضيتك.'],
+    tales:['افتح كل دليل من بطاقته.','في جولة الربط كل ضغطة ثانية تلغي اختيارك.','راجع الأدلة قبل ما تختار تفسيرك.'],
     r17:['ارجع للّقطة الأولى. وين كانت عينك؟','قارن الصوت بالصورة. وش يلفت انتباهك أول؟','وش لقطة ودّك تعيدها؟ شوف وش تغيّر في الكادر.']
   };
   function localReply(question){
@@ -324,6 +335,8 @@
     if(level)return {text:hint(level),kind:'hint'};
     if(/(ولد|انشئ|سوي|اعطني|عطني) (لي )?قضيه|^قضيه جديده/.test(normal(q)))return {text:mini(),kind:'exercise'};
     const backup=()=>({text:localReply(q),kind:'local'});
+    // نص الحكايات وحفظها ما يحتاجون خدمة خارجية. الإرشاد هنا عن طريقة اللعب فقط.
+    if(game==='tales')return {text:localReply(q),kind:'private'};
     if(localOnly||navigator.onLine===false)return backup();
     let timer;
     try{
@@ -362,7 +375,10 @@
   }
   window.RAVEN_AI={open,setGame,setCharacter,ask};
   cards(window.RAVEN_AI);
-  document.addEventListener('raven-ai:route',e=>{if(e.detail?.game)setGame(e.detail.game)});
+  document.addEventListener('raven-ai:route',e=>{
+    if(e.detail?.game)setGame(e.detail.game);
+    else if(game==='tales')setGame('r17');
+  });
   addEventListener('hashchange',()=>{const next=route();if(next)setGame(next)});
   const box=document.createElement('div');
   box.id='raven-ai-root';
@@ -395,6 +411,8 @@
     :host([data-small]) #rai-launch .led{position:absolute;right:7px;top:7px}
     :host([data-small]) #rai-launch .bird{border:0;width:22px;height:22px}
     :host([data-small]) #rai-launch svg{width:22px;height:22px}
+    :host([data-story-dock]){top:env(safe-area-inset-top,0px);bottom:auto;left:max(4px,env(safe-area-inset-left))}
+    :host([data-story-dock]) #rai-launch{border-radius:0;box-shadow:none;background:transparent;border:0}
     .bird{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;
       border:1px solid #e7bd77aa;color:#ffdaa0;background:#0e1727}
     .bird svg{width:20px;height:20px;fill:currentColor}
@@ -560,7 +578,9 @@
       document.querySelector('#music-settings[open],.rvw-dialog[open]');
     box.hidden=!!cover;
     if(cover)return;
-    const [lift,small]=!launcher.hidden?landingSpot(gap):[0,false];
+    const stories=route()==='tales' && !!document.querySelector('body > [data-raven-visitor-widget]');
+    box.toggleAttribute('data-story-dock',stories && !launcher.hidden);
+    const [lift,small]=stories?[0,true]:!launcher.hidden?landingSpot(gap):[0,false];
     box.toggleAttribute('data-small',small);
     box.style.setProperty('--rai-edge',gap+lift+'px');
     box.style.setProperty('--rai-height',(height+keyboard)+'px');
@@ -719,7 +739,9 @@
     resetView();
   }
   function privacy(){
-    $('privacy').textContent=localOnly?'ردود مكتوبة هنا. سؤالك ما يغادر جهازك.':'سؤالك يروح لـ Pollinations في رابط الطلب. لا تكتب بياناتك.';
+    const offline=localOnly||game==='tales';
+    ui.local.checked=offline;ui.local.disabled=!ONLINE||game==='tales';
+    $('privacy').textContent=offline?'ردود مكتوبة هنا. سؤالك ما يغادر جهازك.':'سؤالك يروح لـ Pollinations في رابط الطلب. لا تكتب بياناتك.';
   }
   function clear(){
     ui.log.replaceChildren();ui.input.value='';ui.source.textContent='';
@@ -753,6 +775,7 @@
     ui.summary.textContent=GAMES[game].name+' · '+PEOPLE[character].name+' · '+(game==='taif'?'الفصل '+n:STAGES[n]);
   }
   function resetView(){
+    privacy();
     syncContext();
     ui.log.replaceChildren();ui.source.textContent='';
     const labels={

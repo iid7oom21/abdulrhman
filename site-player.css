@@ -193,6 +193,11 @@ body > [data-raven-visitor-widget] {
   z-index:3;
   padding-block-start:env(safe-area-inset-top);
 }
+/* Puzzle choices span the whole screen. The compact clue guide docks
+   on the physical left of the existing archive row in this collection. */
+body.is-tales > [data-raven-visitor-widget] {
+  padding-left:calc(78px + env(safe-area-inset-left,0px));
+}
 /* The lab's tools reach every corner, and its pages never had the archive launcher. */
 body:has(#music-settings[open]) > [data-raven-visitor-widget],
 body.is-lab > [data-raven-visitor-widget] { display:none; }

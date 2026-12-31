@@ -8,6 +8,8 @@
     footerNav:['روابط التذييل','Footer navigation'],worldsNav:['عوالم رايفن','RAVEN worlds'],
     tagline:['قصص تشاهدها، وقضايا تحلّها بنفسك.','Watch a story. Solve a case.'],
     findTitle:['ابحث عن لعبة أو فيلم أو ورشة بالاسم.','Find a game, film or workshop by name.'],
+    storyPuzzles:['ألغاز الحكايات','Story puzzles'],
+    storyGuide:['افحص ثلاثة أدلة واكتشف سرّ كل حكاية.','Examine three clues and solve a short mystery in Arabic.'],
     gameGuide:['اختر لعبة رئيسية أو جولة قصيرة.','Choose a featured game or a quick round.'],
     midnight:['أرشيف منتصف الليل','Midnight Archive'],
     deskGuide:['حلّ قضية أو تدرّب على مقارنة الأدلة.','Solve a case or practise comparing evidence.'],
