@@ -50,6 +50,16 @@ test('the introduction opens RAVEN and never stands in its way', {concurrency:4}
       if (answer && url.includes(film)) return answer(route);
       return route.continue();
     });
+    // A new visitor's browser refuses sound until they press something. The test
+    // driver lets it through by itself, so the refusal is put back here.
+    await context.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      let pressed = false;
+      addEventListener('click', () => { pressed = true; }, true);
+      HTMLMediaElement.prototype.play = function () {
+        return this.closest('.prologue') && !this.muted && !pressed ? Promise.reject(new DOMException('refused', 'NotAllowedError')) : play.call(this);
+      };
+    });
     if (init) await context.addInitScript(init);
     // The page counts as loaded once the film has data, which one of these never gets.
     await page.goto(base + address, {waitUntil:'commit'});
@@ -140,6 +150,25 @@ test('the introduction opens RAVEN and never stands in its way', {concurrency:4}
       await page.waitForFunction(() => document.querySelector('.archive-intro.is-playing'));
       assert.deepEqual([(await state()).layers, (await state()).focus], [0, 'archive-enter']);
       assert.ok(!films.includes(film), 'a second look at the welcome does not download it again');
+    }),
+    t.test('where sound is held back, the first press anywhere gives it', async t => {
+      const {page, state, playing} = await visit(t);
+      await playing(.3);
+      assert.equal((await state()).muted, true);
+      await page.locator('.prologue-picture').tap();
+      await page.waitForFunction(() => !document.querySelector('.prologue video').muted);
+      await playing((await state()).time);
+      await page.locator('.prologue-sound').tap();
+      await page.locator('.prologue-picture').tap();
+      assert.equal((await state()).muted, true, 'a mute the visitor chose stays');
+    }),
+    t.test('where the browser allows sound, it starts with it', async t => {
+      const free = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
+      t.after(() => free.close());
+      const page = await free.newPage();
+      await page.goto(base + 'raven/', {waitUntil:'commit'});
+      await page.waitForFunction(() => { const video = document.querySelector('.prologue video'); return video && !video.paused && video.currentTime > .3; });
+      assert.equal(await page.evaluate(() => document.querySelector('.prologue video').muted), false);
     }),
     t.test('it can be watched again from its start, with its sound', async t => {
       const {page, state, playing, welcomed} = await visit(t, {address:'raven/?lang=en'});

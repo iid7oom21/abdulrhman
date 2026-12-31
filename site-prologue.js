@@ -1,8 +1,8 @@
 // RAVEN opens on the owner's film: 45 seconds, whole and uncropped, in the very
 // file he supplied. It leaves the welcome's picture, passes through every world on
 // the site and comes back to that picture, so its last frame settles into the
-// welcome. It starts muted, because browsers refuse sound nobody has asked for,
-// and sound, a wider view and skipping are one press away.
+// welcome. It asks to start with its sound. Browsers refuse sound nobody has asked
+// for, so there it starts muted and the first press anywhere turns the sound on.
 
 const source = 'assets/intro/raven-worlds.mp4';
 const still = 'assets/intro/raven-worlds.webp';
@@ -23,7 +23,7 @@ export function prologueDue() {
 export function createPrologue({ root, dialog, landing, onClose } = {}) {
   let now = null;
 
-  function play({ sound = false } = {}) {
+  function play({ sound = true } = {}) {
     if (now) return;
     const layer = document.createElement('section');
     layer.className = 'prologue';
@@ -48,7 +48,7 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
     const beneath = [...dialog.children];
     const listening = new AbortController();
     const { signal } = listening;
-    let started = false, resume = false, late = 0, slow = 0;
+    let started = false, resume = false, held = false, late = 0, slow = 0;
 
     video.muted = video.defaultMuted = !sound;
     video.disablePictureInPicture = video.disableRemotePlayback = true;
@@ -87,7 +87,7 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
       video.play().catch(error => {
         if (now !== run || error.name === 'AbortError') return;
         if (error.name !== 'NotAllowedError') close();
-        else if (!video.muted) { video.muted = true; label(); begin(); }
+        else if (!video.muted) { video.muted = held = true; label(); begin(); }
         else {
           // Low power mode refuses even a silent start. One press starts it with sound.
           settled();
@@ -155,7 +155,18 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
       begin();
       skipButton.focus({ preventScroll:true });
     }, { signal });
+    // The browser held the sound back: the first press anywhere gives it. The sound
+    // button answers for itself, and skipping or leaving asks for nothing.
+    const release = event => {
+      if (!held || event.key === 'Escape' || event.key === 'Tab' || event.target.closest('.prologue-sound, .prologue-skip')) return;
+      held = false;
+      video.muted = false;
+      if (video.paused) begin();
+    };
+    dialog.addEventListener('click', release, { signal, capture:true });
+    dialog.addEventListener('keydown', release, { signal, capture:true });
     soundButton.addEventListener('click', () => {
+      held = false;
       video.muted = !video.muted;
       if (video.paused) begin();
     }, { signal });
