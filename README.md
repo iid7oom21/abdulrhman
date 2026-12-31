@@ -57,6 +57,8 @@ Public page identities and sharing:
 - Home: `https://iid7oom21.github.io/abdulrhman/raven/`
 - English home: `https://iid7oom21.github.io/abdulrhman/raven/?lang=en`
 - Sitemap: `https://iid7oom21.github.io/abdulrhman/sitemap.xml`
+- The sitemap lists every public page; add a new public page to it, or `tests/seo-share-sitemap.mjs` fails. Crawlers read `robots.txt` only at the host root, so its `Sitemap` line here is not seen: submit the sitemap in Google Search Console for the URL-prefix property `https://iid7oom21.github.io/abdulrhman/`.
+- Share pages for single episodes: `raven/episodes/share/episode-N.html` (N = 1, 2, 3) carry that episode's card image from `raven/terminal-preview/assets/episode-N.jpg` and send visitors on to `/raven/episodes/?episode=N`. Share these links to get the episode's own image in a preview; a `?episode=N` link keeps the series poster, because previews read only the page's first HTML. The episodes page carries `CreativeWorkSeries` and `Episode` structured data.
 - Share image for the homepage: `assets/raven-share.jpg` (1200×630), the owner's RAVEN poster on a wider ground. `assets/raven-home-share.jpg` stays for the episode library and the dialogue page.
 
 ## Site player
