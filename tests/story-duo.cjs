@@ -186,6 +186,24 @@ test('the nightly invite can be copied manually, cancelled, restored with histor
   await expect(frame.locator('#score')).toBeVisible();
 });
 
+test('partner invitations stay on the same preview, clear unrelated parameters and open the opposite role',async t=>{
+  const {ctx,page,frame,outside}=await visit(t,'short-cases/',390,hook);
+  const preview='https://review.raven.test';
+  const root=new URL(home);
+  const base=preview+root.pathname+'short-cases/';
+  // Serve this reserved test domain entirely from our offline Pages mount.
+  await ctx.route(preview+'/**',r=>r.fallback({url:root.origin+r.request().url().slice(preview.length)}));
+  await page.goto(base+'?story=03&side=a&lang=en&ref=omit#omit');
+  await tap(frame,'#do-share');
+  const url=await actor(frame).evaluate(()=>outbox[0].url);
+  assert.equal(url,base+'?story=03&side=b');
+  await page.goto(url);
+  await expect(frame.locator('.exchange')).toHaveAttribute('data-side','b');
+  await tap(frame,'#do-share');
+  assert.equal(await actor(frame).evaluate(()=>outbox[0].url),base+'?story=03&side=a');
+  assert.deepEqual(outside,[]);
+});
+
 test('invalid partner links stay on the shelf rather than accidentally exposing a finished solo story',async t=>{
   const {page,frame}=await visit(t,'short-cases/?side=a');
   for (const query of ['side=a','story=01&side=','story=01&side=c','story=01&story=02&side=b','story=01&side=a&side=b']) {

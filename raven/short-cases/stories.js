@@ -558,8 +558,10 @@ function confirmReading(button) {
 async function share(button) {
   const tale=active;
   const other=duo?.other;
-  const publicLink=other && ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
-    ? new URL('./',location.href)
+  // Both players need the same deployment, including a preview before release.
+  // Start with its directory only. Never forward the current query or fragment.
+  const publicLink=other && ['http:','https:'].includes(location.protocol)
+    ? new URL('./',location.origin+location.pathname)
     : new URL(document.querySelector('link[rel="canonical"]').href);
   publicLink.searchParams.set('story',tale.id);
   if (other) publicLink.searchParams.set('side',other);
