@@ -87,7 +87,14 @@ main:focus, #step-title:focus, #feedback:focus { outline:none; }
 .kicker::before { content:""; height:1px; width:1.8rem; background:var(--gold); }
 .feature h2 { margin-block:.45rem .2rem; font-size:clamp(2rem,3.5vw,3.25rem); line-height:1.45; }
 .hook { font-size:clamp(1.05rem,1.55vw,1.3rem); line-height:1.65; color:var(--rvn-ink-primary); text-align:inherit; }
-.feature .primary { margin-block-start:1.5rem; min-inline-size:11rem; }
+.night-actions,.resume-line { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; }
+.night-actions { margin-block-start:1.35rem; }
+.night-time { margin-block-start:.7rem; font-size:.86rem; color:var(--muted); }
+.feature .kicker { flex-wrap:wrap; }
+.night-state { border-inline-start:1px solid var(--line); padding-inline-start:.65rem; color:#c7e4ff; }
+.resume-line { min-block-size:52px; padding:.6rem .9rem; color:var(--gold); border-block-end:1px solid var(--line); }
+.resume-line strong { color:var(--paper); }
+.resume-line .i-arrow { margin-inline-start:auto; }
 .shelf { margin-block-start:clamp(1.6rem,3.2vw,2.75rem); }
 .shelf-heading { gap:.75rem; justify-content:space-between; }
 .shelf-heading h2 { font-size:1.45rem; }
@@ -179,6 +186,13 @@ html:has(body > [data-raven-visitor-widget]) { scroll-padding-block-start:4rem; 
 .notebook dl>div + div { margin-block-start:.5rem; }
 .notebook dt { font-weight:600; }
 .notebook dd { color:var(--muted); }
+#recap { margin-block:-.75rem .75rem; }
+#recap[open] { padding-block-end:1rem; border-block-end:1px solid var(--line); }
+#recap h3 { margin:1rem 0 .35rem; color:var(--gold); font-size:1rem; }
+#recap ol { padding-inline-start:1.5rem; list-style:arabic-indic; }
+#recap li + li { margin-block-start:.5rem; }
+#recap li::marker { color:var(--gold); }
+#recap .rejected { border-color:#b78073; }
 #hints { display:flex; gap:.55rem 1rem; flex-wrap:wrap; align-items:center; margin-block-start:1.5rem; padding-block-start:1rem; border-block-start:1px solid var(--line); color:var(--muted); font-size:.92rem; }
 #hints>ol { flex-basis:100%; padding-inline-start:1.65rem; font-size:1.02rem; color:var(--paper); list-style:arabic-indic; margin-block-end:.5rem; }
 #hints li::marker { color:var(--gold); }
@@ -205,6 +219,57 @@ html:has(body > [data-raven-visitor-widget]) { scroll-padding-block-start:4rem; 
 #story-dialog p { color:var(--muted); margin-block:.7rem 1.2rem; }
 #story-dialog::backdrop { background:#02050bd9; }
 #story-dialog input { border-bottom:1px solid var(--muted); width:100%; margin-block:1.25rem; padding-block:.5rem; }
+/* The letters belong to the question sheet and the numbers to the note
+   sheet. Both can be completed with a keyboard, without dragging or audio. */
+#night-duo { background:#0b111ee6; }
+#play-duo { color:var(--gold); }
+#board[data-phase] .kicker { margin-block-end:.55rem; }
+.invitation { display:flex; gap:.5rem 1rem; align-items:center; flex-wrap:wrap; margin-block:1rem; }
+.invitation .subtle { background:#2c221c; border-color:#c9a36c; }
+.invitation span { flex:1 1 11rem; }
+.invitation span,.role-help { font-size:.94rem; line-height:1.6; color:var(--muted); }
+.exchange { container-type:inline-size; display:grid; gap:.7rem; margin-block:1rem .65rem; --accent:var(--gold); }
+.exchange[data-side=b] { --accent:var(--rvn-moon-300); }
+.exchange-row {
+  display:grid; align-items:center; grid-template-columns:auto minmax(0,1fr); gap:.5rem .85rem;
+  padding:.85rem 1rem; background:#111b2a; border:1px solid #364762; border-radius:.7rem;
+}
+.exchange-row:has([aria-pressed=true]) { border-color:var(--accent); }
+.exchange-row .tag {
+  display:grid; place-items:center; align-self:start; color:var(--accent); width:2.25rem; height:2.25rem;
+  border-radius:50%; background:#070e16; font:600 1.2rem/1 var(--face);
+}
+.exchange-row strong { display:flex; align-items:center; gap:.4rem; color:var(--paper); font-size:1.1rem; }
+.exchange-row .icon { color:var(--accent); }
+.exchange-row p { font-size:1rem; line-height:1.7; }
+.link-set { grid-column:2; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.link-set span { font-size:.92rem; color:var(--muted); margin-inline-end:auto; }
+.link-set button {
+  min-inline-size:46px; min-block-size:44px; font-size:1.1rem; font-weight:600;
+  border:1px solid #71809b; background:#0c1220; border-radius:.45rem; line-height:1;
+}
+.link-set button[aria-pressed=true] { color:#0d1220; background:var(--accent); box-shadow:inset 0 -4px 0 #11182042; }
+@container (min-width:33rem) {
+  .exchange-row { grid-template-columns:auto minmax(0,1fr) auto; }
+  .exchange-row .tag { align-self:center; }
+  .link-set { grid-column:auto; display:grid; grid-template-columns:repeat(3,1fr); gap:.35rem .5rem; }
+  .link-set span { grid-column:1/-1; margin-inline:auto; }
+}
+#board[data-phase=judge] .notebook { margin-block:.4rem 1rem; }
+#save-caption[role=alert] { color:var(--gold); }
+@media (max-width:620px) {
+  .invitation { margin-block:.8rem; }
+  .invitation span { flex-basis:100%; }
+  .exchange-row { gap:.55rem; padding:.75rem; }
+  .exchange-row .tag { width:1.8rem; height:1.8rem; }
+  .link-set { grid-column:1/-1; }
+}
+@media (max-width:365px) {
+  .link-set { gap:.35rem; }
+  .link-set span { font-size:.86rem; }
+  .link-set button { min-inline-size:44px; }
+}
+
 @media (hover:hover) {
   .tale:hover strong,.quiet:hover,.mast a:hover,#tale-footer a:hover,.filters button:hover { color:var(--gold); }
   .primary:hover { background:#ffe4b9; }
@@ -249,7 +314,9 @@ html:has(body > [data-raven-visitor-widget]) { scroll-padding-block-start:4rem; 
   .feature-art::after { background:linear-gradient(0deg,#090f1c 1%,#090f1cf4 22%,#090f1cbe 48%,#090f1c40 76%,transparent); }
   .feature-copy { width:100%; padding:6.5rem 1.25rem 1.3rem; }
   .feature h2 { font-size:1.85rem; margin-block:.25rem; }
-  .feature .primary { margin-block-start:1.15rem; min-inline-size:10rem; }
+  .night-actions { margin-block-start:1rem; }
+  .night-actions > a { flex:1 1 auto; padding-inline:.7rem; }
+  .resume-line { font-size:.94rem; padding-inline:.2rem; gap:.45rem; }
   .shelf-heading h2 { font-size:1.3rem; }
   .search { width:100%; }
   .filters { justify-content:space-between; gap:.25rem .7rem; margin-block:.55rem 1rem; font-size:.95rem; }

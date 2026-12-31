@@ -79,7 +79,8 @@ test('the 30 stories reach their original endings inside one persistent shell an
   const handles=frame.locator('[data-story]');
   const placements=[0,0,0];
   await expect(handles).toHaveCount(30);
-  await tap(frame,'#featured');
+  // The nightly recommendation rotates, so start the complete run at the first card.
+  await tap(frame,'#tale-01');
   for(const [index,tale] of tales.entries()) {
     const b=boards[tale.id];
     await expect(frame.locator('.case-text h1')).toHaveText(tale.ar);
@@ -95,6 +96,17 @@ test('the 30 stories reach their original endings inside one persistent shell an
     assert.equal(check.solved,true);
     assert.equal(check.hintsUsed,index%2);
     assert.equal(check.chapter,4);
+    const recap=frame.locator('#recap');
+    await expect(recap.locator('p')).toBeHidden();
+    await tap(frame,'#recap summary');
+    await expect(recap.locator('p')).toHaveText(b.paths.find(p=>p.ending).label);
+    await expect(recap.locator('.rejected')).toHaveCount(0);
+    if (b.kind==='order') await expect(recap.locator('li')).toHaveText(b.sequence);
+    else if (b.kind==='match') await expect(recap.locator('dt')).toHaveText(b.evidence.map(e=>e.label+' · '+e.role));
+    else {
+      await expect(recap.locator('dl').first().locator('dt')).toHaveText(check.picks.map(i=>b.evidence[i].label));
+      await expect(recap.locator('dl').last().locator('dd')).toHaveText(b.evidence.find(e=>e.revisit).revisit);
+    }
     assert.ok(await frame.locator('html').evaluate(n=>n.scrollWidth<=innerWidth));
     await tap(frame,'#next-story');
   }
@@ -147,12 +159,19 @@ test('keyboard, wrong links, wrong interpretation, hints, alias, badges and loca
   await press(frame,'#judge-'+b.paths.findIndex(p=>p.ending));
   await expect(frame.locator('.rvn-trophy-toast')).toBeVisible();
   await expect(frame.locator('#score')).toContainText('٥٥');
+  assert.equal(await frame.locator('body').evaluate(()=>awards.length),1);
   const first=await saved(page,'01');
+  await press(frame,'#recap summary');
+  await expect(frame.locator('#recap .rejected dt')).toHaveText(b.paths.filter(p=>p.retry).map(p=>p.label));
+  await page.reload();
+  await press(frame,'#recap summary');
+  await expect(frame.locator('#recap .rejected dd')).toHaveText(b.paths.filter(p=>p.retry).map(p=>p.retry));
+  assert.deepEqual(await saved(page,'01'),first);
   await press(frame,'#do-replay');
   await examine(frame,press);await solve(frame,b,press);
   assert.deepEqual(await saved(page,'01'),first);
   assert.equal(await page.evaluate(()=>localStorage.getItem('raven_points')),'55');
-  assert.equal(await frame.locator('body').evaluate(()=>awards.length),1);
+  assert.equal(await frame.locator('body').evaluate(()=>awards.length),0); // Reload and practice give no second award.
   assert.deepEqual(outside,[]);
 });
 
@@ -168,9 +187,11 @@ test('reading takes explicit confirmation, remains scoreless, and never unlocks 
   await tap(frame,'#do-confirm');
   await tap(frame,'#read-ending');
   await expect(frame.locator('.ending')).toContainText('قراءة فقط');
+  await expect(frame.locator('#recap')).toHaveCount(0);
   await expect(frame.locator('.rvn-trophy-toast')).toHaveCount(0);
   await page.reload();
   await expect(frame.locator('.ending')).toContainText('قراءة فقط');
+  await expect(frame.locator('#recap')).toHaveCount(0);
   await tap(frame,'#do-replay');
   await examine(frame);await solve(frame,boards['14']);
   assert.equal((await saved(page,'14')).solved,false);

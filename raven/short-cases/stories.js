@@ -1,5 +1,7 @@
 import { tales } from './catalog.js';
-import { boards } from './boards.js';
+import { nightly, untilNextNight } from './nightly.js';
+import { boards } from './boards.js?v=partners-1';
+import { openRole } from './duo.js';
 import { createJournal, fresh, pickCount, play, points, progressPrefix } from '../raven-upgrades.js';
 
 const $ = id => document.getElementById(id);
@@ -20,12 +22,15 @@ const kind = board => ({
 })[board.kind];
 const href = (query = '') => './?' + (query ? query+'&' : '') + 'lang=' + t('ar','en');
 const storyURL = tale => href('story='+tale.id);
+const duoURL = (tale,side='a') => href('story='+tale.id+'&side='+side);
 const goHome = '../?lang='+t('ar','en')+'#home-arcade';
 const heading = t('ألغاز الحكايات','Story puzzles');
 const byId = id => tales.find(item => item.id === id);
 let storage;
 try { storage=window.localStorage; } catch { /* Unavailable even before the first read. */ }
 const journal = createJournal(tales, boards, storage);
+let roleStore, duo=null;
+try { roleStore=window.sessionStorage; } catch { /* Tab storage is optional. */ }
 let active = null, practice = null, started = null, busy = false;
 let filter = 'all', search = '', view = '', feedback = '';
 const state = () => practice ?? journal.get(active.id);
@@ -37,6 +42,7 @@ const art = (tale, priority=false) => '<img alt="" width="768" height="512" src=
 const paths = {
   arrow:'M19 12H5m6-6-6 6 6 6',
   book:'M12 6C8 3 5 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2v15',
+  users:'M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M1 20v-1a6 6 0 0 1 12 0v1M15 4a4 4 0 0 1 0 8M17 14a6 6 0 0 1 5 6',
   star:'M12 2l2.9 6.4 7.1.8-5.2 4.9 1.4 7L12 17.6l-6.2 3.5 1.4-7L2 9.2l7.1-.8z',
   search:'M15.7 15.7 21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
   medal:'M5 3h14v4a7 7 0 0 1-14 0zM5 5H2v2c0 3 2 5 5 5m12-7h3v2c0 3-2 5-5 5m-5 2v5m-4 2h8',
@@ -84,6 +90,12 @@ const statusName = {
   active:t('تابع','Continue'),new:t('ما بدأت','Not started')
 };
 function updateScore() {
+  $('score').hidden=Boolean(duo);
+  if (duo) {
+    $('storage-warning').hidden=true;
+    $('tale-footer').querySelector('span').textContent=t('اللعب الثنائي مستقل عن تقييمك الفردي.','Partner play is separate from solo scores.');
+    return;
+  }
   const stats=journal.stats();
   $('score').innerHTML=icon('star')+'<span>'+number(stats.points)+' '+t('نقطة','pts')+'</span>';
   const notice=$('storage-warning');
@@ -145,21 +157,44 @@ function drawShelf() {
   for (const btn of document.querySelectorAll('[data-filter]'))
     btn.setAttribute('aria-pressed',String(filter===btn.dataset.filter));
 }
-function renderShelf() {
-  const stats=journal.stats();
+let midnight;
+const dateLabel=new Intl.DateTimeFormat(t('ar-EG','en-GB'),{
+  day:'numeric',month:'long',timeZone:'Asia/Riyadh'
+});
+function refreshNight(force=false) {
+  clearTimeout(midnight);
+  const slot=$('night-pick');
+  if(!slot || view!=='shelf') return;
+  const now=Date.now();
+  const tonight=nightly(now);
+  midnight=setTimeout(refreshNight,untilNextNight(now)+50);
+  if(!force && slot.dataset.night===tonight.id) return;
+  const selected=slot.contains(document.activeElement) ? document.activeElement.id : '';
   const recent=tales.filter(a=>status(journal.get(a.id))==='active')
     .sort((a,b)=>journal.get(b.id).lastPlayed-journal.get(a.id).lastPlayed)[0];
-  const featured=recent || tales.find(a=>!journal.get(a.id).lastPlayed) || tales[0];
-  const next=recent ? t('كمّل من وين وقفت','Resume story') :
-    journal.get(featured.id).chapter===4 ? t('ارجع للحكاية','Revisit story') : t('ابدأ الحكاية','Start story');
+  const resume=recent && recent!==tonight;
+  const stateName=status(journal.get(tonight.id));
+  const next=stateName==='active' ? t('كمّل من وين وقفت','Resume story') :
+    stateName==='new' ? t('ابدأ الحكاية','Start story') : t('راجع الحكاية','Revisit story');
+  const label=stateName==='new' ? '' : '<span class="night-state">'+statusName[stateName]+'</span>';
+  slot.dataset.night=tonight.id;
+  slot.innerHTML='<section class="feature" aria-labelledby="featured-title"><div class="feature-art">'+art(tonight,true)+'</div>'+
+    '<div class="feature-copy"><p class="kicker">'+t('لغز الليلة','Tonight’s puzzle')+' · '+dateLabel.format(now)+label+'</p>'+
+    '<h2 id="featured-title">'+name(tonight)+'</h2>'+
+    '<p class="hook" dir="rtl" lang="ar">'+tonight.hook+'</p>'+
+    '<div class="night-actions"><a class="primary" id="'+(resume?'tonight':'featured')+'" href="'+storyURL(tonight)+'">'+next+icon('arrow')+'</a>'+
+    '<a class="subtle" id="night-duo" href="'+duoURL(tonight)+'">'+icon('users')+t('مع صديق','With a friend')+'</a></div>'+
+    '<p class="night-time">'+t('يتغيّر كل ليلة عند منتصف الليل بتوقيت الرياض.','Changes at midnight in Riyadh. Stories in Arabic.')+'</p>'+
+    '</div></section>'+
+    (resume ? '<a class="resume-line" id="featured" href="'+storyURL(recent)+'">'+icon('book')+
+      '<span>'+t('كمّل من وين وقفت','Keep playing')+'</span><strong>'+name(recent)+'</strong>'+icon('arrow')+'</a>' : '');
+  if(selected) focus($(selected)?selected:'featured');
+}
+function renderShelf() {
+  const stats=journal.stats();
   const total=number(tales.length);
   const count=number(stats.solved);
-  main.innerHTML='<section class="feature" aria-labelledby="featured-title"><div class="feature-art">'+art(featured,true)+'</div>'+
-    '<div class="feature-copy"><p class="kicker">'+(recent ? t('آخر حكاية فتحتها','Continue playing') :
-      t('٣٠ حكاية قصيرة مستقلة','30 short stories in Arabic'))+'</p>'+
-    '<h2 id="featured-title">'+name(featured)+'</h2>'+
-    '<p class="hook" dir="rtl" lang="ar">'+featured.hook+'</p>'+
-    '<a class="primary" id="featured" href="'+storyURL(featured)+'">'+next+icon('arrow')+'</a></div></section>'+
+  main.innerHTML='<div id="night-pick"></div>'+
     '<section class="shelf" aria-labelledby="collection-label"><div class="shelf-heading">'+
     '<div><h2 id="collection-label">'+t('كل الحكايات','Story collection')+'</h2>'+
     '<p>'+t('حلّيت '+count+' من '+total,count+' of '+total+' solved')+
@@ -172,6 +207,7 @@ function renderShelf() {
     '<span class="sr" role="status" id="result-count"></span></div>'+
     '<div id="story-list"></div><div id="empty" hidden><p>'+t('ما فيه حكايات تطابق اختيارك.','No stories match your selection.')+
     '</p><button data-show-all class="subtle">'+t('اعرض الكل','Show all')+'</button></div></section>';
+  refreshNight(true);
   $('search').value=search;
   $('search').addEventListener('input',e=>{search=e.target.value; drawShelf()});
   drawShelf();
@@ -256,14 +292,41 @@ function challenge(b,s) {
 function response() {
   return '<p id="feedback" role="status" tabindex="-1"'+(feedback?'':' hidden')+'>'+feedback+'</p>';
 }
-function decide(b,s) {
-  return stepTitle(b.question)+'<p class="instruction">اختر التفسير اللي يجمع الأدلة. إذا أخطأت، راجع الخيط وجرّب مرّة ثانية.</p>'+
+function decide(b,s,links='') {
+  const reference=links ? '<details class="notebook" id="notes"><summary>'+icon('link')+'الأدلة اللي ربطتها</summary>'+links+'</details>' : '';
+  return stepTitle(b.question)+reference+'<p class="instruction">اختر التفسير اللي يجمع الأدلة. إذا أخطأت، راجع الخيط وجرّب مرّة ثانية.</p>'+
     '<div class="options">'+order(true).map((i,k)=>{
       const ruled=s.ruledOut.includes(i);
       return '<button id="judge-'+i+'" class="option'+(ruled?' ruled':'')+'" data-action="judge" data-i="'+i+'">'+
         '<span class="marker">'+['أ','ب','ج'][k]+'</span><span>'+b.paths[i].label+
         (ruled?'<span class="note">مستبعد · راجع السبب</span>':'')+'</span></button>';
-    }).join('')+'</div>'+response()+notes(b);
+    }).join('')+'</div>'+response()+(links?'':notes(b));
+}
+// Reconstruct the player's reasoning from the same validated choices used by
+// the puzzle. Reading an ending on its own produces no investigation record.
+function recap(b,s,links='') {
+  const row=(label,text)=>'<div><dt>'+label+'</dt><dd>'+text+'</dd></div>';
+  let title, body;
+  if (links) {
+    title='من السؤال إلى الملاحظة';
+    body=links;
+  } else if (b.kind==='order') {
+    title='ترتيبك للأحداث';
+    body='<ol>'+s.picks.map(i=>'<li>'+b.sequence[i]+'</li>').join('')+'</ol>';
+  } else if (b.kind==='match') {
+    title='كل دليل وش دلّك عليه؟';
+    body='<dl>'+s.picks.map((pick,i)=>row(b.evidence[i].label+' · '+b.evidence[pick].role,b.evidence[i].note)).join('')+'</dl>';
+  } else {
+    title='الأدلة اللي ربطتها';
+    const unused=b.evidence.find(e=>e.revisit);
+    body='<dl>'+s.picks.map(i=>row(b.evidence[i].label,b.evidence[i].note)).join('')+'</dl>'+
+      '<h3>الدليل اللي تركته</h3><dl>'+row(unused.label,unused.revisit)+'</dl>';
+  }
+  const rejected=s.ruledOut.map(i=>row(b.paths[i].label,b.paths[i].retry)).join('');
+  return '<details id="recap" class="notebook"><summary>'+icon('search')+'كيف وصلت للحل؟</summary>'+
+    '<h3>'+title+'</h3>'+body+
+    (rejected?'<h3>احتمالات جرّبتها واستبعدتها</h3><dl class="rejected">'+rejected+'</dl>':'')+
+    '<h3>استنتاجك</h3><p>'+b.paths.find(p=>p.ending).label+'</p></details>';
 }
 function ending(b,s) {
   const next=tales.slice(tales.indexOf(active)+1).concat(tales.slice(0,tales.indexOf(active)))
@@ -276,6 +339,7 @@ function ending(b,s) {
       '<strong>'+(practice?'تدريب · بدون نقاط':'قراءة فقط · بدون نقاط')+'</strong>')+
     '<span>'+number(s.hintsUsed)+' من ٣ تلميحات</span>'+
     '<span>وقت اللعب <bdi dir="ltr">'+time(s.elapsed)+'</bdi></span></div>'+
+    (s.solved?recap(b,s):'')+
     '<div class="step-actions"><a class="primary" id="next-story" href="'+(next?storyURL(next):href('view=badges'))+'">'+
     (next?'الحكاية التالية':'شوف إنجازاتك')+icon('arrow')+'</a>'+
     action('replay',icon('reset')+'أعد للتدريب','subtle')+'</div></div>';
@@ -286,9 +350,98 @@ function hints(s,b) {
     (s.hintsUsed<3?action('hint',icon('light')+'تلميح '+number(s.hintsUsed+1)+' من ٣','subtle'):'<p>اطّلعت على كل التلميحات.</p>')+
     (!practice && !s.hintsUsed?'<span>أول تلميح يخفّض نقاط الحلّ من ٦٠ إلى ٥٥.</span>':'')+'</aside>';
 }
-function sidebar(b,s) {
+function roleMark(side,index) {
+  return (side==='a' ? 'أبج' : '١٢٣')[index];
+}
+function roleHeader() {
+  const asks=duo.side==='a';
+  const instructions=asks
+    ? 'اقرأ لخويك حرف الدليل وسؤاله. خذ منه رقم الملاحظة اللي تجاوبك واختره تحت الدليل.'
+    : 'اسمع حرف الدليل وسؤاله من خويك. اقرأ له رقم الملاحظة المناسبة ونصّها، واختر الحرف تحتها.';
+  return stepTitle(asks?'معك الأدلة':'معك الملاحظات')+
+    '<p class="instruction">'+instructions+'</p>'+
+    '<div class="invitation">'+action('share',icon('share')+(asks?'أرسل رابط الملاحظات':'أرسل رابط الأدلة'),'subtle')+
+    '<span>الرابط يفتح دور خويك. تكلّموا سوا، كل واحد يجاوب في جهازه بدون مزامنة.</span></div>'+
+    '<p id="share-status" role="status"></p>';
+}
+function roleRows(b,s) {
+  const asks=duo.side==='a', count=s.pairs.filter(x=>x!==null).length;
+  const rows=duo.own.map((evidenceIndex,i)=>{
+    const e=b.evidence[evidenceIndex], tag=roleMark(duo.side,i);
+    const title=(asks?'دليل ':'ملاحظة ')+tag;
+    const text=asks?'<strong>'+exhibitIcon(e.label)+e.label+'</strong>'+e.ask:e.note;
+    const choices=[0,1,2].map(j=>{
+      const partner=roleMark(duo.other,j);
+      return '<button id="link-'+i+'-'+j+'" data-action="link" data-i="'+i+'" data-j="'+j+
+        '" aria-pressed="'+(s.pairs[i]===j)+'" aria-label="'+title+' مع '+(asks?'الملاحظة ':'الدليل ')+partner+'">'+
+        partner+'</button>';
+    }).join('');
+    return '<div class="exchange-row"><b class="tag" aria-label="'+title+'">'+tag+'</b>'+
+      '<p id="message-'+i+'">'+text+'</p><div class="link-set" role="group" aria-labelledby="message-'+i+'">'+
+      '<span>'+(asks?'رقم ملاحظته':'حرف دليله')+'</span>'+choices+'</div></div>';
+  }).join('');
+  return roleHeader()+'<div class="exchange" data-side="'+duo.side+'">'+rows+'</div>'+
+    '<p class="role-help">تقدر تنقل اختيارك لسطر ثاني، أو تضغط عليه مرّة ثانية لإلغائه.</p>'+
+    response()+'<div class="step-actions">'+action('check','تحقّق من الربط'+icon('arrow'),'primary',count!==3)+
+      action('clear',icon('reset')+'فكّ الربط','subtle',count===0)+'<span class="step-count">'+number(count)+' من ٣</span></div>';
+}
+function roleLinks(b,s) {
+  return '<dl class="links-made">'+duo.own.map((i,row)=>{
+    const a=duo.side==='a'?row:s.pairs[row], n=duo.side==='b'?row:s.pairs[row];
+    const e=b.evidence[i];
+    return '<div><dt>'+roleMark('a',a)+' ↔ '+roleMark('b',n)+' · '+e.label+'</dt><dd>'+e.note+'</dd></div>';
+  }).join('')+'</dl>';
+}
+function roleEnding(b,s) {
+  const next=tales[(tales.indexOf(active)+1)%tales.length];
+  return '<div class="ending">'+icon('link')+stepTitle('حلّيت دورك')+
+    '<p class="conclusion">'+b.paths.find(p=>p.ending).ending+'</p>'+
+    '<div class="results"><strong>تحقيق ثنائي · بدون نقاط</strong><span>قارن استنتاجك باستنتاج خويك.</span></div>'+
+    recap(b,s,roleLinks(b,s))+
+    '<div class="step-actions"><a id="next-story" class="primary" href="'+duoURL(next,duo.side)+'">الحكاية التالية مع خويك'+icon('arrow')+'</a>'+
+    action('restart',icon('reset')+'أعد دوري','subtle')+'</div></div>';
+}
+function renderRole() {
+  const b=boards[active.id], s=duo.state, board=$('board');
+  const notesOpen=$('notes')?.open ?? true;
+  const matching=s.phase==='match';
+  board.dataset.phase=s.phase;
+  board.innerHTML=(matching?roleRows(b,s):s.phase==='judge'
+    ? '<p class="kicker">اكتمل الربط · ناقشوا التفسير</p>'+decide(b,s,roleLinks(b,s))
+    : roleEnding(b,s))+
+    '<div class="tools"><a class="quiet" id="solo-link" href="'+storyURL(active)+'">'+icon('book')+'اللعب الفردي</a>'+
+    (matching?'':action('share',icon('share')+'رابط الدور الثاني','quiet'))+'</div>'+
+    (matching?'':'<p id="share-status" role="status"></p>');
+  if ($('notes') && notesOpen) $('notes').open=true;
+  const caption=$('save-caption');
+  caption.textContent=duo.temporary
+    ? 'حفظ الدور غير متاح. إذا طلعت أو حدّثت الصفحة بتفقد آخر اختياراتك.'
+    : 'اختيارات دورك في هالتبويب فقط. إغلاقه قد ينهي دورك.';
+  caption.setAttribute('role',duo.temporary?'alert':'note');
+}
+function roleMove(type,i,j,trigger) {
+  const before=duo.state.phase;
+  feedback=duo.move(type,i,j);
+  const after=duo.state.phase;
+  if (before==='judge' && after==='won') {
+    window.RavenCheckpoint?.({award:'tales-partner',title:'ملفّان وحلّ واحد',tier:'silver',
+      sub:'أكملت دورك في التحقيق الثنائي',state:'won'});
+  }
+  renderRole();
+  if (before!==after) {
+    focus('step-title');
+    $('board').scrollIntoView({block:'start',behavior:'instant'});
+    return;
+  }
+  if (feedback) announce(feedback);
+  else if (type==='link' && !duo.state.pairs.includes(null)) announce('ربطت الثلاثة، تقدر تتحقّق الآن.');
+  const id=feedback && type!=='link' ? 'feedback' : trigger.id;
+  focus($(id) && !$(id).disabled?id:'link-0-0',true);
+}
+function sidebar() {
+  const label=duo?'تحقيق ثنائي · بدون نقاط':practice?'تدريب بلا نقاط':'حكاية '+number(active.id)+' من '+number(tales.length);
   return '<section class="case-cover"><div class="case-art">'+art(active,true)+'</div>'+
-    '<div class="case-text"><p class="kicker">'+(practice?'تدريب بلا نقاط':'حكاية '+number(active.id)+' من '+number(tales.length))+
+    '<div class="case-text"><p class="kicker">'+label+
     '</p><h1>'+active.ar+'</h1><p>'+active.hook+'</p></div></section>';
 }
 function renderStage() {
@@ -304,7 +457,9 @@ function renderStage() {
   const stage=$('board');
   stage.dataset.step=String(s.chapter);
   stage.innerHTML=steps+method(b,s)+(s.chapter===4?'':hints(s,b))+
-    '<div class="tools">'+action('share',icon('share')+'شارك الحكاية','quiet')+
+    '<div class="tools">'+
+    '<a class="quiet" id="play-duo" href="'+duoURL(active)+'">'+icon('users')+'العب مع صديق</a>'+
+    action('share',icon('share')+'شارك الحكاية','quiet')+
     (s.chapter===4?'':action('confirm','اقرأ النهاية بدون نقاط','quiet'))+'</div>'+
     '<p id="share-status" role="status"></p>';
   if ($('notes') && notesOpen) $('notes').open=true;
@@ -312,10 +467,11 @@ function renderStage() {
 }
 function renderGame() {
   main.innerHTML=(english?'<p class="translation">This story, the clues and the choices are in Arabic.</p>':'')+
-    '<article class="play" dir="rtl" lang="ar">'+sidebar(boards[active.id],state())+
+    '<article class="play" dir="rtl" lang="ar">'+sidebar()+
     '<div class="workspace"><div id="board"></div>'+
     '<p class="storage-caption" id="save-caption"></p></div></article>';
-  renderStage();
+  if (duo) renderRole();
+  else renderStage();
 }
 
 function pause() {
@@ -326,17 +482,24 @@ function pause() {
   else journal.pause(active.id,elapsed);
 }
 function resume() {
-  if (started===null && active && !document.hidden && !$('story-dialog')?.open && state().chapter<4)
+  if (started===null && active && !duo && !document.hidden && !$('story-dialog')?.open && state().chapter<4)
     started=performance.now();
 }
 function renderRoute() {
+  clearTimeout(midnight);
   pause();
   document.querySelector('#story-dialog')?.close();
   practice=null;
   feedback='';
   journal.reload();
-  const requested=params().get('story');
+  const query=params();
+  const requested=query.get('story');
+  const side=query.get('side');
   active=requested?byId(requested.padStart(2,'0')):null;
+  const invalidInvite=side!==null && (!active || !['a','b'].includes(side) ||
+    query.getAll('story').length!==1 || query.getAll('side').length!==1);
+  if (invalidInvite) active=null;
+  duo=active && side ? openRole(active.id,boards[active.id],side,roleStore) : null;
   view=active?'play':params().get('view')==='badges'?'badges':'shelf';
   document.documentElement.lang=t('ar','en');
   document.documentElement.dir=t('rtl','ltr');
@@ -346,11 +509,13 @@ function renderRoute() {
   else if (view==='badges') renderBadges();
   else {
     renderShelf();
-    if (requested!==null) {
+    if (requested!==null || invalidInvite) {
       const warning=document.createElement('p');
       warning.className='warning';
       warning.role='status';
-      warning.textContent=t('ما لقينا هالحكاية. اختر حكاية من القائمة.','Story not found. Pick one from the list.');
+      warning.textContent=invalidInvite
+        ? t('رابط الدور غير مكتمل. اطلب من خويك يرسله مرّة ثانية.','This invitation is incomplete. Ask your friend to share it again.')
+        : t('ما لقينا هالحكاية. اختر حكاية من القائمة.','Story not found. Pick one from the list.');
       main.prepend(warning);
     }
   }
@@ -392,20 +557,26 @@ function confirmReading(button) {
 }
 async function share(button) {
   const tale=active;
-  const publicLink=new URL(document.querySelector('link[rel="canonical"]').href);
+  const other=duo?.other;
+  // Both players need the same deployment, including a preview before release.
+  // Start with its directory only. Never forward the current query or fragment.
+  const publicLink=other && ['http:','https:'].includes(location.protocol)
+    ? new URL('./',location.origin+location.pathname)
+    : new URL(document.querySelector('link[rel="canonical"]').href);
   publicLink.searchParams.set('story',tale.id);
+  if (other) publicLink.searchParams.set('side',other);
   const url=publicLink.href;
   const label=$('share-status');
   if (navigator.share) {
-    try { await navigator.share({title:tale.ar+' · RAVEN', url}); return; }
+    try { await navigator.share({title:tale.ar+(other?' · تحقيق ثنائي':'')+' · RAVEN', url}); return; }
     catch(err) { if (err.name==='AbortError') return; }
   }
   try {
     await navigator.clipboard.writeText(url);
-    label.textContent='نسخت رابط الحكاية بدون اسمك أو تقدّمك.';
+    label.textContent=other?'نسخت رابط الدور الثاني. أرسله لخويك.':'نسخت رابط الحكاية بدون اسمك أو تقدّمك.';
   } catch {
     if (!button.isConnected) return;
-    const modal=dialog('انسخ رابط الحكاية','<input dir="ltr" type="text" readonly aria-label="رابط الحكاية">'+
+    const modal=dialog(other?'انسخ رابط الدور الثاني':'انسخ رابط الحكاية','<input dir="ltr" type="text" readonly aria-label="رابط الحكاية">'+
       '<button class="primary" data-close>رجوع</button>',button);
     const field=modal.querySelector('input');
     field.value=url;
@@ -495,11 +666,13 @@ main.addEventListener('click',event=>{
   if (!active) return;
   const type=button.dataset.action;
   if (type==='share') share(button);
+  else if (duo && type) roleMove(type,Number(button.dataset.i),Number(button.dataset.j),button);
   else if (type==='confirm') confirmReading(button);
   else if (type==='replay') restartPractice();
   else if (type) move({type,i:Number(button.dataset.i)},button);
 });
 function sync() {
+  if (duo) return;
   const old=active&&state();
   journal.reload();
   if (active) {
@@ -517,9 +690,12 @@ function sync() {
   updateScore();
 }
 window.addEventListener('storage',e=>{if (!e.key||e.key.startsWith(progressPrefix)) sync()});
-document.addEventListener('visibilitychange',()=>{if (document.hidden) pause(); else resume()});
-window.addEventListener('pagehide',pause);
-window.addEventListener('pageshow',e=>{if(e.persisted) {sync();resume()}});
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) pause();
+  else { refreshNight(); resume(); }
+});
+window.addEventListener('pagehide',()=>{clearTimeout(midnight);pause()});
+window.addEventListener('pageshow',e=>{if(e.persisted) {sync();refreshNight();resume()}});
 window.addEventListener('popstate',renderRoute);
 document.addEventListener('error',e=>{
   if (e.target instanceof HTMLImageElement) e.target.hidden=true;
