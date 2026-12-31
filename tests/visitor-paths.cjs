@@ -36,7 +36,7 @@ test('a standalone visitor can enter the full shell with the right language', as
   await expect(page.locator('#full-site')).toBeVisible();
   await expect(page.locator('#full-site')).toHaveAttribute('href',/lang=en/);
   await expect(page.locator('#hall-taif')).toContainText('Arabic');
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content',/noindex/);
+  await expect(page.locator('meta[name=googlebot]')).toHaveAttribute('content',/noindex, indexifembedded/);
   await page.locator('#full-site').click();
   await expect(page.locator('#site-content')).toHaveCount(1);
   await expect(frame.locator('#full-site')).toBeHidden();
@@ -108,7 +108,7 @@ test('the Pages entry and standalone content describe one series and only link b
     assert.equal(byType.CreativeWorkSeries.publisher['@id'], byType.Organization['@id']);
     assert.equal(byType.WebSite.url, url);
     if (path) {
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content',/noindex/);
+      await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute('content',/noindex, indexifembedded/);
       assert.equal(info.assets.length,10);
       for (const item of info.assets) {
         assert.match(item,/^\.\.?\/assets\/.+\.(?:webp|svg)$/);

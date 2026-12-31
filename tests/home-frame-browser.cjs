@@ -155,7 +155,7 @@ test('M4 persistent shell: local recovery, deep links, history and native audio'
     await page.locator('#dialogue-preview').waitFor();
     assert.equal(new URL(page.url()).hash, '#deleted-name-experience');
     assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
-    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+    assert.equal(await page.locator('meta[name="googlebot"]').getAttribute('content'), 'noindex, indexifembedded');
     assert.equal(await page.locator('#site-soundtrack').count(), 0, 'direct escape is a standalone page, not a second shell');
     await s.finish({ boundaryMs:[7999,8000], automaticRetries:0 });
   });
@@ -213,8 +213,8 @@ test('M4 persistent shell: local recovery, deep links, history and native audio'
     await page.goto(base + HOME + '?lang=ar#deleted-name-experience');
     await ready(page);
     assert.equal(await page.locator('#archive-entry-gate').count(), 0, 'shared deep link bypasses entrance');
-    assert.equal(await frame.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
-    assert.equal(await page.locator('meta[name="robots"]').count(), 0, 'noindex does not leak to the shell');
+    assert.equal(await frame.locator('meta[name="googlebot"]').getAttribute('content'), 'noindex, indexifembedded');
+    assert.equal(await page.locator('meta[name="googlebot"]').count(), 0, 'noindex does not leak to the shell');
     await frame.locator('#deleted-name-experience').waitFor({ state:'attached' });
     const top = await frame.locator('#dialogue-preview').evaluate(el => el.getBoundingClientRect().top);
     assert.ok(top >= -100 && top < 400, 'initial deep destination in viewport: ' + top);
