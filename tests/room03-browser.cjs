@@ -61,7 +61,7 @@ async function playContext(browser, lang, width) {
 async function enterFromHome(env, site, lang) {
   const {page, activate} = env;
   await page.goto(site+'raven/?lang='+lang);
-  await activate(page.locator('#archive-night-hub'));
+  await activate(page.frameLocator('#site-content').locator('#late-night-title a'));
   await expect(page).toHaveURL(/\/late-night\//);
   const player = page.frameLocator('#site-content');
   const room = player.locator('a[href*="ink-room03.html"]').first();

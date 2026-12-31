@@ -48,7 +48,7 @@ test('old title workshop, three windows, portfolio, two-person planner and quick
    await titleFrame.locator('.night-grid a').first().waitFor();
  }
  await p.setViewportSize({width:390,height:844});
- await p.goto(host+'?lang=en');await p.locator('#archive-night-short').click();await p.waitForURL('**/station-shadow.html?lang=en');
+ await p.goto(host+'?lang=en');await titleFrame.locator('[data-rvn-visual=twoMinutes]').click();await p.waitForURL('**/station-shadow.html?lang=en');
  await titleFrame.locator('[data-game="record"]').click();assert.equal(await titleFrame.locator('.night-bench canvas[data-phase="record"]').count(),1);
  await visit('time-door');assert.equal(await p.locator('.night-bench a').count(),2);await p.locator('a[href*="festival-chair"]').click();
  await p.getByLabel('Visitors').selectOption('two');await p.getByLabel('Sound').selectOption('off');const old=p.locator('.night-chapter').nth(0),fresh=p.locator('.night-chapter').nth(1);
@@ -118,7 +118,7 @@ async function phoneVisit(t, lang) {
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(home).origin
     ? route.continue() : route.abort());
   await page.goto(home+'?lang='+lang, {waitUntil:'domcontentloaded'});
-  await page.locator('#archive-skip').tap();
+  assert.equal(await page.locator('#archive-entry-gate').count(), 0);
   await page.locator('#music-settings-label').tap();
   await page.locator('#music-mute').tap();
   await expect(page.locator('#site-soundtrack')).toHaveJSProperty('muted', true);

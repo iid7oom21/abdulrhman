@@ -92,11 +92,10 @@ test('a first-time visitor can play Last Transmission directly from the mobile e
       await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       const page = await context.newPage();
       await page.goto(origin + mount + 'raven/?lang=' + lang, {waitUntil: 'domcontentloaded'});
-      if (reducedMotion !== 'reduce') await page.locator('.prologue-skip').tap();
-      const play = page.locator('dialog[open] #archive-play-edit');
+      await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
+      const play = page.frameLocator('#site-content').locator('[data-after-show-play]');
       await expect(play).toHaveText(lang === 'ar' ? 'العب آخر إرسال' : 'Play Last Transmission');
-      await expect(play).toHaveAttribute('href', origin + mount + 'raven/after-show/?activity=edit&lang=' + lang);
-      await page.locator('#archive-entry-gate .archive-jump').tap();
+      await expect(play).toHaveJSProperty('href', origin + mount + 'raven/after-show/?activity=edit&lang=' + lang);
       await play.scrollIntoViewIfNeeded();
       const box = await play.boundingBox();
       assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= 800);
@@ -246,7 +245,7 @@ test('a failed editor module retries; switching language keeps the playing or pa
     return route.continue();
   });
   await page.goto(origin + mount + 'raven/?lang=en');
-  await page.locator('#archive-play-edit').press('Enter');
+  await page.frameLocator('#site-content').locator('[data-after-show-play]').press('Enter');
   const frame = page.frameLocator('#site-content');
   await frame.getByRole('button', {name:'Retry activity'}).press('Enter');
   for (const [index,shot] of shots.entries()) {
@@ -315,8 +314,8 @@ test('the same music player preserves the visitor’s intent through the editor,
       await page.goto(origin + mount + 'raven/?lang='+lang);
       const music = page.locator('#site-soundtrack');
       expect(await music.evaluate(a=>a.paused)).toBe(true);
-      await page.locator('.prologue-skip').tap();
-      await page.locator(sound ? '#archive-enter' : '#archive-skip').tap();
+      await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
+      if (sound) await page.locator('#music-toggle').tap();
       const child = page.frameLocator('#site-content');
       const home = child.locator('[data-after-show-play]');
       const editor = child.locator('[data-shot=hand]');

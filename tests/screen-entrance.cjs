@@ -27,50 +27,43 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
         await page.route(/\/raven-wings-tall\.(webp|jpg)$/, request => request.abort());
       }
       await page.goto(origin+'/abdulrhman/raven/?lang='+lang,{waitUntil:'domcontentloaded'});
-      const entry=page.locator('dialog[open] #archive-episodes');
+      const hall = page.frameLocator('#site-content');
+      const entry = hall.locator('.rvnHeroWatch');
       await entry.waitFor();
-      assert.equal(await page.locator('#archive-entry-gate').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
-      assert.equal(await entry.getAttribute('href'),origin+'/abdulrhman/raven/episodes/?lang='+lang);
-      assert.equal(await page.locator('#archive-case').getAttribute('href'),origin+'/abdulrhman/raven/deleted-name/?lang='+lang);
-      assert.equal(await page.locator('.archive-intro').getAttribute('src'),null);
-      assert.equal(await page.locator('#archive-enter').evaluate(a=>a===document.activeElement),true);
-      await page.locator('.archive-jump').tap();
-      assert.equal(await entry.evaluate(a=>a===document.activeElement),true);
-      const destinations = page.locator('dialog[open] nav a');
+      assert.equal(await page.locator('#archive-entry-gate, .prologue').count(), 0);
+      assert.equal(await hall.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
+      const home = origin + '/abdulrhman/raven/';
+      const destination = link => link.evaluate(a => a.origin + a.pathname);
+      assert.equal(await destination(hall.locator('#hall-taif')), home+'deleted-name/taif/');
+      assert.equal(await destination(entry), home+'episodes/');
+      const primary = hall.locator('.posterDoors a');
+      assert.equal(await primary.count(), 2);
       if (width === 320) {
-        await page.locator('dialog.art-unavailable').waitFor();
-        assert.equal(await page.locator('.archive-screen').isVisible(), false);
-        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-        assert.equal(await page.locator('#archive-entry-gate').evaluate(d => d.scrollWidth === d.clientWidth), true);
-        assert.equal(await destinations.evaluateAll(links => links.every(link => link.getClientRects().length)), true);
-        await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+        const root = hall.locator('html');
+        await root.evaluate(el => { el.style.fontSize = '200%'; });
+        assert.equal(await root.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+        assert.equal(await primary.evaluateAll(links=>links.every(link=>link.getClientRects().length)),true);
+        await root.evaluate(el => { el.style.fontSize = ''; });
       }
-      const visibleTargets = await destinations.evaluateAll(links => links.map(link => {
-        const box = link.getBoundingClientRect();
-        return { id:link.id, height:box.height, left:box.left, right:box.right };
-      }));
-      assert.deepEqual(visibleTargets.map(link=>link.id), [
-        'archive-episodes','archive-library','archive-case','archive-entry-copy',
-        'archive-play-edit','archive-after-show','archive-night-hub','archive-ink',
-        'archive-night-short','archive-night-evening','archive-studio','archive-behind'
-      ]);
-      for (const target of visibleTargets) {
-        assert.ok(target.height >= 44 && target.left >= 0 && target.right <= width, target.id);
+      for (const rect of await primary.evaluateAll(list=>list.map(el=>el.getBoundingClientRect().toJSON()))) {
+        assert.ok(rect.height >= 44 && rect.left >= 0 && rect.right <= width);
       }
-      const introHandle = await page.locator('.archive-intro').elementHandle();
-      const gateLanguage = page.locator('#archive-language');
+      const menu = hall.locator('#ravenMenuToggle');
+      await menu.tap();
+      const destinations = hall.locator('#ravenNavPanel a');
+      assert.ok(await destinations.count() >= 12);
+      await hall.locator('#raven-watch-intro').focus();
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.getAttribute('aria-expanded'), 'false');
       for (const next of [lang === 'ar' ? 'en' : 'ar', lang]) {
-        await gateLanguage.focus();
-        await page.keyboard.press('Enter');
+        const language = hall.locator('[data-raven-language='+next+']');
+        await language.press('Enter');
         await page.waitForFunction(next => document.documentElement.lang === next &&
           document.querySelector('#site-content').contentDocument.documentElement.lang === next, next);
-        assert.equal(await gateLanguage.evaluate(button => button === document.activeElement), true);
-        assert.equal(await page.locator('dialog[open]').getAttribute('lang'), next);
-        assert.equal(await destinations.evaluateAll((links,next) =>
-          links.every(link => new URL(link.href).searchParams.get('lang') === next), next), true);
-        assert.equal(await introHandle.evaluate(video => video === document.querySelector('.archive-intro') && video.muted), true);
+        assert.equal(await page.locator('#archive-entry-gate').count(),0);
+        assert.equal(await hall.locator('#ravenHeroMotion').evaluate(video => video.paused && video.muted),true);
       }
-      await entry.tap();await page.waitForURL('**/episodes/?lang='+lang);
+      await entry.tap();await page.waitForURL(url=>url.pathname.endsWith('/raven/episodes/') && (url.searchParams.get('lang')||'ar')===lang);
       await page.frameLocator('#site-content').locator('main h1').first().waitFor();
       assert.equal(await page.locator('#site-soundtrack').evaluate(a=>a.paused),true);
       assert.equal(await page.locator('#music-track-picker option').count(),18);
@@ -79,7 +72,7 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
       await page.locator('#music-volume').focus();await page.keyboard.press('Escape');
       assert.equal(await page.locator('#music-settings').evaluate(e=>e.open),false);
       assert.equal(await page.evaluate(()=>document.activeElement.id),'music-settings-label');
-      await page.goBack();await page.waitForURL('**/raven/?lang='+lang);
+      await page.goBack();await page.waitForURL(url=>url.pathname.endsWith('/raven/') && (url.searchParams.get('lang')||'ar')===lang);
       assert.equal(await page.locator('dialog[open]').count(),0);
     }finally{await ctx.close();}
   }

@@ -29,7 +29,7 @@ test('the homepage hall', async t => {
     const context = await browser.newContext({viewport:{width,height}, hasTouch:touch, isMobile:touch, locale:lang === 'en' ? 'en-US' : 'ar-SA', reducedMotion:motion});
     await context.addInitScript(({seen, storage}) => {
       if (seen) sessionStorage.setItem('raven_studio_ident_v1', '1');
-      // The welcome is measured here. The introduction before it has prologue.cjs.
+      // Cover motion is independent of the optional film in prologue.cjs.
       sessionStorage.setItem('raven_prologue_v1', '1');
       for (const [key, value] of Object.entries(storage)) if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
     }, {seen, storage});
@@ -57,7 +57,7 @@ test('the homepage hall', async t => {
     return {lit:canvas.classList.contains('is-lit'), sum:Math.round(sum), corner};
   });
 
-  for (const [width, height, lang] of [[320,568,'en'],[375,667,'ar'],[1024,768,'ar'],[390,844,'ar'],[390,844,'en'],[768,1024,'ar'],[1366,768,'en'],[1440,900,'ar']]) {
+  for (const [width, height, lang] of [[320,568,'en'],[320,568,'ar'],[375,667,'ar'],[1024,768,'ar'],[390,844,'ar'],[390,844,'en'],[768,1024,'ar'],[1366,768,'en'],[1440,900,'ar']]) {
     await t.test(`${width}×${height} ${lang}: the whole poster and all six worlds stand in the first screen`, () => visit({width,height,lang,motion:'reduce'}, async ({home}) => {
       await expect(home.locator('#ravenHeroMotion')).toBeInViewport({ratio:1});
       const worlds = home.locator('.worlds .world');
@@ -147,18 +147,19 @@ test('the homepage hall', async t => {
     assert.deepEqual(sheets.filter(name => /raven-(homepage-v6|home-focus|redesign-v1|polish-v2|visual-home)\.css/.test(name)), [], 'the retired layers stay unlinked');
   }));
 
-  for (const [width, height] of [[844,390],[320,640],[320,568]]) await t.test(`${width}×${height}: the welcome keeps its words clear of the bar and every door in reach`, () => visit({width, height, touch:true, seen:false}, async ({page}) => {
-    const gate = page.locator('#archive-entry-gate');
-    await expect(gate).toBeVisible();
-    await page.waitForTimeout(400);
-    const box = async selector => { const b = await gate.locator(selector).boundingBox(); return {top:b.y, bottom:b.y + b.height, height:b.height}; };
-    assert.ok((await box('h1')).top >= (await box('.archive-entry-bar')).bottom - 1, 'the question starts below the bar');
-    assert.ok((await box('#archive-enter')).height <= 60, 'the main door keeps its words on one line');
-    assert.equal(await gate.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth), true);
-    if (width === 320) {
-      await expect(gate.locator('.featuredGames.compact')).toBeInViewport({ratio:1});
+  for (const [width, height] of [[844,390],[320,640],[320,568]]) await t.test(`${width}×${height}: the first screen keeps its choices clear of the bar and every door in reach`, () => visit({width, height, touch:true, seen:false}, async ({page,home}) => {
+    await expect(home.locator('#hall-taif')).toBeVisible();
+    await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
+    await home.locator('html').evaluate(root=>root.ownerDocument.fonts.ready);
+    assert.ok(await home.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    for (const link of await home.locator('.posterDoors a').all()) {
+      await link.scrollIntoViewIfNeeded();
+      await expect(link).toBeInViewport({ratio:1});
+      const bounds=await link.boundingBox();
+      assert.ok(bounds.height>=44 && bounds.x>=0 && bounds.x+bounds.width<=width);
     }
-    const last = gate.locator('.archive-destinations a').last();
+    await home.locator('#ravenMenuToggle').tap();
+    const last = home.locator('#ravenNavPanel a').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ratio:1});
   }));

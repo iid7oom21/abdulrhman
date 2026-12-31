@@ -57,11 +57,11 @@ async function open(t, width, from = game, setup) {
   return {page, f, context, requests, activate, ready, record};
 }
 
-test('the welcome screen, home artwork, menu, case section and short opening lead to Taif', async t => {
+test('the first action, home artwork, menu, case section and short opening lead to Taif', async t => {
   const {page, f, activate, ready} = await open(t, 390, home);
-  const gate = page.locator('#archive-taif');
+  const gate = f.locator('#hall-taif');
   await expect(gate).toBeInViewport({ratio:1});
-  await expect(gate).toContainText('الاسم المحذوف');
+  await expect(gate).toContainText('ابدأ القضية');
   await page.locator('#site-soundtrack').evaluate(node => node.dataset.check = 'kept');
   await activate(gate);
   await ready();

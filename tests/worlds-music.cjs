@@ -60,8 +60,9 @@ test('one song plays through the worlds', {timeout:240000}, async t => {
     // Read-only visit: nothing leaves this machine.
     await page.route('**/*', route => route.request().url().startsWith(new URL(base).origin) ? route.continue() : route.abort());
     await page.goto(base + '?lang=' + lang);
-    await page.locator(music ? '#archive-enter' : '#archive-skip').click();
-    await page.locator('#archive-entry-gate').waitFor({state:'hidden'});
+    await page.frameLocator('#site-content').locator('#hall-taif').waitFor();
+    assert.equal(await page.locator('#archive-entry-gate').count(), 0);
+    if (music) await page.locator('#music-toggle').click();
     const shell = {
       page, context, base, frame:page.frameLocator('#site-content'),
       song:() => page.locator('#site-soundtrack').evaluate(audio => ({playing:!audio.paused, at:audio.currentTime, same:audio.dataset.first === 'yes'})),

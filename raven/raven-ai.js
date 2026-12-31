@@ -132,18 +132,29 @@
       if(!anchor||document.querySelector('[data-raven-ai-game="'+key+'"]'))continue;
       const b=document.createElement('button');
       b.type='button';
-      b.dir='rtl';
-      b.lang='ar';
       b.dataset.ravenAiGame=key;
-      b.setAttribute('aria-label','العب مع الذكاء الاصطناعي · '+GAMES[key].name);
       b.setAttribute('aria-haspopup','dialog');
-      b.textContent='العب مع الذكاء الاصطناعي';
       b.addEventListener('click',()=>{api.setGame(key);api.setCharacter(GAMES[key].character);api.open()});
       // زر مستقل بجانب الوجهة الأصلية حتى ما نعترض النقر على رابطها.
       const group=anchor.closest('.shift-actions,.taif-doors,.shadow-actions');
       (group||anchor).after(b);
     }
-    if(document.querySelector('[data-raven-ai-game]')){
+    const buttons=document.querySelectorAll('[data-raven-ai-game]');
+    if(buttons.length){
+      // تتبع البطاقة لغة الموقع مع توضيح لغة المحادثة قبل فتحها.
+      const titles={shift:'The Last Shift',taif:'The Deleted Name',shadow:'Shadow files',r17:'RAVEN 17'};
+      const localize=()=>{
+        const en=document.documentElement.lang==='en';
+        for(const b of buttons){
+          const key=b.dataset.ravenAiGame;
+          b.dir=en?'ltr':'rtl';
+          b.lang=en?'en':'ar';
+          b.textContent=en?'Play with RAVEN AI · Arabic':'العب مع الذكاء الاصطناعي';
+          b.setAttribute('aria-label',b.textContent+' · '+(en?titles[key]:GAMES[key].name));
+        }
+      };
+      localize();
+      document.addEventListener('raven:language',localize);
       const style=document.createElement('style');
       style.textContent='body button[data-raven-ai-game]{display:inline-flex;justify-content:center;align-items:center;gap:.45em;min-height:44px;max-width:100%;height:auto;width:auto;margin-block:9px 2px;padding:7px 13px;color:#ffdfa3;background:#09111fec;border:1px solid #ad8a51;border-radius:8px;font:600 14px/1.65 system-ui,Tahoma,sans-serif;text-align:center;cursor:pointer;white-space:normal}body button[data-raven-ai-game]::before{content:"✦";color:#efc884}body button[data-raven-ai-game]:focus-visible{outline:3px solid #83c9ff;outline-offset:3px}body button[data-raven-ai-game]:hover{background:#243044}#raven-17>button[data-raven-ai-game]{display:flex;margin-inline:auto;margin-block-start:14px}';
       document.head.append(style);

@@ -285,18 +285,9 @@ test('the archive in the window reaches the player, and a link out comes back to
 test('the plain homepage address leads to the files from its first screens',async t=>{
   for(const [options,lang,words,news,count] of [[phone,'?v=c561066','ملفات الظل','٥٠ ملفًا','٥٠'],[desk,'?lang=en','Shadow files','50 files','50']]){
     const {page,hall,file,box,title,clean}=await visit(t,options,'',lang);
-    const gate=page.locator('#archive-entry-gate[open]'),first=gate.locator('.featuredGames > a').first();
-    // The entrance: first in the row of games, in view without scrolling.
-    await expect(gate.locator('.featuredGames > a')).toHaveCount(5);
-    await expect(first).toHaveAttribute('id','archive-shadow');
-    await expect(first).toContainText(words);
-    await expect(first).toContainText(news);
-    await expect(first).toBeInViewport({ratio:1});
-    await expect.poll(()=>first.locator('img').evaluate(x=>x.complete&&x.naturalWidth)).toBe(320);
-    await first.click();
-    await expect(gate).toHaveCount(0);
-    await at(page,'#shadow-files');
-    await expect(hall.locator('#shadow-title')).toBeInViewport();
+    await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
+    await expect(hall.locator('#hall-taif')).toBeVisible();
+    await expect(hall.locator('.hallWatch')).toBeVisible();
     // Keep the existing files shortcut in the secondary navigation.
     await hall.locator('html').evaluate(()=>scrollTo({top:0,behavior:'instant'}));
     await hall.locator('#ravenMenuToggle').click();
@@ -304,8 +295,8 @@ test('the plain homepage address leads to the files from its first screens',asyn
     await expect(door).toHaveText(words+' '+count);
     await door.scrollIntoViewIfNeeded();
     await expect(door).toBeInViewport({ratio:1});
-    await expect(hall.locator('.hallWatch')).toBeInViewport({ratio:1});
     await door.click();
+    await at(page,'#shadow-files');
     await expect(hall.locator('#shadow-title')).toBeInViewport();
     // With the site's own games: the ten field games open in place.
     await expect(hall.locator('#featured-games > a')).toHaveCount(4);

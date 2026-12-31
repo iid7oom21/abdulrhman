@@ -186,7 +186,7 @@ test('the homepage opens the real Games card and a visitor can return to the har
     const page = await browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
     try {
       await page.goto(new URL('?lang=' + lang,home).href,{waitUntil:'domcontentloaded'});
-      await page.locator('#archive-skip').tap();
+      assert.equal(await page.locator('#archive-entry-gate').count(), 0);
       const player = page.frameLocator('#site-content');
       await player.locator('#late-night-title a').tap();
       const card = player.locator('.night-grid .night-card[href*="' + filename + '"]');

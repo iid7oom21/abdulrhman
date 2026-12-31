@@ -58,18 +58,10 @@ test('the bilingual homepage exposes six worlds and leads to every published des
       const page=await ctx.newPage();page.setDefaultTimeout(12000);page.setDefaultNavigationTimeout(30000);
       await page.route('**/*',r=>new URL(r.request().url()).origin===new URL(home).origin?r.continue():r.abort());
       await page.goto(home+'?lang='+lang,{waitUntil:'domcontentloaded'});
-      const gate = page.locator('#archive-entry-gate[open]');
-      await expect(gate).toBeVisible();
+      await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
       const tall = width<=700 && height>=width;
       const cut = new URL('../assets/film/raven-wings-'+(tall?'tall':'wide'), home).href;
-      const welcomePoster = gate.locator('img.archive-entry-art');
-      await expect(welcomePoster).toBeVisible();
-      const welcome = await welcomePoster.evaluate(stillImage);
-      assert.equal(welcome.url,cut+'.webp');
-      assert.deepEqual(welcome.size,tall?[680,720]:[1280,720]);
-      assert.equal(welcome.fit,'contain','the reduced-motion arrival preserves the full RAVEN artwork');
-      if(out)await page.screenshot({path:path.join(out,'arrival-'+lang+'-'+width+'.png')});
-      await gate.locator('#archive-skip').click();
+      const welcome = {url:cut+'.webp', size:tall?[680,720]:[1280,720], fit:'contain'};
       const frame=page.frameLocator('#site-content'), entry=frame.locator('.rvnHeroWatch');
       await expect(entry).toBeVisible();
       await expect(frame.locator('html')).toHaveAttribute('dir',lang==='en'?'ltr':'rtl');
@@ -80,7 +72,7 @@ test('the bilingual homepage exposes six worlds and leads to every published des
       await expect(film).toBeInViewport({ratio:1});
       const still = frame.locator('header#top #ravenHeroStill');
       await expect(still).toBeInViewport({ratio:1});
-      assert.deepEqual(await still.evaluate(stillImage),welcome,'the entrance and the hall share the same uncropped film still');
+      assert.deepEqual(await still.evaluate(stillImage),welcome,'the first screen preserves the appropriate uncropped film still');
       await expect(frame.locator('.ravenNav')).toHaveClass(/is-over-film/);
       const masthead = await film.evaluate(video=>{
         const rect=video.getBoundingClientRect(), nav=video.ownerDocument.querySelector('.ravenNav');
@@ -142,7 +134,7 @@ test('the bilingual homepage exposes six worlds and leads to every published des
         }
         visited.push({id:link.id,route:new URL(page.url()).pathname+new URL(page.url()).search+new URL(page.url()).hash});
         await page.goto(home+'?lang='+lang,{waitUntil:'domcontentloaded'});
-        await expect(entry).toBeVisible();await expect(gate).toHaveCount(0);
+        await expect(entry).toBeVisible();await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
       }
       report.push({width,height,lang,input:touch?'tap':'keyboard',welcome,masthead,firstViewport:measurements,visited});
     }finally{await ctx.close();}
@@ -150,22 +142,15 @@ test('the bilingual homepage exposes six worlds and leads to every published des
   if(out)await fs.writeFile(path.join(out,'home-journeys.json'),JSON.stringify({home,checks:report},null,2)+'\n');
 });
 
-// These begin at the welcome. The introduction before it has prologue.cjs.
-const atTheWelcome = () => sessionStorage.setItem('raven_prologue_v1','1');
-
-test('the original silent loop starts after entry and pauses outside the viewport', async t=>{
+test('the silent cover starts directly and pauses outside the viewport', async t=>{
   const home = await serve(t);
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
-  await page.addInitScript(atTheWelcome);
   await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(home).origin?route.continue():route.abort());
   await page.goto(home,{waitUntil:'domcontentloaded'});
   const frame = page.frameLocator('#site-content'), masthead = frame.locator('#ravenHeroMotion');
-  const gate = page.locator('#archive-entry-gate[open]');
-  await expect(gate).toBeVisible();
-  await expect(masthead).toHaveJSProperty('paused',true);
-  await gate.locator('#archive-skip').tap();
+  await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
   await expect.poll(()=>masthead.evaluate(video=>video.currentTime)).toBeGreaterThan(0);
   await expect(masthead).toHaveJSProperty('muted',true);
   await frame.locator('#behind-paper-phone').scrollIntoViewIfNeeded();
@@ -179,7 +164,6 @@ test('a failed masthead video leaves its original poster and the episode entranc
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
-  await page.addInitScript(atTheWelcome);
   const loop = /\/assets\/film\/raven-wings-(?:tall|wide)(?:\.(?:av1|hevc))?\.mp4\?v=flight-2$/;
   await page.route('**/*',route=>{
     const url = route.request().url();
@@ -188,7 +172,7 @@ test('a failed masthead video leaves its original poster and the episode entranc
   });
   const failed = page.waitForEvent('requestfailed',request=>request.frame()!==page.mainFrame() && loop.test(request.url()));
   await page.goto(home,{waitUntil:'domcontentloaded'});
-  await page.locator('#archive-skip').tap();
+  await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
   await failed;
   const frame = page.frameLocator('#site-content'), masthead = frame.locator('#ravenHeroMotion');
   await expect(masthead).toBeInViewport({ratio:1});
@@ -205,12 +189,11 @@ test('a failed masthead video leaves its original poster and the episode entranc
   await expect(frame.locator('[data-visual-episode="1"]').first()).toBeVisible();
 });
 
-test('closing the welcome while the homepage is still loading starts the visible masthead', async t => {
+test('a delayed resume script never adds a gate or hides the masthead', async t => {
   const home = await serve(t);
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'no-preference'});
-  await page.addInitScript(atTheWelcome);
   let releaseScript;
   const scriptMayLoad = new Promise(resolve => { releaseScript = resolve; });
   await page.route('**/*', async route => {
@@ -232,8 +215,8 @@ test('closing the welcome while the homepage is still loading starts the visible
       });
       observer.observe(el);
     }));
-    assert.deepEqual(state, {document:'interactive', paused:true, gate:true});
-    await page.locator('#archive-skip').tap();
+    assert.equal(state.gate,false);
+    assert.ok(['interactive','complete'].includes(state.document));
     await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
   } finally {
     releaseScript();
@@ -241,7 +224,7 @@ test('closing the welcome while the homepage is still loading starts the visible
   await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(0);
 });
 
-test('the entrance and homepage play the uploaded film, with a direct tap when autoplay is restricted', async t=>{
+test('the homepage plays the uploaded cover clip, with a direct tap when autoplay is restricted', async t=>{
   const home = await serve(t);
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
@@ -250,8 +233,7 @@ test('the entrance and homepage play the uploaded film, with a direct tap when a
     const page = await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},
       isMobile:mobile,hasTouch:true,reducedMotion:mode==='reduced'?'reduce':'no-preference'});
     try{
-      await page.addInitScript(atTheWelcome);
-      await page.route('**/*',route=>{
+          await page.route('**/*',route=>{
         const url = new URL(route.request().url());
         const unsupported = mode==='compatibility' && /\.(av1|hevc)\.mp4$/.test(url.pathname);
         return unsupported || url.origin!==new URL(home).origin ? route.abort() : route.continue();
@@ -265,7 +247,7 @@ test('the entrance and homepage play the uploaded film, with a direct tap when a
         };
       });
       const frame = page.frameLocator('#site-content');
-      const gate = page.locator('.archive-intro'), film = frame.locator('#ravenHeroMotion');
+      const film = frame.locator('#ravenHeroMotion');
       const check = async video=>{
         await expect(video).toHaveCSS('opacity','1');
         await expect(video).toHaveJSProperty('paused',false);
@@ -275,13 +257,9 @@ test('the entrance and homepage play the uploaded film, with a direct tap when a
         await expect.poll(()=>video.evaluate(v=>v.currentTime)).toBeGreaterThan(position+.12);
       };
       await page.goto(home,{waitUntil:'domcontentloaded'});
-      if(mobile) await page.locator('#archive-play-film').tap();
-      await check(gate);
-      if(!mobile) assert.match(await gate.evaluate(v=>v.currentSrc),/raven-wings-wide\.mp4\?/);
-      await page.locator('#archive-sound').tap();
-      await expect(gate).toHaveJSProperty('muted',false);
-      await page.locator('#archive-skip').tap();
-      if(mode==='blocked') await frame.locator('#ravenPlayFilm').tap();
+      await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
+      if(mobile) await frame.locator('#ravenPlayFilm').tap();
+      if(!mobile) await expect.poll(()=>film.evaluate(v=>v.currentSrc)).toMatch(/raven-wings-wide\.mp4\?/);
       await check(film);
       await expect(frame.locator('#ravenPlayFilm')).toBeHidden();
     }finally{await page.close()}

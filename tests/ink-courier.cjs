@@ -91,7 +91,7 @@ test('Ink Nights programme and the Rain Courier round', {timeout:240000}, async 
     try {
       const page=await context.newPage();
       await page.goto(home+'?lang='+lang);
-      await page.locator('#archive-night-hub').tap();
+      await page.frameLocator('#site-content').locator('#late-night-title a').tap();
       const player = page.frameLocator('#site-content');
       await player.locator('[data-ink-program]').tap();
       const cards = player.locator('[data-ink-route]');

@@ -83,7 +83,8 @@ test('the integrated RAVEN library', async t => {
     assert.ok(clearance >= 27, label + ' clears the edge fade'); // allow subpixel rounding
   }
   await page.goto(hall);
-  await page.locator('#archive-library').tap();
+  await page.frameLocator('#site-content').locator('#ravenMenuToggle').tap();
+  await page.frameLocator('#site-content').locator('#ravenNavPanel [href="#home-arcade"]').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
   await expect(tiles).toHaveCount(436);
   assert.deepEqual(fetched.filter(url => /dispatch\/(noir|soundlab|objects|cutroom|press|wave|third)\/(?!(catalog|shared|keys)\.js$).*\.js$/.test(url)), [],

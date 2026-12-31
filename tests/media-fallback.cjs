@@ -60,7 +60,7 @@ test('artwork failures stay local to previews and recover only after an explicit
     });
     await page.goto(base + (film ? '/raven/episodes/content.html?episode=1' : framed ? '/raven/' : '/raven/content.html'));
     if (framed) {
-      await page.locator('#archive-skip').click();
+      assert.equal(await page.locator('#archive-entry-gate').count(), 0);
       await page.frameLocator('#site-content').locator('.rvnVaultGrid').waitFor({state:'attached'});
     }
     const view = framed ? await (await page.locator('#site-content').elementHandle()).contentFrame() : page;

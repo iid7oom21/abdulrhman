@@ -15,8 +15,7 @@ page.on('response',r=>{if(r.status()>=400 && /visual-lab|raven-visual-scenes|\/s
 await context.route('**/*',route=>new URL(route.request().url()).origin===new URL(base).origin?route.continue():route.abort());
 try {
  await page.goto(base+'raven/#studio',{waitUntil:'domcontentloaded'});
- const skip=page.locator('#archive-skip');
- if(await skip.count())await skip.click();
+ assert.equal(await page.locator('#archive-entry-gate').count(),0);
  const frame=page.frameLocator('#site-content');
  await frame.locator('[data-home-studio]').waitFor();
  assert.equal(await frame.locator('[data-home-episode]').count(),3);

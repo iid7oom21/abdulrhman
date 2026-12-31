@@ -18,7 +18,7 @@ Open `http://127.0.0.1:8786/raven/`.
 
 ## Reading and artwork
 
-اختر **المظهر** عند الدخول أو رمز الشمس في الشريط السفلي. المظهر المخملي يمزج الأزرق والعنّابي. افتح [عوالم رايفن](https://iid7oom21.github.io/abdulrhman/raven/#worlds) لمشاهدة الأغلفة بإضاءة القمر. تقدر تختار «عنبري» للذهبي والزمردي، أو «ليلي» لخلفية هادئة. غيّر المظهر وحجم الخط وأنت تقرأ وكمّل من نفس المشهد. في «آخر الليل» و«ليالي الحبر» و«مختبر رايفن» يظهر الزر في أعلى الصفحة عند فتحها مباشرة.
+اختر **المظهر** من رمز الشمس في الشريط السفلي. المظهر المخملي يمزج الأزرق والعنّابي. افتح [عوالم رايفن](https://iid7oom21.github.io/abdulrhman/raven/#worlds) لمشاهدة الأغلفة بإضاءة القمر. تقدر تختار «عنبري» للذهبي والزمردي، أو «ليلي» لخلفية هادئة. غيّر المظهر وحجم الخط وأنت تقرأ وكمّل من نفس المشهد. في «آخر الليل» و«ليالي الحبر» و«مختبر رايفن» يظهر الزر في أعلى الصفحة عند فتحها مباشرة.
 
 `site-reading.js` stores only the theme and large-text option under `raven.reading.v1`. The default `velvet` also replaces the old `day` and `gold` surfaces while preserving text size. The other choices are `amber` and `night`. The textures in `raven/assets/home/velvet/` have CSS gradient fallbacks. Night and system high contrast are texture-free. The player passes the active settings to same-origin editorial pages through `site-bridge.js`. Blocking storage keeps the controls usable for the current page. The motion setting, soundtrack and investigation saves have separate keys.
 
@@ -38,7 +38,7 @@ The [midnight archive](raven/dispatch/) adds 23 short challenges, a notebook, in
 
 ## Written case continuation
 
-[الاسم المحذوف · مكتبة طيف](https://iid7oom21.github.io/abdulrhman/raven/deleted-name/taif/) is the eight-chapter Arabic investigation. Open it from the welcome screen or the case poster, then choose **تحقيق جديد**. **متابعة** resumes in the same browser on that device. The independent short opening remains available.
+[الاسم المحذوف · مكتبة طيف](https://iid7oom21.github.io/abdulrhman/raven/deleted-name/taif/) is the eight-chapter Arabic investigation. Open it from the first screen or the case poster, then choose **تحقيق جديد**. **متابعة** resumes in the same browser on that device. The independent short opening remains available.
 
 Serve `raven/deleted-name/taif/` with the rest of the Pages tree over HTTPS or localhost. It reads published scene fragments on demand using the browser’s Web Crypto API. This avoids preloading spoilers, but public game assets are not a secret store. The authoring files, release tooling, and solution map stay outside this repository. Keep previous edition assets for existing saves.
 
@@ -61,7 +61,7 @@ Public page identities and sharing:
 
 ## Site player
 
-`site-audio.js` owns playback state. `TRACKS` lists 18 recordings: the owner's five newest songs first (`assets/audio/raven/14.mp3` to `18.mp3`, led by One More Chair and Bring Me the Roses Now), then the original 13 (`01.mp3` to `13.mp3`). Previous, next, a track picker, mute and volume are available; a track that ends starts the next one and wraps from the last to the first. Pages start paused; the entry gate's enter button always starts with the first track. Track (by file), volume and mute are remembered (`raven_music_track_v2`, `raven_music_volume_v1`, `raven_music_muted_v1`); an older `raven_music_track_v1` position is read in the original 13-track order. A failed file shows a message and stops.
+`site-audio.js` owns playback state. `TRACKS` lists 18 recordings: the owner's five newest songs first (`assets/audio/raven/14.mp3` to `18.mp3`, led by One More Chair and Bring Me the Roses Now), then the original 13 (`01.mp3` to `13.mp3`). Previous, next, a track picker, mute and volume are available; a track that ends starts the next one and wraps from the last to the first. Pages start paused. Press play in the dock to hear the selected track. Track (by file), volume and mute are remembered (`raven_music_track_v2`, `raven_music_volume_v1`, `raven_music_muted_v1`); an older `raven_music_track_v1` position is read in the original 13-track order. A failed file shows a message and stops.
 
 Scrolling and ordinary navigation keep the same audio element. Opening a game from the homepage pauses the song until the game closes. Audible films and teasers temporarily pause the song so their dialogue stays clear; it resumes from the same position unless the visitor paused it. Reloading the browser document or leaving this host is outside uninterrupted playback.
 
@@ -76,17 +76,19 @@ The reading position is written to the browser history once scrolling settles, n
 
 On 2026-11-05 the owner had a former track and its files deleted from the site; do not bring it back. The older recording «Dark Pop Intimate - Revised» stays at its original path under `fourth-signature/assets/audio/`. That folder now holds only that recording, the Noto Sans Arabic font and the RAVEN favicon.
 
-## Entry gate
+## Direct homepage and optional film
 
-RAVEN opens on the owner’s 45-second introduction, `assets/intro/raven-worlds.mp4`. It is his file byte for byte (1280×720, 24 frames a second, with its own sound): never re-encoded, cropped or stretched, and `tests/prologue.cjs` fails if one byte changes. `site-prologue.js` plays it over the welcome once a session. It asks to start with its sound; where the browser refuses that, it starts muted and the first press anywhere turns the sound on. It has buttons for sound, full screen on an upright phone, and skipping. Its last frame settles into the welcome’s picture. Direct links, reduced motion, data saving and 2G or 3G lines go straight to the welcome without downloading it. A film that is missing, or that cannot start or continue for twelve seconds, gives way to the welcome too. If the browser refuses autoplay, one button starts it with sound. **شاهد المقدمة** in Quick access plays it again. `raven-worlds.webp` is its first frame.
+The public address is `/abdulrhman/raven/`. Its first screen offers the first episode and the investigation. No welcome dialog, soundtrack choice or introduction interrupts a new visit, a refresh or a return from another page. The cover still uses the existing muted 19.86-second loop where permitted. The display and soundtrack controls stay in the player.
 
-On the first homepage visit in a session, `site-entry.js` opens the welcome and its film. The film starts muted when motion and data settings permit. The owner’s 19.86-second clip loops in the welcome and on the homepage. The 1280×720 master and the 680×720 centre cut both retain the original audio, available from the welcome sound control. A visible Play video button starts playback when motion or data settings or browser autoplay rules prevent it. The first frame covers loading and network errors. The top bar links to the games on the homepage and includes a language switch. The two main buttons enter with or without music. Quick access brings focus to the destination links below. Direct episode and anchor links open their destination immediately.
+Choose **شاهد المقدمة · 45 ثانية** in the homepage menu to watch the original film. The player pauses background music and the cover while the movie is open, then returns to the same document. The link also reaches the original MP4 if the shell is unavailable. `assets/intro/raven-worlds.mp4` retains the owner's original 1280×720 recording and audio. The homepage does not fetch it until requested. The old `site-entry.js` is no longer loaded by the shell.
+
+Run `CHROMIUM_PATH=/usr/bin/chromium node --test tests/direct-entry.cjs tests/prologue.cjs` to check these routes, the byte identity of the movie, manual playback, errors, and return to the menu.
 
 ## RAVEN library
 
-Open `raven/#home-arcade` or choose the library in the welcome menu. The library combines 435 public entries. These include 104 games, 25 interactive case files, 100 Road nights, 50 Shadow files, 124 activities and tools, three episodes, three clips, four investigation entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles and both Arabic and Western digits. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
+Open `raven/#home-arcade` or choose the library in the homepage menu. The library combines 436 public entries. These include 104 games, 25 interactive case files, 100 Road nights, 50 Shadow files, 124 activities and tools, three episodes, three clips, five investigation entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles and both Arabic and Western digits. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
 
-The entrance has an icon for the Shadow files beside the four games, the poster has a button for them, and their ten field games also stand under RAVEN games.
+The homepage menu links to Shadow files. Their ten field games also appear below the featured games.
 
 Shadow files, Road nights, case files, The Last Shift and The Guest Key open in a window over the homepage, under addresses such as `raven/#entry-221` and `raven/#open-patrol`. One Back closes the window and returns to the same place. `raven/assets/home-files.js` owns the section and the window, and `raven/dispatch/inside.js` is the archive's side of it. The archive's own addresses under `raven/dispatch/` still open the full archive. Run `node --test tests/home-files.cjs` to check it.
 
@@ -125,7 +127,7 @@ The 100 Arabic games run as static browser modules with no account, backend or b
 - `raven/assets/home/` holds smaller copies and crops of artwork already in the project; it contains no new artwork. The page serves its own IBM Plex files (`raven/assets/fonts/`, SIL Open Font License) and contacts no font or icon service.
 - `raven-visual-home.css`, `raven-home-focus.css`, `raven-redesign-v1.css` and `raven-polish-v2.css` are no longer linked. They stay for one release so a homepage still held in a browser cache keeps its styles, and can then be deleted. `raven-homepage-v6.css` still serves the episode library.
 
-`tests/home-stage.cjs` checks the first screen, the light and its fallbacks, 200% text, watched shares, the clips, and the welcome on small screens. `tests/home-programme.cjs` follows every door from the homepage.
+`tests/home-stage.cjs` checks the first screen, the light and its fallbacks, 200% text, watched shares, the clips and the homepage menu on small screens. `tests/home-programme.cjs` follows every door from the homepage.
 
 ## Silent atmosphere clips
 

@@ -30,7 +30,7 @@ def run(browser,lang,width,deep=False,stress=False):
     page=ctx.new_page();page.set_default_timeout(11000)
     errors=[];audio_requests=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.on('request',lambda r:audio_requests.append(r.url) if '.mp3' in r.url else None)
+    page.on('request',lambda r:audio_requests.append(r.url) if '/recordings/' in r.url and '.mp3' in r.url else None)
     if stress:
         ctx.add_init_script("Storage.prototype.setItem=function(){throw new DOMException('Full','QuotaExceededError')}")
         page.route('**/*recordings-cover.webp',lambda r:r.abort());page.route('**/*.mp3',lambda r:r.abort())
@@ -44,10 +44,21 @@ def run(browser,lang,width,deep=False,stress=False):
             parent=q(id).locator('xpath=ancestor::details[1]')
             activate(parent.locator('summary'))
     if deep:
-        page.goto(base+'raven/?lang='+lang);activate(page.locator('#archive-night-hub'))
-        programme=page.locator('[data-ink-program]');expect(programme).to_be_visible()
-        activate(programme)
-        activate(page.locator('a[href*="ink-recordings.html"]').first)
+        # The game opens inside the player. Also exercise the resulting address in a new tab.
+        page.goto(base+'raven/?lang='+lang)
+        hall=page.frame_locator('#site-content')
+        activate(hall.locator('#late-night-title a'))
+        activate(hall.locator('[data-ink-program]'))
+        activate(hall.locator('a[href*="ink-recordings.html"]').first)
+        expect(hall.locator('[data-rec=current]')).to_have_attribute('data-recording','r01')
+        assert page.url.split('?')[0]==route
+        link=page.url
+        page.close()
+        page=ctx.new_page()
+        page.set_default_timeout(11000)
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.on('request',lambda r:audio_requests.append(r.url) if '/recordings/' in r.url and '.mp3' in r.url else None)
+        page.goto(link)
     else:page.goto(route+'?lang='+lang)
     expect(q('current')).to_have_attribute('data-recording','r01')
     expect(page.locator('html')).to_have_attribute('dir','rtl' if lang=='ar' else 'ltr')

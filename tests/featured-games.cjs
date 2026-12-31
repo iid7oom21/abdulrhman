@@ -34,7 +34,7 @@ async function fixture(route) {
 }
 
 async function checkIcons(container, lang, columns, standalone = false) {
-  // ملفات الظل stands beside the four games on the entrance; home-files.cjs covers it.
+  // The four games have their own shelf. The files are a separate menu destination.
   const links = container.locator('a.gameIcon[data-game]');
   await expect(links).toHaveCount(4);
   await expect(links.locator('strong')).toHaveText(games.map(row => row[lang === 'en' ? 2 : 1]));
@@ -124,7 +124,7 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
   await t.test('the 104 games shortcut filters the shelf and preserves search through game history', async t => {
     const page = await visit(t, 360);
     await page.goto(home + '?v=hall-1');
-    const arcadeLink = page.locator('#archive-arcade');
+    const arcadeLink = page.frameLocator('#site-content').locator('.arcadeDoor');
     const target = new URL(await arcadeLink.getAttribute('href'), page.url());
     assert.equal(target.origin + target.pathname + target.hash, home + '#games');
     await arcadeLink.tap();
@@ -211,22 +211,17 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
 
   for (const width of [360, 1366]) for (const lang of ['ar','en']) {
     const touch = width < 640;
-    const gate = touch ? lang === 'ar' : lang === 'en';
-    await t.test((gate ? 'gate' : 'hall') + ' · ' + width + ' · ' + lang, async t => {
+    await t.test('hall · ' + width + ' · ' + lang, async t => {
       const page = await visit(t, width, lang);
-      const welcome = page.locator('#archive-entry-gate .featuredGames');
       const hall = page.frameLocator('#site-content');
       const featured = hall.locator('#games #featured-games');
       for (const [index, [dest]] of games.entries()) {
-        if (gate || index === 0) {
-          await page.goto(home + '?v=hall-1&lang=' + lang);
-          await checkIcons(welcome, lang, 4);
-          if (!gate) await page.locator('#archive-skip').click();
-        }
-        if (!gate) await checkIcons(featured, lang, touch ? 2 : 4);
+        if (index === 0) await page.goto(home + '?v=hall-1&lang=' + lang);
+        await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
+        await checkIcons(featured, lang, touch ? 2 : 4);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         const soundtrack = await page.locator('#site-soundtrack').elementHandle();
-        const icon = (gate ? welcome : featured).locator('[data-game] .gameArt').nth(index);
+        const icon = featured.locator('[data-game] .gameArt').nth(index);
         if (touch) await icon.tap(); else await icon.click();
         const game = await openGame(page, dest.split('/').at(-2));
         const canvas = ['games/night-of-the-raven/', 'ravnrise/'].includes(dest) ? '#canvas' : '#game';
@@ -237,7 +232,6 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
         if (touch) await expect(featured).toBeInViewport({ratio:1});
         assert.ok(await soundtrack.evaluate(track => track === document.querySelector('#site-soundtrack')));
         await soundtrack.dispose();
-        if (gate) await page.evaluate(() => sessionStorage.removeItem('raven_studio_ident_v1'));
       }
     });
   }
