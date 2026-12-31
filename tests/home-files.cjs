@@ -26,6 +26,8 @@ async function visit(t,options=phone,hash='#shadow-files',lang=''){
     return route.fulfill({path}).catch(()=>{missing.push(name);return route.abort()});
   });
   const page=await context.newPage();
+  // These begin at the welcome. The introduction before it has prologue.cjs.
+  await page.addInitScript(()=>sessionStorage.setItem('raven_prologue_v1','1'));
   page.setDefaultTimeout(12000);
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(home+lang+hash);

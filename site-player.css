@@ -464,7 +464,7 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
   column-gap:1.25rem;
   width:min(100% - 2*var(--gate-gutter),68rem);
 }
-.archive-destinations a {
+.archive-destinations :is(a,button) {
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -478,7 +478,9 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
   border-bottom:1px solid var(--rvn-border-hairline);
   transition:color 180ms ease;
 }
-.archive-destinations a::after {
+.archive-entry .archive-destinations button { padding-inline:0; border-bottom:1px solid var(--rvn-border-hairline); text-align:start; cursor:pointer; }
+@media(max-width:406px) { .archive-entry .archive-destinations button::after { content:none; } }
+.archive-destinations :is(a,button)::after {
   content:"";
   width:.4rem;
   height:.4rem;
@@ -488,14 +490,14 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
   border-inline-end:1.5px solid var(--rvn-moon-400);
   transform:rotate(45deg);
 }
-.archive-entry[dir="rtl"] .archive-destinations a::after { transform:rotate(-45deg); }
-.archive-destinations a:hover { color:var(--shell-accent-bright); border-color:currentColor; }
+.archive-entry[dir="rtl"] .archive-destinations :is(a,button)::after { transform:rotate(-45deg); }
+.archive-destinations :is(a,button):hover { color:var(--shell-accent-bright); border-color:currentColor; }
 @media(min-width:700px) {
   .archive-destinations { grid-template-columns:repeat(5,minmax(0,1fr)); column-gap:clamp(1rem,3vw,3rem); }
 }
 @media(max-width:359px) {
   .archive-destinations { column-gap:1rem; }
-  .archive-destinations a { font-size:.875rem; }
+  .archive-destinations :is(a,button) { font-size:.875rem; }
 }
 
 /* No picture at all: the words begin under the bar, and the bar has the name. */
@@ -570,6 +572,101 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
 /* Keep the direct game icons in view under the two entrance buttons. */
 @media (min-width: 701px) and (min-height: 560px) {
   .archive-entry { --below: 21rem; }
+}
+
+/* ==========================================================================
+   THE INTRO — the owner's 45-second film over the whole entrance, shown whole:
+   never cropped, never stretched. Its last frame becomes the welcome's picture.
+   ========================================================================== */
+.archive-entry.is-prologue { overflow:hidden; }
+.prologue {
+  --width:min(100vw,calc(100dvh*16/9));
+  --height:calc(var(--width)*9/16);
+  --edge:max(1rem,env(safe-area-inset-bottom));
+  position:fixed;
+  z-index:4;
+  inset:0;
+  overflow:hidden;
+  color:#fff;
+}
+.prologue-ground { position:absolute; inset:0; overflow:hidden; background:#02060d; }
+.prologue-ground canvas { position:absolute; inset:-12%; width:124%; height:124%; filter:blur(2.75rem) saturate(1.3) brightness(.6); }
+.prologue-picture {
+  position:absolute;
+  top:calc((100% - var(--height))/2);
+  left:calc((100% - var(--width))/2);
+  width:var(--width);
+  height:var(--height);
+  background:#02060d;
+  transform-origin:0 0;
+}
+.prologue-picture video { display:block; width:100%; height:100%; object-fit:contain; }
+/* How much is left, read left to right like the film's own time. */
+.prologue-line { position:absolute; inset:auto 0 0; height:2px; background:#ffffff2e; overflow:hidden; direction:ltr; }
+.prologue-line::after { content:""; display:block; height:100%; background:#f4ce8f; transform:scaleX(var(--part,0)); transform-origin:0 0; transition:transform 260ms linear; }
+
+.archive-entry .prologue button {
+  position:absolute;
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  min-height:2.875rem;
+  padding:.4rem 1rem;
+  border:1px solid #e0efff66;
+  border-radius:.75rem;
+  background:#0a182dcc;
+  color:#fff;
+  font-size:1rem;
+  font-weight:600;
+  line-height:1.4;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.archive-entry .prologue button[hidden] { display:none; }
+.archive-entry .prologue button:hover { background:#142944; }
+.prologue button::before {
+  content:"";
+  flex:none;
+  width:1.25rem;
+  height:1.25rem;
+  background:#ffdb99;
+  -webkit-mask:var(--sign) center/contain no-repeat;
+  mask:var(--sign) center/contain no-repeat;
+}
+.archive-entry .prologue-sound { bottom:var(--edge); inset-inline-start:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)); }
+.archive-entry .prologue-skip { bottom:var(--edge); inset-inline-end:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)); }
+.prologue-sound { --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.8a7.5 7.5 0 0 1 0 10.4'/%3E%3C/svg%3E"); }
+.is-muted .prologue-sound { --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E"); }
+.prologue-skip { --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5.5v13l9-6.5zM18.5 5.5v13'/%3E%3C/svg%3E"); }
+.prologue-play { --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M7 5v14l11-7z'/%3E%3C/svg%3E"); }
+.prologue-wide { --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5'/%3E%3C/svg%3E"); }
+/* Starting and waiting are said beside the face, never over it. */
+.archive-entry .prologue-play, .prologue-wait { top:calc(50% + var(--height)*.11); left:50%; transform:translateX(-50%); }
+.archive-entry .prologue-play { border-color:#f4ce8f; }
+.prologue-wait { position:absolute; margin:0; padding:.55rem 1rem; border-radius:.75rem; background:#0a182dcc; line-height:1.6; white-space:nowrap; }
+.prologue-wait:empty { padding:0; }
+/* Upright, the film is a strip across the middle, and turning it is worth a button. */
+.archive-entry .prologue .prologue-wide { display:none; top:calc(50% + var(--height)/2 + 1.125rem); left:50%; transform:translateX(-50%); }
+@media(orientation:portrait) {
+  .archive-entry .prologue .prologue-wide:not([hidden]) { display:inline-flex; }
+  .archive-entry .prologue-play, .prologue-wait { top:auto; bottom:calc(50% + var(--height)/2 + 1.125rem); }
+}
+/* Sideways and on a desk the buttons stand on the film, clear of its lower edge. */
+@media(orientation:landscape) {
+  .prologue { --edge:calc((100dvh - var(--height))/2 + max(1rem,env(safe-area-inset-bottom))); }
+}
+@media(max-width:360px) {
+  .archive-entry .prologue button { padding-inline:.75rem; font-size:.9375rem; }
+}
+.archive-entry.is-fresh .prologue-skip:focus-visible { outline-color:transparent; }
+.prologue.is-closing :is(button,.prologue-line,.prologue-wait) { visibility:hidden; }
+:root[data-large-type] .archive-entry .prologue button { font-size:1.125rem; }
+@media(max-width:419px) {
+  :root[data-large-type] .archive-entry .prologue-sound { bottom:calc(var(--edge) + 3.625rem); }
+}
+@media(forced-colors:active) {
+  .prologue button::before { background:ButtonText; }
+  .prologue-line::after { background:Highlight; }
 }
 
 /* Return to the library without discarding the current soundtrack or search. */
@@ -679,7 +776,7 @@ body.is-taif .site-player {
 :root[data-reading] .archive-entry .gameIcon strong { font-family:RavenPlex,Arial,sans-serif; font-size:clamp(.86rem,3.65vw,1rem); line-height:1.45; }
 :root[data-reading] #archive-shadow strong { color:var(--read-accent-ink); }
 :root[data-reading] .archive-jump:hover span { color:var(--read-accent-ink); }
-:root[data-reading] .archive-destinations a { font-size:1.025rem; }
+:root[data-reading] .archive-destinations :is(a,button) { font-size:1.025rem; }
 :root[data-reading] .archive-screen { background:#071526; }
 :root[data-reading] .archive-entry:not(.art-unavailable)::before {
   content:""; display:block; position:static; grid-area:1/1; z-index:-1; place-self:stretch;
@@ -706,7 +803,7 @@ body.is-taif .site-player {
 :root[data-large-type] .archive-entry-content .archive-features strong { font-size:1.25rem; }
 :root[data-large-type] .archive-entry .gameIcon strong,
 :root[data-large-type] .archive-features span { font-size:1rem; }
-:root[data-large-type] .archive-destinations a,
+:root[data-large-type] .archive-destinations :is(a,button),
 :root[data-large-type] .archive-doors button { font-size:1.18rem; }
 @media(min-width:520px) {
   .archive-features { width:min(100%,27rem); }

@@ -1,0 +1,234 @@
+// Run: CHROMIUM_PATH=/usr/bin/chromium node --test tests/prologue.cjs
+// The introduction: the owner's film over the entrance, whole and in his own quality.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const film = 'assets/intro/raven-worlds.mp4';
+const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.mp4':'video/mp4', '.woff2':'font/woff2'};
+
+test('the published film is the file the owner supplied, byte for byte', () => {
+  const bytes = fs.readFileSync(path.join(root, film));
+  assert.equal(bytes.length, 14630236);
+  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), '49ba465f1b1ccb4e91d278ee92b8f6232232c2eb3bfc05c46a481777e9422f0d');
+});
+
+test('the introduction opens RAVEN and never stands in its way', {concurrency:4}, async t => {
+  const server = http.createServer((request, response) => {
+    let pathname = decodeURIComponent(new URL(request.url, 'http://local').pathname);
+    if (pathname.endsWith('/')) pathname += 'index.html';
+    const file = path.resolve(root, '.' + pathname);
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { response.writeHead(404); return response.end(); }
+    const size = fs.statSync(file).size, type = mime[path.extname(file)] || 'application/octet-stream';
+    // Pages answers byte ranges, and a film needs them to move.
+    const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
+    const start = range ? Number(range[1]) : 0, end = range && range[2] ? Number(range[2]) : size - 1;
+    response.writeHead(range ? 206 : 200, {'Content-Type':type, 'Content-Length':end - start + 1, 'Accept-Ranges':'bytes', ...(range && {'Content-Range':`bytes ${start}-${end}/${size}`})});
+    fs.createReadStream(file, {start, end}).on('error', () => response.destroy()).pipe(response);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--no-sandbox']});
+  t.after(async () => { await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
+
+  async function visit(t, {width = 390, height = 844, motion = 'no-preference', address = 'raven/', init, answer} = {}) {
+    const touch = width < 1000;
+    const context = await browser.newContext({viewport:{width,height}, isMobile:touch, hasTouch:touch, reducedMotion:motion});
+    t.after(() => context.close());
+    const page = await context.newPage(), films = [], faults = [];
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', error => faults.push(error.message));
+    await context.route('**/*', route => {
+      const url = route.request().url();
+      if (!url.startsWith(base)) return route.abort();
+      if (/\/assets\/(?:intro|film)\/[^?]*\.mp4/.test(url)) films.push(url.slice(base.length).split('?')[0]);
+      if (answer && url.includes(film)) return answer(route);
+      return route.continue();
+    });
+    if (init) await context.addInitScript(init);
+    // The page counts as loaded once the film has data, which one of these never gets.
+    await page.goto(base + address, {waitUntil:'commit'});
+    const state = () => page.evaluate(() => {
+      const video = document.querySelector('.prologue video'), loop = document.querySelector('.archive-intro');
+      return {
+        intro:Boolean(document.querySelector('.archive-entry.is-prologue')), layers:document.querySelectorAll('.prologue').length,
+        time:video?.currentTime, muted:video?.muted, paused:video?.paused, size:video && [video.videoWidth, video.videoHeight], length:video?.duration,
+        gate:Boolean(document.querySelector('#archive-entry-gate[open]')), focus:document.activeElement.id || document.activeElement.className,
+        inert:document.querySelectorAll('#archive-entry-gate > [inert]').length, loop:loop?.classList.contains('is-playing'), rests:!loop?.hasAttribute('src')
+      };
+    });
+    const playing = (after = 0) => page.waitForFunction(after => {
+      const video = document.querySelector('.prologue video');
+      return video && !video.paused && video.currentTime > after && video.readyState > 2;
+    }, after);
+    const welcomed = () => page.waitForFunction(() => !document.querySelector('.prologue') && document.activeElement.id === 'archive-enter');
+    return {page, films, faults, state, playing, welcomed};
+  }
+  const seek = (page, time) => page.evaluate(time => { document.querySelector('.prologue video').currentTime = time; }, time);
+
+  await Promise.all([
+    ['320x568', 320, 568], ['390x844', 390, 844], ['844x390', 844, 390], ['820x1180', 820, 1180], ['1440x900', 1440, 900], ['1920x700', 1920, 700]
+  ].map(([name, width, height]) => t.test(`${name}: the whole picture is on screen and its last frame lands on the welcome's`, async t => {
+    const {page, films, faults, state, playing, welcomed} = await visit(t, {width, height});
+    await playing();
+    const opened = await state();
+    assert.deepEqual(opened.size, [1280, 720]);
+    assert.ok(Math.abs(opened.length - 45.07) < .1, `${opened.length} seconds`);
+    assert.deepEqual([opened.intro, opened.muted, opened.focus, opened.rests], [true, true, 'prologue-skip', true]);
+    assert.deepEqual([...new Set(films)], [film], 'the introduction is the only film loading');
+    const box = await page.evaluate(() => {
+      const of = selector => { const {left, top, right, bottom, width, height} = document.querySelector(selector).getBoundingClientRect(); return {left, top, right, bottom, width, height}; };
+      return {picture:of('.prologue-picture'), sound:of('.prologue-sound'), skip:of('.prologue-skip'), wide:of('.prologue-wide'), across:document.documentElement.scrollWidth};
+    });
+    assert.ok(box.picture.left > -.6 && box.picture.top > -.6 && box.picture.right < width + .6 && box.picture.bottom < height + .6, 'nothing is cut');
+    assert.ok(Math.abs(box.picture.width / box.picture.height - 16 / 9) < .01, 'nothing is stretched');
+    assert.ok(Math.abs(box.picture.width - width) < 1 || Math.abs(box.picture.height - height) < 1, 'it is as large as the screen allows');
+    assert.equal(box.wide.width > 0, height > width, 'a wider view is offered where turning the phone helps');
+    for (const button of [box.sound, box.skip, ...(box.wide.width ? [box.wide] : [])]) {
+      assert.ok(button.height >= 44 && button.width >= 44 && button.left >= 0 && button.right <= width && button.bottom <= height, JSON.stringify(button));
+    }
+    assert.ok(box.sound.left >= box.skip.right || box.skip.left >= box.sound.right, 'the two buttons stand apart');
+    assert.ok(box.across <= width, 'no sideways scrolling');
+    // Take the picture's descent to its last moment and measure it there.
+    const landing = page.evaluate(() => new Promise(resolve => {
+      const of = node => { const {left, width, top, height} = node.getBoundingClientRect(); return {middle:left + width / 2, top, height}; };
+      (function follow() {
+        const picture = document.querySelector('.prologue.is-closing .prologue-picture');
+        const descent = picture?.getAnimations().find(({effect}) => effect.getKeyframes().some(frame => frame.transform));
+        if (!descent) return requestAnimationFrame(follow);
+        descent.finish();
+        resolve({landed:of(picture), screen:of(document.querySelector('.archive-screen'))});
+      })();
+    }));
+    await seek(page, 44.4);
+    const {landed, screen} = await landing;
+    await welcomed();
+    for (const side of ['middle', 'top', 'height']) assert.ok(Math.abs(landed[side] - screen[side]) < 2, `${side}: ${landed[side]} on ${screen[side]}`);
+    await page.waitForFunction(() => document.querySelector('.archive-intro.is-playing'));
+    const after = await state();
+    assert.deepEqual([after.gate, after.inert, after.layers], [true, 0, 0]);
+    assert.deepEqual(faults, []);
+  })));
+
+  await Promise.all([
+    t.test('sound is one press away, skipping is another, and it plays once a session', async t => {
+      const {page, films, state, playing, welcomed} = await visit(t);
+      await playing(.3);
+      const [sound, skip] = [page.locator('.prologue-sound'), page.locator('.prologue-skip')];
+      assert.deepEqual([await sound.textContent(), await skip.textContent()], ['تشغيل الصوت', 'تخطي المقدمة']);
+      assert.ok((await state()).inert > 3, 'nothing behind the film can be reached');
+      const before = (await state()).time;
+      await sound.tap();
+      await page.waitForFunction(() => document.querySelector('.prologue-sound').textContent === 'كتم الصوت');
+      const heard = await state();
+      assert.ok(heard.muted === false && heard.time >= before, 'sound joins the film where it is');
+      await sound.tap();
+      assert.equal((await state()).muted, true);
+      await skip.tap();
+      await welcomed();
+      await page.waitForFunction(() => document.querySelector('.archive-intro.is-playing'));
+      assert.equal((await state()).gate, true, 'skipping leaves the film, not the welcome');
+      films.length = 0;
+      await page.reload();
+      await page.waitForFunction(() => document.querySelector('.archive-intro.is-playing'));
+      assert.deepEqual([(await state()).layers, (await state()).focus], [0, 'archive-enter']);
+      assert.ok(!films.includes(film), 'a second look at the welcome does not download it again');
+    }),
+    t.test('it can be watched again from its start, with its sound', async t => {
+      const {page, state, playing, welcomed} = await visit(t, {address:'raven/?lang=en'});
+      await playing(.3);
+      assert.deepEqual(await page.locator('.prologue button:visible').allTextContents(), ['Full screen', 'Turn sound on', 'Skip intro']);
+      await page.keyboard.press('Escape');
+      await welcomed();
+      assert.equal((await state()).gate, true, 'Escape leaves the film, not the welcome');
+      const again = page.locator('#archive-replay');
+      assert.equal(await again.textContent(), 'Watch the intro');
+      await again.tap();
+      await playing();
+      const now = await state();
+      assert.ok(now.muted === false && now.time < 3 && now.rests, JSON.stringify(now));
+      assert.equal(await page.evaluate(() => document.querySelector('#archive-entry-gate').scrollTop), 0);
+      await page.locator('.prologue-skip').tap();
+      await welcomed();
+      await page.waitForFunction(() => document.querySelector('.archive-intro.is-playing'));
+      await page.locator('#archive-skip').tap();
+      await page.waitForFunction(() => !document.querySelector('#archive-entry-gate'));
+    }),
+    t.test('reduced motion, a slow line and a direct link are not made to watch or download it', async t => {
+      const calm = await visit(t, {motion:'reduce'});
+      await calm.page.locator('#archive-enter').waitFor();
+      const slow = await visit(t, {init:() => Object.defineProperty(navigator, 'connection', {value:{effectiveType:'3g', saveData:false}})});
+      await slow.page.waitForFunction(() => document.querySelector('.archive-intro.is-playing'));
+      const linked = await visit(t, {address:'raven/#games'});
+      await linked.page.frameLocator('#site-content').locator('#games').waitFor({state:'attached'});
+      await linked.page.waitForTimeout(500);
+      for (const {films, state} of [calm, slow, linked]) {
+        assert.equal((await state()).layers, 0);
+        assert.ok(!films.includes(film));
+      }
+      assert.equal((await linked.state()).gate, false);
+      // Asking for it by hand is a different matter.
+      await calm.page.locator('#archive-replay').tap();
+      await calm.playing();
+      await calm.page.locator('.prologue-skip').tap();
+      await calm.welcomed();
+    }),
+    t.test('a film the browser refuses waits for one press, and then has its sound', async t => {
+      const {page, state, playing} = await visit(t, {init:() => {
+        const play = HTMLMediaElement.prototype.play;
+        let pressed = false;
+        addEventListener('click', () => { pressed = true; }, true);
+        HTMLMediaElement.prototype.play = function () {
+          return this.closest('.prologue') && !pressed ? Promise.reject(new DOMException('refused', 'NotAllowedError')) : play.call(this);
+        };
+      }});
+      const start = page.locator('.prologue-play');
+      await start.waitFor();
+      assert.equal(await start.textContent(), 'تشغيل المقدمة');
+      assert.equal((await state()).paused, true);
+      await start.tap();
+      await playing();
+      assert.equal((await state()).muted, false);
+      await start.waitFor({state:'hidden'});
+    }),
+    t.test('a missing or frozen film gives way to the welcome', async t => {
+      const missing = await visit(t, {answer:route => route.fulfill({status:404, body:''})});
+      await missing.welcomed();
+      await missing.page.waitForFunction(() => document.querySelector('.archive-intro.is-playing'));
+      // Its patience is twelve seconds. The test's is shorter.
+      const frozen = await visit(t, {answer:() => {}, init:() => { const wait = setTimeout; window.setTimeout = (run, time, ...rest) => wait(run, time === 12000 ? 2500 : time, ...rest); }});
+      await frozen.page.waitForFunction(() => document.querySelector('.prologue-wait')?.textContent === 'جارٍ التحميل…');
+      await frozen.welcomed();
+      for (const {state, faults} of [missing, frozen]) {
+        assert.deepEqual([(await state()).gate, (await state()).inert], [true, 0]);
+        assert.deepEqual(faults, []);
+      }
+    }),
+    t.test('another tab pauses it, and full screen shows only the film', async t => {
+      const {page, state, playing, welcomed} = await visit(t);
+      await playing(.3);
+      const look = hidden => page.evaluate(hidden => {
+        Object.defineProperty(document, 'hidden', {configurable:true, get:() => hidden});
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, hidden);
+      await look(true);
+      const left = await state();
+      assert.equal(left.paused, true);
+      await page.waitForTimeout(300);
+      assert.ok(await page.locator('.prologue-play').isHidden(), 'nobody is there to press it');
+      await look(false);
+      await playing(left.time);
+      const wide = page.locator('.prologue-wide');
+      await wide.tap();
+      await page.waitForFunction(() => document.fullscreenElement?.classList.contains('prologue') && document.querySelector('.prologue-wide').textContent === 'تصغير الشاشة');
+      await page.locator('.prologue-skip').tap();
+      await welcomed();
+      assert.equal(await page.evaluate(() => document.fullscreenElement), null);
+    })
+  ]);
+});

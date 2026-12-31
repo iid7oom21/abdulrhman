@@ -1,11 +1,14 @@
 import { cover } from './raven/assets/home/covers.js?v=moon-1';
 import { shiftStep } from './raven/assets/shift-info.js';
 import { showGames } from './raven/assets/featured-games.js?v=midnight-1';
+import { createPrologue, prologueDue } from './site-prologue.js?v=intro-1';
 
 // A session welcome, independent of the persistent soundtrack and page routing.
-// It opens on the homepage's own film, in the same place and size, so entering
-// changes the words around the picture and never the picture. Every destination
-// is available immediately, including when motion or data use is reduced.
+// RAVEN's introduction plays first, once a session, and ends on the welcome's own
+// picture. The welcome then shows the homepage's own film, in the same place and
+// size, so entering changes the words around the picture and never the picture.
+// Every destination is one press away, and there at once when motion or data use
+// is reduced.
 
 // The film in its two cuts, each from the smallest version to the most widely played.
 const versions = [
@@ -37,12 +40,12 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   dialog.innerHTML = `
     <div class="archive-screen">
       <img class="archive-entry-art" alt="">
-      <video class="archive-intro" playsinline muted loop preload="metadata" aria-label="مقدمة رايفن"></video>
+      <video class="archive-intro" playsinline muted loop preload="metadata" aria-label="أجنحة رايفن"></video>
     </div>
     <button id="archive-play-film" type="button" hidden>تشغيل الفيديو</button>
     <header class="archive-entry-bar">
       <span class="archive-wordmark" dir="ltr" translate="no">RAVEN</span>
-      <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت المقدمة</button>
+      <button id="archive-sound" class="archive-sound" type="button">تشغيل صوت الفيلم</button>
       <a id="archive-arcade">١٠٤ ألعاب</a>
       <button id="archive-language" type="button" lang="en">EN</button>
     </header>
@@ -71,6 +74,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       <a id="archive-night-evening" data-rvn-mark="plan">أبي أمسية كاملة</a>
       <a id="archive-studio" data-rvn-mark="studio">الاستوديو</a>
       <a id="archive-behind" data-rvn-mark="camera">خلف الكادر</a>
+      <button id="archive-replay" type="button" data-rvn-mark="raven">شاهد المقدمة</button>
     </nav>`;
   const video = dialog.querySelector('.archive-intro');
   const soundButton = dialog.querySelector('#archive-sound');
@@ -81,6 +85,14 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   const enterButton = dialog.querySelector('#archive-enter');
   const jump = dialog.querySelector('.archive-jump');
   const destinations = dialog.querySelector('.archive-destinations');
+  const replayButton = dialog.querySelector('#archive-replay');
+  const prologue = createPrologue({
+    root, dialog, landing: dialog.querySelector('.archive-screen'),
+    onClose() {
+      if (intro) playFilm();
+      enterButton.focus({preventScroll:true});
+    }
+  });
   jump.addEventListener('click', () => {
     destinations.querySelector('a').focus({preventScroll:true});
     jump.scrollIntoView({block:'start', behavior:reduceMotion ? 'instant' : 'smooth'});
@@ -158,23 +170,28 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     destinations.setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';
     skipButton.textContent = en ? 'Enter without music' : 'ادخل بدون موسيقى';
-    video.setAttribute('aria-label',en?'RAVEN introduction':'مقدمة رايفن');
+    video.setAttribute('aria-label',en?'RAVEN\'s wings':'أجنحة رايفن');
     playButton.textContent = en ? 'Play video' : 'تشغيل الفيديو';
     soundButton.textContent = en
-      ? (video.muted ? 'Unmute intro' : 'Mute intro') : (video.muted ? 'تشغيل صوت المقدمة' : 'كتم المقدمة');
+      ? (video.muted ? 'Unmute film' : 'Mute film') : (video.muted ? 'تشغيل صوت الفيلم' : 'كتم الفيلم');
     soundButton.setAttribute('aria-pressed',String(!video.muted));
+    replayButton.textContent = en ? 'Watch the intro' : 'شاهد المقدمة';
+    prologue.sync();
   };
   let stall = 0;
   let attempt = 0;
-  const showFallback = () => {
-    if (!intro) return;
-    intro = false;
+  const restFilm = () => {
     ++attempt;
     clearTimeout(stall);
     video.pause();
     video.classList.remove('is-playing');
     video.removeAttribute('src');
     video.load();
+  };
+  const showFallback = () => {
+    if (!intro) return;
+    intro = false;
+    restFilm();
     dialog.classList.replace('is-intro', 'is-fallback');
     playButton.hidden = false;
     if (document.activeElement === soundButton) playButton.focus({preventScroll:true});
@@ -224,6 +241,8 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
     onLanguage?.(nextLanguage);
   });
   skipButton.addEventListener('click', () => dialog.close());
+  // Asked for by hand, the introduction plays from its start with its sound.
+  replayButton.addEventListener('click', () => { restFilm(); prologue.play({ sound:true }); });
   soundButton.addEventListener('click', () => {
     video.muted = !video.muted;
     if (!video.muted && video.paused) video.play().catch(() => {});
@@ -232,7 +251,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   video.addEventListener('playing', () => { clearTimeout(stall); video.classList.add('is-playing'); });
   video.addEventListener('error', () => { if (video.error && video.hasAttribute('src')) recover(); });
   // Turning the phone changes the cut, exactly as it does on the homepage.
-  const recut = () => { showArt(); if (intro) playFilm(); };
+  const recut = () => { showArt(); if (intro && !prologue.open) playFilm(); };
   upright.addEventListener?.('change', recut);
   // Where the film stands as the doors open, and the frame it stands on.
   const filmMoment = () => {
@@ -247,6 +266,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   dialog.addEventListener('close', () => {
     try { sessionStorage.setItem('raven_studio_ident_v1', '1'); } catch {}
     clearTimeout(stall);
+    prologue.dispose();
     upright.removeEventListener?.('change', recut);
     const moment = filmMoment();
     intro = false;
@@ -261,8 +281,11 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   document.body.append(dialog);
   sync(new URL(location.href).searchParams.get('lang') === 'en' ? 'en' : document.documentElement.lang);
   try { dialog.showModal(); } catch { dialog.remove(); return null; }
-  if (intro) playFilm();
-  enterButton.focus({preventScroll:true});
+  if (intro && prologueDue()) prologue.play();
+  else {
+    if (intro) playFilm();
+    enterButton.focus({preventScroll:true});
+  }
   // The first focus is placed by the page. Its ring appears once the keyboard is used.
   dialog.classList.add('is-fresh');
   dialog.addEventListener('keydown', () => dialog.classList.remove('is-fresh'), { once: true });

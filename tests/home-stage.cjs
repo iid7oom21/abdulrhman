@@ -29,6 +29,8 @@ test('the homepage hall', async t => {
     const context = await browser.newContext({viewport:{width,height}, hasTouch:touch, isMobile:touch, locale:lang === 'en' ? 'en-US' : 'ar-SA', reducedMotion:motion});
     await context.addInitScript(({seen, storage}) => {
       if (seen) sessionStorage.setItem('raven_studio_ident_v1', '1');
+      // The welcome is measured here. The introduction before it has prologue.cjs.
+      sessionStorage.setItem('raven_prologue_v1', '1');
       for (const [key, value] of Object.entries(storage)) if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
     }, {seen, storage});
     const page = await context.newPage(), errors = [], outside = [];
