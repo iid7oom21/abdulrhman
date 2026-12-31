@@ -27,7 +27,7 @@ function door(g) {
     show()
   }
   function show(){
-    if (!queue.length) return ui.win('أغلق الحارس المدخل ولم تتسلل أي نسخة.',5)
+    if (!queue.length) return ui.win('أغلق الحارس المدخل ولم تتسلل أي نسخة. كلّ من عبر الباب طابق ختمه سجلّ السكان.',5)
     const visitor = queue[0]
     ui.show(tag('طرق الباب · '+(6-queue.length)+' / 5'),badge(visitor),
       head('سجل السكان'),grid(2,...tenants.map(badge)))
@@ -78,7 +78,7 @@ function train(g){
     function decide(exit){
       if(exit!==(stop===target))return ui.retry(exit?'الرموز لا تزال كما كانت.':'فاتت المحطة، تبدّل رمزان.',start)
       if(!exit)return arrive()
-      if(++round===2)return ui.win('أبواب المحطة الحقيقية تنفتح.',2)
+      if(++round===2)return ui.win('أبواب المحطة الحقيقية تنفتح. من نافذة القطار، كان تبدّل رمزين كافيًا لتعرف أين تنزل.',2)
       signs=display
       ui.show(head('بدّل الخط'),board(signs))
       g.say('احفظ ترتيب هذا الرصيف الجديد.')
@@ -141,7 +141,7 @@ function house(g){
   function enter(){
     const room=rooms[pos]
     if(room.name==='مفتاح'){keys++;room.name='خزنة فارغة'}
-    if(room.name==='مخرج' && keys===2) return ui.win('وجدت المفتاحين وعبرت الباب.', Math.max(1,30-turns))
+    if(room.name==='مخرج' && keys===2) return ui.win('وجدت المفتاحين وعبرت الباب. تركت الغرف تتبدّل وراءك، ووجدت أخيرًا بابًا تعرف إلى أين يؤدّي.', Math.max(1,30-turns))
     const adjacent=moves(pos,3)
     const plan=floor(3,i=>{
       const here=rooms[i]
@@ -180,7 +180,7 @@ function glance(g){
         const prop=btn(head(v),()=>{
           if(changed<0) return g.say('أدر ظهرك أولًا.')
           if(i===changed){
-            if(++hits===2)return ui.win('عادت الغرفة كما كانت قبل أن تضيع التفاصيل.',4-look)
+            if(++hits===2)return ui.win('عادت الغرفة كما كانت قبل أن تضيع التفاصيل. التفصيلان اللذان كادا يختفيان هما ما أعاد للغرفة ملامحها.',4-look)
             g.say('أحسنت، احفظ الترتيب الجديد.')
           } else {
             g.say('تغيّر الرمز المحدد بالذهبي. راقب جيدًا في المرة التالية.')
@@ -226,7 +226,7 @@ function found(g){
   const days=['اليوم','غدًا','بعد غد']
   let day=0
   function display(){
-    if(!queue.length)return ui.win('عاد كل غرض إلى صاحبه في الزمن الصحيح.',6)
+    if(!queue.length)return ui.win('عاد كل غرض إلى صاحبه في الزمن الصحيح. على رفّ الغد، لم تبقَ حتى المظلّة.',6)
     const target=queue[0]
     const shelf=goods.filter(item=>item[3]===day && queue.includes(item))
     ui.show(tag('بلاغ '+(7-queue.length)+' / 6'),card(head(target[2])),
@@ -263,7 +263,7 @@ function service(g){
     g.tone(140+35*s.v,.1)
     if(!s.v||s.v===10)return ui.retry('انقطع التيار. أعد ضبط الطابق.',start)
     draw()
-    if(systems.every(s=>s.v===5))ui.win('استقر الطابق وتوقف التعميم المزيّف.',3)
+    if(systems.every(s=>s.v===5))ui.win('استقر الطابق وتوقف التعميم المزيّف. اتّفقت العدّادات الثلاثة على رقم واحد، وبقي النور مضاءً.',3)
   }
   start()
 }
@@ -287,7 +287,7 @@ function shadow(g){
         if(pos===target){
           relics.shift()
           g.tone(588)
-          if(!relics.length)return ui.win('أرشدك ظلك إلى الآثار الثلاثة.', Math.max(1,60-steps))
+          if(!relics.length)return ui.win('أرشدك ظلك إلى الآثار الثلاثة. بخطوةٍ خلفك، كان ظلك يصل إلى ما مررتَ به دون أن تراه.', Math.max(1,60-steps))
         }
         draw()
       },i===pos?'is-on':near.includes(i)?'is-go':'locked')
@@ -312,7 +312,7 @@ function radio(g){
           if(++mistakes===3)return ui.retry('علق صوتك في البث.',start)
           pos=20
         } else pos=i
-        if(pos===4)return ui.win('خرجت من نطاق البث.',Math.max(1,40-turns))
+        if(pos===4)return ui.win('خرجت من نطاق البث. عند المخرج، خطوتَ خطوةً لم يسبقك صوت المذيع إليها.',Math.max(1,40-turns))
         turns++;freq=(freq+1)%10;broadcast()
       },pos===i?'is-on':choices.includes(i)?'is-go':'locked')))
     g.say('انتقل إلى خانة مجاورة حتى تصل إلى ⇱. اتّباع صوت المذيع يعيدك للبداية. غيّر التردد لتبديل التوقع.')

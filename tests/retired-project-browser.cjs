@@ -85,7 +85,7 @@ test('retirement preserves the film and case journeys and redirects saved links'
     await withPage({width}, async ({page, requests}) => {
       await page.goto(home + '?lang=' + language, {waitUntil:'load'});
       const frame = page.frameLocator('#site-content');
-      await frame.locator('#rvnHeroEnterDeletedName').waitFor();
+      await frame.locator('#rvnEnterDeletedName').waitFor();
       assert.equal(await frame.locator('html').getAttribute('lang'), language);
       assert.doesNotMatch(await frame.locator('body').innerText(), RETIRED);
       assert.doesNotMatch(await page.locator('meta[name="description"]').getAttribute('content'), RETIRED);
@@ -123,7 +123,7 @@ test('retirement preserves the film and case journeys and redirects saved links'
       await frame.locator('[data-screening-gallery] .ep-episodes').waitFor();
       assert.equal(await frame.locator('iframe#site-content').count(),0);
       await frame.locator('[data-gallery-home]:visible').first().click();
-      await frame.locator('#rvnHeroEnterDeletedName').click();
+      await frame.locator('#rvnEnterDeletedName').click();
       await frame.locator('[data-hook-action="open"]').waitFor();
       assert.equal(await frame.locator('html').getAttribute('lang'), language);
       assert.equal(await frame.locator('#hook').getAttribute('data-phase'), 'start');
@@ -141,7 +141,7 @@ test('retirement preserves the film and case journeys and redirects saved links'
     await withPage({}, async ({page}) => {
       await page.goto(home + '?lang=' + language, {waitUntil:'load'});
       const frame = page.frameLocator('#site-content');
-      await frame.locator('#rvnHeroEnterDeletedName').waitFor();
+      await frame.locator('#rvnEnterDeletedName').waitFor();
       await frame.locator('.rvnHeroWatch').press('Backquote');
       await frame.locator('#rvnTerminal').waitFor({state:'visible'});
       const before = page.url();
@@ -163,7 +163,7 @@ test('retirement preserves the film and case journeys and redirects saved links'
       await page.goto(home + 'terminal-preview/zarqa/?lang=' + language, {waitUntil:'load'});
       await page.waitForURL(home + '?lang=' + language);
       const frame = page.frameLocator('#site-content');
-      await frame.locator('#rvnHeroEnterDeletedName').waitFor();
+      await frame.locator('#rvnEnterDeletedName').waitFor();
       assert.equal(await frame.locator('html').getAttribute('lang'), language);
       assert.equal(new URL(page.url()).hash, '');
       assert.doesNotMatch(await frame.locator('body').innerText(), RETIRED);

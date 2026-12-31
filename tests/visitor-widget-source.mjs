@@ -214,8 +214,8 @@ test('same-origin ancestors suppress duplicates, including earlier parent script
   assert.equal(hasParentWidget(blocked), false);
 });
 
-test('scoped assets exist, source has native modal, text-only rendering, labels, and cleanup', () => {
-  assert.match(source, /new URL\('\.\/widget\.css', import\.meta\.url\)/);
+test('scoped assets exist, source has a non-modal guide, text-only rendering, labels, and cleanup', () => {
+  assert.match(source, /new URL\('\.\/widget\.css(?:\?v=[\w-]+)?', import\.meta\.url\)/);
   assert.match(source, /new URL\('\.\/config\.json', import\.meta\.url\)/);
   for (const asset of ['../raven/assets/favicon.svg', '../raven/terminal-preview/assets/ibm-plex-arabic.woff2']) {
     assert.ok(existsSync(new URL(asset, import.meta.url)), asset);
@@ -225,7 +225,8 @@ test('scoped assets exist, source has native modal, text-only rendering, labels,
   assert.match(source, /storage\.setItem\(QUOTA_STORAGE_KEY, JSON\.stringify\(timestamps\)\)/);
   assert.doesNotMatch(source, /generativelanguage\.googleapis|GEMINI_API_KEY|\/api\/(?:case|dialogue)|savePiece|(?<!quota)\.snapshot\(/);
   assert.match(source, /node\('dialog'/);
-  assert.match(source, /dialog\.showModal\(\)/);
+  assert.match(source, /dialog\.show\(\)/);
+  assert.doesNotMatch(source, /dialog\.showModal\(\)/);
   assert.match(source, /'cancel', event => \{ event\.preventDefault\(\); closeDialog\(\)/);
   assert.match(source, /returnFocus\?\.isConnected/);
   assert.match(source, /attributeFilter: \['lang'\]/);
@@ -234,7 +235,8 @@ test('scoped assets exist, source has native modal, text-only rendering, labels,
   assert.match(source, /controller\.abort\(\)/);
   assert.match(source, /observer\.disconnect\(\)/);
   assert.ok(source.indexOf('doc.body.append(root)') < source.indexOf('async function checkAvailability'));
-  assert.match(css, /\[data-raven-visitor-widget\] \.rvw-dialog::backdrop/);
+  assert.match(css, /\[data-raven-visitor-widget\] \.rvw-dialog\[open\]/);
+  assert.doesNotMatch(css, /\.rvw-dialog::backdrop/);
   assert.match(css, /min-height: 44px/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion/);
@@ -258,8 +260,9 @@ class ElementDouble extends EventTarget {
   replaceChildren(...children) { this.children = children; }
   setAttribute(key, value) { this.attrs[key] = value; }
   remove() { this.isConnected = false; }
+  contains(node) { return this === node || this.children.some(child=>child.contains?.(node)); }
   focus() { this.ownerDocument.activeElement = this; }
-  showModal() { this.open = true; }
+  show() { this.open = true; }
   close() { this.open = false; this.dispatchEvent(new Event('close')); }
   getBoundingClientRect() { return { left: 0, top: 0, right: 500, bottom: 500 }; }
 }
@@ -715,7 +718,7 @@ test('Node proactive warmup: config and status GET before opening, no provider c
     assert.equal(calls[1].url, statusEndpoint(endpoint));
     assert.ok(calls.every(({ options }) => options.method === 'GET' && !Object.hasOwn(options, 'body') && !options.headers['Idempotency-Key']));
     assert.equal(byClass(mounted.root, 'rvw-launcher').children[1].textContent, 'اسأل الأرشيف');
-    assert.equal(byClass(mounted.root, 'rvw-launcher').attrs['aria-label'], 'اسأل الأرشيف');
+    assert.equal(byClass(mounted.root, 'rvw-launcher').attrs['aria-label'], 'اسأل الأرشيف · مرشدك في عالم رايفن');
     assert.equal(byClass(mounted.root, 'rvw-dialog').open, false);
     assert.equal(view.document.activeElement, view.document.body);
     assert.equal(storedTimes(view).length, 0, 'The warmup never spends a question');
@@ -725,7 +728,7 @@ test('Node proactive warmup: config and status GET before opening, no provider c
     assert.match(byClass(mounted.root, 'rvw-status').textContent, /الأرشيف يستيقظ/);
     releaseStatus();
     await flush();
-    assert.match(byClass(mounted.root, 'rvw-status').textContent, /لا يؤكد جاهزية مزوّد الرد/);
+    assert.match(byClass(mounted.root, 'rvw-status').textContent, /إذا تعذّر الرد يبقى سؤالك هنا/);
     byClass(mounted.root, 'rvw-close').dispatchEvent(new Event('click'));
     byClass(mounted.root, 'rvw-launcher').dispatchEvent(new Event('click'));
     await flush();
@@ -736,7 +739,7 @@ test('Node proactive warmup: config and status GET before opening, no provider c
     assert.equal(calls.length, 2, 'bfcache restoration never repeats the warmup');
     assert.equal(storedTimes(view).length, 0);
     view.document.documentElement.lang = 'en'; view.changeLanguage();
-    assert.match(byClass(mounted.root, 'rvw-status').textContent, /does not confirm reply-provider health/);
+    assert.match(byClass(mounted.root, 'rvw-status').textContent, /If the reply fails, your draft stays here/);
   } finally { mounted?.destroy(); globalThis.fetch = originalFetch; }
 });
 

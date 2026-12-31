@@ -3,7 +3,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 export const siteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export function eligiblePage(file, html) {
-  return /\.html$/i.test(file) && /<head\b/i.test(html) && /<body\b/i.test(html)
+  return file !== 'raven/offline.html' && /\.html$/i.test(file) && /<head\b/i.test(html) && /<body\b/i.test(html)
     && !/<meta\b[^>]*http-equiv\s*=\s*["']?refresh\b/i.test(html)
     && !/(?:^|\/)(?:night-tests|microcases-preview)\.html$/.test(file);
 }

@@ -34,6 +34,21 @@ test('night mysteries and shared-device arcade', async t=>{
         await layout()
         await play({page,button,series,tiles,layout})
         await page.locator('#win').waitFor()
+        if (id>=51 && id<=60) {
+          const endings = [
+            "كلّ من عبر الباب طابق ختمه سجلّ السكان.",
+            "من نافذة القطار، كان تبدّل رمزين كافيًا لتعرف أين تنزل.",
+            "يتوقف صرير الخشب. بقي كرسيان لا اسم لهما.",
+            "تركت الغرف تتبدّل وراءك، ووجدت أخيرًا بابًا تعرف إلى أين يؤدّي.",
+            "التفصيلان اللذان كادا يختفيان هما ما أعاد للغرفة ملامحها.",
+            "على رفّ الغد، لم تبقَ حتى المظلّة.",
+            "اتّفقت العدّادات الثلاثة على رقم واحد، وبقي النور مضاءً.",
+            "بخطوةٍ خلفك، كان ظلك يصل إلى ما مررتَ به دون أن تراه.",
+            "عند المخرج، خطوتَ خطوةً لم يسبقك صوت المذيع إليها.",
+            "يرفع الضيف الغطاء ويبدأ بالعزف. عاد عازف الفندق بعد غياب ثلاثين عامًا."
+          ]
+          assert.ok((await page.locator('#win p').first().textContent()).endsWith(endings[id-51]))
+        }
         await layout()
         assert.deepEqual(errors,[])
         assert.equal(await page.locator('#progress').textContent(),'1 / 100')

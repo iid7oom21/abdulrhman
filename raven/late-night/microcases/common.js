@@ -49,7 +49,7 @@ export function mountMicrocase(config) {
       ? t('المسودة غير متوافقة. اللعب مؤقت؛ اختر «إعادة اللعب» لاستبدال مسودة هذه اللعبة فقط.', 'The saved draft is incompatible. Play is temporary; choose Replay to replace only this game’s draft.')
       : saveState === true ? t('حُفظ تقدم هذه الجولة على الجهاز.', 'This run’s progress was saved on this device.')
       : saveState === false ? t('لم يتأكد الحفظ. تقدر تكمل هنا، لكن قد يضيع هذا التقدم بعد المغادرة.', 'Saving was not confirmed. You can continue, but this progress may be lost when you leave.')
-      : t('التقدم يُحفظ بعد كل قرار. لا تسجيل دخول ولا إرسال لدفترك.', 'Progress saves after each decision. No login and no notebook transmission.'), 'mc-storage');
+      : t('التقدم يُحفظ في هذا المتصفح بعد كل قرار. دفتر الأدلة يبقى على الجهاز.', 'Progress saves in this browser after each decision. The notebook stays on this device.'), 'mc-storage');
     storage.setAttribute('role', 'status');
     const workspace = group('mc-workspace mc-' + config.id);
     workspace.tabIndex = -1;
@@ -65,7 +65,11 @@ export function mountMicrocase(config) {
       finish(result) {
         if (envelope.result || !validResult(result) || result === null) return false;
         envelope = {...envelope, result:clone(result)};
-        persist(); draw('mc-result'); return true;
+        persist(); draw('mc-result');
+        if(result.correct)window.RavenCheckpoint?.({
+          award:config.id, title:t(...config.title), tier:earnedCleanBadge(envelope)?'gold':'silver'
+        });
+        return true;
       }
     });
     const controls = group('mc-controls');
@@ -81,6 +85,7 @@ export function mountMicrocase(config) {
     reset.dataset.focusKey = 'mc-replay';
     controls.append(hint, reset);
     root.append(controls);
+    window.RavenCheckpoint?.({id:config.id,slot:root,state:envelope.result?'finished':'playing'});
     const hints = element('section', null, 'mc-hints');
     hints.setAttribute('aria-label', t('التلميحات المستخدمة', 'Hints used'));
     hints.setAttribute('aria-live', 'polite');

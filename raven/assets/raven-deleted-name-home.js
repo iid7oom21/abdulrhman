@@ -7,14 +7,13 @@
   const TEXT = {
     ar: {
       menu: 'الاسم المحذوف',
-      hero: 'العب افتتاح القضية',
       afterEpisode: 'افتح قضية الاسم المحذوف',
       heroCopy: 'دعوة بعد العشاء، وسجل ناقص، ومسودة تنتظر مراجعتك. افحص الأوراق واختر ردك.',
       label: 'قضية RAVEN — الاسم المحذوف',
-      eyebrow: 'مكتبة طيف · ٨ فصول وافتتاح قابل للعب',
+      eyebrow: 'مكتبة طيف · ٨ فصول بالعربية',
       title: 'الاسم المحذوف',
       blurb: 'ستّة على مائدة في مكتبة طيف. بعد سبع سنوات، تصلك دعوة العشاء. افحص السجل وقارن الشهادات قبل ما تكتب حكمك.',
-      enter: 'ابدأ الافتتاح',
+      enter: 'جرّب الافتتاح القصير',
       jonasName: 'يوناس',
       jonasRole: 'طالب مراجعة الوثيقة',
       claireName: 'كلير',
@@ -32,14 +31,13 @@
     },
     en: {
       menu: 'The Deleted Name',
-      hero: 'Play the case opening',
       afterEpisode: 'Open The Deleted Name',
       heroCopy: 'An invitation after dinner, an incomplete record, and a draft awaiting your review. Examine the papers and choose your reply.',
       label: 'RAVEN — The Deleted Name, interactive case',
-      eyebrow: 'Taif Library · 8 chapters and a playable opening',
+      eyebrow: 'Taif Library · 8 chapters in Arabic',
       title: 'The Deleted Name',
       blurb: 'Six people shared a dinner at Taif Library. Seven years later, your invitation arrives. Examine the ledger and compare the testimonies before you give your verdict.',
-      enter: 'Start the opening',
+      enter: 'Try the short opening',
       jonasName: 'Jonas',
       jonasRole: 'Requested a document review',
       claireName: 'Claire',
@@ -175,7 +173,7 @@
     });
     // Every entry link carries the language, even without browser storage.
     const href = lang === 'en' ? './deleted-name/?lang=en' : './deleted-name/';
-    document.querySelectorAll('[data-dn-link="hero"], [data-dn-k="enter"], [data-dn-entry]').forEach(el => {
+    document.querySelectorAll('[data-dn-k="enter"], [data-dn-entry]').forEach(el => {
       el.setAttribute('href', href);
       // The homepage enhancement also rebinds these links from this attribute.
       if (el.hasAttribute('data-raven-route')) el.dataset.ravenRoute = href;

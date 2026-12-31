@@ -27,7 +27,7 @@ async function serve(t) {
 
 const worlds = [
   {id:'films',source:'.rvnHeroWatch',target:'/raven/episodes/',framed:true,ready:'[data-visual-episode="1"]',name:['تصفّح الحلقات','Browse episodes']},
-  {id:'case',source:'#rvnHeroEnterDeletedName',target:'/raven/deleted-name/',framed:true,ready:'#task-message-preview',name:['العب افتتاح القضية','Play the case opening']},
+  {id:'case',source:'#rvnHeroEnterDeletedName',target:'/raven/deleted-name/taif/',framed:true,ready:'.start .primary',name:['ابدأ القضية','Start case · Arabic']},
   {id:'after-show',source:'#after-show-title a', target:'/raven/after-show/', framed:true, ready:'#as-view .as-tile', name:['بعد العرض','After the Show']},
   {id:'late-night',source:'#late-night-title a',target:'/raven/late-night/',framed:true,ready:'[data-ink-program]',name:['آخر الليل','Late Night']},
   {id:'ink',source:'#ink-title a',target:'/raven/late-night/ink-studio.html',framed:true,ready:'[data-ink-route=courier]',name:['ليالي الحبر','Ink Nights']},

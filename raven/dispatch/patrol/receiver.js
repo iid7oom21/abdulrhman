@@ -110,8 +110,16 @@ export function receiver({scene,p,t,save,next,say,hold}){
     t('الحارس نفسه يطرق الباب','The guard is at the door')
   ];
   answers.forEach((label,i)=>verdict.append(action(label,()=>{
-    if(i!==1)return say(t('تثبت الساعات ترتيب الحدثين. هل تسجّل هوية الطارق أو صاحب التوقيع؟',
-      'The times establish a sequence. Can they identify the visitor or signer?'));
+    if(i!==1){
+      const hint=t('تثبت الساعات ترتيب الحدثين. هل تسجّل هوية الطارق أو صاحب التوقيع؟',
+        'The times establish a sequence. Can they identify the visitor or signer?');
+      const reason=i===0
+        ? t('وجود توقيع على الإيصال لا يكفي لنسبته إلى صاحب الصندوق.',
+            'Finding a signature on the receipt does not tell you whether the owner signed it.')
+        : t('مَن سمع الطَّرق ذكر المفتاح ولم يسمِّ الحارس. ولا يحدّد السجلّ مكان الحارس وقت الاتصال.',
+            'The caller who heard the knock mentioned a key but never named the guard. The log gives no location for the guard during the call.');
+      return say(hint+' '+reason);
+    }
     p.proof=true;save();say('');
     verdict.hidden=true;decisions.hidden=false;stop();
     decisions.querySelector('button').focus();

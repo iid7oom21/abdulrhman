@@ -49,8 +49,11 @@ test('the first visit opens the episode gallery and keeps the soundtrack indepen
         const box = link.getBoundingClientRect();
         return { id:link.id, height:box.height, left:box.left, right:box.right };
       }));
-      assert.equal(visibleTargets.length, 11);
-      assert.ok(visibleTargets.some(link => link.id === 'archive-library'));
+      assert.deepEqual(visibleTargets.map(link=>link.id), [
+        'archive-episodes','archive-library','archive-case','archive-entry-copy',
+        'archive-play-edit','archive-after-show','archive-night-hub','archive-ink',
+        'archive-night-short','archive-night-evening','archive-studio','archive-behind'
+      ]);
       for (const target of visibleTargets) {
         assert.ok(target.height >= 44 && target.left >= 0 && target.right <= width, target.id);
       }

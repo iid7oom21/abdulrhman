@@ -15,10 +15,13 @@
     film: ['RAVEN 17 · صورة الغلاف', 'RAVEN 17 · cover image']
   };
   const text = key => words[key][document.documentElement.lang === 'en' ? 1 : 0];
-  function remoteArtwork(value) {
+  const homeRoot = new URL('../', import.meta.url);
+  function localArtwork(value) {
     try {
       const url = new URL(value, location.href);
-      return url.protocol === 'https:' && url.hostname === 'cdn.websitepublisher.ai' && url.pathname.startsWith('/custom/wid25762/');
+      if (url.origin !== location.origin || !/\.(?:webp|jpe?g|png)$/i.test(url.pathname)) return false;
+      return ['../assets/film/', './assets/'].some(folder =>
+        url.href.startsWith(new URL(folder, homeRoot).href));
     } catch (_) { return false; }
   }
   function element(tag, className) {
@@ -69,7 +72,7 @@
       record.timedOut = false;
       record.state = 'retrying';
       render();
-      const retry = new URL(record.original);
+      const retry = new URL(record.original, location.href);
       retry.searchParams.set('raven-media-retry', String(attempt));
       // Bound explicit retries only: untouched lazy artwork may not have
       // requested its image yet. A timeout never starts another request.
@@ -124,7 +127,7 @@
 
   gallery?.querySelectorAll('a > img').forEach(image => {
     const original = image.getAttribute('src');
-    if (!remoteArtwork(original)) return;
+    if (!localArtwork(original)) return;
     const anchor = image.parentElement;
     const record = {
       image, original, anchor, kind: 'preview', notices: [notice(anchor)],
@@ -143,7 +146,7 @@
   // Episodes normally reuse the responsive cover for the player. Observe
   // that request directly instead of requesting a second copy of the art.
   const cover = player && !originalPoster && document.querySelector('.ep-hero-image img');
-  if (cover || remoteArtwork(originalPoster)) {
+  if (cover || localArtwork(originalPoster)) {
     const image = cover || new Image();
     const screen = player.closest('.rvnScreen');
     player.addEventListener('loadedmetadata', () => screen?.classList.remove('rvnMediaPosterUnavailable'));

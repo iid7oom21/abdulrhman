@@ -58,10 +58,10 @@ test('the fifty stand in a section of the homepage, all in view, in five rooms',
       const box=x.getBoundingClientRect();
       return box.width>=44&&box.height>=44&&box.left>=0&&box.right<=innerWidth;
     }).length),50);
-    // It sits between the Last Shift and the games, and nothing pushes the page sideways.
+    // A direct Shadow bookmark expands the shelf below the library. The short case still comes first.
     assert.deepEqual(await hall.locator('main').evaluate(main=>{
       const top=id=>document.getElementById(id).getBoundingClientRect().top;
-      return [top('last-shift')<top('shadow-files'),top('shadow-files')<top('games'),document.documentElement.scrollWidth-innerWidth<=1];
+      return [top('last-shift')<top('games'),top('games')<top('shadow-files'),document.documentElement.scrollWidth-innerWidth<=1];
     }),[true,true,true]);
     await expect(hall.locator('#vault-menu')).toHaveAttribute('href','#shadow-files');
     clean();
@@ -155,7 +155,7 @@ test('a scene starts from its play sign, and the song waits for its sound',async
 
 test('the index link, finished files and the picker belong to the homepage',async t=>{
   const {page,hall,file,box,title,clean}=await visit(t);
-  await expect(hall.locator('#shadow-count')).toHaveText('٥٠ ملفًا جديدًا');
+  await expect(hall.locator('#shadow-count')).toHaveText('٥٠ ملفًا');
   await hall.locator('#shadow-file-223').tap();
   await expect(title).toHaveText('سطح الحيّ القديم');
   await file.locator('.v-play').tap();
@@ -283,7 +283,7 @@ test('the archive in the window reaches the player, and a link out comes back to
 });
 
 test('the plain homepage address leads to the files from its first screens',async t=>{
-  for(const [options,lang,words,news,count] of [[phone,'?v=c561066','ملفات الظل','٥٠ جديد','٥٠'],[desk,'?lang=en','Shadow files','50 new','50']]){
+  for(const [options,lang,words,news,count] of [[phone,'?v=c561066','ملفات الظل','٥٠ ملفًا','٥٠'],[desk,'?lang=en','Shadow files','50 files','50']]){
     const {page,hall,file,box,title,clean}=await visit(t,options,'',lang);
     const gate=page.locator('#archive-entry-gate[open]'),first=gate.locator('.featuredGames > a').first();
     // The entrance: first in the row of games, in view without scrolling.
@@ -297,10 +297,12 @@ test('the plain homepage address leads to the files from its first screens',asyn
     await expect(gate).toHaveCount(0);
     await at(page,'#shadow-files');
     await expect(hall.locator('#shadow-title')).toBeInViewport();
-    // Under the poster: the button beside the first episode.
+    // Keep the existing files shortcut in the secondary navigation.
     await hall.locator('html').evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await hall.locator('#ravenMenuToggle').click();
     const door=hall.locator('#hall-shadow');
-    await expect(door).toHaveText(words+count);
+    await expect(door).toHaveText(words+' '+count);
+    await door.scrollIntoViewIfNeeded();
     await expect(door).toBeInViewport({ratio:1});
     await expect(hall.locator('.hallWatch')).toBeInViewport({ratio:1});
     await door.click();

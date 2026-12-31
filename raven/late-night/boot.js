@@ -1,7 +1,7 @@
 // A failed entry module cannot render its own recovery controls.
 window.addEventListener('error', event => {
   const script=event.target;
-  if (!(script instanceof HTMLScriptElement) || script.type!=='module') return;
+  if (!(script instanceof HTMLScriptElement) || script.type!=='module' || script.hasAttribute('data-raven-visitor-loader')) return;
   const show=()=>{
     const root=document.getElementById('night-app');
     if(!root || root.querySelector('.night-bench'))return;

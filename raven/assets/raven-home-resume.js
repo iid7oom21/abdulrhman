@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const galleryPage=document.body.hasAttribute('data-screening-gallery');
-  const ravenRoot=new URL('../',document.currentScript.src);
+  const ravenRoot=new URL('../',import.meta.url);
   const english=()=>document.documentElement.lang==='en';
   const words={
     caseKicker:['جلسة قضية متاحة','A case session is available'],caseTitle:['ارجع للقضية','Return to the case'],caseAction:['ارجع للقضية','Return to the case'],

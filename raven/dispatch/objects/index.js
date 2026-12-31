@@ -114,7 +114,7 @@ export function mount(root,id,api){
     const guide=suffix==='phone';
     if(guide){
       paper();board.innerHTML='<h2>سجل إشارات المحطة</h2><p>◐ — نافذة المكتب</p><p>◈ — خزانة الحارس</p><p>◉ — باب الرصيف</p><p>اقرأ اسم المكان لصاحب الشاشة الأولى.</p>';
-      api.done();
+      // The second screen is a reference. Submit on the first to earn completion.
       add('افتح شاشة السؤال',()=>api.go(146));
     }else{
       const phone=api.url(146,'~phone');
@@ -137,8 +137,7 @@ export function mount(root,id,api){
     paper();board.innerHTML='<h2>محلّ الخط السريع</h2><p>وقت الإقفال · ٠٠:٠٠</p>';
     const list=[['٢٣:٤٥ · قهوة','٨','طلب عادي قبل الإقفال.'],['٢٣:٥٩ · مصباح','٢٦','آخر عملية قبل إغلاق الصندوق.'],['٠٠:١٧ · بطارية','٤','البيع بعد الإقفال بسبع عشرة دقيقة. من بقي في المتجر؟']];
     list.forEach(([name,price,note],i)=>{
-      const b=add(name+'  —  '+price+' ر.س',()=>finish(note,i===2),board);
-      b.onpointerenter=b.onfocus=b.onclick;
+      add(name+'  —  '+price+' ر.س',()=>finish(note,i===2),board);
     });
   }
   if(id===150){

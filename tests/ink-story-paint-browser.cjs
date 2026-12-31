@@ -226,13 +226,15 @@ test('failed assets recover and unavailable storage leaves both Ink Nights tools
         // Discover this entry's real module from its own document.
         const response = await context.request.get(site+id+'.html');
         assert.ok(response.ok());
-        const moduleTag = (await response.text()).match(/<script\b[^>]*\btype=["']module["'][^>]*>/i);
+        const modules = (await response.text()).match(/<script\b[^>]*\btype=["']module["'][^>]*>/gi);
+        const moduleTag = modules.filter(tag => !tag.includes('data-raven-visitor-loader'));
+        assert.equal(moduleTag.length, 1, 'one activity entry module, independent of the optional assistant');
         const moduleSrc = moduleTag[0].match(/\bsrc=["']([^"']+)["']/i)[1];
         const moduleURL = new URL(moduleSrc,site).href;
         let fail = true;
         await page.route(moduleURL,route => fail ? route.abort() : route.continue());
         await page.goto(site+id+'.html?lang=en');
-        await expect(page.getByRole('status')).toHaveText(/could not be loaded/i);
+        await expect(page.locator('#night-app').getByRole('status')).toHaveText(/could not be loaded/i);
         fail = false;
         await page.getByRole('button',{name:'Retry loading'}).click();
         await expect(page.locator(firstAction)).toBeVisible();

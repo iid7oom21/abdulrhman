@@ -153,6 +153,8 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
 <link rel="stylesheet" href="opening-visual.css?v=midnight-programme-1">
 <script type="module" data-raven-visitor-loader src="../assistant/widget.js"></script>
 <link rel="stylesheet" href="./taif/entry.css?v=1">
+<link rel="stylesheet" href="../assets/investigator.css">
+<script type="module" src="../assets/investigator.js"></script>
 </head>
 <body class="opening-visual">
 <a class="skip" href="#main" data-k="skip">تخطَّ إلى المحتوى</a>
@@ -747,6 +749,7 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
     if (state.phase === 'after') { actions.append(button('record',c.askRecord,() => {
       state.spokenAloud.push({lineId:'L17',textKey:'you3',listeners:['jonas','claire','elena']},{lineId:'L20',textKey:'you4',listeners:['jonas','claire','elena']});
       transition({phase:'done'});
+      window.RavenCheckpoint?.({award:'opening',title:lang()==='en'?'The opening':'افتتاح الاسم المحذوف',tier:'silver'});
     },'hook-next'));return; }
     const title = element('li',undefined,'hook-document');title.id = 'hook-register';title.tabIndex = -1;title.dataset.kind = 'document';title.append(element('span',c.margin,'who'),element('p',c.title));log.append(title);
     add(name('you'),c.you3,true);add(name('jonas'),c.jonas3,false);add(name('elena'),c.elena4,false);add(name('you'),c.you4,true);add(c.paper,c.end,false,'narrative');
@@ -754,6 +757,7 @@ footer{padding-block:28px;border-top:1px solid var(--line);font-size:13px;color:
   }
   function render() {
     renderScene();
+    window.RavenCheckpoint?.({id:'opening',slot:state.phase==='done'?ending:hook,state:state.phase==='done'?'finished':'playing'});
     hook.dispatchEvent(new CustomEvent('raven:opening-render'));
   }
   document.addEventListener('raven:language',() => {

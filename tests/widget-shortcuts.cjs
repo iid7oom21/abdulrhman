@@ -36,6 +36,7 @@ test('archive shortcuts draft localized questions without spending the visitor q
   const input = page.locator('.rvw-input');
   const count = page.locator('.rvw-count');
   const bar = page.locator('.rvw-form .rvw-quick-bar');
+  const topics = page.locator('.rvw-topics summary');
   const buttons = bar.locator('button');
   const terminal = bar.locator('a');
   await expect(input).toBeEditable();
@@ -50,7 +51,7 @@ test('archive shortcuts draft localized questions without spending the visitor q
   for (const lang of ['ar','en']) {
     const ar = lang === 'ar';
     const counter = size => ar ? `${size} / 1200 حرف · 10 / 10 أسئلة متبقية` : `${size} / 1200 chars · 10 / 10 left`;
-    const topics = ar ? [/رايفن/, /الاسم المحذوف/, /الهاتف/] : [/RAVEN/i, /The Deleted Name/i, /phone/i];
+    const questionsByTopic = ar ? [/رايفن/, /الاسم المحذوف/, /الهاتف/] : [/RAVEN/i, /The Deleted Name/i, /phone/i];
     await page.evaluate(lang => { document.documentElement.lang = lang; }, lang);
     await input.clear();
     await expect(count).toHaveText(counter(0));
@@ -58,9 +59,11 @@ test('archive shortcuts draft localized questions without spending the visitor q
       await expect(buttons).toHaveText([/[a-z]/i, /hint/i, /critic/i]);
       await expect(terminal).toHaveText(/terminal/i);
     }
+    await topics.click();
     const overflow = page.locator('.rvw-dialog, .rvw-content, .rvw-form, .rvw-quick-bar');
     assert.equal(await overflow.evaluateAll(nodes => nodes.some(n => n.scrollWidth > n.clientWidth)), false);
-    for (const [index, topic] of topics.entries()) {
+    for (const [index, topic] of questionsByTopic.entries()) {
+      if(index) await topics.click();
       const button = buttons.nth(index);
       await expect(button).toHaveAttribute('type', 'button');
       await button.click();
@@ -79,6 +82,7 @@ test('archive shortcuts draft localized questions without spending the visitor q
   const fallback = await terminal.evaluate(a => a.href);
   assert.equal(fallback, mount + 'raven/terminal-preview/?lang=en');
   const soundtrack = await page.locator('#site-soundtrack').elementHandle();
+  await topics.click();
   await terminal.click();
   const destination = mount + 'raven/dispatch/?lang=en#terminal';
   await page.waitForURL(destination);

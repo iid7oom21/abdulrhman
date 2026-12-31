@@ -651,7 +651,7 @@ test('case play browser: fictional API, bilingual mobile reading, explicit actio
     await page.route('**/*',route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await page.locator('#home-link').click();
     const home = page.frameLocator('#site-content');
-    const enter = home.locator('#rvnHeroEnterDeletedName');
+    const enter = home.locator('#rvnEnterDeletedName');
     await enter.waitFor();
     await home.locator('#rvnCaseResume').waitFor();
     assert.equal(await home.locator('#rvnCaseResumeStatus').innerText(),'الجلسة متاحة للمتابعة.');

@@ -43,7 +43,9 @@ try {
 
     const portrait = page.locator('.filmPoster img');
     await portrait.evaluate(img => img.decode());
-    assert.match(await portrait.getAttribute('src'), /home\/tile-raven17\.webp$/);
+    assert.match(await portrait.getAttribute('src'), /home\/moon\/raven-480\.webp$/);
+    assert.match(await portrait.evaluate(img => img.currentSrc), /home\/moon\/raven-480\.webp$/);
+    assert.match(await page.locator('.filmPoster source[data-amber]').getAttribute('srcset'), /home\/gold\/raven-480\.webp$/);
     assert.equal(await page.locator('[data-visual-episode], #episodeModal').count(), 0);
     assert.match(await page.locator('.rvnHeroWatch').getAttribute('href'), /episodes\//);
     const metrics = await page.evaluate(() => {

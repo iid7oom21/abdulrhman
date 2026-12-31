@@ -44,6 +44,23 @@ export function createSoundtrack(rootURL) {
   const settingsLabel = document.querySelector('#music-settings-label');
   const volumeHint = document.querySelector('#music-volume-hint');
   const cinematicControl = document.querySelector('#music-cinematic');
+  const chime = document.createElement('input');
+  chime.type='checkbox';
+  chime.id='trophy-notifications';
+  const chimeLabel = document.createElement('span');
+  const field = document.createElement('label');
+  field.className='music-cinematic trophy-sound';
+  field.append(chime,chimeLabel);
+  const chimeKey='raven.trophies.muted';
+  try { chime.checked = localStorage.getItem(chimeKey)==='0'; } catch {}
+  chime.addEventListener('change',()=>{
+    try { localStorage.setItem(chimeKey, chime.checked?'0':'1'); }
+    catch { chime.checked = false; }
+  });
+  window.addEventListener('storage',e=>{
+    if (e.key===chimeKey) chime.checked=e.newValue==='0';
+  });
+  document.querySelector('.music-download')?.before(field);
   const cinematicLabel = document.querySelector('#music-cinematic-label');
   const cinematicHint = document.querySelector('#music-cinematic-hint');
   const region = document.querySelector('.site-player');
@@ -131,6 +148,7 @@ export function createSoundtrack(rootURL) {
   function sync() {
     mix?.update();
     const english = document.documentElement.lang === 'en';
+    chimeLabel.textContent = english?'Trophy chime':'رنّة التروفي';
     const musicTexts = window.RAVEN_ALL_TEXTS_BILINGUAL_MERGED['music_player_texts_bilingual_v1.0.0_8songs'];
     const mt = key => musicTexts[key][english ? 'en' : 'ar'];
     toggle.textContent = active() ? (english ? 'Pause music' : 'إيقاف الأغنية') :

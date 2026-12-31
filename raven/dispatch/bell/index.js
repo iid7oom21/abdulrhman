@@ -142,6 +142,8 @@ export function mount(root,{en=false,signal,hold=()=>{}}){
     input.setAttribute('aria-invalid','true');
     input.focus();input.select();
   }
+  const started=()=>window.RavenCheckpoint?.({id:'bell',slot:q('case'),state:'playing'});
+  started();
   on(form,'input',clear);
   on(form,'submit',event=>{
     event.preventDefault();
@@ -157,11 +159,12 @@ export function mount(root,{en=false,signal,hold=()=>{}}){
     if(ext!==extension)return warn(line,t('الغرفة مسجّلة، لكن التحويلة لا توصل إليها. عُدّ كل مجموعة وحدها.',
       'Room found, but this extension does not connect. Count each group separately.'));
     solved=true;audio.pause();stop();turnKey(true);q('console').hidden=true;
+    window.RavenCheckpoint?.({id:'bell',slot:story,state:'finished',award:'bell',title,tier:'gold'});
     story.hidden=false;story.querySelector('h2').focus({preventScroll:true});story.scrollIntoView({block:'nearest'});
   });
   on(q('reset'),'click',()=>{
     form.reset();clear();turnKey(false);audio.currentTime=0;stop();
-    solved=false;story.hidden=true;q('console').hidden=false;
+    solved=false;story.hidden=true;q('console').hidden=false;started();
     q('clue').open=q('script').open=false;
     photo.focus();q('case').scrollIntoView({block:'start'});
   });

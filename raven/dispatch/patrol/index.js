@@ -56,9 +56,9 @@ export function mount(root,{en=false,signal,hold=()=>{}}){
     }catch{status.textContent=t('التخزين غير متاح. تقدّمك مؤقّت.','Storage unavailable. This session only.')}
   }
   function say(s){message.textContent=s}
-  function next(){p.step++;save();render(true)}
+  function next(){p.step++;save();render(true,true)}
   let dispose;
-  function render(focus=false){
+  function render(focus=false,advanced=false){
     dispose?.();dispose=null;
     say('');scene.replaceChildren();
     path.replaceChildren(...chapters.map((name,i)=>{
@@ -68,6 +68,10 @@ export function mount(root,{en=false,signal,hold=()=>{}}){
     }));
     const ctx={scene,p,save,en,t,next,hold,say,signal,title};
     dispose=[station,logbook,receiver,souvenir][p.step](ctx);
+    window.RavenCheckpoint?.({id:'patrol', slot:scene, stage:p.step,
+      state:p.step===3?'finished':'playing',
+      award:advanced?'patrol-'+p.step:null, step:p.step<3?p.step:null,
+      title:p.step===3?title:chapters[p.step-1], tier:['','bronze','silver','gold'][p.step]});
     if(focus){
       heading.tabIndex=-1;
       heading.focus({preventScroll:true});

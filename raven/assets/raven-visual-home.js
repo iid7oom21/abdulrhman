@@ -2,19 +2,26 @@
 (() => {
   'use strict';
   const words = {
+    allShadowFiles:['تصفّح ملفات الظل حسب النوع','Browse Shadow Files by category'],
     library:['مكتبة رايفن','RAVEN library'],
     arcade:['صالة الألعاب','Arcade'],arcadeHint:['٤ ألعاب رئيسية و١٠٠ لعبة قصيرة','4 featured games and 100 short games'],arcadeAll:['تصفّح الألعاب المئة','Browse 100 games in Arabic'],
     footerNav:['روابط التذييل','Footer navigation'],worldsNav:['عوالم رايفن','RAVEN worlds'],
-    tagline:['أصيغ الغموض فنيًا، وأبني عوالم خيالية لا تُنسى.','I craft mystery into art, and build worlds you will not forget.'],
-    watchFirst:['شاهد الحلقة الأولى','Watch episode one'],reelAll:['كل الحلقات','All episodes'],seriesToggle:['المسلسل','The series'],seriesToggleHint:['RAVEN 17 — ثلاث حلقات','RAVEN 17 — three episodes'],
+    tagline:['قصص تشاهدها، وقضايا تحلّها بنفسك.','Watch a story. Solve a case.'],
+    findTitle:['ابحث عن لعبة أو فيلم أو ورشة بالاسم.','Find a game, film or workshop by name.'],
+    gameGuide:['اختر لعبة رئيسية أو جولة قصيرة.','Choose a featured game or a quick round.'],
+    midnight:['أرشيف منتصف الليل','Midnight Archive'],
+    deskGuide:['حلّ قضية أو تدرّب على مقارنة الأدلة.','Solve a case or practise comparing evidence.'],
+    watchFirst:['شاهد الحلقة الأولى','Watch Ep. 1'],reelAll:['كل الحلقات','All episodes'],seriesToggle:['المسلسل','The series'],seriesToggleHint:['RAVEN 17 — ثلاث حلقات','RAVEN 17 — three episodes'],
     episode1:['الحلقة الأولى','Episode one'],episode2:['الحلقة الثانية','Episode two'],episode3:['الحلقة الثالثة','Episode three'],
     watchNav:['المشاهدة والقضية','Screenings and the case'],
     productionNav:['الإنتاج والتواصل','Production and contact'],
     openStudio:['افتح الاستوديو','Open the Studio'],
-    taifPlay:['العب التحقيق الكامل','Play the full case in Arabic'],
+    taifPlay:['ابدأ القضية','Start case · Arabic'],
+    taifContinue:['تابع التحقيق','Resume · Arabic'],
+    taifEnd:['راجع نهايتك','View ending · Arabic'],
     taifMenu:['العب الاسم المحذوف · ٨ فصول','Play The Deleted Name · Arabic'],
     taifBadge:['٨ فصول','8 chapters · AR'],
-    caseName:['الاسم المحذوف','The Deleted Name'],creativeStudio:['الاستوديو','Studio'],playAndMake:['العب واصنع','Play and create'],
+    caseName:['الاسم المحذوف','The Deleted Name'],creativeStudio:['الاستوديو','Studio'],playAndMake:['استكشف','Explore'],
     exploreNight:['الألعاب والمحاكاة','Games and simulations'],animeManga:['الأنمي والمانجا','Anime and manga'],
     lateNight:['آخر الليل','Late Night'],twoMinutes:['عندي دقيقتين','I have two minutes'],fullEvening:['أبي أمسية كاملة','Plan a full evening'],
     nightPitch:['سجّل مسارك في المحطّة أو اصنع مشهدًا عند الرصيف.','Record your route at the station or stage a scene on the pier.'],enterNight:['ادخل آخر الليل','Enter Late Night'],
@@ -29,7 +36,7 @@
     episodeList:['تصفّح الحلقات','Browse episodes'],
     openPaperClip:['افتح مقطع «الورق والهاتف»','Open the Paper and phone clip'],
     artCaption:['تصور بصري، ليس دليلًا','Visual concept, not evidence'],
-    scope:['يُحفظ تحقيق مكتبة طيف تلقائيًا في هذا المتصفح. الافتتاح القصير تجربة مستقلة.','Taif Library saves progress in this browser. The short opening is a separate experience.'],
+    scope:['يُحفظ تقدّمك في هذا المتصفح عند السماح بالتخزين. الافتتاح القصير تجربة مستقلة، ولا ينتقل التقدّم بينهما.','This investigation is in Arabic. Progress stays in this browser if storage is allowed. The short opening is separate. Progress does not transfer.'],
     castReference:['وجوه وأماكن من الافتتاح القصير','Faces and places from the short opening'],
     castContext:['هذا مرجع بصري؛ وجود البطاقة لا يعني حضور الشخصية في الافتتاح.','This is a visual reference; a character card does not imply presence in the opening.'],
     retry:['أعد تحميل الصورة','Retry image'],loading:['جارٍ تحميل الصورة…','Loading image…'],
@@ -51,8 +58,47 @@
   };
   const language = () => document.documentElement.lang === 'en' ? 1 : 0;
   const text = key => words[key]?.[language()] || '';
+  const fullSite = document.getElementById('full-site');
+  function directLink() {
+    if (!fullSite || window !== window.top) return;
+    const target = new URL('./', location.href);
+    target.searchParams.set('lang',language() ? 'en' : 'ar');
+    target.hash = location.hash || '#top';
+    fullSite.href = target.href;
+    fullSite.textContent = language()
+      ? 'Standalone page · Open RAVEN with the music player'
+      : 'تصفح مستقل · افتح رايفن مع مشغّل الموسيقى';
+    fullSite.hidden = false;
+  }
+  // A record's presence isn't enough. Let the same reader that handles
+  // recovery decide if it can offer a continuation. Never display its contents.
+  let action = 'taifPlay';
+  let check = 0;
+  async function refreshCase() {
+    const turn = ++check;
+    let label = 'taifPlay';
+    try {
+      if (localStorage.getItem('raven.taif.t1') || localStorage.getItem('raven.taif.t1.previous')) {
+        const { send } = await import('../deleted-name/taif/transport.js');
+        const { menu } = await send();
+        if (menu.doubt) label = menu.doubt.finished ? 'taifEnd' : 'taifContinue';
+      }
+    } catch { /* The case menu explains unavailable storage and offers guest play. */ }
+    if (turn !== check || action === label) return;
+    action = label;
+    translate();
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === null || e.key.startsWith('raven.taif.')) refreshCase();
+  });
+  window.addEventListener('pageshow', () => refreshCase());
+  window.addEventListener('hashchange', directLink);
   function translate() {
-    document.querySelectorAll('[data-rvn-visual]').forEach(node => { if(words[node.dataset.rvnVisual]) node.textContent = text(node.dataset.rvnVisual); });
+    directLink();
+    document.querySelectorAll('a[href^="./deleted-name/taif/"]').forEach(link => {
+      link.setAttribute('href', './deleted-name/taif/' + (language() ? '?lang=en' : ''));
+    });
+    document.querySelectorAll('[data-rvn-visual]').forEach(node => { if(words[node.dataset.rvnVisual]) node.textContent = text(node.dataset.rvnVisual === 'taifPlay' ? action : node.dataset.rvnVisual); });
     document.querySelectorAll('[data-rvn-visual-label]').forEach(node => node.setAttribute('aria-label',text(node.dataset.rvnVisualLabel)));
     for (const link of document.querySelectorAll('[data-after-show-play],[data-after-show-hub]')) {
       const activity = link.hasAttribute('data-after-show-play') ? 'activity=edit&' : '';
@@ -90,6 +136,23 @@
     });
     if(image.complete && !image.naturalWidth)failed();
   });
+  // The old section bookmarks still reveal the same entries after grouping.
+  function showBookmarkedGroup() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const drawer = target.closest('.hub-drawer') ||
+      (target.id === 'shadow-files' || target.id === 'games-plans'
+        ? target.querySelector('.hub-drawer') : null);
+    if (drawer) drawer.open = true;
+  }
+  showBookmarkedGroup();
+  window.addEventListener('hashchange', showBookmarkedGroup);
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href="#shadow-files"],a[href="#games-plans"]');
+    if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      document.querySelector(link.hash + ' .hub-drawer').open = true;
+    }
+  });
   const seriesToggle = document.getElementById('rvnSeriesToggle');
   const seriesPanel = document.getElementById('rvnSeriesPanel');
   seriesToggle?.addEventListener('click', () => {
@@ -98,6 +161,7 @@
     seriesToggle.setAttribute('aria-expanded', String(open));
   });
   translate();
+  refreshCase();
   window.RavenI18n?.subscribe?.(translate);
   document.addEventListener('raven:language',translate);
 })();

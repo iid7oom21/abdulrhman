@@ -142,7 +142,7 @@ test('atmosphere gallery remains optional, silent and independent of case state'
       assert.deepEqual([...new Set(mediaRequests(fixture).map(request=>request.path.match(VIDEO_PATH)[1]))].sort(),[...SLUGS].sort(),'all three real files were decoded');
       assert.equal(await snapshot(page),before,'gallery does not write browser storage');
       assert.equal(await page.locator('#site-soundtrack').evaluate(media=>media.paused),true,'gallery does not start music');
-      await scope.locator('#rvnHeroEnterDeletedName').click();await scope.locator('[data-hook-action="open"]').waitFor();
+      await scope.locator('#rvnEnterDeletedName').click();await scope.locator('[data-hook-action="open"]').waitFor();
       assert.equal(await scope.locator('#hook').getAttribute('data-phase'),'start');assert.equal(await scope.locator('html').getAttribute('lang'),language);
       assert.equal(await page.locator('#site-soundtrack').count(),1);
     });
@@ -166,7 +166,7 @@ test('atmosphere gallery remains optional, silent and independent of case state'
       assert.equal(await snapshot(page),before);
       const brokenPoster=card(scope,'archive-opening');await brokenPoster.locator('[data-atmosphere-play]').click();await plays(brokenPoster.locator('video'));
       assert.equal(await failed.locator('video').evaluate(media=>media.paused),true);
-      await fits(scope,390);await scope.locator('#rvnHeroEnterDeletedName').click();await scope.locator('#hook').waitFor();
+      await fits(scope,390);await scope.locator('#rvnEnterDeletedName').click();await scope.locator('#hook').waitFor();
       assert.equal(await scope.locator('html').getAttribute('lang'),other);
     });
     results.push({name:`media recovery ${language}`,result:'PASS'});

@@ -78,7 +78,7 @@ test('the welcome screen, home artwork, menu, case section and short opening lea
   await page.touchscreen.tap(bounds.x + bounds.width/2, bounds.y + bounds.height/2);
   await ready();
   await page.goBack();
-  await activate(f.locator('#rvnHeroEnterDeletedName'));
+  await activate(f.locator('#rvnEnterDeletedName'));
   await expect(f.locator('#task-message-preview')).toBeVisible();
   await activate(f.locator('.taif-jump a'));
   await ready();
