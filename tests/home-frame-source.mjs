@@ -28,6 +28,13 @@ test('only homepage content is noindex; robots is never propagated as page metad
   assert.doesNotMatch(metadata, /robots/);
 });
 
+test('homepage content may be indexed only as part of the public shell, never on its own', () => {
+  assert.match(read('raven/content.html'), /<meta name="googlebot" content="noindex, indexifembedded">/);
+  assert.doesNotMatch(read('raven/index.html'), /name="googlebot"/);
+  const metadata = player.slice(player.indexOf('const pageMetadata'), player.indexOf('let destination;'));
+  assert.doesNotMatch(metadata, /googlebot/);
+});
+
 test('content URLs retain query/hash and all shell call sites use the same cache version', () => {
   assert.match(player, /const content = new URL\(url\);/);
   assert.match(player, /content.pathname \+= 'content.html'/);
