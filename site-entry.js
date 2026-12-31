@@ -1,7 +1,7 @@
 import { cover } from './raven/assets/home/covers.js?v=moon-1';
 import { shiftStep } from './raven/assets/shift-info.js';
 import { showGames } from './raven/assets/featured-games.js?v=midnight-1';
-import { createPrologue, prologueDue } from './site-prologue.js?v=intro-1';
+import { createPrologue, prologueDue } from './site-prologue.js?v=intro-2';
 
 // A session welcome, independent of the persistent soundtrack and page routing.
 // RAVEN's introduction plays first, once a session, and ends on the welcome's own
