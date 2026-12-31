@@ -54,6 +54,8 @@ test('the entry gate opens with One More Chair, then Bring Me the Roses Now',asy
       sessionStorage.setItem('opening-song-seeded','1');
       for(const [key,value] of Object.entries(seed))localStorage.setItem(key,value);
       if(seen)sessionStorage.setItem('raven_studio_ident_v1','1');
+      // These begin at the welcome. The introduction before it has prologue.cjs.
+      sessionStorage.setItem('raven_prologue_v1','1');
     },{seed,seen});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));

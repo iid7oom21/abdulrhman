@@ -150,11 +150,15 @@ test('the bilingual homepage exposes six worlds and leads to every published des
   if(out)await fs.writeFile(path.join(out,'home-journeys.json'),JSON.stringify({home,checks:report},null,2)+'\n');
 });
 
+// These begin at the welcome. The introduction before it has prologue.cjs.
+const atTheWelcome = () => sessionStorage.setItem('raven_prologue_v1','1');
+
 test('the original silent loop starts after entry and pauses outside the viewport', async t=>{
   const home = await serve(t);
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
+  await page.addInitScript(atTheWelcome);
   await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(home).origin?route.continue():route.abort());
   await page.goto(home,{waitUntil:'domcontentloaded'});
   const frame = page.frameLocator('#site-content'), masthead = frame.locator('#ravenHeroMotion');
@@ -175,6 +179,7 @@ test('a failed masthead video leaves its original poster and the episode entranc
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
+  await page.addInitScript(atTheWelcome);
   const loop = /\/assets\/film\/raven-wings-(?:tall|wide)(?:\.(?:av1|hevc))?\.mp4\?v=flight-2$/;
   await page.route('**/*',route=>{
     const url = route.request().url();
@@ -205,6 +210,7 @@ test('closing the welcome while the homepage is still loading starts the visible
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true, reducedMotion:'no-preference'});
+  await page.addInitScript(atTheWelcome);
   let releaseScript;
   const scriptMayLoad = new Promise(resolve => { releaseScript = resolve; });
   await page.route('**/*', async route => {
@@ -244,6 +250,7 @@ test('the entrance and homepage play the uploaded film, with a direct tap when a
     const page = await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},
       isMobile:mobile,hasTouch:true,reducedMotion:mode==='reduced'?'reduce':'no-preference'});
     try{
+      await page.addInitScript(atTheWelcome);
       await page.route('**/*',route=>{
         const url = new URL(route.request().url());
         const unsupported = mode==='compatibility' && /\.(av1|hevc)\.mp4$/.test(url.pathname);

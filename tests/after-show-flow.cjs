@@ -90,6 +90,7 @@ test('a first-time visitor can play Last Transmission directly from the mobile e
       await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
       const page = await context.newPage();
       await page.goto(origin + mount + 'raven/?lang=' + lang, {waitUntil: 'domcontentloaded'});
+      if (reducedMotion !== 'reduce') await page.locator('.prologue-skip').tap();
       const play = page.locator('dialog[open] #archive-play-edit');
       await expect(play).toHaveText(lang === 'ar' ? 'العب آخر إرسال' : 'Play Last Transmission');
       await expect(play).toHaveAttribute('href', origin + mount + 'raven/after-show/?activity=edit&lang=' + lang);
@@ -312,6 +313,7 @@ test('the same music player preserves the visitor’s intent through the editor,
       await page.goto(origin + mount + 'raven/?lang='+lang);
       const music = page.locator('#site-soundtrack');
       expect(await music.evaluate(a=>a.paused)).toBe(true);
+      await page.locator('.prologue-skip').tap();
       await page.locator(sound ? '#archive-enter' : '#archive-skip').tap();
       const child = page.frameLocator('#site-content');
       const home = child.locator('[data-after-show-play]');
