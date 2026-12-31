@@ -2,6 +2,7 @@
 import { activities } from './world-catalog.js?v=desk-1';
 import { roads, roadCover, roadTitle, roadFilter, groups, groupOf } from '../dispatch/wave/catalog.js?v=atlas-1';
 import { items as shadowFiles, shadowCover, shadowTitle, shadowFilter, groups as shadowRooms, groupOf as roomOf } from '../dispatch/third/catalog.js?v=home-1';
+import { tales } from '../short-cases/catalog.js';
 import { CASES } from '../dispatch/cases/catalog.js';
 import { duration } from '../arcade/labels.js';
 import { featuredGames } from './featured-games.js?v=midnight-1';
@@ -14,6 +15,7 @@ export const collections = {
   shorts: ['ألعاب قصيرة', 'Quick games'],
   roads: ['ليالي الطريق', 'Road nights'],
   shadow: ['ملفات الظل', 'Shadow files'],
+  tales: ['ألغاز الحكايات', 'Story puzzles · Arabic'],
   files: ['ملفات الليل','Files'],
   screen: ['الحلقات والمقاطع', 'Films and clips'],
   case: ['التحقيق', 'Investigation'],
@@ -72,7 +74,11 @@ const shadows = shadowFiles.map(({id,title}) => ({
   path:'./dispatch/#entry-' + id, image:'./dispatch/' + shadowCover(id).slice(2)
 }));
 const numbered = [...nights, ...shadows];
-const other = [...rooms, ...activities, ...music, ...files, ...numbered];
+const stories = tales.map(({id, ar, en, art}) => ({
+  id:'tale-' + id, group:'tales', ar, en,
+  path:'./short-cases/?story=' + id, image:'./' + art
+}));
+const other = [...rooms, ...activities, ...music, ...files, ...numbered, ...stories];
 const songTimes = [234,226,203,241,248,272,218,208,220,202,217,283,212,218,237,212,238,255];
 const filmTimes = {'episode-1':82,'episode-2':116,'episode-3':238,wide:10,shoulder:10,detail:10};
 function runtime(item,en) {

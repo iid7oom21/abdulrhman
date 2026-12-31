@@ -2,7 +2,7 @@ import { installMix } from './mix.js?v=home-1';
 import { featuredSource } from './featured-games.js?v=midnight-1';
 import { games, groups } from '../arcade/catalog.js';
 import { key, readWins, createCards } from '../arcade/gallery.js?v=midnight-1';
-import { collections, results, tile } from './library.js?v=home-1';
+import { collections, results, tile } from './library.js?v=tales-1';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');
@@ -88,9 +88,9 @@ function translate() {
     const label = collections[choice][en() ? 1 : 0];
     button.textContent = en() ? compactTabs[choice] || label : label;
     button.title = button.textContent === label ? '' : label;
-    if (choice === 'shorts') {
+    if (choice === 'shorts' || choice === 'tales') {
       const count = document.createElement('small');
-      count.textContent = games.length;
+      count.textContent = choice === 'shorts' ? games.length : results('', choice).length;
       button.append(count);
     }
     filter.querySelector('[value="' + choice + '"]').text = label;

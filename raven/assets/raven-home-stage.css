@@ -1254,11 +1254,14 @@ button.socialIcon {
 #hall-shadow b { font-weight:400; margin-inline-start:.4em; }
 .explore { margin-block:clamp(2rem,5vw,4rem) 1rem; }
 .explore h2 { font-size:clamp(1.5rem,3vw,2.1rem); line-height:1.5; margin-block:0 .6rem; }
-.explore-doors { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.375rem 1rem; border-block:1px solid var(--rule); }
+.explore-doors { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.375rem 1rem; border-block:1px solid var(--rule); }
 .explore-doors a { display:grid; align-content:start; gap:.275rem; padding:.875rem .25rem; line-height:1.65; }
 .explore-doors a:where(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.25em; }
 .explore-doors strong { font-size:1.125rem; color:var(--read-accent-ink,#f6d099); }
 .explore-doors span { font-size:1rem; color:var(--read-copy,#eedfc8); }
+@media(min-width:721px) and (max-width:980px) {
+  .explore-doors { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 @media(max-width:720px) {
   .explore-doors { grid-template-columns:1fr; }
   .explore-doors a + a { border-block-start:1px solid var(--rule); }

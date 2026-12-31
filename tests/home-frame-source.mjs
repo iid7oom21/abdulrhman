@@ -41,7 +41,8 @@ test('content URLs retain query/hash and all shell call sites use the same cache
   assert.match(player, /content.searchParams.set\('v', contentVersion\)/);
   const version = /site-player\.js\?v=([^"\s]+)/.exec(read('raven/index.html'))?.[1];
   assert.ok(version);
-  for (const file of ['raven/index.html', 'raven/episodes/index.html', 'raven/deleted-name/index.html', 'raven/deleted-name/play/index.html', 'raven/investigation-lab/index.html', 'raven/after-show/index.html']) {
+  for (const file of ['raven/index.html', 'raven/episodes/index.html', 'raven/deleted-name/index.html', 'raven/deleted-name/play/index.html', 'raven/investigation-lab/index.html', 'raven/after-show/index.html', 'raven/dispatch/index.html', 'raven/deleted-name/taif/index.html', 'raven/short-cases/index.html']) {
     assert.equal(/site-player\.js\?v=([^"\s]+)/.exec(read(file))?.[1], version, file);
+    assert.equal(/site-player\.css\?v=([^"\s]+)/.exec(read(file))?.[1], version, file);
   }
 });

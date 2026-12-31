@@ -28,7 +28,7 @@ musicSettings?.addEventListener('keydown', event => {
 });
 const homePath = new URL('raven/', root).pathname;
 const episodesPath = new URL('raven/episodes/', root).pathname;
-const routes = [homePath, episodesPath, ...['raven/dispatch/', 'raven/deleted-name/', 'raven/deleted-name/play/', 'raven/deleted-name/taif/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
+const routes = [homePath, episodesPath, ...['raven/dispatch/', 'raven/short-cases/', 'raven/deleted-name/', 'raven/deleted-name/play/', 'raven/deleted-name/taif/', 'raven/investigation-lab/', 'raven/after-show/'].map(path => new URL(path, root).pathname)];
 // Whole pages use their public URLs directly in the persistent frame.
 const studioPath = new URL('studio/', root).pathname;
 const labPath = new URL('raven/lab/', root).pathname;
@@ -151,6 +151,9 @@ function restoreChild() {
   frame.contentWindow.RavenPage.restore(
     destination.url.href, destination.childState, destination.view
   );
+  // An in-place route change updates the child title without another iframe load.
+  const title = frame.contentDocument.title;
+  if (title) document.title = frame.title = title;
   // Let the child restore its scroll/focus before saving its next position.
   requestAnimationFrame(() => requestAnimationFrame(() => { restoring = false; }));
 }
@@ -173,6 +176,7 @@ function focusPage(source) {
 function show(url, childState = null, view = null, force = false, focus = false) {
   destination = { url, childState, view, focus };
   document.body.classList.toggle('is-hall', url.pathname === homePath);
+  document.body.classList.toggle('is-tales', url.pathname.endsWith('/raven/short-cases/'));
   document.body.classList.toggle('is-taif', url.pathname.endsWith('/raven/deleted-name/taif/'));
   const content = new URL(url);
   if (!isWorld(url.pathname)) content.pathname += 'content.html';
