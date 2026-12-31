@@ -1325,3 +1325,15 @@ button.socialIcon {
 @media (forced-colors: active) {
   #home-arcade #library-groups { mask-image: none; }
 }
+
+/* Short portrait frames already reserve the guide and music controls.
+   Keep both rows readable without shrinking the links or large-type mode. */
+@media (max-height:480px) and (orientation:portrait) {
+  :root:not([data-large-type]) #top .hallCaption { padding-block:.25rem .375rem; gap:.25rem; }
+  :root:not([data-large-type]) #worlds ul { row-gap:.375rem; }
+  :root:not([data-large-type]) #worlds .world img,
+  :root:not([data-large-type]) #worlds .world::before { block-size:2.125rem; aspect-ratio:auto; }
+  :root:not([data-large-type]) #worlds .worldName { margin-block-start:.125rem; line-height:1.23; }
+  :root:not([data-large-type]) #worlds :is(.worldKind,.homePoster>a) { line-height:1.28; }
+  :root:not([data-large-type]) #worlds .taif-badge { inset-block-start:0; line-height:1.15; padding:.05rem .15rem; }
+}

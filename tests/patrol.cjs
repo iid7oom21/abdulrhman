@@ -88,7 +88,9 @@ test('Last Shift • real Pages shell, bilingual controls, resume, both endings 
     assert.equal((await state()).proof,false);
     await use(proof.nth(1));
     await use(get('verdict').last().getByRole('button').nth(en?1:0));
-    await expect(get('main:visible')).toBeEnabled();
+    // The optional 1000 × 1250 collectible is encoded asynchronously.
+    await expect(get('final')).toBeVisible();
+    await expect(get('main:visible')).toBeEnabled({timeout:15000});
     assert.equal((await state()).step,3);
     assert.equal((await state()).ending,en?2:1);
     await expect(get('inference')).toContainText(en ? 'open box' : 'العتبة');
@@ -114,7 +116,7 @@ test('Last Shift • real Pages shell, bilingual controls, resume, both endings 
   assert.deepEqual(errors,[]);
 });
 
-test('The welcome link and the on-demand voice message lead to the same investigation', async t => {
+test('The menu and the on-demand voice message lead to the same investigation', async t => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
   const context = await browser.newContext({viewport:{width:390, height:844}, isMobile:true, hasTouch:true, reducedMotion:'reduce'});
@@ -126,7 +128,7 @@ test('The welcome link and the on-demand voice message lead to the same investig
     if (/soundlab\/(cues[.]js|waves[.]js|audio\/)/.test(req.url())) opened.push(req.url().split('/').pop());
   });
   await page.goto(base+'raven/');
-  await page.locator('#archive-skip').tap();
+  assert.equal(await page.locator('#archive-entry-gate').count(), 0);
   const listen = hall.locator('#shift-listen');
   await expect(listen).toBeVisible();
   assert.deepEqual(opened, []);
@@ -142,12 +144,14 @@ test('The welcome link and the on-demand voice message lead to the same investig
   const inside = hall.frameLocator('#file-view iframe');
   await expect(inside.locator('.pt-game')).toHaveAttribute('lang', 'ar');
   await inside.locator('.pt-pin').first().tap();
-  // A fresh tab gets the welcome again but shares the saved investigation.
+  // A fresh tab shares the saved investigation through the menu.
   const next = await page.context().newPage();
   await next.route('**/*', fixture);
   await next.goto(base+'raven/?lang=en');
-  await next.locator('#archive-entry-copy').tap();
   const desk = next.frameLocator('#site-content');
-  await expect(desk.locator('.pt-game')).toHaveAttribute('lang', 'en');
-  await expect(desk.locator('.pt-slip').first()).toContainText('1 · 3 · 2');
+  await desk.locator('#ravenMenuToggle').tap();
+  await desk.locator('#shift-menu').tap();
+  const resumed = desk.frameLocator('#file-view iframe');
+  await expect(resumed.locator('.pt-game')).toHaveAttribute('lang', 'en');
+  await expect(resumed.locator('.pt-slip').first()).toContainText('1 · 3 · 2');
 });

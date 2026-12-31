@@ -36,3 +36,27 @@ test('the original introduction is optional and returns directly to the project'
   await expect(frame.locator('#ravenMenuToggle')).toBeFocused();
   await expect(frame.locator('#hall-taif')).toBeVisible();
 });
+
+test('a late archive stylesheet does not move the first screen', async t=>{
+  const {page,frame}=await visit(t,'',390);
+  await expect(frame.locator('#hall-taif')).toBeVisible();
+  await page.waitForLoadState('load');
+  const ready=await page.locator('#site-content').boundingBox();
+  let resume;
+  const released=new Promise(resolve=>{resume=resolve;});
+  await page.route('**/assistant/widget.css*',async route=>{
+    await released;
+    await route.fallback();
+  });
+  try {
+    await Promise.all([
+      page.waitForRequest('**/assistant/widget.css*'),
+      page.reload({waitUntil:'domcontentloaded'})
+    ]);
+    await expect(page.locator('.rvw-launcher')).toBeVisible();
+    assert.equal((await page.locator('#site-content').boundingBox()).y,ready.y);
+  } finally { resume(); }
+  await page.waitForLoadState('load');
+  await expect(frame.locator('#hall-taif')).toBeVisible();
+  assert.equal((await page.locator('#site-content').boundingBox()).y,ready.y);
+});

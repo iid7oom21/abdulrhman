@@ -77,15 +77,14 @@ async function legible(locator, minimumSize) {
 for (const lang of ['ar','en']) {
   test(lang+' on a 320px phone: menu, reading controls and illustrated destinations', async t => {
     const {page, f, panel, press} = await visit(t,'?lang='+lang,320);
-    const welcome = page.locator('#archive-reading');
-    const row = page.locator('.featuredGames.compact');
+    const welcome = page.locator('#site-reading');
     await expect(welcome).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await f.locator('html').evaluate(el => el.ownerDocument.fonts.ready);
     await expect(page.locator('html')).toHaveAttribute('data-reading','velvet');
-    await expect(page.locator('#archive-entry-gate')).toHaveCSS('background-image',/\/raven\/assets\/home\/velvet\/mulberry\.webp/);
-    await legible(page.locator('#archive-entry-title'),22);
-    await legible(page.locator('#archive-skip'),15);
-    await expect(row).toBeInViewport({ratio:1});
+    const fabric = () => f.locator('.hall').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+    await expect.poll(fabric).toMatch(/\/raven\/assets\/home\/velvet\/mulberry\.webp/);
+    await legible(f.locator('#hall-taif'),14);
+    await expect(f.locator('.posterDoors')).toBeInViewport({ratio:1});
     await expect(welcome).toHaveAccessibleName(lang==='ar'?'الإضاءة وحجم النص':'Display and text size');
     await press(welcome);
     await expect(panel).toBeVisible();
@@ -94,11 +93,11 @@ for (const lang of ['ar','en']) {
     await expect(panel.locator('[data-theme=velvet]')).toHaveAttribute('aria-pressed','true');
     await expect(panel.locator('[data-theme=amber]')).toHaveText(lang==='ar'?'عنبري':'Amber');
     await press(panel.locator('[data-theme=night]'));
-    await expect(page.locator('#archive-entry-gate')).not.toHaveCSS('background-image',/url\(/);
+    await expect.poll(fabric).not.toMatch(/url\(/);
     await press(panel.locator('[data-type=big]'));
     await press(panel.locator('.apply-reading'));
     await expect(panel).toBeHidden();
-    await press(page.locator('#archive-skip'));
+    await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
     await expect(f.locator('html')).toHaveAttribute('data-reading','night');
     await expect(f.locator('html')).toHaveAttribute('data-large-type','');
     await expect(f.locator('.world img')).toHaveCount(6);
@@ -168,24 +167,24 @@ test('the amber fabric reaches the scene and notebook, and survives reopening wi
 });
 
 test('unavailable textures leave the fallback gradients and controls in place', async t => {
-  const {context,page,panel,press} = await visit(t,'',320);
+  const {context,page,f,panel,press} = await visit(t,'',320);
   const blocked = new Set();
   await context.route('**/home/velvet/*.webp', route => {
     blocked.add(route.request().url().split('/').at(-1));
     return route.abort();
   });
   await page.reload({waitUntil:'domcontentloaded'});
-  const gate = page.locator('#archive-entry-gate');
+  const fabric = () => f.locator('.hall').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
   for (const theme of ['velvet','amber']) {
-    await press(page.locator('#archive-reading'));
+    await press(page.locator('#site-reading'));
     await press(panel.locator('[data-theme='+theme+']'));
     await press(panel.locator('.apply-reading'));
-    await expect(gate).toHaveCSS('background-image', /webp".*linear-gradient/);
-    await legible(page.locator('#archive-skip'),15);
+    await expect.poll(fabric).toMatch(/webp".*linear-gradient/);
+    await legible(f.locator('#hall-taif'),14);
   }
   await expect.poll(()=>[...blocked].sort()).toEqual(['amber.webp','mulberry.webp']);
-  await press(page.locator('#archive-skip'));
-  await expect(gate).toBeHidden();
+  await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
+  await expect(f.locator('#hall-taif')).toBeVisible();
 });
 
 test('a keyboard change keeps the scene, the saved investigation and the music element intact', async t => {
@@ -224,11 +223,11 @@ test('a refused preference write keeps the current display usable and explains t
       return write.call(this,key,value);
     };
   });
-  await press(page.locator('#archive-reading'));
+  await press(page.locator('#site-reading'));
   await press(panel.locator('[data-theme=night]'));
   await expect(panel.getByRole('status')).toBeVisible();
   await press(panel.locator('.apply-reading'));
-  await press(page.locator('#archive-skip'));
+  await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
   await expect(f.locator('html')).toHaveAttribute('data-reading','night');
   await press(f.locator('#taif-poster'));
   await expect(f.locator('.start .primary')).toBeVisible();
@@ -311,7 +310,7 @@ for (const [width,size,palette] of [[320,816,'moon'],[1200,1168,'moon'],[320,840
 test('high-contrast mode keeps the menu, soundtrack and archive glyphs visible', async t => {
   const {page,f,press} = await visit(t,'',390);
   await page.emulateMedia({forcedColors:'active'});
-  await press(page.locator('#archive-skip'));
+  await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
   await expect(f.locator('#ravenMenuToggle')).toBeVisible();
   await expect(page.locator('.rvw-launcher')).toBeVisible();
   for (const [target,pseudo] of [
@@ -347,14 +346,11 @@ async function checkCovers(images,count,palette) {
   ).length,'/home/'+palette+'/')).toBe(count);
 }
 
-test('the gate, six worlds, two features and directory covers follow the display in place', async t => {
+test('the six worlds, two features and directory covers follow the display in place', async t => {
   const session = await visit(t,'',980);
   const {page,f,press} = session;
-  const gate = page.locator('#archive-shadow img');
-  await checkCovers(gate,1,'moon');
-  await selectTheme(session,'#archive-reading','amber');
-  await checkCovers(gate,1,'gold');
-  await press(page.locator('#archive-skip'));
+  await checkCovers(f.locator('picture.rvn-cover img'),13,'moon');
+  await selectTheme(session,'#site-reading','amber');
   const art = f.locator('picture.rvn-cover img');
   await checkCovers(art,13,'gold');
   const root = f.locator('html'), music = page.locator('#site-soundtrack');
@@ -420,7 +416,7 @@ test('a saved amber display downloads only the warm section and episode covers',
     if (/\/home\/(?:moon|gold)\//.test(r.url())) requests.push(r.url());
   });
   await page.goto(home,{waitUntil:'domcontentloaded'});
-  await press(page.locator('#archive-skip'));
+  await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
   await checkCovers(f.locator('picture.rvn-cover img'),13,'gold');
   await page.goto(home+'episodes/',{waitUntil:'domcontentloaded'});
   await checkCovers(f.locator('.ep-hero-image img'),1,'gold');

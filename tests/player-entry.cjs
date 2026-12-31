@@ -99,9 +99,9 @@ test('homepage offers the case directly without starting the dialogue preview', 
       };
 
       await page.goto(base + homePath + '?lang=' + language);
-      await page.locator('#archive-skip').click();
+      assert.equal(await page.locator('#archive-entry-gate').count(), 0);
       await frame.locator('html[lang="' + language + '"]').waitFor();
-      const mainCase = frame.locator('#rvnHeroEnterDeletedName');
+      const mainCase = frame.locator('#hall-taif');
       assert.equal(await mainCase.getAttribute('href'), './deleted-name/taif/' + suffix);
       assert.equal(await mainCase.getAttribute('href'), await frame.locator('#taif-play').getAttribute('href'));
       const hero = frame.locator('#rvnEnterDeletedName');
@@ -223,7 +223,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
     page.on('pageerror', error => errors.push(error.message));
     const frame = page.frameLocator('#site-content');
 
-    for (const [path, ready] of [['', '#rvnHeroEnterDeletedName'], ['deleted-name/', '#hook']]) {
+    for (const [path, ready] of [['', '#hall-taif'], ['deleted-name/', '#hook']]) {
       const url = base + homePath + path + '?lang=en';
       await page.goto(url);
       await frame.locator(ready).waitFor();
@@ -259,7 +259,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
       assert.equal(await frame.locator('#case-app').isVisible(), false);
       await frame.locator('#home-link').click();
       await page.waitForURL(url => url.pathname === homePath && url.searchParams.get('lang') === 'en');
-      await frame.locator('#rvnHeroEnterDeletedName').waitFor();
+      await frame.locator('#hall-taif').waitFor();
     }
     assert.deepEqual(lookups, [404,404]);
     assert.deepEqual(resumeLookups, []);
@@ -292,7 +292,7 @@ test('homepage offers the case directly without starting the dialogue preview', 
     const frame = page.frameLocator('#site-content');
     for (const index of [0, 5]) {
       await page.goto(base + homePath + '?lang=en');
-      if (await page.locator('#archive-skip').isVisible()) await page.locator('#archive-skip').click();
+      assert.equal(await page.locator('#archive-entry-gate').count(), 0);
       await frame.locator('html[lang="en"]').waitFor();
       if (index === 0) {
         for (const language of ['ar', 'en']) {

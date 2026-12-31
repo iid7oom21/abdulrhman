@@ -41,7 +41,7 @@ test('player language survives navigation and simulation keeps each recorded rep
   await t.test('homepage EN survives refresh, reaches the opening, and returns in English', async () => {
     const {context,page,errors} = await session();
     await page.goto(base + '/raven/?ref=language-check');
-    await page.click('#archive-skip');
+    assert.equal(await page.locator('#archive-entry-gate').count(), 0);
     const frame = page.frameLocator('#site-content');
     await frame.locator('[data-raven-language="en"]').click();
     await page.waitForURL(url => url.searchParams.get('lang') === 'en');

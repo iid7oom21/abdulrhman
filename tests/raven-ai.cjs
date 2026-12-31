@@ -241,6 +241,20 @@ test('server errors and provider notices fall back without saving messages or tr
   assert.equal(await page.evaluate(()=>RAVEN_AI.setGame('unknown')),false);
 });
 
+test('the four invitations identify the Arabic chat after switching interface language',async t=>{
+  const {page,requests}=await pageFor(t,'raven/?lang=en');
+  const home=page.frameLocator('#site-content');
+  const buttons=home.locator('[data-raven-ai-game]');
+  await expect(buttons).toHaveCount(4);
+  for(const lang of ['en','ar','en']){
+    await home.locator('[data-raven-language="'+lang+'"]').click();
+    const label=lang==='en'?'Play with RAVEN AI · Arabic':'العب مع الذكاء الاصطناعي';
+    await expect(buttons).toHaveText(Array(4).fill(label));
+    await expect(buttons.first()).toHaveAttribute('dir',lang==='en'?'ltr':'rtl');
+  }
+  assert.equal(requests.length,0);
+});
+
 // The fixed assistant must leave the last poster and the local-save disclosure readable.
 for(const [width,height] of [[320,568],[375,667],[390,844],[414,896],[768,1024]]){
   test('the launcher clears the cover and local save note at '+width,async t=>{

@@ -54,8 +54,6 @@ test('the entry gate opens with One More Chair, then Bring Me the Roses Now',asy
       sessionStorage.setItem('opening-song-seeded','1');
       for(const [key,value] of Object.entries(seed))localStorage.setItem(key,value);
       if(seen)sessionStorage.setItem('raven_studio_ident_v1','1');
-      // These begin at the welcome. The introduction before it has prologue.cjs.
-      sessionStorage.setItem('raven_prologue_v1','1');
     },{seed,seen});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
@@ -82,10 +80,10 @@ test('the entry gate opens with One More Chair, then Bring Me the Roses Now',asy
     assert.deepEqual(fresh.download,{href:OPENING,name:'RAVEN-01.mp3'});
   }));
 
-  await t.test('390px Arabic, touch: entering with music plays One More Chair, and it ends into Bring Me the Roses Now',()=>visit({viewport:{width:390,height:844},touch:true},async page=>{
-    await page.locator('#archive-enter').waitFor({state:'visible'});
-    assert.equal(await page.locator('#archive-enter').textContent(),'ادخل الرئيسية مع الموسيقى');
-    await page.locator('#archive-enter').tap();
+  await t.test('390px Arabic, touch: pressing the music control plays One More Chair, and it ends into Bring Me the Roses Now',()=>visit({viewport:{width:390,height:844},touch:true},async page=>{
+    assert.equal(await page.locator('#archive-entry-gate').count(),0);
+    assert.equal(await page.locator('#site-soundtrack').evaluate(a=>a.paused),true);
+    await page.locator('#music-toggle').tap();
     await playing(page);
     const first=await nowPlaying(page);
     assert.equal(first.src,OPENING);
@@ -105,16 +103,16 @@ test('the entry gate opens with One More Chair, then Bring Me the Roses Now',asy
     if(artifacts)await page.screenshot({path:path.join(artifacts,'second-song-ar-390.png')});
   }));
 
-  await t.test('1280px English: a remembered track still gives way to the opening song at the entry gate',()=>visit({viewport:{width:1280,height:900},lang:'en',seed:{raven_music_track_v2:'assets/audio/raven/07.mp3'}},async page=>{
+  await t.test('1280px English: the soundtrack respects the remembered track on explicit play',()=>visit({viewport:{width:1280,height:900},lang:'en',seed:{raven_music_track_v2:'assets/audio/raven/07.mp3'}},async page=>{
     assert.equal((await nowPlaying(page)).number,'Track 12 of 18','the remembered file is selected before entering');
-    await page.locator('#archive-enter').waitFor({state:'visible'});
-    assert.equal(await page.locator('#archive-enter').textContent(),'Enter home with music');
-    await page.locator('#archive-enter').click();
+    assert.equal(await page.locator('#archive-entry-gate').count(),0);
+    assert.equal(await page.locator('#site-soundtrack').evaluate(a=>a.paused),true);
+    await page.locator('#music-toggle').click();
     await playing(page);
     const now=await nowPlaying(page);
-    assert.equal(now.src,OPENING);
-    assert.equal(now.number,'Track 1 of 18');
-    assert.equal(await page.evaluate(()=>localStorage.getItem('raven_music_track_v2')),'assets/audio/raven/15.mp3');
+    assert.ok(now.src.endsWith('/07.mp3'));
+    assert.equal(now.number,'Track 12 of 18');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('raven_music_track_v2')),'assets/audio/raven/07.mp3');
     if(artifacts)await page.screenshot({path:path.join(artifacts,'opening-song-en-1280.png')});
   }));
 

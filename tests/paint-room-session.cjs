@@ -58,7 +58,7 @@ test('paint from the project entrance, practise, finish, save a partial plan and
         await p.goto(home+'?lang='+lang);
         // The doors open inside the site player. The same address opened in an empty tab is the page tested below.
         const player=p.frameLocator('#site-content');
-        for(const door of [p.locator('#archive-night-hub'),player.locator('[data-ink-program]'),player.locator('[data-ink-route="paint-room"]')]){
+        for(const door of [player.locator('#late-night-title a'),player.locator('[data-ink-program]'),player.locator('[data-ink-route="paint-room"]')]){
           clicks.push((await door.innerText()).trim());
           await (touch?door.tap():door.press('Enter'));
         }

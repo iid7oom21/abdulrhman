@@ -333,19 +333,19 @@ test('M4 persistent shell: local recovery, deep links, history and native audio'
     await s.finish({ before, failed, after, nativeAudio:true });
   });
 
-  await t.test('first visit entrance, dismiss, reload and saved preferences never autoplay soundtrack', async () => {
+  await t.test('a direct first visit, reload and saved preferences never autoplay soundtrack', async () => {
     const s = await session({ firstVisit:true, width:360 });
     const { page } = s;
     await page.goto(base + HOME);
-    await page.locator('#archive-entry-gate[open]').waitFor();
+    await page.frameLocator('#site-content').locator('#hall-taif').waitFor();
     assert.equal(await audioPaused(page), true);
-    await page.locator('#archive-skip').click();
+    assert.equal(await page.locator('#archive-entry-gate').count(),0);
     await ready(page);
     assert.equal(await audioPaused(page), true);
     await page.reload();
     await ready(page);
     assert.equal(await audioPaused(page), true);
     assert.equal(await page.evaluate(() => window.__m4MediaCalls.filter(c => c.id === 'site-soundtrack').length), 0);
-    await s.finish({ entrance:true, dismiss:true, reload:true, soundtrackPlayCalls:0 });
+    await s.finish({ direct:true, dismiss:false, reload:true, soundtrackPlayCalls:0 });
   });
 });
