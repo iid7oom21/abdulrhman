@@ -882,3 +882,10 @@ body.is-taif .site-player {
     background-color:ButtonText;
   }
 }
+
+/* Keep the launcher off the poster controls even when the gallery has to scroll. */
+@media (max-width:700px) and (max-height:645px) and (orientation:portrait) {
+  body.is-hall:not(.is-gaming,.is-watching):has(#raven-ai-root) #site-stage {
+    padding-block-end:58px;
+  }
+}

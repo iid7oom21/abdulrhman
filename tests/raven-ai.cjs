@@ -59,7 +59,6 @@ test('one relative loader per visitor document, with no changes to OBS, test run
 
 test('one small, non-modal assistant and four case-specific launchers inside the real shell',async t=>{
   const {page,ui,requests}=await pageFor(t,'raven/',375);
-  await page.locator('#archive-skip').tap();
   await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
   const frame=page.frameLocator('#site-content');
   await expect(frame.locator('#taif-play')).toBeAttached();
@@ -241,3 +240,34 @@ test('server errors and provider notices fall back without saving messages or tr
   assert.equal(await page.evaluate(()=>RAVEN_AI.setCharacter('unknown')),false);
   assert.equal(await page.evaluate(()=>RAVEN_AI.setGame('unknown')),false);
 });
+
+// The fixed assistant must leave the last poster and the local-save disclosure readable.
+for(const [width,height] of [[320,568],[375,667],[390,844],[414,896],[768,1024]]){
+  test('the launcher clears the cover and local save note at '+width,async t=>{
+    const {ui,page}=await pageFor(t,'raven/?lang=ar#top',width,height);
+    const frame=page.frameLocator('#site-content');
+    const launch=ui.locator('#rai-launch');
+    const clear=async region=>{
+      await expect(region).toBeVisible();
+      await expect.poll(async()=>{
+        const a=await launch.boundingBox(), b=await region.boundingBox();
+        const viewport=await page.locator('#site-content').boundingBox();
+        if(!a||!b||!viewport)return false;
+        b.height=Math.min(b.height,viewport.y+viewport.height-b.y);
+        return (a.y+a.height+2<=b.y||a.y>=b.y+b.height+2||a.x+a.width+2<=b.x||a.x>=b.x+b.width+2);
+      },{timeout:3600}).toBe(true);
+    };
+    await page.evaluate(()=>document.fonts.ready);
+    await frame.locator('#worlds').evaluate(el=>el.ownerDocument.fonts.ready);
+    await clear(frame.locator('#worlds li').last());
+    await frame.locator('#hall-taif').click();
+    await clear(frame.locator('#case .metadata'));
+    await frame.locator('.start .primary').click();
+    await expect(frame.locator('#case .scene')).toBeVisible();
+    await launch.click();
+    await ui.locator('#rai-summary').click();
+    await expect(ui.locator('#rai-chapter')).toHaveValue('1');
+    await expect(ui.locator('#rai-chapter option[value="2"]')).toHaveJSProperty('disabled',true);
+    await expect(ui.locator('#rai-chapter option[value="1"]')).toHaveJSProperty('disabled',false);
+  });
+}

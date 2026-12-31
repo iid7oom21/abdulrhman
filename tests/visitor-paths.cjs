@@ -7,13 +7,9 @@ const { readFile } = require('node:fs/promises');
 const { visit, project } = require('./support/local-pages.cjs');
 test('the entry offers the first screening and the Arabic investigation before a short case', async t => {
   const {page, frame} = await visit(t, '');
-  const gate = page.locator('#archive-entry-gate[open]');
-  await expect(gate.locator('#archive-watch')).toHaveAttribute('href', /\/episodes\/\?episode=1/);
-  await expect(gate.locator('#archive-taif')).toHaveAttribute('href', /\/deleted-name\/taif\/$/);
-  await expect(gate.locator('#archive-taif')).toBeInViewport();
-  await expect(gate.locator('#archive-watch')).toBeInViewport();
-  await expect(gate.locator('#archive-shadow')).not.toContainText('جديد');
-  await gate.locator('#archive-skip').tap();
+  await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
+  await expect(frame.locator('#hall-taif')).toBeInViewport();
+  await expect(frame.locator('.hallWatch')).toBeInViewport();
   await expect(frame.locator('.hallLine')).toContainText('قصص تشاهدها');
   await expect(frame.locator('#hall-taif')).toHaveText('ابدأ القضية');
   await expect(frame.locator('.hallWatch')).toHaveAttribute('href', /episodes\/\?episode=1/);
@@ -77,7 +73,7 @@ test('the optional assistant stays available without a network request on entry'
 
 test('the library progress link works in the shell and has a standalone game URL', async t => {
   const {page, frame} = await visit(t,'?lang=ar#home-arcade');
-  await page.locator('#archive-skip').click({timeout:1000}).catch(() => {});
+  await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
   await frame.locator('#home-shelf a').first().waitFor();
   const link = frame.locator('#home-progress');
   await expect(link).toHaveAttribute('href', './arcade/#95');
@@ -130,7 +126,7 @@ for (const [width, lang] of [[320,'ar'],[390,'en'],[1280,'ar'],[1280,'en']]) {
       () => { if (location.protocol==='http:') sessionStorage.setItem('raven_prologue_v1','1'); });
     const view=framed?frame:page;
     await view.locator('#home-shelf > a').first().waitFor({state:'attached'});
-    if (framed && await page.locator('#archive-entry-gate[open]').count()) await page.locator('#archive-skip').click();
+    if (framed) await expect(page.locator('#archive-entry-gate')).toHaveCount(0);
     await expect(view.locator('html')).toHaveAttribute('dir',lang==='ar'?'rtl':'ltr');
     await expect(view.locator('body > header.hall')).toHaveCount(1);
     await expect(view.locator('main header.hall')).toHaveCount(0);

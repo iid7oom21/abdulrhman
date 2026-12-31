@@ -1,8 +1,8 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=midnight-1';
-import { createEntryGate } from './site-entry.js?v=intro-2';
+import { createPrologue } from './site-prologue.js?v=intro-2';
 
-import { addReadingToGate } from './site-reading.js?v=moon-1';
+import './site-reading.js?v=moon-1';
 
 const root = new URL('./', import.meta.url);
 function readingMode(){
@@ -64,8 +64,8 @@ let restoring = false;
 let reconciling = false;
 let loadTimer;
 let loadFailed = false;
-let entryGate = null;
-let filmMoment = null;
+let introDialog = null;
+let childPlaying = false;
 let pendingFilm = null;
 
 function route(value) {
@@ -172,6 +172,7 @@ function focusPage(source) {
 
 function show(url, childState = null, view = null, force = false, focus = false) {
   destination = { url, childState, view, focus };
+  document.body.classList.toggle('is-hall', url.pathname === homePath);
   document.body.classList.toggle('is-taif', url.pathname.endsWith('/raven/deleted-name/taif/'));
   const content = new URL(url);
   if (!isWorld(url.pathname)) content.pathname += 'content.html';
@@ -191,6 +192,8 @@ function show(url, childState = null, view = null, force = false, focus = false)
   loadedDocument = null;
   pending = url;
   departingDocument?.querySelectorAll('audio, video').forEach(media => media.pause());
+  childPlaying = false;
+  introDialog?.close();
   soundtrack.setMediaActive(false);
   frame.title = 'RAVEN — الرئيسية';
   loadFailed = false;
@@ -245,14 +248,43 @@ function navigate(value) {
   return true;
 }
 
+// A bare URL always opens the project. The original film is available only
+// when the visitor explicitly chooses it from the homepage menu.
+function playIntro(child) {
+  if (!currentChild() || child !== frame.contentWindow || destination.url.pathname !== homePath ||
+      typeof HTMLDialogElement === 'undefined') return false;
+  if (introDialog?.open) return true;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'raven-intro-film';
+  dialog.className = 'archive-entry';
+  dialog.lang = document.documentElement.lang;
+  dialog.dir = document.documentElement.dir;
+  dialog.setAttribute('aria-label', dialog.lang === 'en' ? 'RAVEN introduction' : 'مقدمة رايفن');
+  const origin = loadedDocument;
+  const film = createPrologue({root, dialog, landing:dialog, onClose: () => dialog.close()});
+  dialog.addEventListener('close', () => {
+    film.dispose();
+    dialog.remove();
+    if (introDialog !== dialog) return;
+    introDialog = null;
+    soundtrack.setMediaActive(childPlaying);
+    if (currentChild() && origin === loadedDocument) {
+      origin.dispatchEvent(new Event('raven:intro-complete'));
+      origin.getElementById('ravenMenuToggle')?.focus({preventScroll:true});
+    }
+  }, {once:true});
+  document.body.append(dialog);
+  try { dialog.showModal(); } catch { dialog.remove(); return false; }
+  introDialog = dialog;
+  soundtrack.setMediaActive(true);
+  origin.getElementById('ravenHeroMotion')?.pause();
+  film.play({sound:true});
+  return true;
+}
+
 window.RavenSite = {
-  get entryOpen() { return Boolean(entryGate?.open); },
-  // The entrance and the homepage show one film. The page asks once where it stood.
-  takeFilmMoment() {
-    const moment = filmMoment;
-    filmMoment = null;
-    return moment;
-  },
+  get entryOpen() { return Boolean(introDialog?.open); },
+  playIntro,
   navigate,
   gesture: soundtrack.gesture,
   toggleMusic: soundtrack.toggleMusic,
@@ -264,7 +296,8 @@ window.RavenSite = {
   state: soundtrack.state,
   setMediaActive(child, source, active) {
     if (currentChild() && child === frame.contentWindow && source === loadedDocument) {
-      soundtrack.setMediaActive(active);
+      childPlaying = Boolean(active);
+      soundtrack.setMediaActive(childPlaying || Boolean(introDialog?.open));
     }
   },
   setWatching(child, open) {
@@ -336,9 +369,8 @@ window.RavenSite = {
     soundtrack.sync();
     this.setWatching(child, source.body.classList.contains('rvnViewing'));
     document.body.classList.toggle('is-lab', destination.url.pathname.startsWith(labPath) || destination.url.pathname.startsWith(gamesPath));
-    entryGate?.sync();
     if (arrived && destination.focus && !destination.view &&
-        !source.body.classList.contains('rvnViewing') && !entryGate?.open && !document.activeElement?.closest('.site-player')) {
+        !source.body.classList.contains('rvnViewing') && !introDialog?.open && !document.activeElement?.closest('.site-player')) {
       focusPage(source);
     }
     reconciling = false;
@@ -371,6 +403,7 @@ frame.addEventListener('load', () => {
 });
 history.scrollRestoration = 'manual';
 window.addEventListener('popstate', event => {
+  introDialog?.close();
   pendingFilm = null;
   forgetView();
   const url = route(location.href);
@@ -383,23 +416,3 @@ else {
   updateHistory(initial, false, history.state?.childState, history.state?.view);
   show(initial, history.state?.childState, history.state?.view);
 }
-entryGate = createEntryGate({
-  root,
-  navigate,
-  show: initial.pathname === homePath && !initial.hash,
-  onEnter: soundtrack.enter,
-  onLanguage(language) {
-    const target = new URL(destination.url);
-    target.searchParams.set('lang', language);
-    updateHistory(target, false, destination.childState, destination.view);
-    show(target, destination.childState, destination.view, true);
-  },
-  onClose(moment) {
-    destination.focus = true;
-    filmMoment = destination.url.pathname === homePath ? moment : null;
-    // The masthead can be visible while the document's deferred scripts are still loading.
-    frame.contentDocument?.dispatchEvent(new Event('raven:intro-complete'));
-    if (currentChild()) focusPage(frame.contentDocument);
-  }
-});
-addReadingToGate();

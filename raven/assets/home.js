@@ -4,6 +4,22 @@ import './raven-deleted-name-home.js?v=taif-1';
 import './raven-visual-home.js?v=hall-3';
 import './raven-home-stage.js?v=wings-1';
 
+const replay = document.getElementById('raven-watch-intro');
+if (replay) {
+  const label = () => {
+    replay.textContent = document.documentElement.lang === 'en'
+      ? 'Watch the intro · 45 sec' : 'شاهد المقدمة · 45 ثانية';
+  };
+  label();
+  document.addEventListener('raven:language', () => queueMicrotask(label));
+  replay.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    try {
+      if (parent.RavenSite?.playIntro?.(window)) event.preventDefault();
+    } catch { /* A standalone visit keeps the ordinary link to the film. */ }
+  });
+}
+
 function setupCoverMotion() {
   const video=document.getElementById('ravenHeroMotion');
   const toggle=document.getElementById('ravenMotionToggle');
@@ -39,26 +55,11 @@ function setupCoverMotion() {
     toggle.hidden=false;
     syncToggle();
   };
-  let held=null;
-  const release=()=>{held?.remove();held=null;};
-  const hold=picture=>{
-    if(!picture)return;
-    release();
-    held=document.createElement('canvas');
-    held.className='hallStill hallHeld';
-    [held.width,held.height]=[picture.width,picture.height];
-    held.getContext('2d').drawImage(picture,0,0);
-    video.before(held);
-  };
   const play=()=>{
     if(!inView||document.hidden||userPaused||failed||document.body.classList.contains('rvnViewing'))return;
     try {
       const site=window.parent.RavenSite;
       if(site?.entryOpen)return;
-      // Carry a deliberate tap through the doorway, including on data saver.
-      const seen=site?.takeFilmMoment?.();
-      if(seen?.requested)requested=true;
-      if(seen?.time&&!video.currentTime){video.currentTime=seen.time;hold(seen.picture);}
     } catch { /* Direct content can play independently. */ }
     if(automaticOff()){offerPlay();return;}
     if(!video.paused)return;
@@ -87,11 +88,10 @@ function setupCoverMotion() {
   });
   document.addEventListener('raven:language',()=>queueMicrotask(syncToggle));
   document.addEventListener('raven:theater',e=>{if(e.detail.open)video.pause();else play();});
-  document.addEventListener('raven:intro-complete',play,{once:true});
+  document.addEventListener('raven:intro-complete',play);
   video.addEventListener('playing',()=>{
     clearTimeout(stall);
     video.classList.add('is-playing');
-    release();
     playButton.hidden=true;
     toggle.hidden=false;
     syncToggle();
@@ -102,7 +102,6 @@ function setupCoverMotion() {
     if(inView&&!document.hidden)offerPlay();
   });
   const onError=()=>{
-    release();
     video.classList.remove('is-playing');
     // The browser tries the next <source> on load failures. A decoder
     // failure after selection instead fires on the video itself.
@@ -117,7 +116,6 @@ function setupCoverMotion() {
   video.addEventListener('error',onError);
   video.querySelector('source:last-of-type').addEventListener('error',onError);
   upright.addEventListener?.('change',()=>{
-    release();
     video.classList.remove('is-playing');
     failed=false;
     video.removeAttribute('src');

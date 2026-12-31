@@ -92,7 +92,37 @@
     if(page.startsWith('dispatch/'))return location.hash==='#patrol'?'shift':'shadow';
     return null;
   }
+  // في أول شاشة فقط، احجز للزر مساحة عند طرف الغلاف. ما نعدّل ملفات الفيلم
+  // ولا نجبر النص على سطر واحد. نعتمد على القياس الفعلي بعد تغيير اللغة أو الخط.
+  function fitHall(){
+    const film=document.querySelector('#top.hall .hallScreen');
+    const worlds=document.querySelector('#worlds');
+    const caption=document.querySelector('#top .hallCaption');
+    if(!film||!worlds||!caption)return;
+    const fit=()=>{
+      const portrait=matchMedia('(orientation:portrait) and (max-width:899px)').matches;
+      const hall=film.parentElement;
+      if(!portrait){
+        film.style.removeProperty('max-width');
+        hall.style.removeProperty('margin-bottom');
+        return;
+      }
+      hall.style.marginBottom='62px';
+      const room=document.documentElement.clientHeight-
+        (worlds.getBoundingClientRect().bottom-film.getBoundingClientRect().bottom)-62;
+      const width=Math.max(136,Math.floor(room*(innerWidth<=700?680/720:16/9)));
+      if(film.style.maxWidth!==width+'px')film.style.maxWidth=width+'px';
+    };
+    fit();
+    if(window.ResizeObserver){
+      const observer=new ResizeObserver(fit);
+      observer.observe(worlds);observer.observe(caption);
+    }
+    addEventListener('resize',fit);
+    document.fonts?.ready.then(fit);
+  }
   function cards(api){
+    fitHall();
     const targets={
       shift:'#shift-open', taif:'#taif-play', shadow:'#shadow-play',
       r17:'#raven-17 .hallDoors, #raven-17 .reelStory, .ep-hero-copy .ep-play'
@@ -449,11 +479,17 @@
   launcher.setAttribute('aria-expanded','false');
   launcher.innerHTML=bird+'<span>RAVEN AI</span><i class="led" aria-hidden="true"></i>';
   launcher.onclick=()=>open();
-  shadow.append(css,launcher);
+  // تعاون مع سياسات الألعاب التي تسمح فقط بتنسيق الموقع نفسه.
+  if('adoptedStyleSheets' in shadow && typeof CSSStyleSheet.prototype.replaceSync==='function'){
+    const sheet=new CSSStyleSheet();
+    sheet.replaceSync(css.textContent);
+    shadow.adoptedStyleSheets=[sheet];
+  }else shadow.append(css);
+  shadow.append(launcher);
   let frame,observedGate,scrollTimer;
   const gateObserver=new MutationObserver(schedule);
   // لا نغطي زر مرحلة أو خيارًا في أسفل اللعبة. نفحص أماكن العناصر فقط.
-  const controls='a[href],button,summary,select,input,textarea,label,[role=button],[role=tab],[contenteditable=true],video[controls],audio[controls]';
+  const controls='a[href],button,summary,select,input,textarea,label,[role=button],[role=tab],[contenteditable=true],video[controls],audio[controls],#case .metadata';
   function obstacle(x,y){
     let doc=document,offset=0;
     for(let depth=0;depth<3;depth++){
@@ -461,7 +497,8 @@
       if(!node)return null;
       if(node.tagName!=='IFRAME'){
         const element=node.closest(controls);
-        return element?offset+element.getBoundingClientRect().top:null;
+        // روابط البطاقات تمتد على الصورة والنص بعنصر وهمي أكبر من الرابط.
+        return element?offset+(element.closest('.world')||element).getBoundingClientRect().top:null;
       }
       const rect=node.getBoundingClientRect();
       x-=rect.x;y-=rect.y;offset+=rect.top;
@@ -480,7 +517,7 @@
       const xs=attempt?[10,35,60]:[9,33,74,104,138];
       let next=lift;
       for(const dx of xs){
-        for(const dy of [4,22,40]){
+        for(const dy of [-3,4,22,42]){
           const top=obstacle(x+dx,base-lift-dy);
           if(top!==null){next=Math.ceil(base-top+5);break}
         }
@@ -493,8 +530,8 @@
   }
   function position(){
     frame=0;
-    const gate=document.querySelector('#archive-entry-gate[open]');
-    const target=gate||document.body;
+    const gate=document.querySelector('#raven-intro-film[open]');
+    const target=document.body;
     if(target && box.parentElement!==target)target.append(box);
     const visual=window.visualViewport;
     const height=visual?.height||innerHeight;
@@ -508,7 +545,7 @@
       observedGate=gate;
     }
     // أزرار الفيلم ومشغّل الأغنية لها الأولوية وقت العرض أو ضبط الصوت.
-    const cover=gate?.classList.contains('is-prologue')||
+    const cover=gate||
       document.querySelector('#music-settings[open],.rvw-dialog[open]');
     box.hidden=!!cover;
     if(cover)return;
