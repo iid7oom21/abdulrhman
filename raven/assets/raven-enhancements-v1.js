@@ -96,7 +96,7 @@ if('IntersectionObserver' in window&&sectionTargets.size){
   navigationResize=requestAnimationFrame(()=>{navigationResize=0;observeNavigation();});
  },{passive:true});
 }
-const galleryUrl = new URL('../episodes/', document.currentScript.src);
+const galleryUrl = new URL('../episodes/', import.meta.url);
 const galleryPage = document.body.hasAttribute('data-screening-gallery');
 function episodeDestination(n) {
  const url = new URL(galleryUrl);

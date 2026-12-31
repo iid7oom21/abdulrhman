@@ -7,6 +7,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, expect } = require('playwright/test');
 
+// Block the worker in fault-injection contexts so Playwright sees the aborted
+// image and module. tests/raven-pwa.cjs covers a real installed worker.
 const project = path.resolve(__dirname, '..');
 const mount = '/abdulrhman/';
 const shots = ['exterior', 'hand', 'envelope'];
@@ -131,7 +133,7 @@ test('a visitor edits and screens a timed cut through the real Pages project mou
   const scenarios = [['ar',320,false], ['en',390,true], ['en',320,false], ['ar',390,true]];
   await Promise.all(scenarios.map(([lang,width,block]) =>
     t.test(lang + ' ' + width + 'px ' + (block ? 'without the middle still' : 'with local stills'), async t => {
-      const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion:'reduce', hasTouch: true });
+      const context = await browser.newContext({ serviceWorkers:'block', viewport: { width, height: 844 }, reducedMotion:'reduce', hasTouch: true });
       t.after(() => context.close());
       const localRequests = [];
       const networkWrites = [];
@@ -227,7 +229,7 @@ test('a failed editor module retries; switching language keeps the playing or pa
   const origin = await localSite(t);
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
-  const page = await browser.newPage({viewport: {width:1280,height:900}, reducedMotion:'reduce'});
+  const page = await browser.newPage({serviceWorkers:'block',viewport: {width:1280,height:900}, reducedMotion:'reduce'});
   await page.addInitScript(() => {
     window.screenedCuts = [];
     document.addEventListener('aftershow:cut', event => window.screenedCuts.push(event.detail));

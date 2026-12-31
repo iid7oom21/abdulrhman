@@ -74,7 +74,7 @@ body.rvnCursorOn{cursor:auto}
 .films{display:block}
 #films .film.next{display:none}
 .film.raven{position:relative;display:grid;grid-template-columns:1fr;overflow:hidden;background:#060d17;border:1px solid var(--rvn-line);border-radius:2px;transition:border-color .2s ease}
-.film.raven::before{content:"";display:block;aspect-ratio:16/11;background:url("https://cdn.websitepublisher.ai/custom/wid25762/images/raven-film-card.jpg") center 20%/cover no-repeat}
+.film.raven::before{content:"";display:block;aspect-ratio:16/11;background:url("./home/raven17-840.webp") center 20%/cover no-repeat}
 .filmContent{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:100%;min-width:0;padding:22px;direction:rtl;text-align:start;background:#060d17}
 .status{display:inline-flex;align-items:center;gap:9px;color:#b5d1e1;font:500 10px/1.5 "Space Grotesk",sans-serif;letter-spacing:.12em;direction:ltr}
 .status::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--rvn-gold)}

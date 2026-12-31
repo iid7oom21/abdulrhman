@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-raven-offline>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<meta name="robots" content="noindex">
+<base href="./">
+<title>RAVEN — تعذّر الاتصال</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;padding:1.4rem;display:grid;place-items:center;background:radial-gradient(ellipse at top,#102839,#07080a 72%);color:#f8f0de;text-align:center;font:1.08rem/1.7 system-ui,sans-serif}
+main{max-width:30rem}
+h1{font-size:clamp(1.4rem,6vw,2rem);margin:1rem 0 .25rem}
+p{margin:0 0 1.3rem;color:#d5dce0}
+a,button{display:inline-block;color:#f4d8a2;padding:.55rem 1.2rem;border:1px solid #c2a575;border-radius:.45rem;min-height:46px;font:inherit;margin:.3rem;cursor:pointer}
+button{background:#f4d8a2;color:#111926}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+</style>
+<script src="../site-bridge.js"></script>
+</head>
+<body>
+<main>
+<img src="./assets/favicon.svg" width="68" height="68" alt="RAVEN">
+<h1>تعذّر الاتصال برايفن</h1>
+<p>هالصفحة تحتاج اتصال بالإنترنت. تقدر ترجع للرئيسية أو تعيد المحاولة إذا رجع الاتصال.</p>
+<button id="offline-retry" type="button">أعد المحاولة</button>
+<a href="./" target="_top" id="offline-home">الرئيسية</a>
+</main>
+<script>
+  document.getElementById('offline-retry').addEventListener('click', () => location.reload());
+  let english = new URLSearchParams(location.search).get('lang') === 'en';
+  if (window !== parent && parent.document.documentElement.lang === 'en') english = true;
+  if (english) {
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
+    document.title = 'RAVEN — Connection unavailable';
+    document.querySelector('h1').textContent = 'Couldn’t reach RAVEN';
+    document.querySelector('p').textContent = 'This page needs an internet connection. Go home or try again when you’re back online.';
+    document.getElementById('offline-retry').textContent = 'Try again';
+    document.getElementById('offline-home').textContent = 'Home';
+  }
+</script>
+<script defer data-raven-ai src="./raven-ai.js"></script>
+</body>
+</html>

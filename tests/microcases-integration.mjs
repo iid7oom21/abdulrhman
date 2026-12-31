@@ -28,7 +28,13 @@ test('one assistant loader with a real local path covers every non-redirect publ
     const html = read(page);
     const tags = [...html.matchAll(/<script\b[^>]*data-raven-visitor-loader[^>]*>/g)];
     assert.equal(tags.length,1,page);
-    const src = tags[0][0].match(/src="([^"]+)"/)[1];
+    const direct = tags[0][0].match(/src="([^"]+)"/);
+    // The home content guards its dynamic import to avoid loading a second guide in a frame.
+    if (!direct) {
+      assert.equal(page,'raven/content.html');
+      assert.match(html,/if \(window\.self === window\.top\) import\('\.\/assistant\/widget\.js'\)/);
+    }
+    const src = direct ? direct[1] : './assistant/widget.js';
     assert.ok(fs.existsSync(path.resolve(siteRoot,path.dirname(page),src)),page);
   }
   assert.equal(eligiblePage('raven/terminal-preview/index.html','<head><meta http-equiv="refresh" content="0; url=../"></head><body></body>'),false);

@@ -76,7 +76,7 @@ test('hall layout v2: games and plans, clear footer, untouched film', async t =>
     assert.equal(await home.locator('#rvnSeriesToggle').getAttribute('aria-expanded'), 'true');
   }));
 
-  await t.test('ar desktop: footer privacy link scrolls clear of the fixed launcher', () => visit({}, async home => {
+  await t.test('ar desktop: footer privacy link remains readable above the player', () => visit({}, async home => {
     const view = await home.locator('html').evaluate(async html => {
       await document.fonts.ready;
       html.scrollTo(0, html.scrollHeight);
@@ -84,11 +84,11 @@ test('hall layout v2: games and plans, clear footer, untouched film', async t =>
       const box = link.getBoundingClientRect();
       const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
       return {
-        paddingBottom: parseFloat(getComputedStyle(document.querySelector('footer')).paddingBottom),
+        clearance: innerHeight - box.bottom,
         linkBottom: box.bottom, hitIsLink: !!link.contains(hit) || hit === link,
       };
     });
-    assert.ok(view.paddingBottom >= 110, `footer padding-bottom ${view.paddingBottom}`);
+    assert.ok(view.clearance >= 16, `space below the link ${view.clearance}`);
     assert.ok(view.hitIsLink, 'privacy link is the top element at its centre');
   }));
 
@@ -102,6 +102,7 @@ test('hall layout v2: games and plans, clear footer, untouched film', async t =>
   }));
 
   await t.test('ar phone: cards stack in one column without sideways scrolling', () => visit({ width: 390, height: 844 }, async home => {
+    await home.locator('#visit-routes > summary').click();
     const view = await home.locator('html').evaluate(html => ({
       overflow: html.scrollWidth - innerWidth,
       tops: [...document.querySelectorAll('.gp-card')].map(card => card.offsetTop),

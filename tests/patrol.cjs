@@ -82,11 +82,16 @@ test('Last Shift • real Pages shell, bilingual controls, resume, both endings 
     const proof=get('verdict').first().getByRole('button');
     await use(proof.first());
     assert.equal((await state()).proof,false);
+    await expect(get('message')).toContainText(en ? 'a signature' : 'وجود توقيع');
+    await use(proof.nth(2));
+    await expect(get('message')).toContainText(en ? 'heard the knock' : 'سمع الطَّرق');
+    assert.equal((await state()).proof,false);
     await use(proof.nth(1));
     await use(get('verdict').last().getByRole('button').nth(en?1:0));
     await expect(get('main:visible')).toBeEnabled();
     assert.equal((await state()).step,3);
     assert.equal((await state()).ending,en?2:1);
+    await expect(get('inference')).toContainText(en ? 'open box' : 'العتبة');
     await fit(en?'out-b':'out-a');
     const [download]=await Promise.all([page.waitForEvent('download'),use(get('main:visible'))]);
     assert.equal(download.suggestedFilename(),'RAVEN-Last-Shift-'+(en?'B':'A')+'.png');

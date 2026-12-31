@@ -119,7 +119,7 @@ function render(ui) {
       const rival=lots[round].rival,won=bid>rival;
       sales.push({bid,won,paid:won?rival+1:0});
       bid=Math.min(credits(),recalled?.[sales.length]?.bid || 0);
-      if(sales.length===3)ui.recordEvent({ar:programs[ending()][0],en:programs[ending()][1],data:{lots:sales.map(s=>s.paid)}});
+      if(sales.length===3)ui.recordEvent({ar:programs[ending()][0],en:programs[ending()][1],data:{lots:sales.map(s=>s.paid)}},{won:['assembled','machine'].includes(ending())});
       render(ui);
     });
     root.append(group(label,close),el('p',t('يفوز العرض الأعلى. إذا فزت، تدفع قسيمة فوق عرض الخصم. التعادل للخصم.','The higher bid wins. Pay one voucher above the rival bid when you win. Ties go to the rival.')));

@@ -323,7 +323,10 @@ test('courier survives missing scripts, failed art and unavailable device storag
       const secondOrder=await order();assert.notDeepEqual(firstOrder,secondOrder);
       await save.press('Enter');await expect(state).toContainText('محفوظة');
       await page.locator('.night-notice a[href*="my-notebook"]').click();
-      const links=await page.locator('a[href*="ink-courier.html?piece="]').evaluateAll(items=>items.map(i=>i.href));
+      // The notebook hydrates its list after the navigation commits.
+      const courierCopies = page.locator('a[href*="ink-courier.html?piece="]');
+      await expect(courierCopies).toHaveCount(2);
+      const links=await courierCopies.evaluateAll(items=>items.map(i=>i.href));
       assert.equal(links.length,2);
       const copies=[];
       for(const url of links){

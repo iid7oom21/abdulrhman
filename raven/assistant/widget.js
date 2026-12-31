@@ -301,8 +301,10 @@ export function hasParentWidget(view) {
 
 const COPY = {
   ar: {
-    launcher: 'اسأل الأرشيف', title: 'اسأل الأرشيف', kicker: 'مساعد RAVEN للزائر', close: 'إغلاق المساعد',
-    intro: 'اسأل عن المشروع أو اختر تجربة تناسب وقتك. هذا مساعد آلي، وقد يخطئ؛ ليس مصدرًا لحلول القضايا.',
+    guide: 'مرشدك في عالم رايفن', minimize: 'تصغير المحادثة', unread:'وصل الرد', waiting:'بانتظار الرد', checkChat:'راجع المحادثة',
+    details:'الخصوصية وحدود الأسئلة', disclosure:'يُرسل سؤالك لمزوّد الذكاء الاصطناعي. تجنّب البيانات الشخصية.',
+    launcher: 'اسأل الأرشيف', title: 'اسأل الأرشيف', kicker: 'مساعد رايفن التجريبي', close: 'إغلاق المساعد',
+    intro: 'ضعت؟ أدلّك وين تبدأ بدون حرق. ممكن أخطئ.',
     privacy: 'لا يقرأ المساعد دفترك أو تقدمك. عند الإرسال، يُرسل سؤالك وسياق المحادثة الأخير ومسار الصفحة العام إلى الخادم ومزوّد الذكاء الاصطناعي. لا تُدخل معلومات شخصية. تبقى نصوص المحادثة في ذاكرة هذه الزيارة فقط ولا تُحفظ في تخزين المتصفح.',
     quotaPrivacy: 'يُحفظ محليًا توقيت الأسئلة فقط لحد ١٠ أسئلة خلال ١٠ دقائق، دون نصوص أو دفتر. مسح المحادثة لا يصفّر هذا الحد. حد عنوان IP على الخادم هو الحماية المعتمدة.',
     quotaMemory: 'تخزين المتصفح غير متاح؛ تُحفظ أوقات الأسئلة في ذاكرة هذه الصفحة فقط وقد يزول الحد المحلي عند إعادة التحميل. مسح المحادثة لا يصفّره. حد عنوان IP على الخادم هو الحماية المعتمدة.',
@@ -311,8 +313,8 @@ const COPY = {
     clear: 'مسح المحادثة', clearConfirm: 'مسح هذه المحادثة من ذاكرة الزيارة؟', confirm: 'امسح المحادثة', keep: 'احتفظ بها',
     log: 'المحادثة', user: 'أنت', assistant: 'الأرشيف · رد آلي', pending: 'لم يكتمل الإرسال',
     check: 'تحقق من التوفر', retry: 'حاول مرة أخرى', cancel: 'إلغاء الطلب',
-    checking: 'الأرشيف يستيقظ، قد يستغرق حتى ٣٠ ثانية',
-    ready: 'خادم الأرشيف متاح لاستقبال السؤال؛ هذا الفحص لا يؤكد جاهزية مزوّد الرد.', sending: 'جارٍ انتظار رد الأرشيف…',
+    checking: 'الأرشيف يستيقظ… تقدر تكمل التصفّح.',
+    ready: 'تقدر ترسل سؤالك الآن. إذا تعذّر الرد يبقى سؤالك هنا.', sending: 'جارٍ انتظار رد الأرشيف…',
     unconfigured: 'المساعد غير مفعّل بعد: لم يُضبط عنوان الخادم. لا تُرسل الأسئلة ولا تُنشأ ردود تجريبية.',
     disabled: 'مساعد الأرشيف معطّل حاليًا. يمكنك متابعة الموقع والتحقق لاحقًا.',
     busy: 'خادم الأرشيف نائم أو مشغول مؤقتًا. انتظر قليلًا ثم حاول مرة أخرى؛ يمكنك متابعة الموقع.',
@@ -336,8 +338,10 @@ const COPY = {
     done: 'وصل رد الأرشيف.', unsupported: 'متصفحك لا يدعم نافذة المساعد. جرّب متصفحًا حديثًا.',
   },
   en: {
-    launcher: 'Ask the archive', title: 'Ask the archive', kicker: 'RAVEN visitor assistant', close: 'Close assistant',
-    intro: 'Ask about the project or find an experience for your time. This AI assistant can make mistakes; it is not a source of case solutions.',
+    guide: 'Your RAVEN guide', minimize: 'Minimize chat', unread:'Reply ready', waiting:'Waiting for a reply', checkChat:'Check chat',
+    details:'Privacy and question limits', disclosure:'Your question goes to an AI provider. Avoid personal information.',
+    launcher: 'Ask the archive', title: 'Ask the archive', kicker: 'RAVEN assistant · Beta', close: 'Close assistant',
+    intro: 'Lost? I can guide you without spoilers. I may be wrong.',
     privacy: 'The assistant does not read your notebook or progress. Sending shares your question, recent conversation and public page path with the server and AI provider. Do not enter personal information. Conversation text stays only in memory for this visit and is not saved in browser storage.',
     quotaPrivacy: 'Only question timestamps are saved locally for the 10-question rolling 10-minute limit, never text or notebook contents. Clearing the conversation does not reset it. The server IP limit is the authoritative protection.',
     quotaMemory: 'Browser storage is unavailable; question timestamps stay only in page memory and the local limit may reset on reload. Clearing the conversation does not reset it. The server IP limit is the authoritative protection.',
@@ -346,8 +350,8 @@ const COPY = {
     clear: 'Clear conversation', clearConfirm: 'Clear this conversation from this visit’s memory?', confirm: 'Clear conversation', keep: 'Keep it',
     log: 'Conversation', user: 'You', assistant: 'Archive · AI reply', pending: 'Send not completed',
     check: 'Check availability', retry: 'Try again', cancel: 'Cancel request',
-    checking: 'The archive is waking up; this may take up to 30 seconds',
-    ready: 'The archive server can receive a question; this check does not confirm reply-provider health.', sending: 'Waiting for the archive’s reply…',
+    checking: 'Checking availability… You can keep browsing.',
+    ready: 'You can ask a question now. If the reply fails, your draft stays here.', sending: 'Waiting for the archive’s reply…',
     unconfigured: 'The assistant is not enabled yet: no server address is configured. Questions are not sent and no demo replies are generated.',
     disabled: 'The archive assistant is currently disabled. Continue exploring and check again later.',
     busy: 'The archive server is temporarily asleep or busy. Wait a little, then try again; you can keep exploring.',
@@ -372,16 +376,17 @@ const COPY = {
   },
 };
 
-export function mountWidget(view = window) {
+export function mountWidget(view = window, { onDemand = false } = {}) {
   const doc = view.document;
   if (hasParentWidget(view) || doc.querySelector(ROOT_SELECTOR)) return null;
   const root = doc.createElement('div');
   root.setAttribute('data-raven-visitor-widget', '');
   // Mount synchronously so a later same-origin child finds the host instance.
   doc.body.append(root);
+  if (!doc.querySelector('#site-stage')) doc.body.prepend?.(root);
   const sheet = doc.createElement('link');
   sheet.rel = 'stylesheet';
-  sheet.href = new URL('./widget.css', import.meta.url).href;
+  sheet.href = new URL('./widget.css?v=guide-1', import.meta.url).href;
   doc.head.append(sheet);
 
   const node = (tag, className, text) => {
@@ -402,15 +407,17 @@ export function mountWidget(view = window) {
   mark.width = 24;
   mark.height = 24;
   const launcherText = node('span');
-  launcherText.setAttribute('role', 'status');
+  // A polite label change does not create a second activity status in the page.
   launcherText.setAttribute('aria-live', 'polite');
   launcherText.setAttribute('aria-atomic', 'true');
-  launcher.append(mark, launcherText);
+  const guide = node('span', 'rvw-guide');
+  launcher.append(mark, launcherText, guide);
   launcher.setAttribute('aria-haspopup', 'dialog');
   launcher.setAttribute('aria-controls', 'raven-visitor-dialog');
   launcher.setAttribute('aria-expanded', 'false');
   const dialog = node('dialog', 'rvw-dialog');
   dialog.id = 'raven-visitor-dialog';
+  dialog.setAttribute('aria-modal', 'false');
   dialog.setAttribute('aria-labelledby', 'raven-visitor-title');
   dialog.setAttribute('aria-describedby', 'raven-visitor-intro');
   const header = node('header', 'rvw-header');
@@ -419,8 +426,11 @@ export function mountWidget(view = window) {
   const title = node('h2', 'rvw-title');
   title.id = 'raven-visitor-title';
   const close = button('rvw-close');
-  heading.append(kicker, title);
-  header.append(heading, close);
+  const minimize = button('rvw-minimize');
+  minimize.textContent = '−';
+  close.textContent = '×';
+  heading.append(title, kicker);
+  header.append(heading, minimize, close);
   const content = node('div', 'rvw-content');
   const intro = node('p', 'rvw-intro');
   intro.id = 'raven-visitor-intro';
@@ -454,7 +464,7 @@ export function mountWidget(view = window) {
   const input = node('textarea', 'rvw-input');
   input.id = 'raven-visitor-question';
   input.name = 'message';
-  input.rows = 3;
+  input.rows = 1;
   input.maxLength = LIMITS.prompt;
   input.required = true;
   input.autocomplete = 'off';
@@ -475,7 +485,14 @@ export function mountWidget(view = window) {
   const retry = button('rvw-retry');
   const cancel = button('rvw-cancel');
   actions.append(send, retry, cancel);
-  form.append(quickBar, label, input, count, actions);
+  const quick = node('details', 'rvw-topics');
+  const topics = node('summary');
+  quick.append(topics, quickBar);
+  const info = node('details', 'rvw-info');
+  const policy = node('summary');
+  const disclosure = node('p', 'rvw-disclosure');
+  info.append(policy, privacy);
+  form.append(label, input, actions, count, quick);
   const footer = node('div', 'rvw-footer');
   const clear = button('rvw-clear');
   const confirmation = node('div', 'rvw-confirm');
@@ -485,7 +502,8 @@ export function mountWidget(view = window) {
   confirmation.append(confirmText, confirm, keep);
   confirmation.hidden = true;
   footer.append(clear, confirmation);
-  content.append(intro, privacy, transcript, status, error, form, footer);
+  footer.append(info);
+  content.append(intro, transcript, status, error, disclosure, form, footer);
   dialog.append(header, content);
   root.append(launcher, dialog);
 
@@ -503,6 +521,8 @@ export function mountWidget(view = window) {
   const quota = createVisitorQuota(view);
   let quotaTimer;
   let returnFocus = launcher;
+  let minimized = false;
+  let notice = '';
   let confirming = false;
   const listeners = [];
   const listen = (target, type, handler) => {
@@ -539,6 +559,8 @@ export function mountWidget(view = window) {
     if (scrollBottom) transcript.scrollTop = transcript.scrollHeight;
   }
 
+  function fullChat() { return history.length / 2 >= LIMITS.turns; }
+
   function sync() {
     if (disposed) return;
     clearTimeout(quotaTimer);
@@ -548,13 +570,26 @@ export function mountWidget(view = window) {
     }
     root.lang = lang;
     root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    const visibleCheck = task?.type === 'status' && !task.silent;
-    launcherText.textContent = t(visibleCheck ? 'checking' : 'launcher');
-    launcher.setAttribute('aria-label', t('launcher') + (visibleCheck ? ' — ' + t('checking') : ''));
+    const hint = notice || (task?.type === 'chat' ? 'waiting' : 'guide');
+    launcherText.textContent = t('launcher');
+    guide.textContent = t(hint);
+    guide.setAttribute('aria-live', 'polite');
+    launcher.setAttribute('aria-label', t('launcher') + ' · ' + t(hint));
+    launcher.setAttribute('data-notice', notice);
     kicker.textContent = t('kicker');
     title.textContent = t('title');
-    close.textContent = t('close');
+    for (const [control,key] of [[minimize,'minimize'], [close,'close']]) {
+      control.setAttribute('aria-label', t(key));
+      control.title = t(key);
+    }
+    disclosure.textContent = t('disclosure');
+    policy.textContent = t('details');
+    topics.textContent = t('quick');
     intro.textContent = t('intro');
+    intro.hidden = Boolean(history.length || pending);
+    transcript.hidden = !history.length && !pending;
+    disclosure.hidden = Boolean(history.length || pending);
+    status.hidden = service === 'ready' && !task && !fullChat() && allowance.remaining > 0 && (!note || note === 'done');
     privacy.textContent = t('privacy') + ' ' + t(allowance.persistent ? 'quotaPrivacy' : 'quotaMemory');
     transcript.setAttribute('aria-label', t('log'));
     label.textContent = t('label');
@@ -569,7 +604,7 @@ export function mountWidget(view = window) {
     confirmText.textContent = t('clearConfirm');
     confirm.textContent = t('confirm');
     keep.textContent = t('keep');
-    const full = history.length / 2 >= LIMITS.turns;
+    const full = fullChat();
     const ready = service === 'ready' && !full && !confirming;
     const quotaBlocked = !allowance.remaining && !samePendingPayload();
     input.disabled = !ready;
@@ -609,6 +644,7 @@ export function mountWidget(view = window) {
 
   function closeDialog() {
     if (!dialog.open) return;
+    minimized = false;
     stopRequest();
     dialog.close();
   }
@@ -677,6 +713,7 @@ export function mountWidget(view = window) {
     }
     const id = ++generation;
     task = { type: 'chat', controller: new AbortController() };
+    quick.open = false;
     pending = { text: payload.message, lang, signature, requestKey };
     input.value = payload.message;
     note = '';
@@ -693,9 +730,11 @@ export function mountWidget(view = window) {
       pending = null;
       input.value = '';
       note = 'done';
+      if (minimized) notice = 'unread';
     } catch (failure) {
       if (id !== generation || disposed) return;
       errorKey = errorCopy(failure.code);
+      if (minimized) notice = 'checkChat';
     } finally {
       if (id === generation && !disposed) {
         task = null;
@@ -710,26 +749,47 @@ export function mountWidget(view = window) {
     }
   }
 
+  function collapse() {
+    if (!dialog.open) return;
+    minimized = true;
+    dialog.close();
+  }
+  listen(minimize, 'click', collapse);
   listen(launcher, 'click', () => {
-    if (typeof dialog.showModal !== 'function') {
+    if (dialog.open) return collapse();
+    if (typeof dialog.show !== 'function') {
       launcherText.textContent = t('unsupported');
       return;
     }
     // Pointer activation does not focus buttons in every browser; this is the opener.
     returnFocus = launcher;
-    try { dialog.showModal(); } catch { return; }
+    // Non-modal by design. Browsing must remain possible while waiting.
+    try { dialog.show(); } catch { return; }
+    minimized = false;
+    notice = '';
+    sync();
+    transcript.scrollTop = transcript.scrollHeight;
     launcher.setAttribute('aria-expanded', 'true');
-    close.focus({ preventScroll: true });
+    minimize.focus({ preventScroll: true });
     if (service === 'unchecked') void checkAvailability();
   });
   listen(close, 'click', closeDialog);
   listen(dialog, 'cancel', event => { event.preventDefault(); closeDialog(); });
+  listen(dialog, 'keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    collapse();
+  });
   listen(dialog, 'close', () => {
-    stopRequest();
+    if (dialog.open) return;
+    if (!minimized) stopRequest();
     confirming = false;
     launcher.setAttribute('aria-expanded', 'false');
     sync();
-    if (!disposed) (returnFocus?.isConnected ? returnFocus : launcher).focus?.({ preventScroll: true });
+    if (!disposed && (!doc.activeElement || doc.activeElement === doc.body || dialog.contains?.(doc.activeElement))) {
+      (returnFocus?.isConnected ? returnFocus : launcher).focus?.({ preventScroll: true });
+    }
   });
   listen(dialog, 'click', event => {
     if (event.target !== dialog) return;
@@ -749,6 +809,7 @@ export function mountWidget(view = window) {
   }
   shortcuts.forEach((chip, i) => listen(chip, 'click', () => {
     if (chip.disabled) return;
+    quick.open = false;
     input.value = t('prompts')[i][1];
     draftChanged();
     input.focus();
@@ -826,12 +887,14 @@ export function mountWidget(view = window) {
   listen(view, 'storage', event => { if (event.key === QUOTA_STORAGE_KEY || event.key === null) sync(); });
   sync();
   renderLog();
-  if (!doc.querySelector("[data-visitor-on-demand]")) void checkAvailability(true);
+  if (!onDemand && !doc.querySelector("[data-visitor-on-demand]")) void checkAvailability(true);
   return { root, destroy };
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  // Public pages can be read and played offline. Wait for an explicit open.
+  const start = () => mountWidget(window, { onDemand: true });
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => mountWidget(window), { once: true });
-  } else mountWidget(window);
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else start();
 }

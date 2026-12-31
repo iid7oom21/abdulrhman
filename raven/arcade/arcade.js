@@ -126,6 +126,7 @@ async function render(){
   $('status').textContent='';
   controls.replaceChildren();
   $('win').hidden=true;
+  window.RavenCheckpoint?.({id:'game-'+id, slot:$('player'), state:'playing'});
   scrollTo(0,0);
   $('gameTitle').focus({preventScroll:true});
 
@@ -236,6 +237,8 @@ async function render(){
         const {mountNotes}=await import('../dispatch/cases/archive.js');
         mountNotes(panel,'arcade-'+id,game.title);
       };
+      window.RavenCheckpoint?.({id:'game-'+id, slot:$('win'), state:'finished',
+        award:'game-'+id, title:game.title});
       $('win').focus({preventScroll:true});
       $('win').scrollIntoView({block:'nearest'});
     }

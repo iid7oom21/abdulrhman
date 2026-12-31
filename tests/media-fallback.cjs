@@ -6,9 +6,6 @@ const http = require('node:http');
 const {chromium} = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const cdn = 'https://cdn.websitepublisher.ai/custom/wid25762/';
-const poster = cdn + 'images/raven-film-card.jpg';
-const thumbnails = ['raven-master-hero', 'raven-mobile-approved', 'raven-film-card'].map(name => cdn + 'releases/raven-20261011-r3/images/' + name + '-thumb.webp');
 // Successful responses use an existing public image as a test-only fixture.
 const fixture = fs.readFileSync(path.join(root, 'raven/terminal-preview/assets/hero-poster.jpg'));
 
@@ -21,7 +18,7 @@ test('artwork failures stay local to previews and recover only after an explicit
     const mime = {'.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.webp':'image/webp'};
     try {
       res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream');
-      // Emulate an explicit remote poster. The responsive cover used on the
+      // Emulate an explicit local poster. The responsive cover used on the
       // live episode page has its own offline tests in reading-browser.cjs.
       if (pathname === '/raven/episodes/content.html') {
         const html = fs.readFileSync(file,'utf8');
@@ -33,6 +30,8 @@ test('artwork failures stay local to previews and recover only after an explicit
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = 'http://127.0.0.1:' + server.address().port;
+  const poster = base + '/raven/assets/home/raven17-1536.webp';
+  const thumbnails = ['/assets/film/raven-wings-wide.webp', '/assets/film/raven-wings-tall.webp', '/raven/assets/home/raven17-840.webp'].map(name=>base+name);
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:['--no-sandbox']});
   t.after(async () => { await browser.close(); await new Promise(resolve => server.close(resolve)); });
 
@@ -47,18 +46,17 @@ test('artwork failures stay local to previews and recover only after an explicit
     await context.route('**/*', async route => {
       const request = route.request(), url = new URL(request.url());
       if (!['GET', 'HEAD'].includes(request.method())) writes.push(request.url());
-      if (request.url().startsWith(base + '/')) {
-        if (delayScript && url.pathname.endsWith('/raven-media-fallback.js')) await new Promise(resolve => setTimeout(resolve, 180));
-        return route.continue();
+      if (url.origin !== base) return route.abort();
+      if (delayScript && url.pathname.endsWith('/raven-media-fallback.js')) {
+        await new Promise(resolve => setTimeout(resolve, 180));
       }
-      if (request.url().startsWith(cdn)) {
+      if ([...thumbnails,poster].includes(url.origin + url.pathname)) {
         requests.push(request.url());
         if (holds.has(request.url())) { heldRequests.push(route); return; }
         const original = url.origin + url.pathname;
         if (failures.has(original)) return route.fulfill({status:404, contentType:'text/plain', body:'test fixture: missing image'});
-        return route.fulfill({status:200, contentType:'image/jpeg', body:fixture});
       }
-      return route.abort();
+      return route.continue();
     });
     await page.goto(base + (film ? '/raven/episodes/content.html?episode=1' : framed ? '/raven/' : '/raven/content.html'));
     if (framed) {
@@ -86,7 +84,7 @@ test('artwork failures stay local to previews and recover only after an explicit
   await t.test('healthy images keep their URLs and art; no fallback or retry requests', async () => {
     const {context,page,requests,writes,errors} = await session();
     for (let i = 0; i < 3; i++) {
-      assert.equal(await cards(page).nth(i).locator('img').getAttribute('src'), thumbnails[i]);
+      assert.equal(await cards(page).nth(i).locator('img').evaluate(img=>img.src), thumbnails[i]);
       assert.ok(await cards(page).nth(i).locator('img').evaluate(img => img.naturalWidth > 0));
     }
     assert.equal(await page.locator('#ravenEpisodePlayer').count(), 0);
@@ -105,7 +103,7 @@ test('artwork failures stay local to previews and recover only after an explicit
     await first.locator('.rvnMediaNotice').waitFor({state:'visible'});
     assert.equal(await first.locator('img').evaluate(img => getComputedStyle(img).visibility), 'hidden');
     assert.equal(await first.getAttribute('href'), originalLink);
-    assert.equal(await good.locator('img').getAttribute('src'), thumbnails[1]);
+    assert.equal(await good.locator('img').evaluate(img=>img.src), thumbnails[1]);
     assert.ok(await good.locator('img').evaluate(img => img.naturalWidth > 0));
     assert.equal(await page.locator('#ravenEpisodePlayer').count(), 0);
     const requestsBefore = count(requests, thumbnails[0]);
@@ -115,7 +113,7 @@ test('artwork failures stay local to previews and recover only after an explicit
       await page.evaluate(language => window.RavenI18n.setLanguage(language), language);
       assert.match(await first.locator('.rvnMediaNotice').innerText(), language === 'ar' ? /تعذر تحميل معاينة/ : /image preview could not load/);
       assert.match(await retry.getAttribute('aria-label'), language === 'ar' ? /أعد تحميل الصورة/ : /Retry image/);
-      assert.match(await first.locator('small').innerText(), language === 'ar' ? /فتح الصورة الأصلية/ : /Open original artwork/);
+      assert.match(await first.locator('small').innerText(), language === 'ar' ? /فتح الصورة الرئيسية/ : /Open hero artwork/);
       await noOverflow(page);
     }
     await retry.focus();
@@ -135,7 +133,7 @@ test('artwork failures stay local to previews and recover only after an explicit
     assert.equal(await first.getAttribute('href'), originalLink);
     assert.equal(await first.locator('img').evaluate(img => getComputedStyle(img).visibility), 'visible');
     assert.equal(await page.locator('.rvnMediaRetries').isVisible(), false);
-    assert.equal(await good.locator('img').getAttribute('src'), thumbnails[1]);
+    assert.equal(await good.locator('img').evaluate(img=>img.src), thumbnails[1]);
     await noOverflow(page);
     assert.deepEqual(writes, []); assert.deepEqual(errors, []);
     await context.close();
@@ -165,7 +163,7 @@ test('artwork failures stay local to previews and recover only after an explicit
     await page.waitForFunction(() => document.querySelector('#ravenEpisodePlayer').hasAttribute('poster'));
     assert.equal(await player.getAttribute('src'), src);
     assert.equal(await player.evaluate(node => node === document.activeElement), true, 'poster retry returns focus to the current film');
-    assert.match(await player.getAttribute('poster'), /raven-film-card\.jpg\?raven-media-retry=1$/);
+    assert.match(await player.getAttribute('poster'), /raven17-1536\.webp\?raven-media-retry=1$/);
     assert.deepEqual(await page.evaluate(() => window.posterVideoCalls), []);
     assert.equal(await page.locator('#rvnVideoError').getAttribute('hidden'), '');
     // Poster/CSS consumers can each load the recovered URL, but no second probe/attempt occurs.
@@ -179,7 +177,7 @@ test('artwork failures stay local to previews and recover only after an explicit
     const {context,page,view,requests,writes,errors,failures} = await session({width:320, failed:[thumbnails[2]], framed:true});
     const card = cards(view).nth(2), retry = view.locator('.rvnMediaRetries .rvnMediaRetryRow').nth(2).locator('button');
     await card.locator('.rvnMediaNotice').waitFor({state:'visible'});
-    assert.equal(await card.getAttribute('href'), poster);
+    assert.equal(await card.evaluate(a=>a.href), poster);
     await view.locator('[data-raven-language="en"]').click();
     await page.waitForURL(url => url.searchParams.get('lang') === 'en');
     assert.match(await card.locator('.rvnMediaNotice').innerText(), /image preview could not load/);
@@ -190,7 +188,7 @@ test('artwork failures stay local to previews and recover only after an explicit
     await page.keyboard.press('Enter');
     await view.waitForFunction(() => !document.querySelector('.rvnVaultGrid > a:nth-child(3)').classList.contains('rvnMediaUnavailable'));
     assert.equal(await card.evaluate(node => node === document.activeElement), true);
-    assert.equal(await card.getAttribute('href'), poster);
+    assert.equal(await card.evaluate(a=>a.href), poster);
     assert.ok(requests.some(url => url.startsWith(thumbnails[2] + '?raven-media-retry=1')));
     assert.equal(new URL(page.url()).searchParams.get('lang'), 'en');
     assert.deepEqual(writes, []); assert.deepEqual(errors, []);

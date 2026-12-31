@@ -489,16 +489,17 @@
 @media(max-width:700px) and (orientation:portrait) {
   :root[data-rvn-screen=home]:not([data-large-type]) .hall {
     --rows:24.5rem;
-    --film-w:min(100vw,max(10.75rem,(100svh - var(--rows))*var(--film)));
+    --film-w:min(100vw,max(8.5rem,(100svh - var(--rows))*var(--film)));
   }
-  :root[data-rvn-screen=home][lang=en]:not([data-large-type]) .hall { --rows:26.5rem; }
+  :root[data-rvn-screen=home][lang=en]:not([data-large-type]) .hall { --rows:27.5rem; }
 }
 @media(max-width:700px) and (max-height:740px) and (orientation:portrait) {
-  :root[data-rvn-screen=home][lang]:not([data-large-type]) .hall { --rows:21rem; }
+  :root[data-rvn-screen=home][lang]:not([data-large-type]) .hall { --rows:21.5rem; }
 }
 
-@media(min-width:350px) and (max-width:700px) and (max-height:740px) and (orientation:portrait) {
+@media(max-width:700px) and (max-height:740px) and (orientation:portrait) {
   :root[data-rvn-screen=home][lang=en]:not([data-large-type]) .hall { --rows:23.5rem; }
+  :root[data-rvn-screen=home][lang=en]:not([data-large-type]) .hall { --film-w:min(100vw,max(7rem,(100svh - var(--rows))*var(--film))); }
 }
 
 /* The archive lists and articles share the paper. A loaded experiment keeps

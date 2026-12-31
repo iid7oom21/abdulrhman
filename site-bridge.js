@@ -1,11 +1,29 @@
 // Same-origin content pages delegate navigation and sound to their persistent host.
 (() => {
   const script = document.currentScript?.src;
+  // Engines alone know whether a move actually won. Never infer a win from a
+  // storage revision, a click, a route, an observed DOM change or an iframe load.
+  if (script && !window.RavenCheckpoint) {
+    const trophies = new URL('raven/assets/raven-trophies.js?v=2', script);
+    window.RavenCheckpoint = detail => {
+      document.dispatchEvent(new CustomEvent('raven:checkpoint', {detail}));
+      if (!detail.award) return;
+      // A failed optional notification must not block saving or the next move.
+      const route = location.href;
+      return import(trophies.href).then(api => {
+        if (route === location.href) return api.grant(detail);
+      }).catch(() => false);
+    };
+  }
   // Preserve the visit trail per tab. No visitor identifier or text leaves the browser.
   const root = document.documentElement;
-  const css = document.createElement('style');
-  css.textContent = 'html[data-quiet] *,html[data-quiet] *::before,html[data-quiet] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
-  document.head.append(css);
+  // A same-origin sheet also works in games that forbid inline styles.
+  if (script) {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = new URL('raven/assets/site-motion.css?v=1', script).href;
+    document.head.append(css);
+  }
   // A framed page uses the player’s preference, even with storage blocked.
   // Apply the reading palette to editorial surfaces only. Game canvases,
   // cinema playback and independent world palettes stay under their own CSS.
@@ -233,6 +251,7 @@
   };
   const held = new Set();
   window.RavenArchiveAudio = {
+    occupied: () => held.size > 0 || audibleMedia.length > 0,
     playTrack: position => host.playTrack?.(window, position),
     pulse: () => host.pulse?.(window),
     // Speech and synthesised sound have no media element to observe, so the page

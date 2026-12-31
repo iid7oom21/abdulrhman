@@ -83,7 +83,7 @@ function render(ui){
      const ports=group(...names.map((n,i)=>{const b=button('pier-'+i,t(...n),()=>{pier=i;refresh();});b.setAttribute('aria-pressed',String(pier===i));return b;}));
      const departures=group(...times.flat().map(v=>{const b=button('time-'+v.replace(':',''),v,()=>{time=v;refresh();});b.setAttribute('aria-pressed',String(v===time));return b;}));
      const note=el('label',t('كيف فهمت الإشارات؟','How did you read the signals?'));const input=el('input');input.type='text';input.maxLength=120;input.value=meaning;input.dataset.game='meaning';input.oninput=()=>meaning=input.value;note.append(input);
-     root.append(img,el('p',t('وصلتك الإشارات: ','Received signals: ')+signalText,'game-note'),table,el('h3',t('اختر الرصيف','Select a pier')),ports,el('h3',t('اختر وقت القارب','Select the boat time')),departures,note,group(button('reveal',t('اكشف الحصيلة','Reveal exchange'),()=>{phase='result';ui.recordEvent({ar:'فككت إشارات قارب البريد.',en:'You interpreted the mail-boat signals.',data:{variant,pier,time}});refresh();})));
+     root.append(img,el('p',t('وصلتك الإشارات: ','Received signals: ')+signalText,'game-note'),table,el('h3',t('اختر الرصيف','Select a pier')),ports,el('h3',t('اختر وقت القارب','Select the boat time')),departures,note,group(button('reveal',t('اكشف الحصيلة','Reveal exchange'),()=>{phase='result';ui.recordEvent({ar:'فككت إشارات قارب البريد.',en:'You interpreted the mail-boat signals.',data:{variant,pier,time}},{won:pier===station&&time===targetTime});refresh();})));
      if(solo)root.append(button('revisit',t('راجع الخريطة في التدريب','Review the practice map'),()=>{phase='sender';refresh();}));
    }else{
      const yes=pier===station&&time===targetTime;

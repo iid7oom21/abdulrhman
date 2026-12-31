@@ -73,7 +73,7 @@ function progress() {
   }
   $('shadow-count').textContent = n
     ? text('أنجزت ' + n.toLocaleString('ar-SA') + ' من ٥٠', n + ' of 50 completed')
-    : text('٥٠ ملفًا جديدًا', '50 new files');
+    : text('٥٠ ملفًا', '50 files');
 }
 function cards() {
   const games = $('field-shelf');
@@ -93,7 +93,7 @@ function cards() {
 }
 function translate() {
   $('shadow-title').textContent = text('ملفات الظل', 'Shadow files');
-  // The same name leads here from under the poster and from the top menu.
+  // The same name leads here from the navigation panel and the top menu.
   $('hall-shadow-name').textContent = $('vault-nav').textContent = $('shadow-title').textContent;
   $('hall-shadow').querySelector('b').textContent = text('٥٠', '50');
   $('shadow-text').textContent = text('عشرة مشاهد سينمائية، وعشر ألعاب، وعشرة تحقيقات قصيرة، وعشرة أدلة في المعمل الجنائي، وعشر أدوات للكتابة والإخراج.',

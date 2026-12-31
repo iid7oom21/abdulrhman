@@ -189,6 +189,7 @@ async function move(op, extra = {}, action) {
   if (busy) return;
   working(true);
   try {
+    const previous = data.scene;
     const result = await readTurn({ op, route: data.route, ...extra });
     data = result;
     if (op === 'begin' || op === 'restore' || op === 'resume') {
@@ -200,6 +201,9 @@ async function move(op, extra = {}, action) {
     if (op !== 'pick') ambience.page();
     if (action) action();
     else renderScene();
+    // Only after the reader accepted the choice and returned the new scene.
+    // A restore, note edit, report selection or save revision is not a win.
+    if (op === 'choose' && previous && previous !== data.scene) chapterPassed(previous);
   } catch (e) {
     if (op === 'pick') {
       const field = document.querySelector('[data-choice="' + extra.key + '"]');
@@ -218,6 +222,24 @@ async function move(op, extra = {}, action) {
     );
   } finally {
     working(false);
+  }
+}
+function chapterPassed(previous) {
+  const { scene: current, route, added } = data;
+  if (current.resolved) {
+    window.RavenCheckpoint?.({ award: 'taif-ending' });
+  } else if (route === 'echo' && current.complete) {
+    window.RavenCheckpoint?.({ award: 'taif-echo', title: 'اكتمل المسار', tier: 'gold' });
+  } else if (current.chapter > previous.chapter) {
+    const step = previous.chapter;
+    const label = route === 'doubt' ? 'الفصل ' : 'المشهد ';
+    window.RavenCheckpoint?.({
+      award: step === 4 && route === 'doubt' ? 'taif-deep' : 'taif-' + route + '-' + step,
+      title: 'أنهيت ' + label + ordinal[step - 1], tier: step >= 6 ? 'gold' : 'silver',
+      sub: 'مكتبة طيف'
+    });
+  } else if (route === 'doubt' && !current.ending && added.length) {
+    window.RavenCheckpoint?.({ award: 'taif-first-clue' });
   }
 }
 function begin(route) {
@@ -288,6 +310,7 @@ function setPage() {
   }
 }
 function renderMenu() {
+  window.RavenCheckpoint?.({ state: 'closed' });
   if (overlay.open) overlay.close();
   menuOpen = true;
   alert.hidden = true;
@@ -343,9 +366,9 @@ function renderMenu() {
     'metadata',
     span('٨ فصول'),
     icon('diamond'),
-    el('span', '', el('bdi', 'digits', '٣٠–٦٠'), ' دقيقة'),
+    span('بالعربية'),
     icon('diamond'),
-    span(data.volatile ? 'حفظ مؤقّت' : 'حفظ تلقائي')
+    span(data.volatile ? 'حفظ مؤقّت' : 'حفظ في هذا المتصفح')
   );
   if (data.volatile) hero.append(text('التقدّم مؤقّت. لم يسمح المتصفح بالحفظ على هذا الجهاز.', 'aside'));
   else if (data.recovered) hero.append(text('استعدنا آخر نقطة حفظ سليمة. اضغط «متابعة» للرجوع إليها.', 'aside'));
@@ -786,7 +809,7 @@ function renderScene(focus = true) {
     responses.append(button('القائمة', 'text-button', renderMenu, 'menu'));
   }
   if (responses.children.length) story.append(responses);
-  const foot = el('footer', 'saved', icon('check'), span('حُفظ التقدّم'));
+  const foot = el('footer', 'saved', icon('check'), span('حُفظ التقدّم في هذا المتصفح'));
   if (data.volatile)
     foot.replaceChildren(icon('save'), span('حفظ مؤقّت حتى إغلاق الصفحة.'));
   foot.setAttribute('role', 'status');
@@ -828,6 +851,8 @@ function renderScene(focus = true) {
     chapter.insertBefore(skip, chapter.querySelector('.index'));
   }
   main.replaceChildren(scene);
+  window.RavenCheckpoint?.({ id: route === 'echo' ? 'taif-echo' : 'taif', slot: story,
+    stage: s.chapter, state: end ? 'finished' : 'playing' });
   checkLength();
   // In the room, Tab must enter the four hotspots instead of skipping to the shell.
   if (focus) (scene.querySelector('.searchable') || title).focus({ preventScroll: true });

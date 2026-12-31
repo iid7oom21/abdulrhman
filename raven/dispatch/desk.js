@@ -204,9 +204,18 @@ async function route(focus=true){
     const code=mounts[section][0]+'-'+id;
     record(code);
     let counted=false;
-    const finish=()=>{if(!counted&&v===generation){record(code,true);counted=true}};
+    if(section==='cases'&&id<=23)window.RavenCheckpoint?.({id:code,slot:app,state:'playing'});
+    const finish=()=>{
+      if(counted||v!==generation)return;
+      record(code,true);counted=true;
+      if(section==='shorts')window.RavenCheckpoint?.({id:code,slot:pane,state:'finished'});
+    };
     if(section==='cases'){
-      const win=e=>{if(e.detail?.id===id)finish()};
+      const win=e=>{
+        if(e.detail?.id!==id || v!==generation)return;
+        finish();
+        window.RavenCheckpoint?.({id:code,state:'finished',slot:app,award:code,title:CASES[id-1].title});
+      };
       document.addEventListener('dispatch-win',win);
       const close=cleanup;
       cleanup=()=>{document.removeEventListener('dispatch-win',win);close?.()};

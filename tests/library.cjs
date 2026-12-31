@@ -85,7 +85,7 @@ test('the integrated RAVEN library', async t => {
   await page.goto(hall);
   await page.locator('#archive-library').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
-  await expect(tiles).toHaveCount(435);
+  await expect(tiles).toHaveCount(436);
   assert.deepEqual(fetched.filter(url => /dispatch\/(noir|soundlab|objects|cutroom|press|wave|third)\/(?!(catalog|shared|keys)\.js$).*\.js$/.test(url)), [],
     'home loads the catalogues and shared controls without any Road nights or Shadow files experience modules');
   const inventory = await tiles.evaluateAll(links => links.map(a => ({
@@ -97,8 +97,8 @@ test('the integrated RAVEN library', async t => {
         || (['patrol','bell'].includes(a.dataset.entry) && a.hash === '#' + a.dataset.entry)
       : a.hash && !a.hash.startsWith('#game-') ? !!document.getElementById(a.hash.slice(1)) : true
   })));
-  assert.equal(new Set(inventory.map(item => item.id)).size, 435);
-  assert.equal(new Set(inventory.map(item => item.path)).size, 435);
+  assert.equal(new Set(inventory.map(item => item.id)).size, 436);
+  assert.equal(new Set(inventory.map(item => item.path)).size, 436);
   for (const item of inventory) {
     assert.ok(item.target && item.label && item.path.startsWith(mount), item.id);
     assert.ok((await stat(localFile(item.path))).isFile(), item.path);
@@ -164,7 +164,7 @@ test('the integrated RAVEN library', async t => {
   await expect(tiles).toHaveCount(100);
   await expect(shorts).toHaveAttribute('aria-pressed','true');
   for (const [group, count] of Object.entries({
-    games:104, shorts:100, roads:100, shadow:50, files:25, screen:6, case:4, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
+    games:104, shorts:100, roads:100, shadow:50, files:25, screen:6, case:5, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
   })) {
     await filter.selectOption(group);
     await expect(tiles).toHaveCount(count);

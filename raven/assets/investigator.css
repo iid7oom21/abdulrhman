@@ -1,0 +1,73 @@
+/* Keep the optional identity in the document flow, apart from the game actions. */
+[data-investigator-badge] {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .25rem .65rem;
+  flex-wrap: wrap;
+  padding-inline: .6rem;
+  margin-block: .5rem;
+  max-inline-size: 100%;
+}
+.story [data-investigator-badge] { justify-content: start; padding-inline: 0; margin-block: 0 .65rem; }
+[data-investigator-badge] button[data-investigator-edit] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  min-block-size: 44px;
+  padding: .35rem .82rem;
+  border-radius: 1.35rem;
+  border: 1px solid #77644c;
+  background: #0f1722ed;
+  color: #f6d29e;
+  font: inherit;
+  font-size: .92rem;
+  line-height: 1.55;
+  gap: .35rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+[data-investigator-name] { color: #fff2de; unicode-bidi: isolate; font-weight: 650; }
+[data-investigator-note] { color: #ffd297; background: #10161e; }
+[data-investigator-note]:empty, [data-investigator-name]:empty, [data-investigator-error]:empty {display:none}
+dialog[data-investigator-dialog] {
+  box-sizing: border-box;
+  inline-size: min(26rem, 94vw);
+  block-size: auto;
+  max-block-size: calc(100dvh - 2rem);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 1.15rem;
+  background: #0d151e;
+  color: #f3e8d5;
+  border: 1px solid #8d7456;
+  border-radius: .9rem;
+  overflow: auto;
+  text-align: start;
+}
+dialog[data-investigator-dialog]::backdrop { background: #02050bd4; }
+dialog[data-investigator-dialog] form { display: flex; flex-direction: column; gap: .65rem; }
+dialog[data-investigator-dialog] :is(p,h2,label) { color: inherit; text-align: start; margin: 0; font: inherit; line-height: 1.65; }
+dialog[data-investigator-dialog] h2 { font-weight: bold; color: #f6cd93; font-size: 1.25rem; }
+dialog[data-investigator-dialog] [data-investigator-error] { color: #ffb69d; }
+dialog[data-investigator-dialog] :is(input,button) {
+  box-sizing: border-box;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  inline-size: 100%;
+  border: 1px solid #738393;
+  border-radius: .45rem;
+  background: #080e15;
+  padding: .48rem .72rem;
+  font: inherit;
+  font-size: max(16px,1rem);
+  color: #eff2f6;
+}
+dialog[data-investigator-dialog] button { cursor: pointer; text-align: center; }
+dialog[data-investigator-dialog] [data-investigator-apply] { background: #edc28d; color:#13100c; font-weight: 700; }
+dialog[data-investigator-dialog] [data-investigator-remove] { color: #f5c4b9; }
+[data-investigator-dialog] :focus-visible, [data-investigator-badge] :focus-visible {outline: 3px solid #fff2cd; outline-offset: 2px}

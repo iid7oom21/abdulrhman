@@ -66,10 +66,13 @@ export async function mount(root,id,en,signal){
   const hold=on=>window.RavenArchiveAudio?.hold(key,on);
   let finished=false;
   record(key);
+  const challenge=id<=240;
+  if(challenge)window.RavenCheckpoint?.({id:key,slot:root,state:'playing'});
   const done=()=>{
     if(finished||signal.aborted)return;
     finished=true;
     record(key,true);
+    if(challenge)window.RavenCheckpoint?.({id:key,slot:root,state:'finished',award:key,title:info.title});
     const wins=getWins();wins.add(id);save('vault.v1',[...wins]);
     root.querySelector('.wave-bar bdi').textContent='R / '+id+' ✓';
   };

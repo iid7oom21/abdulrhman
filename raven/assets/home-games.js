@@ -132,6 +132,11 @@ function pageBy(direction) {
   const step = first.offsetWidth + parseFloat(getComputedStyle(shelf).columnGap);
   const columns = Number(getComputedStyle(shelf).getPropertyValue('--cols'));
   const distance = (en() ? direction : -direction) * step * columns;
+  // Keep both rows visible when a short iframe also reserves space for the guide.
+  const bounds = shelf.getBoundingClientRect();
+  if (bounds.height <= innerHeight && (bounds.top < 0 || bounds.bottom > innerHeight)) {
+    shelf.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }
   shelf.scrollBy({left: distance, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
 }
 function revealSelection() {
@@ -327,10 +332,10 @@ function syncPlayer() {
   view.replaceChildren(frame);
 }
 $('games').addEventListener('click', event => {
-  const link = event.target.closest('a[href^="#game-"]');
+  const link = event.target.closest('a[href^="#game-"], a[data-progress-game]');
   if (!link || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
-  launch(link.hash.slice(6), link);
+  launch(link.dataset.progressGame || link.hash.slice(6), link);
 });
 $('game-close').onclick = returnToGames;
 dialog.addEventListener('cancel', event => { event.preventDefault(); returnToGames(); });

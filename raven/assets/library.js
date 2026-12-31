@@ -31,7 +31,8 @@ const rooms = [
   ['episode-1', 'screen', 'RAVEN 17 · الحلقة الأولى', 'RAVEN 17 · Episode 1', './episodes/?episode=1', './assets/home/episode-1.webp'],
   ['episode-2', 'screen', 'RAVEN 17 · الحلقة الثانية', 'RAVEN 17 · Episode 2', './episodes/?episode=2', './assets/home/episode-2.webp'],
   ['episode-3', 'screen', 'RAVEN 17 · الحلقة الثالثة', 'RAVEN 17 · Episode 3', './episodes/?episode=3', './assets/home/episode-3.webp'],
-  ['opening', 'case', 'الاسم المحذوف', 'The Deleted Name', './deleted-name/', './assets/home/case-record-780.webp'],
+  ['taif', 'case', 'الاسم المحذوف · مكتبة طيف', 'The Deleted Name · Taif Library (Arabic)', './deleted-name/taif/', './assets/home/moon/journal-480.webp'],
+  ['opening', 'case', 'الاسم المحذوف · افتتاح قصير مستقل', 'The Deleted Name · Separate opening', './deleted-name/', './assets/home/case-record-780.webp'],
   ['patrol', 'case', 'الوردية الأخيرة', 'The Last Shift', './dispatch/#patrol', './assets/home/last-shift-sm.webp', 5],
   ['bell', 'case', 'مفتاح النزيل', 'The Guest Key', './dispatch/#bell', './dispatch/bell/tile.webp', 1],
   ['cast', 'case', 'شخصيات الاسم المحذوف', 'The Deleted Name cast', '#faces-title', './assets/images/deleted-name/web/claire-600.webp'],
@@ -75,9 +76,11 @@ const other = [...rooms, ...activities, ...music, ...files, ...numbered];
 const songTimes = [234,226,203,241,248,272,218,208,220,202,217,283,212,218,237,212,238,255];
 const filmTimes = {'episode-1':82,'episode-2':116,'episode-3':238,wide:10,shoulder:10,detail:10};
 function runtime(item,en) {
+  if (item.id === 'taif') return en ? '8 chapters' : '٨ فصول';
   const sec = item.group==='music'?songTimes[item.index]:filmTimes[item.id];
   if (sec) return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
-  const estimated = item.seconds || 60*(item.minutes || ({games:5,case:3,studio:5,night:3,ink:5,workshops:4,cinema:2,lab:3,extras:3})[item.group]);
+  const estimated = item.seconds || 60*item.minutes;
+  if (!estimated) return '';
   return (item.seconds && [1,4,10].includes(+item.id.slice(5))?'':'≈ ')+duration(estimated,en);
 }
 const queues = Object.keys(collections).map(group => other.filter(item => item.group === group));
@@ -175,6 +178,6 @@ export function tile(item, english) {
   const room = group === 'roads' ? groups[groupOf(item.number)] : group === 'shadow' && shadowRooms[roomOf(item.number)];
   link.querySelector('small').textContent = room
     ? room[english ? 2 : 1] + ' · ' + item.number
-    : type + ' · ' + runtime(item,english);
+    : [type, runtime(item,english)].filter(Boolean).join(' · ');
   return link;
 }

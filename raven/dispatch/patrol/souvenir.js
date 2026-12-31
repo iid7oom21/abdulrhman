@@ -9,6 +9,12 @@ export function souvenir({scene,p,t,en,title,signal,say}){
     t('عاد ضوء الدورية إلى المضخّة. تحت العدّاد وجدوا الصندوق مفتوحًا، وفيه نسخة ثانية من إيصال التسليم. وحين اتصلوا بصاحبه، لم يُجب.',
     'The patrol swept its lights across the pump. Below the meter sat an open box with a second receipt inside. When they called the owner, nobody answered.');
   const caption=home?t('مفتاح على العتبة','A key on the step'):t('إيصال بلا صاحب','An unclaimed receipt');
+  // Tie the finding to the player's decision without assigning blame.
+  const inference=home
+    ? t('كان المفتاح في الخزنة لحظة التوقيع. فمَن ترك المفتاح على العتبة؟',
+        'The key was in the safe when the receipt was signed. Who left a key on the step?')
+    : t('وصلت الدورية إلى الصندوق مفتوحًا. حتى الإيصال الثاني لا يثبت مَن تسلّمه.',
+        'The patrol found the open box. Even the second receipt cannot establish who took delivery.');
   const canvas=node('canvas','card');
   canvas.width=1000;canvas.height=1250;
   canvas.setAttribute('role','img');
@@ -41,6 +47,7 @@ export function souvenir({scene,p,t,en,title,signal,say}){
     node('div','ruling',text(t('دليل الوردية','Shift finding')),
       node('strong','',t('وُقّع الإيصال قبل أن يخرج المفتاح بدقيقتين. رواية الحارس لا تطابق السجلّ.',
         'The receipt was signed two minutes before the key left the safe. The log contradicts the guard’s story.'))),
+    node('p','inference',inference),
     actions,node('small','',t('جرّب القرار الآخر في وردية جديدة.','Start a new shift to try the other decision.')));
   const nextCase=node('a','action',t('القضية التالية · مفتاح النزيل','Next case · The Guest Key'));
   nextCase.href='#bell';

@@ -131,6 +131,7 @@ export function mount({id,title,intro=['',''],render}) {
     failedDraftWrite=null;
     return true;
   }
+  const challenge = new Set(['dome-sky','station-shadow','lost-and-found','last-minute-auction','echo-two','reel-run']);
   const ui={root:bench,t,url, get lang(){return lang;}, editData:original?.data ?? null,
     clearSavedNotice(pieceId){
       if(lastSaved?.id!==pieceId)return;
@@ -140,8 +141,17 @@ export function mount({id,title,intro=['',''],render}) {
       const item=writePiece(id,p);
       if(item)showSaved(item);
       return item;
-    }, setFinished, recordEvent(e){
+    }, setFinished, recordEvent(e, outcome){
       const item=recordEvent(id,e);
+      if(challenge.has(id)){
+        const won=outcome?.won ?? (id==='station-shadow' ||
+          (id==='dome-sky' && e.data?.match===true) ||
+          (id==='lost-and-found' && e.data?.claims?.length>0 && e.data.claims.every(x=>x==='returned')));
+        if(won || finalEvents.has(id))window.RavenCheckpoint?.({
+          id,slot:bench,state:'finished',title:t(...title),tier:outcome?.step===2?'gold':'silver',
+          award:won?(outcome?.step?id+'-'+outcome.step:id):null,step:outcome?.step
+        });
+      }
       if(item && (finalEvents.has(id) || (id==='dome-sky' && e.data?.match===true))) setFinished(true);
       return item;
     },
@@ -170,6 +180,7 @@ export function mount({id,title,intro=['',''],render}) {
     home.textContent=t('العودة إلى RAVEN','Return to RAVEN');home.href=url('../');
     if(lastIssue)showIssue(lastIssue);else if(lastSaved)showSaved(lastSaved);
     bench.replaceChildren(); clean=render(ui);
+    if(challenge.has(id))window.RavenCheckpoint?.({id,state:'playing',slot:bench});
     // The site player copies the page's language and title.
     document.dispatchEvent(new Event('raven:language'));
   }

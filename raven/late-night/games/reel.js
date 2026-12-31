@@ -128,7 +128,8 @@ function render(ui){
     const u=Math.min(1,elapsed/1500);
     scene(c,1-(1-u)**1.4,preview);
     if(u<1){loop=requestAnimationFrame(animate);return;}
-    result=preview;preview=null;ui.recordEvent({ar:'أطلقت البكرة عبر أرض الصالة.',en:'You released the reel across the auditorium.',data:{route:result.route,reason:result.reason,souvenir:result.souvenir}});layout();
+    result=preview;preview=null;ui.recordEvent({ar:'أطلقت البكرة عبر أرض الصالة.',en:'You released the reel across the auditorium.',data:{route:result.route,reason:result.reason,souvenir:result.souvenir}},
+      {won:result.reason==='box'&&(round===1||result.souvenir),step:round});layout();
   }
   root.replaceChildren(view,notes,controls,board,actions,read);layout();
   redrawWhenLoaded(floorPlate,view,()=>{if(!preview) scene(c,1,result);});

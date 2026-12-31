@@ -95,7 +95,7 @@ function present(save, route, page, added) {
   const state = save[route];
   const { notes, journal, chosen } = state;
   const actions = page.exits.map(({ mark, button }) => ({ ...button, seen: state.applied.includes(mark) }));
-  const scene = { ...page.frame, actions, canRestore: !!(page.canReturn && save.checkpoint) };
+  const scene = { ...page.frame, actions, resolved: !!(page.frame.ending && page.unlock), canRestore: !!(page.canReturn && save.checkpoint) };
   if (page.tone) {
     const [name, tones] = page.tone;
     scene.relation = tones[1 + Math.sign(state.marks[name] || 0)];

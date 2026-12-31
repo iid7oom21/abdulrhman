@@ -70,7 +70,7 @@ test('auction vouchers and ambiguous lost-property claims survive translation an
       await key('save').click();
       await go('my-notebook');
       await p.locator('a[href*="last-minute-auction.html?piece="]').click();
-      await p.locator('summary').click();
+      await p.locator('details').filter({has:key('edit-lot')}).locator('summary').click();
       await key('edit-lot').selectOption('1');
       await key('edit-bid').click();
       await expect(key('bid')).toHaveValue('4');

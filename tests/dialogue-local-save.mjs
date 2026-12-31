@@ -10,7 +10,7 @@ const base = (process.env.RAVEN_REDESIGN_URL || 'http://127.0.0.1:8080/').replac
 const url = base + 'raven/dialogue/';
 const STATE_KEY = 'raven_dialogue_static_backend_v2';
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath:process.env.CHROMIUM_PATH || undefined });
 const open = async (init) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   if (init) await context.addInitScript(init.fn, init.arg);

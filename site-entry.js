@@ -35,7 +35,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
   dialog.id = 'archive-entry-gate';
   dialog.className = intro ? 'archive-entry is-intro' : 'archive-entry is-fallback';
   dialog.setAttribute('aria-labelledby', 'archive-entry-title');
-  dialog.setAttribute('aria-describedby', 'archive-taif archive-entry-copy');
+  dialog.setAttribute('aria-describedby', 'archive-taif archive-watch');
   // Only static editorial content is inserted; visitor input never enters HTML.
   dialog.innerHTML = `
     <div class="archive-screen">
@@ -50,10 +50,10 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       <button id="archive-language" type="button" lang="en">EN</button>
     </header>
     <div class="archive-entry-content">
-      <h1 id="archive-entry-title">أين تبدأ الليلة؟</h1>
+      <h1 id="archive-entry-title">شاهد قصة أو حلّ قضية</h1>
       <div class="archive-features">
         <a id="archive-taif" data-rvn-mark="seal"><span></span><strong></strong></a>
-        <a id="archive-entry-copy" data-rvn-mark="lantern"><span></span><strong></strong></a>
+        <a id="archive-watch" data-rvn-mark="reel"><span></span><strong dir="ltr">RAVEN 17</strong></a>
       </div>
       <div class="archive-doors">
         <button id="archive-enter" type="button">ادخل الرئيسية مع الموسيقى</button>
@@ -66,6 +66,7 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       <a id="archive-episodes" data-rvn-mark="reel">حلقات RAVEN 17</a>
       <a id="archive-library" data-rvn-mark="books">مكتبة رايفن</a>
       <a id="archive-case" data-rvn-mark="ledger">افتتاح الاسم المحذوف</a>
+      <a id="archive-entry-copy" data-rvn-mark="lantern"><span></span><strong></strong></a>
       <a id="archive-play-edit" data-rvn-mark="montage">العب آخر إرسال</a>
       <a id="archive-after-show" data-rvn-mark="projector">بعد العرض</a>
       <a id="archive-night-hub" data-rvn-mark="moon">آخر الليل</a>
@@ -131,10 +132,10 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       row.prepend(files);
     }
     files.href = new URL('raven/?lang=' + dialog.lang + '#shadow-files', root).href;
-    files.querySelector('i').textContent = en ? '50 new' : '٥٠ جديد';
+    files.querySelector('i').textContent = en ? '50 files' : '٥٠ ملفًا';
     files.querySelector('strong').textContent = en ? 'Shadow files' : 'ملفات الظل';
     const shortcuts = [
-      ['archive-arcade','raven/#games','١٠٤ ألعاب','104 games'],
+      ['archive-arcade','raven/#games','صالة الألعاب','Arcade'],
       ['archive-library','raven/#home-arcade','مكتبة رايفن','RAVEN library'],
       ['archive-episodes','raven/episodes/','حلقات RAVEN 17','RAVEN 17 episodes'],
       ['archive-case','raven/deleted-name/','افتتاح الاسم المحذوف','The Deleted Name opening'],
@@ -155,18 +156,21 @@ export function createEntryGate({ root, show = false, onEnter, onClose, onLangua
       item.textContent = en ? english : ar;
     }
     dialog.dir = en ? 'ltr' : 'rtl';
-    dialog.querySelector('#archive-entry-title').textContent = en ? 'Where to tonight?' : 'أين تبدأ الليلة؟';
+    dialog.querySelector('#archive-entry-title').textContent = en ? 'Watch a story or solve a case' : 'شاهد قصة أو حلّ قضية';
+    const watch = dialog.querySelector('#archive-watch');
+    watch.href = new URL('raven/episodes/?episode=1&lang=' + dialog.lang, root).href;
+    watch.firstElementChild.textContent = en ? 'Watch episode one' : 'شاهد الحلقة الأولى';
     const taif = dialog.querySelector('#archive-taif');
     taif.href = new URL('raven/deleted-name/taif/', root).href;
-    taif.firstElementChild.textContent = en ? '8 chapters · Arabic' : 'تحقيق من ٨ فصول';
+    taif.firstElementChild.textContent = en ? 'Case in Arabic' : 'ابدأ القضية';
     taif.lastElementChild.textContent = en ? 'The Deleted Name' : 'الاسم المحذوف';
     const invitation = dialog.querySelector('#archive-entry-copy');
     const step = shiftStep();
     invitation.href = new URL('raven/dispatch/?lang='+dialog.lang+'#patrol', root).href;
     invitation.firstElementChild.textContent = step === 3 ? (en ? 'Your ending' : 'نهايتك') :
-      step >= 0 ? (en ? 'Continue' : 'تابع التحقيق') : (en ? 'New case' : 'تحقيق جديد');
+      step >= 0 ? (en ? 'Continue' : 'تابع التحقيق') : (en ? 'Short case' : 'قضية قصيرة');
     invitation.lastElementChild.textContent = en ? 'The Last Shift' : 'الوردية الأخيرة';
-    jump.querySelector('span').textContent = en ? 'Quick access' : 'وصول سريع';
+    jump.querySelector('span').textContent = en ? 'Explore' : 'استكشف';
     destinations.setAttribute('aria-label',en?'RAVEN destinations':'وجهات رايفن');
     enterButton.textContent = en ? 'Enter home with music' : 'ادخل الرئيسية مع الموسيقى';
     skipButton.textContent = en ? 'Enter without music' : 'ادخل بدون موسيقى';
