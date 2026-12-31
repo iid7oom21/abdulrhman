@@ -172,7 +172,9 @@ test('home uses one local layout and independent module entries for the hall and
   assert.equal(files.sheets.filter(s=>s.includes('/raven-home-stage.css')).length,1);
   assert.ok(files.sheets.length<=8);
   assert.ok(!files.sheets.some(s=>/hotfix|hall-layout|atlas\.css/.test(s)));
-  assert.ok(files.entries.length<=6);
+  // The independent, deferred assistant has its own single-file budget.
+  assert.deepEqual(files.entries.filter(s=>s.endsWith('/raven-ai.js')),['./raven-ai.js']);
+  assert.ok(files.entries.filter(s=>!s.endsWith('/raven-ai.js')).length<=6);
   assert.ok(files.entries.some(s=>s.startsWith('./assets/home.js')));
   assert.ok(files.entries.some(s=>s.startsWith('./assets/home-library.js')));
 });

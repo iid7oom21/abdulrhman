@@ -1,0 +1,111 @@
+/* The poster's two doors share one line, so the six worlds keep their place in the first screen. */
+.posterDoors { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; max-width:100% }
+.plateButton.hallShadow { background:linear-gradient(120deg,#ffe4b8,#dba969); color:#110e0b }
+.plateButton.hallShadow:hover { background:linear-gradient(120deg,#fff0d6,#e9bd82) }
+@media(max-width:519px) { .posterDoors .plateButton { min-width:0; padding-inline:clamp(.5rem,3vw,1.1rem); gap:.5em; font-size:clamp(.88rem,4vw,1rem) } }
+@media(max-width:359px) { .posterDoors .runtime { display:none } }
+
+/* The count sits on the button's corner, so the two doors keep their width. */
+.hallShadow { position:relative }
+.hallShadow b { position:absolute; top:-.8em; inset-inline-end:-.55em; padding:0 .5em; border:1px solid #f4d39e; border-radius:1em; background:#0b1723; color:#f8dcae; font:600 .8rem/1.6 RavenText,Arial,sans-serif }
+
+/* Ten field games under the four large ones. */
+.fieldGames { margin-top:1.7rem }
+#field-title { margin:0 0 .7rem; font:500 1.2rem/1.5 var(--rvn-font-title); color:#f4d39e }
+
+/* ملفات الظل on the homepage: a feature card like the Last Shift's, then the fifty. */
+.shadowFiles { --gold:#f4d39e; max-width:66rem; margin-top:clamp(1.3rem,4vw,3rem); scroll-margin-top:calc(var(--bar, 60px) + .7rem) }
+.shadowCard {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  direction:ltr;
+  align-items:center;
+  min-height:clamp(21rem,36vw,26rem);
+  overflow:hidden;
+  border:1px solid #44525a;
+  border-radius:1.3rem;
+  background:#081620;
+}
+/* The half-open door stays clear of the copy in both languages. */
+.shadow-art { position:absolute; z-index:-2; top:0; right:0; width:82%; height:100%; object-fit:cover; object-position:55% 50% }
+.shadowCard::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(270deg,transparent 40%,#08162026 50%,#081620e6 68%,#081620 88%) }
+.shadow-copy { width:48%; padding:clamp(1.4rem,3vw,3.1rem); color:#f7f6ef }
+html[dir=rtl] .shadow-copy { direction:rtl }
+.shadow-slug, .shadow-actions, .shadow-actions > * { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap }
+.shadow-slug { color:#edcc9d; font:500 .93rem/1.55 RavenText,Arial,sans-serif }
+.shadow-slug bdi { direction:ltr; font-family:monospace; letter-spacing:.12em; border-inline-end:1px solid #aa9373; padding-inline-end:.72rem }
+html[dir=rtl] .shadow-slug bdi { border-inline-start:1px solid #aa9373; padding-inline-start:.72rem; padding-inline-end:0; border-inline-end:none }
+#shadow-title { font:500 clamp(2rem,4vw,3.8rem)/1.48 var(--rvn-font-title); margin:.35rem 0; text-wrap:balance }
+#shadow-text { color:#d5dfe7; font-size:clamp(1.03rem,1.55vw,1.2rem); line-height:1.75; text-wrap:pretty; margin:0 }
+.shadow-actions { margin-top:1.25rem; gap:.6rem }
+.shadow-actions > * { border-radius:9px; min-height:46px; padding:.5rem 1rem; font:500 1rem/1.5 RavenText,Arial,sans-serif; text-decoration:none; cursor:pointer; justify-content:center; gap:.55rem }
+#shadow-play { background:linear-gradient(120deg,#ffe4b8,#dba969); color:#110e0b; border:1px solid #ffddaa }
+#shadow-play:hover { filter:brightness(1.1) }
+#shadow-any { border:1px solid #718390; color:#eef3f7; background:#050e16a3 }
+#shadow-any:hover { border-color:#e9c692; color:#ffe1af }
+
+/* All fifty at once: ten film stills, then four rooms of tiles in the shape of the games' icons. */
+/* The height is held from the start, so an address further down the page lands where it should. */
+#shadow-shelf { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:1.75rem; min-height:62rem; margin-top:1.5rem }
+.roomHead { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .8rem; margin-bottom:.65rem }
+.roomHead h3 { min-width:0; margin:0; overflow-wrap:anywhere; font:500 1.35rem/1.5 var(--rvn-font-title); color:var(--gold) }
+.roomHead p { margin:0; color:#aeccdf; font-size:.95rem; line-height:1.55 }
+.sceneGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.7rem }
+.fileGrid, #field-shelf { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:.85rem }
+.shadowItem { position:relative; min-width:0; color:#f5f7ff; text-decoration:none; text-wrap:balance; overflow-wrap:anywhere }
+.shadowItem:is(:hover,:focus-visible) { color:#f5d294 }
+.shadowItem bdi { direction:inherit; unicode-bidi:plaintext; position:absolute; z-index:1; top:.4rem; inset-inline-start:.4rem; padding:.08rem .45rem; border-radius:.45rem; background:#030b17d1; color:#f4d39e; font:600 .78rem/1.5 RavenText,Arial,sans-serif; font-variant-numeric:tabular-nums }
+.shadowItem bdi:empty { display:none }
+.shadowItem.scene { display:block; overflow:hidden; aspect-ratio:8/5; border:1px solid #263749; border-radius:.9rem; background:#0b1723 }
+.shadowItem.scene:is(:hover,:focus-visible) { border-color:#f4d39e }
+.scene img { display:block; width:100%; height:100%; object-fit:cover }
+.scene strong { position:absolute; inset:auto 0 0; padding:1.7rem .7rem .45rem; background:linear-gradient(transparent,#030a12e0 55%); font:500 1.08rem/1.4 var(--rvn-font-title) }
+.scene::after {
+  content:"";
+  position:absolute;
+  top:.4rem;
+  inset-inline-end:.4rem;
+  width:26px;
+  height:26px;
+  border:1px solid #fff3;
+  border-radius:50%;
+  background:#030b17ac url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='white' d='M4 1 15 8 4 15Z'/%3E%3C/svg%3E") center/46% no-repeat;
+}
+.shadowItem.gameIcon { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; text-align:center }
+.shadowItem.gameIcon strong { margin-top:.45rem; font:500 .95rem/1.45 var(--rvn-font-title) }
+.shadowItem.gameIcon:is(:hover,:focus-visible) .gameArt::before { box-shadow:inset 0 0 0 2px #f5d294 }
+html[lang=en] .shadowItem.gameIcon strong { font:500 .84rem/1.4 RavenText,Arial,sans-serif }
+html[lang=en] .scene strong { font-size:.95rem; line-height:1.3 }
+#field-shelf a:focus-visible { outline:2px solid #f5d294; outline-offset:2px; border-radius:1rem }
+.shadowFiles :focus-visible { outline:2px solid var(--rvn-glint, #f4d39e); outline-offset:-2px }
+@media(max-width:1000px) {
+  #field-shelf { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:clamp(5.4rem,24vw,8rem); padding-block-end:.5rem; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none }
+}
+@media(max-width:740px) {
+  .shadowCard { display:block; min-height:0; border-radius:1rem }
+  .shadowCard::before { display:none }
+  .shadow-art { position:static; display:block; width:100%; height:auto; mask-image:linear-gradient(#000 75%,transparent) }
+  .shadow-copy { position:relative; width:100%; padding:0 1.1rem 1.3rem; margin-top:-.35rem }
+  #shadow-title { margin-block:.25rem }
+  .shadow-actions { margin-top:.9rem; gap:.48rem }
+  .shadow-actions > * { flex:1 1 auto; padding:.55rem .65rem; font-size:.97rem }
+  #shadow-shelf { gap:1.5rem; min-height:100rem }
+  .sceneGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem }
+  .fileGrid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:.75rem .5rem }
+  .fileGrid .gameIcon strong { margin-top:.35rem; font:500 .76rem/1.4 RavenText,Arial,sans-serif }
+  html[lang=en] .fileGrid .gameIcon strong { font:500 .7rem/1.35 RavenText,Arial,sans-serif; letter-spacing:-.02em }
+  html[lang=en] .scene strong { font:500 .82rem/1.3 RavenText,Arial,sans-serif }
+}
+
+@media(max-width:359px) { html[lang=en] .fileGrid { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+
+/* The window. It borrows the bar of the games' window; RAVEN's player stays below. */
+html:has(.rvnReading) { overflow:hidden }
+#file-dialog { inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; color:#eef6ff; background:#02060d; overflow:hidden }
+#file-dialog::backdrop { background:#02060d }
+#file-dialog [hidden] { display:none }
+#file-view { min-height:0 }
+#file-view iframe { display:block; width:100%; height:100%; border:0; background:#02060d }
+.gameBar #file-close { padding-inline:.5rem; color:#facf92 }
+.gameBar #file-notes { color:#cfdfeb }

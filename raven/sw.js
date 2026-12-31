@@ -5,7 +5,7 @@ const CORE_ASSETS = ['./', './index.html', './content.html', './manifest.json'];
 const scope = new URL(self.registration.scope);
 const prefix = CACHE_NAME + ':' + scope.pathname + ':';
 // Start generated shell (node scripts/pwa-snapshot.mjs)
-const REVISION = 'a86c454d5d75fece';
+const REVISION = '026be85a33fc856c';
 const SHELL = [
   "../assets/film/raven-wings-tall.webp",
   "../assets/film/raven-wings-wide.webp",
@@ -90,6 +90,7 @@ const SHELL = [
   "./late-night/ink/catalog.js",
   "./offline.html",
   "./pwa.js",
+  "./raven-ai.js",
   "./terminal-preview/assets/cinzel.woff2",
   "./terminal-preview/assets/ibm-plex-arabic.woff2"
 ];

@@ -118,6 +118,12 @@ test('first load, installation, offline restart, deep links, recovery and cache 
   await p.reload({waitUntil:'domcontentloaded'});
   await expect(first).toBeVisible();
   await expect(content.locator('#home-shelf a').first()).toBeAttached();
+  await p.evaluate(()=>window.RAVEN_AI.open());
+  await p.locator('#rai-local').check();
+  await p.evaluate(()=>window.RAVEN_AI.ask('وش هو رايفن؟'));
+  await expect(p.locator('#rai-source')).toContainText('بدون نت');
+  await expect(p.locator('#rai-log')).toContainText('تدخلها بنفسك');
+  await p.locator('#rai-close').click();
   assert.equal(await p.evaluate(async()=>{
     try { const r=await fetch('./missing-for-test.js');return (await r.text()).includes('<html'); }catch{return false;}
   }),false);
@@ -127,6 +133,7 @@ test('first load, installation, offline restart, deep links, recovery and cache 
   await p.goto(base+'episodes/?episode=1');
   await expect(p.locator('[data-raven-offline]')).toBeVisible();
   await expect(p.locator('a#offline-home')).toHaveJSProperty('href',base);
+  await expect(p.locator('#rai-launch')).toBeVisible();
   online=true;
   await p.locator('#offline-retry').click();
   await expect(p.locator('[data-raven-offline]')).toHaveCount(0);
