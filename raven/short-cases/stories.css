@@ -186,6 +186,13 @@ html:has(body > [data-raven-visitor-widget]) { scroll-padding-block-start:4rem; 
 .notebook dl>div + div { margin-block-start:.5rem; }
 .notebook dt { font-weight:600; }
 .notebook dd { color:var(--muted); }
+#recap { margin-block:-.75rem .75rem; }
+#recap[open] { padding-block-end:1rem; border-block-end:1px solid var(--line); }
+#recap h3 { margin:1rem 0 .35rem; color:var(--gold); font-size:1rem; }
+#recap ol { padding-inline-start:1.5rem; list-style:arabic-indic; }
+#recap li + li { margin-block-start:.5rem; }
+#recap li::marker { color:var(--gold); }
+#recap .rejected { border-color:#b78073; }
 #hints { display:flex; gap:.55rem 1rem; flex-wrap:wrap; align-items:center; margin-block-start:1.5rem; padding-block-start:1rem; border-block-start:1px solid var(--line); color:var(--muted); font-size:.92rem; }
 #hints>ol { flex-basis:100%; padding-inline-start:1.65rem; font-size:1.02rem; color:var(--paper); list-style:arabic-indic; margin-block-end:.5rem; }
 #hints li::marker { color:var(--gold); }

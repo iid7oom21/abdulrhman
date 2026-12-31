@@ -289,6 +289,29 @@ function decide(b,s) {
         (ruled?'<span class="note">مستبعد · راجع السبب</span>':'')+'</span></button>';
     }).join('')+'</div>'+response()+notes(b);
 }
+// Reconstruct the player's reasoning from the same validated choices used by
+// the puzzle. Reading an ending on its own produces no investigation record.
+function recap(b,s) {
+  const row=(label,text)=>'<div><dt>'+label+'</dt><dd>'+text+'</dd></div>';
+  let title, body;
+  if (b.kind==='order') {
+    title='ترتيبك للأحداث';
+    body='<ol>'+s.picks.map(i=>'<li>'+b.sequence[i]+'</li>').join('')+'</ol>';
+  } else if (b.kind==='match') {
+    title='كل دليل وش دلّك عليه؟';
+    body='<dl>'+s.picks.map((pick,i)=>row(b.evidence[i].label+' · '+b.evidence[pick].role,b.evidence[i].note)).join('')+'</dl>';
+  } else {
+    title='الأدلة اللي ربطتها';
+    const unused=b.evidence.find(e=>e.revisit);
+    body='<dl>'+s.picks.map(i=>row(b.evidence[i].label,b.evidence[i].note)).join('')+'</dl>'+
+      '<h3>الدليل اللي تركته</h3><dl>'+row(unused.label,unused.revisit)+'</dl>';
+  }
+  const rejected=s.ruledOut.map(i=>row(b.paths[i].label,b.paths[i].retry)).join('');
+  return '<details id="recap" class="notebook"><summary>'+icon('search')+'كيف وصلت للحل؟</summary>'+
+    '<h3>'+title+'</h3>'+body+
+    (rejected?'<h3>احتمالات جرّبتها واستبعدتها</h3><dl class="rejected">'+rejected+'</dl>':'')+
+    '<h3>استنتاجك</h3><p>'+b.paths.find(p=>p.ending).label+'</p></details>';
+}
 function ending(b,s) {
   const next=tales.slice(tales.indexOf(active)+1).concat(tales.slice(0,tales.indexOf(active)))
     .find(tale=>journal.get(tale.id).chapter<4);
@@ -300,6 +323,7 @@ function ending(b,s) {
       '<strong>'+(practice?'تدريب · بدون نقاط':'قراءة فقط · بدون نقاط')+'</strong>')+
     '<span>'+number(s.hintsUsed)+' من ٣ تلميحات</span>'+
     '<span>وقت اللعب <bdi dir="ltr">'+time(s.elapsed)+'</bdi></span></div>'+
+    (s.solved?recap(b,s):'')+
     '<div class="step-actions"><a class="primary" id="next-story" href="'+(next?storyURL(next):href('view=badges'))+'">'+
     (next?'الحكاية التالية':'شوف إنجازاتك')+icon('arrow')+'</a>'+
     action('replay',icon('reset')+'أعد للتدريب','subtle')+'</div></div>';
