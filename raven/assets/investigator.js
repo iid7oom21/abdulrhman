@@ -158,6 +158,8 @@ if (main?.id === 'case') {
     ? document.querySelector('#player #title') : null,'afterend');
   window.addEventListener('hashchange',route);
   route();
+} else if (document.querySelector('[data-investigator-slot]')) {
+  place(document.querySelector('[data-investigator-slot]'), 'beforeend');
 } else {
   place(main);
 }
