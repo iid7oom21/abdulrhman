@@ -94,6 +94,8 @@ test('the introduction opens RAVEN and never stands in its way', {concurrency:4}
     }
     assert.ok(box.sound.left >= box.skip.right || box.skip.left >= box.sound.right, 'the two buttons stand apart');
     assert.ok(box.across <= width, 'no sideways scrolling');
+    // A blur behind the film once cost it one frame in five.
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.prologue, .prologue *')].filter(node => { const style = getComputedStyle(node); return style.filter !== 'none' || style.backdropFilter !== 'none'; }).length), 0, 'nothing around the film is filtered');
     // Take the picture's descent to its last moment and measure it there.
     const landing = page.evaluate(() => new Promise(resolve => {
       const of = node => { const {left, width, top, height} = node.getBoundingClientRect(); return {middle:left + width / 2, top, height}; };

@@ -29,7 +29,7 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
     layer.className = 'prologue';
     // Static markup only; visitor input never enters it.
     layer.innerHTML = `
-      <div class="prologue-ground" aria-hidden="true"><canvas width="32" height="18"></canvas></div>
+      <div class="prologue-ground" aria-hidden="true"><canvas width="48" height="48"></canvas></div>
       <div class="prologue-picture">
         <video playsinline preload="auto"></video>
         <span class="prologue-line" aria-hidden="true"></span>
@@ -188,11 +188,20 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
       }
     }, { signal });
     // An upright phone has room around the film: the film itself lights it, and its
-    // first frame does until there is a film.
+    // first frame does until there is a film. A few dots drawn large are already soft.
+    // A blur filter over the room cost the film one frame in five.
+    const dots = document.createElement('canvas').getContext('2d');
+    dots.canvas.width = dots.canvas.height = 4;
+    dots.imageSmoothingQuality = pen.imageSmoothingQuality = 'high';
+    const light = (picture, strength) => {
+      dots.drawImage(picture, 0, 0, 4, 4);
+      pen.globalAlpha = strength;
+      pen.drawImage(dots.canvas, 0, 0, 48, 48);
+    };
     const first = new Image();
-    first.onload = () => { if (!started) pen.drawImage(first, 0, 0, 32, 18); };
+    first.onload = () => { if (!started) light(first, 1); };
     first.src = video.poster;
-    const glow = setInterval(() => { if (started) pen.drawImage(video, 0, 0, 32, 18); }, 160);
+    const glow = setInterval(() => { if (started) light(video, .3); }, 160);
 
     const run = now = { label, dispose() { stop(); drop(); } };
     label();
