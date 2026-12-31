@@ -35,8 +35,11 @@ async function solve(f,b,activate=tap) {
   await activate(f,'#do-check');
   await expect(f.locator('#board')).toHaveAttribute('data-step','3');
   await expect(f.locator('#step-title')).toHaveText(b.question);
-  await activate(f,'#judge-'+b.paths.findIndex(p=>p.ending));
+  const correct='#judge-'+b.paths.findIndex(p=>p.ending);
+  const position=await f.locator(correct).evaluate(btn=>Array.from(btn.parentElement.children).indexOf(btn));
+  await activate(f,correct);
   await expect(f.locator('.conclusion')).toHaveText(b.paths.find(p=>p.ending).ending);
+  return position;
 }
 
 test('real hall, search, deep link, reload, Back and Forward keep the player and library filter',async t=>{
@@ -64,6 +67,7 @@ test('real hall, search, deep link, reload, Back and Forward keep the player and
   await expect(frame.locator('#site-content')).toHaveCount(0);
   await tap(frame,'#all-tales');
   await expect(frame.locator('#featured')).toContainText('كمّل');
+  await expect(page).toHaveTitle('ألغاز الحكايات · RAVEN',{timeout:1200});
   await tap(frame,'#featured');
   await opened(frame,1);
 });
@@ -73,6 +77,7 @@ test('the 30 stories reach their original endings inside one persistent shell an
   const {tales}=await import('../raven/short-cases/catalog.js');
   const {boards}=await import('../raven/short-cases/boards.js');
   const handles=frame.locator('[data-story]');
+  const placements=[0,0,0];
   await expect(handles).toHaveCount(30);
   await tap(frame,'#featured');
   for(const [index,tale] of tales.entries()) {
@@ -84,7 +89,7 @@ test('the 30 stories reach their original endings inside one persistent shell an
     await expect(frame.locator('.exhibit strong')).toHaveText(b.evidence.map(e=>e.label));
     await examine(frame);
     if (index%2) await tap(frame,'#do-hint');
-    await solve(frame,b);
+    placements[await solve(frame,b)]++;
     await expect.poll(()=>frame.locator('body').evaluate(()=>window.awards.length)).toBe(index+1);
     const check = await saved(page,tale.id);
     assert.equal(check.solved,true);
@@ -97,6 +102,7 @@ test('the 30 stories reach their original endings inside one persistent shell an
   assert.equal(await page.evaluate(()=>localStorage.getItem('raven_points')),'1725');
   const earned=await frame.locator('body').evaluate(()=>window.awards);
   assert.deepEqual(earned,tales.map(t=>'tale-'+t.id));
+  assert.deepEqual(placements,[10,10,10]);
   await expect(frame.locator('.earned')).toHaveCount(3);
   assert.deepEqual(outside,[]);
 });
@@ -126,6 +132,7 @@ test('keyboard, wrong links, wrong interpretation, hints, alias, badges and loca
   for(let i=0;i<3;i++) await press(frame,'#do-hint');
   await expect(frame.locator('#hints li')).toHaveText(b.hints);
   await expect(frame.locator('#do-hint')).toHaveCount(0);
+  await expect(frame.locator('#hints')).toBeFocused({timeout:1200});
   await page.reload();
   await expect(frame.locator('#hints li')).toHaveCount(3);
   await expect(frame.locator('[data-investigator-name]')).toHaveText('زائر');
@@ -210,6 +217,7 @@ test('restricted storage and corrupt records get a warning, while current play a
     const {boards}=await import('../raven/short-cases/boards.js');
     await examine(frame);
     await expect(frame.locator('#storage-warning')).toBeVisible();
+    await expect(frame.locator('.storage-caption')).toContainText('مؤقّت',{timeout:1200});
     await solve(frame,boards['03']);
     if(mode==='corrupt')assert.equal(await page.evaluate(()=>localStorage.getItem('raven_progress_tale-03')),'{');
   }
@@ -266,4 +274,54 @@ test('standalone document, invalid stories, search, touch layout and the local a
       return ai && guide && game && (ai.x+ai.width<=guide.x) && (ai.y+ai.height<=game.y+1);
     }).toBe(true);
   }
+});
+
+test('a first solve emits a real Web Audio signal only with trophy sound enabled and player unmuted',async t=>{
+  const {page,frame}=await visit(t,'short-cases/?story=01',1280,()=>{
+    // Observe a copy of the output sent to the real destination in this frame.
+    const connect=AudioNode.prototype.connect;
+    window.chimes=[];
+    AudioNode.prototype.connect=function(destination,...args) {
+      const result=connect.call(this,destination,...args);
+      if (destination===this.context.destination) {
+        const analyser=this.context.createAnalyser();
+        connect.call(this,analyser);
+        const record={peak:0};
+        window.chimes.push(record);
+        const samples=new Float32Array(analyser.fftSize);
+        const start=performance.now();
+        function capture() {
+          analyser.getFloatTimeDomainData(samples);
+          for(const n of samples) record.peak=Math.max(record.peak,Math.abs(n));
+          if(performance.now()-start<1400) requestAnimationFrame(capture);
+          else analyser.disconnect();
+        }
+        capture();
+      }
+      return result;
+    };
+  });
+  const {boards}=await import('../raven/short-cases/boards.js');
+  const finish=async id=>{
+    await examine(frame,press);
+    await solve(frame,boards[id],press);
+    await expect(frame.locator('.rvn-trophy-toast')).toBeVisible();
+  };
+  const readSignal=()=>frame.locator('body').evaluate(()=>window.chimes.map(c=>c.peak));
+  await finish('01');
+  assert.deepEqual(await readSignal(),[]);
+  const toggle=page.locator('#music-settings-label');
+  await toggle.click();
+  await page.locator('#trophy-notifications').check();
+  await toggle.click();
+  await press(frame,'#next-story');
+  await finish('02');
+  await expect.poll(async()=>(await readSignal())[0] || 0).toBeGreaterThan(0.0001);
+  await toggle.click();
+  await page.locator('#music-mute').click();
+  await expect(page.locator('#music-mute')).toHaveAttribute('aria-pressed','true');
+  await toggle.click();
+  await press(frame,'#next-story');
+  await finish('03');
+  assert.equal((await readSignal()).length,1);
 });

@@ -5,7 +5,7 @@ const CORE_ASSETS = ['./', './index.html', './content.html', './manifest.json'];
 const scope = new URL(self.registration.scope);
 const prefix = CACHE_NAME + ':' + scope.pathname + ':';
 // Start generated shell (node scripts/pwa-snapshot.mjs)
-const REVISION = 'a4c1a67c3dc2179f';
+const REVISION = '0af2ff141a718ab7';
 const SHELL = [
   "../assets/film/raven-wings-tall.webp",
   "../assets/film/raven-wings-wide.webp",
@@ -13,8 +13,8 @@ const SHELL = [
   "../mix-tools.js",
   "../site-audio.js?v=midnight-1",
   "../site-bridge.js?v=moon-1",
-  "../site-player.css?v=direct-2",
-  "../site-player.js?v=direct-1",
+  "../site-player.css?v=tales-1",
+  "../site-player.js?v=tales-1",
   "../site-prologue.js?v=intro-2",
   "../site-reading.js?v=moon-1",
   "./after-show/workshops.js",
@@ -39,20 +39,20 @@ const SHELL = [
   "./assets/fonts/reem-kufi-arabic.woff2",
   "./assets/fonts/reem-kufi-marks.woff2",
   "./assets/home-files.js?v=home-3",
-  "./assets/home-games.js?v=hall-3",
-  "./assets/home-library.js?v=hall-3",
-  "./assets/home.js?v=direct-1",
+  "./assets/home-games.js?v=tales-1",
+  "./assets/home-library.js?v=tales-1",
+  "./assets/home.js?v=tales-1",
   "./assets/home/covers.js?v=moon-1",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/icon-maskable-512.png",
-  "./assets/library.js?v=home-1",
+  "./assets/library.js?v=tales-1",
   "./assets/mix.js?v=home-1",
   "./assets/raven-deleted-name-home.js?v=taif-1",
   "./assets/raven-enhancements-v1.js?v=hall-3",
   "./assets/raven-home-resume.css?v=wings-1",
   "./assets/raven-home-resume.js?v=hall-3",
-  "./assets/raven-home-stage.css?v=direct-2",
+  "./assets/raven-home-stage.css?v=tales-1",
   "./assets/raven-home-stage.js?v=wings-1",
   "./assets/raven-i18n.js?v=screening-room-1",
   "./assets/raven-marks.css?v=1",
@@ -61,7 +61,7 @@ const SHELL = [
   "./assets/raven-obsidian-noir.css?v=wings-1",
   "./assets/raven-reading.css?v=moon-1",
   "./assets/raven-refinement-v2.js?v=hall-3",
-  "./assets/raven-visual-home.js?v=hall-3",
+  "./assets/raven-visual-home.js?v=tales-1",
   "./assets/reading-controls.css?v=moon-1",
   "./assets/screening.js?v=hall-3",
   "./assets/shift-info.js",
@@ -90,6 +90,7 @@ const SHELL = [
   "./offline.html",
   "./pwa.js",
   "./raven-ai.js",
+  "./short-cases/catalog.js",
   "./terminal-preview/assets/cinzel.woff2",
   "./terminal-preview/assets/ibm-plex-arabic.woff2"
 ];

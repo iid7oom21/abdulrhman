@@ -140,7 +140,7 @@ export function createJournal(tales, boards, storage) {
     if (result.state === current) return result;
     const next = result.state;
     const night = localNight(now);
-    if (night && next.nights.length < 3 && !next.nights.includes(night)) next.nights=[...next.nights,night];
+    if (night && action.type!=='reveal' && next.nights.length < 3 && !next.nights.includes(night)) next.nights=[...next.nights,night];
     next.lastPlayed = now.getTime();
     next.elapsed += Math.max(0,Math.round(elapsed));
     save(id,next);
@@ -154,6 +154,7 @@ export function createJournal(tales, boards, storage) {
   }
   return {
     apply, pause, reload, get:id=>records.get(id), stats:total,
+    temporary:id=>!storage || temporary.has(id),
     warning:()=>!storage ? 'unavailable' : temporary.size ? 'temporary' : ''
   };
 }

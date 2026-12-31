@@ -125,3 +125,31 @@ test('re-entry and parallel tabs reuse one result per tale and never rewrite leg
   assert.equal(b.stats().points,0);
   for (const k of ['raven_points','raven_done','raven_pts','raven.patrol.v1','raven.taif.t1']) assert.equal(db.getItem(k),'4711');
 });
+
+test('active play time, not idle page opens or free ending reads, drives the local badges',()=>{
+  const db=memory();
+  const j=createJournal(tales,boards,db);
+  const when=(day,hour)=>new Date(2026,4,day,hour);
+  j.pause('01',100000);
+  assert.equal(j.get('01').elapsed,0);
+  j.apply('03',{type:'reveal'},0,when(4,21));
+  assert.equal(j.stats().nights,0);
+  j.apply('01',{type:'open',i:1},250,when(6,18));
+  j.pause('01',750);
+  j.apply('01',{type:'open',i:2},500,when(7,5));
+  assert.equal(j.stats().nights,1);
+  j.apply('01',{type:'open',i:0},250,when(7,6));
+  assert.equal(j.stats().nights,1);
+  j.apply('01',{type:'connect'},1250,when(7,23));
+  assert.equal(j.get('01').elapsed,3000);
+  for(const id of ['04','05','06','07'])for(let i=0;i<4;i++)
+    j.apply(id,{type:'hint'},0,when(8,19));
+  j.reload();
+  assert.equal(j.stats().nights,3);
+  assert.equal(j.stats().hints,12);
+  assert.equal(j.get('01').elapsed,3000);
+  j.apply('01',{type:'reveal'},150);
+  j.pause('01',9000);
+  assert.equal(j.get('01').elapsed,3150);
+  assert.equal(j.stats().points,0);
+});

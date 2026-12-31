@@ -151,6 +151,9 @@ function restoreChild() {
   frame.contentWindow.RavenPage.restore(
     destination.url.href, destination.childState, destination.view
   );
+  // An in-place route change updates the child title without another iframe load.
+  const title = frame.contentDocument.title;
+  if (title) document.title = frame.title = title;
   // Let the child restore its scroll/focus before saving its next position.
   requestAnimationFrame(() => requestAnimationFrame(() => { restoring = false; }));
 }

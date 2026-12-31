@@ -87,6 +87,14 @@ function updateScore() {
   const stats=journal.stats();
   $('score').innerHTML=icon('star')+'<span>'+number(stats.points)+' '+t('نقطة','pts')+'</span>';
   const notice=$('storage-warning');
+  const caption=$('save-caption');
+  if (caption && active) {
+    caption.textContent=journal.temporary(active.id)
+      ? 'تقدّمك مؤقّت هنا. إذا حدّثت الصفحة أو طلعت منها ما راح تلقى التغييرات الأخيرة.'
+      : practice ? 'التدريب مؤقّت. نتيجتك الأولى محفوظة مثل ما هي.'
+      : 'الحفظ في هذا المتصفح فقط. مسح بيانات الموقع يمسح تقدّمك.';
+  }
+  $('tale-footer').querySelector('span').hidden=Boolean(journal.warning());
   notice.hidden=!journal.warning();
   notice.textContent= journal.warning()==='unavailable'
     ? t('الحفظ غير متاح. تقدر تلعب هنا، لكن تقدّمك بيضيع إذا طلعت أو حدّثت الصفحة.',
@@ -154,7 +162,8 @@ function renderShelf() {
     '<a class="primary" id="featured" href="'+storyURL(featured)+'">'+next+icon('arrow')+'</a></div></section>'+
     '<section class="shelf" aria-labelledby="collection-label"><div class="shelf-heading">'+
     '<div><h2 id="collection-label">'+t('كل الحكايات','Story collection')+'</h2>'+
-    '<p>'+t('حلّيت '+count+' من '+total+' · تقدّمك على هالمتصفح فقط',count+' of '+total+' solved · saved in this browser')+'</p></div>'+
+    '<p>'+t('حلّيت '+count+' من '+total,count+' of '+total+' solved')+
+    (journal.warning()?'':t(' · تقدّمك على هالمتصفح فقط',' · saved in this browser'))+'</p></div>'+
     '<label class="search">'+icon('search')+'<input id="search" type="search" dir="auto" autocomplete="off" aria-label="'+
     t('ابحث في الحكايات','Search stories')+'" placeholder="'+t('ابحث عن حكاية','Find a story')+'"></label></div>'+
     '<div class="filters" role="group" aria-label="'+t('تصفية الحكايات','Filter stories')+'">'+
@@ -196,7 +205,7 @@ function renderBadges() {
 const permutations = [[1,2,0],[2,0,1],[0,2,1],[1,0,2],[2,1,0],[0,1,2]];
 function order(choices) {
   const seed=Number(active.id);
-  return choices ? permutations[(seed*5+Math.floor(seed/3))%6] : permutations[(seed*3+2)%5];
+  return choices ? permutations[(seed*3+Math.floor(seed/5)+1)%6] : permutations[(seed*3+2)%5];
 }
 function stepTitle(text) {
   return '<h2 id="step-title" tabindex="-1">'+text+'</h2>';
@@ -273,7 +282,7 @@ function ending(b,s) {
 }
 function hints(s,b) {
   const rows=b.hints.slice(0,s.hintsUsed).map(text=>'<li>'+text+'</li>').join('');
-  return '<aside id="hints" aria-label="التلميحات">'+(rows?'<ol>'+rows+'</ol>':'')+
+  return '<aside id="hints" tabindex="-1" aria-label="التلميحات">'+(rows?'<ol>'+rows+'</ol>':'')+
     (s.hintsUsed<3?action('hint',icon('light')+'تلميح '+number(s.hintsUsed+1)+' من ٣','subtle'):'<p>اطّلعت على كل التلميحات.</p>')+
     (!practice && !s.hintsUsed?'<span>أول تلميح يخفّض نقاط الحلّ من ٦٠ إلى ٥٥.</span>':'')+'</aside>';
 }
@@ -305,9 +314,7 @@ function renderGame() {
   main.innerHTML=(english?'<p class="translation">This story, the clues and the choices are in Arabic.</p>':'')+
     '<article class="play" dir="rtl" lang="ar">'+sidebar(boards[active.id],state())+
     '<div class="workspace"><div id="board"></div>'+
-    '<p class="storage-caption">'+(practice?'التدريب مؤقّت. نتيجتك الأولى محفوظة مثل ما هي.':
-    'الحفظ في هذا المتصفح فقط. مسح بيانات الموقع يمسح تقدّمك.')+
-    '</p></div></article>';
+    '<p class="storage-caption" id="save-caption"></p></div></article>';
   renderStage();
 }
 
@@ -319,7 +326,8 @@ function pause() {
   else journal.pause(active.id,elapsed);
 }
 function resume() {
-  if (started===null && active && !document.hidden && state().chapter<4) started=performance.now();
+  if (started===null && active && !document.hidden && !$('story-dialog')?.open && state().chapter<4)
+    started=performance.now();
 }
 function renderRoute() {
   pause();
@@ -447,7 +455,7 @@ function move(action,trigger) {
       if (box.top<0 || box.top>innerHeight*.45) $('board').scrollIntoView({block:'start',behavior:'instant'});
     } else {
       const target=feedback?'feedback':trigger.id;
-      focus($(target) && !$(target).disabled?target:action.type==='hint'?'do-share':'step-title',true);
+      focus($(target) && !$(target).disabled?target:action.type==='hint'?'hints':'step-title',true);
       if (feedback) announce(feedback);
       else if (action.type==='hint') announce(b.hints[s.hintsUsed-1]);
       else if (action.type==='open') announce(b.evidence[action.i].note);
@@ -461,7 +469,11 @@ function move(action,trigger) {
   // convert an ending previously read for free into a second, scored finish.
   if (!practice && ['judge','reveal'].includes(action.type) && navigator.locks?.request) {
     busy=true;
-    navigator.locks.request(progressPrefix+tale.id,run).finally(()=>{busy=false});
+    // A browser may expose Web Locks while denying permission to take one.
+    let acquired=false;
+    navigator.locks.request(progressPrefix+tale.id,()=>{acquired=true;run()})
+      .catch(error=>{if (acquired) throw error; run()})
+      .finally(()=>{busy=false});
   } else run();
 }
 
