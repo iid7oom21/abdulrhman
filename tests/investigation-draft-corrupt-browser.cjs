@@ -11,7 +11,8 @@ test('corrupt session draft is removed and new draft can be saved', async () => 
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://<scrubbed-url-domain>').catch(() => {});
+    await page.route('http://<scrubbed-url-domain>/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>RAVEN test</title>' }));
+    await page.goto('http://<scrubbed-url-domain>');
     await page.setContent('<iframe id="site-content"></iframe>');
     const key = 'raven.investigation.draft.v1.' + encodeURIComponent(JSON.stringify(['case1', 'v1', 'sessionA']));
     await page.evaluate(k => sessionStorage.setItem(k, '{invalid-json'), key);
@@ -21,7 +22,7 @@ test('corrupt session draft is removed and new draft can be saved', async () => 
       node.srcdoc = '<html><body data-investigation-lab><form id="lab-link-form"><textarea id="lab-link-note"></textarea></form></body></html>';
     });
     await frame.locator('#lab-link-note').waitFor();
-    await frame.locator('#lab-link-note').evaluate(el => document.dispatchEvent(new CustomEvent('raven:case-view', { detail: { caseId: 'case1', contentVersion: 'v1', sessionId: 'sessionA' } })));
+    await frame.locator('#lab-link-note').evaluate(() => document.dispatchEvent(new CustomEvent('raven:case-view', { detail: { caseId: 'case1', contentVersion: 'v1', sessionId: 'sessionA' } })));
     assert.equal(await page.evaluate(k => sessionStorage.getItem(k), key), null);
     await frame.locator('#lab-link-note').fill('RECOVERED_NOTE');
     const saved = await page.evaluate(k => sessionStorage.getItem(k), key);
