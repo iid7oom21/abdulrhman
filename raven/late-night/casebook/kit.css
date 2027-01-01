@@ -1,0 +1,95 @@
+.b4-game{min-width:0;line-height:1.7;overflow-wrap:anywhere}
+.b4-game *{min-width:0}
+.b4-game h2{font-size:clamp(1.3rem,3vw,1.8rem);margin:0 0 12px;color:var(--paper)}
+.b4-game h3{font-size:1.1rem;margin:16px 0 8px;color:var(--gold-hi)}
+.b4-game p{margin:0 0 12px;max-width:76ch}
+.b4-intro,.b4-panel,.b4-hints,.b4-level-end,.b4-results{border:1px solid var(--edge-brass);border-radius:3px;background:rgba(10,21,36,.7);padding:16px;margin:12px 0}
+.b4-level-end,.b4-results{border-color:var(--gold);border-inline-start:3px solid var(--gold)}
+.b4-rules{padding-inline-start:1.4rem;margin:0 0 12px}
+.b4-note,.b4-store{font-size:.875rem;color:var(--muted)}
+.b4-hud{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.b4-stat{flex:1 1 90px;border:1px solid var(--edge);border-radius:3px;padding:6px 10px;background:var(--surface)}
+.b4-stat-label{display:block;font-size:.8rem;color:var(--muted)}
+.b4-stat strong{font-size:1.15rem;color:var(--gold-hi)}
+.b4-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.b4-game button{min-width:44px;min-height:44px;border-radius:3px;white-space:normal;max-width:100%}
+.b4-game button.b4-primary{background:var(--gold);color:#02060d;font-weight:700;border-color:var(--gold)}
+.b4-game button[aria-pressed=true],.b4-game button.b4-selected{border-color:var(--gold-hi);background:var(--hover);box-shadow:inset 0 0 0 1px var(--gold-hi)}
+.b4-game button.b4-wrong{border-color:var(--crimson)}
+.b4-game :focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.b4-live{min-height:1.6em;color:var(--gold-hi)}
+.b4-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin:8px 0}
+.b4-choices button{width:100%;text-align:start}
+.b4-scroll{max-width:100%;overflow-x:auto}
+.b4-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.b4-table th,.b4-table td{border:1px solid var(--edge);padding:6px 8px;text-align:start;vertical-align:top}
+.b4-table th{color:var(--gold);font-weight:500;background:var(--surface)}
+.b4-table tr.b4-flag td{background:rgba(184,74,65,.18)}
+.b4-table tr.b4-pick td{background:rgba(140,196,228,.14)}
+.b4-night{border-inline-start:3px solid var(--gold);padding-inline-start:12px;margin:8px 0}
+.b4-night-label{color:var(--gold-hi)}
+.b4-dialog{color:var(--paper);background:#060e1b;border:1px solid var(--edge-brass);border-top:2px solid var(--gold);border-radius:3px;width:min(520px,calc(100% - 32px));padding:20px;font-family:inherit}
+.b4-dialog::backdrop{background:rgba(1,4,10,.85)}
+.b4-svg{display:block;width:100%;height:auto;max-width:560px;margin:8px auto;background:#050b14;border:1px solid var(--edge);border-radius:3px}
+.b4-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.875rem;color:var(--muted)}
+.b4-legend span::before{content:"";display:inline-block;width:18px;height:3px;margin-inline-end:6px;vertical-align:middle;background:currentColor}
+/* custody */
+.b4-chain{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.b4-chain li{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.b4-link{display:block;width:100%;text-align:start;padding:10px 12px}
+.b4-link .b4-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem;color:var(--muted)}
+.b4-link .b4-meta b{color:var(--paper);font-weight:500}
+.b4-seal{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:0 8px;font-size:.85rem}
+.b4-seal[data-state=broken]{color:#e08a82;border-style:dashed}
+.b4-seal[data-state=intact]{color:var(--sea)}
+/* clock */
+.b4-clockface{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.b4-time{font-size:2rem;letter-spacing:.08em;color:var(--gold-hi);font-variant-numeric:tabular-nums;direction:ltr}
+.b4-stepper{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.b4-clues{padding-inline-start:1.4rem}
+.b4-clues li{margin:4px 0}
+/* negative */
+.b4-film{display:block;width:100%;max-width:520px;height:auto;margin:8px auto;border:6px solid #1b1b1b;border-radius:4px;background:#0b0d12;image-rendering:pixelated;touch-action:manipulation}
+.b4-layers{display:flex;flex-wrap:wrap;gap:8px}
+.b4-pad{display:grid;grid-template-columns:repeat(3,minmax(44px,64px));gap:6px;margin:8px 0}
+.b4-pad button{font-size:1.2rem}
+/* tonight */
+.b4-steps{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.b4-steps li{border:1px solid var(--edge);border-radius:3px;padding:4px 10px;font-size:.9rem}
+.b4-steps li[aria-current=step]{border-color:var(--gold);color:var(--gold-hi)}
+.b4-steps li[data-done=true]{color:var(--sea)}
+@media(max-width:640px){.b4-intro,.b4-panel,.b4-hints,.b4-level-end,.b4-results{padding:12px}}
+@media(prefers-reduced-motion:reduce){.b4-game *{animation:none!important;transition:none!important}}
+
+.b4-case-card{display:block;border:1px solid var(--edge-brass);border-radius:3px;padding:14px;background:var(--surface)}
+.b4-case-card small{display:block;margin:6px 0}
+.b4-case-go{color:var(--gold)}
+
+.b4-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:.95rem;color:var(--muted)}
+.b4-seal{max-width:100%;border-radius:12px}
+body:has(.b4-game, .b4-case-card){font-size:1rem}
+body:has(.b4-game, .b4-case-card) :is(.night-heading,.night-bench,.night-bar,.night-mast,.night-foot){min-width:0;max-width:100%;overflow-wrap:anywhere}
+body:has(.b4-game, .b4-case-card) .night-bar{flex-wrap:wrap}
+body:has(.b4-game, .b4-case-card) .night-foot{flex-wrap:wrap}
+.b4-game button,.b4-game summary{overflow-wrap:anywhere}
+.b4-game summary{cursor:pointer;min-height:44px;color:var(--gold);align-content:center}
+.b4-table{table-layout:fixed;width:100%}
+.b4-table th,.b4-table td{overflow-wrap:anywhere;padding:6px 4px}
+.b4-scroll{overflow-x:visible}
+.b4-nodes{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:8px 0;font-size:.9rem}
+.b4-pad{direction:ltr;justify-content:center;margin-inline:auto}
+.b4-pad button{padding:4px}
+.b4-time{unicode-bidi:isolate;font-size:2rem;max-width:100%}
+.b4-stat{flex:1 1 5rem}
+.b4-clues{padding-inline-start:1.3rem}
+.b4-game:has(.b4-film) .b4-panel{overflow:hidden}
+.b4-night{padding-inline-end:4px}
+.b4-level-end{width:100%}
+.night-card.b4-case-card,.night-grid .night-card.b4-case-card{display:block;padding:16px;color:var(--paper);text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.night-card.b4-case-card>div{width:100%;grid-column:1/-1}
+.night-card.b4-case-card:hover{border-color:var(--gold)}
+.b4-legend{gap:6px 14px}
+@media(max-width:400px){
+ .b4-game .b4-stat{padding:6px 8px}
+ .b4-game .b4-stat-label{font-size:.8rem}
+}
