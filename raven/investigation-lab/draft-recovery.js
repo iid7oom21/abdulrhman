@@ -4,9 +4,25 @@
   const frame = document.getElementById('site-content');
   if (!frame) return;
   const prefix = 'raven.investigation.draft.v1.';
-  // Never delete drafts based on window.opener or navigation.type: a tab
-  // opened by another tab can navigate normally and must keep its own draft.
-  // Opener-based sessionStorage cloning needs a separately verified solution.
+  const marker = 'raven.investigation.draft.tab.v2';
+  // A child opened with an opener can inherit a snapshot of sessionStorage.
+  // Compare with the LIVE same-origin opener, not navigation.type/window.name.
+  // The child's own marker then survives its subsequent navigations.
+  try {
+    const stored = sessionStorage.getItem(marker);
+    let cloned = false;
+    if (stored && window.opener && !window.opener.closed) {
+      try { cloned = window.opener.sessionStorage.getItem(marker) === stored; }
+      catch (_) { /* Cross-origin opener: never delete uncertain data. */ }
+    }
+    if (cloned) {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const name = sessionStorage.key(i);
+        if (name?.startsWith(prefix)) sessionStorage.removeItem(name);
+      }
+    }
+    if (!stored || cloned) sessionStorage.setItem(marker, crypto.randomUUID());
+  } catch (_) { /* Storage unavailable: never interrupt typing or erase uncertain data. */ }
   let detach = () => {};
   const safe = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(value);
   function attach() {
