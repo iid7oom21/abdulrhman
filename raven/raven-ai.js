@@ -126,6 +126,12 @@
     if (!path) return hash.match(/^#game-([a-z\d-]+)$/)?.[1] || '';
     if (path==='arcade/') return hash.match(/^#([1-9]\d{0,2})$/)?.[1] || '';
     if (path==='ravnrise/') return 'ravnrise';
+    if (path==='dispatch/') {
+      // Drop any shared variant suffix before notifying the player.
+      const id=hash.match(/^#(entry-(?:1\d{2}|200))(?:~[a-zA-Z0-9_-]{1,38})?$/)?.[1] ||
+        hash.match(/^#((?:entry|case|short|club)-\d{1,3}|bell)$/)?.[1];
+      return id?'dispatch/'+id:'';
+    }
     if (path==='games/pier-seven/') {
       const area=new URLSearchParams(location.search).get('mission');
       return 'pier-'+(['film','ink','radio','rescue'].includes(area)?area:'home');
@@ -484,10 +490,16 @@
     if(play){
       if(activeKey===play && GAMES.play)return;
       try {
-        loadingGuide??=import(new URL('assets/game-guides.js',scriptURL).href);
-        const {gameGuide}=await loadingGuide;
+        loadingGuide??=import(new URL('assets/game-guides.js?v=desk-2',scriptURL).href);
+        const {gameGuide,material}=await loadingGuide;
         if(revision!==guideRevision)return;
-        const profile=gameGuide(play);
+        let profile;
+        if(play.startsWith('dispatch/')){
+          const {archiveGuide}=await import(new URL('assets/archive-guides.js',scriptURL).href);
+          if(revision!==guideRevision)return;
+          const entry=archiveGuide(play);
+          if(entry)profile=material(entry);
+        } else profile=gameGuide(play);
         if(profile){
           activeKey=play;
           GAMES.play=profile;
@@ -751,7 +763,7 @@
     return [0,true];
   }
   // The shared grip also works on the non-modal archive dialog.
-  const motion=import(new URL('assets/move-panel.js',scriptURL).href).catch(()=>null);
+  const motion=import(new URL('assets/move-panel.js?v=touch-2',scriptURL).href).catch(()=>null);
   function bindMovement(){
     motion.then(module=>{
       if(!module)return;

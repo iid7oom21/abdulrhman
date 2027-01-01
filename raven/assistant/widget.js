@@ -1,4 +1,4 @@
-import {attachPanelMove} from '../assets/move-panel.js';
+import {attachPanelMove} from '../assets/move-panel.js?v=touch-2';
 // Public visitor assistance only. This module never reads game state or owns audio.
 export const LIMITS = Object.freeze({ prompt: 1200, reply: 2400, history: 8, historyChars: 9600, turns: 12,
   timeout: 45000, visitorQuestions: 10, visitorWindow: 10 * 60 * 1000 });

@@ -27,3 +27,26 @@ test('Eden has a local starting point and three legible hints for every catalogu
     assert.equal(gameGuide(key),undefined)
   }
 })
+
+test('Archive clues use only public catalogue rows and never accept a shared variant',async()=>{
+  const {archiveGuide}=await import('../raven/assets/archive-guides.js')
+  const {material}=await import('../raven/assets/game-guides.js')
+  const keys=['bell']
+  for(const [prefix,first,last] of [['entry',101,250],['case',1,25],['club',76,100],['short',51,75]]){
+    for(let n=first;n<=last;n++)keys.push(prefix+'-'+n)
+  }
+  for(const entry of keys){
+    const raw=archiveGuide('dispatch/'+entry)
+    assert.ok(raw,entry)
+    const card=material(raw)
+    for(const line of [card.name,card.start,...card.hints.flat()]){
+      assert.equal(typeof line,'string',entry)
+      assert.ok(line.trim(),entry)
+      assert.doesNotMatch(line,/undefined|https?:\/\//,entry)
+    }
+  }
+  assert.equal(keys.length,226)
+  for(const key of ['dispatch/entry-113~note','dispatch/entry-99','dispatch/short-100','dispatch/case-26','dispatch/club-75']){
+    assert.equal(archiveGuide(key),undefined,key)
+  }
+})

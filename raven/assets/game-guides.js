@@ -80,7 +80,7 @@ const techniques = [
   ['رايفن','اختر نقطة في المشهد وراقب أثر كل خطوة عليها.','ارجع لأول تفصيل تغيّر. وش ممكن تجرّب فيه غير المرة الأولى؟']
 ]
 
-function material([name, start, second, third]) {
+export function material([name, start, second, third]) {
   const deeper = second || 'جرّب خطوة واحدة وراقب وش يتغيّر بعدها.'
   const last = third || 'راجع الهدف الأول. اختبر أقرب احتمال وقارن النتيجة بالمحاولة السابقة.'
   return { name, start, character:'raven', hints:[

@@ -444,3 +444,43 @@ test('Eden follows a quick game and the changing Pier Seven desks inside the pla
   await expect(ui.locator('#rai-log')).not.toContainText('ساعات المكان');
   assert.equal(requests.length,0);
 });
+
+test('Eden follows archive navigation, removes the previous file and keeps the guide local',async t=>{
+  const {ui,page,requests}=await pageFor(t,'raven/dispatch/?lang=ar#entry-201');
+  await ui.locator('#rai-launch').tap();
+  await expect(ui.locator('#rai-summary')).toContainText('تناقض الحارس');
+  const frame=page.frameLocator('#site-content');
+  const go=async hash=>frame.locator('html').evaluate((el,hash)=>{el.ownerDocument.defaultView.location.hash=hash},hash);
+  await go('case-1');
+  await expect(ui.locator('#rai-summary')).toContainText('تحدّي قطع اللقطة');
+  await expect(ui.locator('#rai-log')).not.toContainText('تناقض الحارس');
+  await go('bell');
+  await expect(ui.locator('#rai-summary')).toContainText('مفتاح النزيل');
+  await go('patrol');
+  await expect(ui.locator('#rai-game')).toHaveValue('shift');
+  await expect(ui.locator('#rai-game option[value="play"]')).toHaveCount(0);
+  assert.equal(requests.length,0);
+});
+
+test('A completed header touch works without a browser-generated click and a swipe never activates the button',async t=>{
+  const {ui,page}=await pageFor(t,'raven/?lang=ar#eden')
+  await page.frameLocator('#site-content').locator('#eden .edenDoor').tap()
+  await expect(ui).toHaveAttribute('data-window','')
+  const size=ui.locator('#rai-size')
+  // Synthetic TouchEvents reproduce touchend without the compatibility click.
+  const touch=dx=>size.evaluate((button,dx)=>{
+    const box=button.getBoundingClientRect(), x=box.x+box.width/2, y=box.y+box.height/2
+    const point=offset=>new Touch({identifier:2,target:button,clientX:x+offset,clientY:y})
+    const send=(type,touch)=>button.dispatchEvent(new TouchEvent(type,{
+      bubbles:true,cancelable:true,composed:true,changedTouches:[touch],touches:type==='touchstart'?[touch]:[]
+    }))
+    send('touchstart',point(0))
+    send('touchend',point(dx))
+  },dx)
+  await touch(50)
+  await expect(ui).not.toHaveAttribute('data-compact','')
+  await touch(1)
+  await expect(ui).toHaveAttribute('data-compact','')
+  await size.tap()
+  await expect(ui).not.toHaveAttribute('data-compact','')
+})
