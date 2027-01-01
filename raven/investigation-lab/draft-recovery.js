@@ -13,9 +13,9 @@
     const note = doc.getElementById('lab-link-note');
     const form = doc.getElementById('lab-link-form');
     if (!note || !form) return;
-    let key = null, blocked = false;
+    let key = null, blocked = false, changingScope = false;
     function store() {
-      if (!key || blocked || note.disabled) return;
+      if (!key || blocked || changingScope || note.disabled) return;
       try {
         const value = note.value.slice(0, 800);
         if (value.trim()) sessionStorage.setItem(key, JSON.stringify({ version: 1, note: value }));
@@ -28,25 +28,28 @@
       const next = safe(state?.caseId) && safe(state?.contentVersion) && typeof tag === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(tag)
         ? 'raven.investigation.draft.v1.' + encodeURIComponent(JSON.stringify([state.caseId, state.contentVersion, tag])) : null;
       if (next === key) return;
-      // Preserve the previous scope's stored draft, but never carry its text into
-      // another case, content version, or session. A missing identity is read-only.
       const hadScope = key !== null;
-      key = next;
-      blocked = false;
-      if (hadScope && note.value) {
-        note.value = '';
-        note.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (!key || note.value.trim()) return;
+      changingScope = true;
       try {
-        const raw = sessionStorage.getItem(key);
-        if (!raw) return;
-        if (raw.length > 2000) { blocked = true; return; }
-        const data = JSON.parse(raw);
-        if (data?.version !== 1 || typeof data.note !== 'string' || data.note.length > 800) { blocked = true; return; }
-        note.value = data.note;
-        note.dispatchEvent(new Event('input', { bubbles: true }));
-      } catch (_) { blocked = true; }
+        key = next;
+        blocked = false;
+        // Never copy a prior case's private text into the new session. Avoid
+        // writing this temporary clear into the new session's saved draft.
+        if (hadScope && note.value) {
+          note.value = '';
+          note.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (!key || note.value.trim()) return;
+        try {
+          const raw = sessionStorage.getItem(key);
+          if (!raw) return;
+          if (raw.length > 2000) { blocked = true; return; }
+          const data = JSON.parse(raw);
+          if (data?.version !== 1 || typeof data.note !== 'string' || data.note.length > 800) { blocked = true; return; }
+          note.value = data.note;
+          note.dispatchEvent(new Event('input', { bubbles: true }));
+        } catch (_) { blocked = true; }
+      } finally { changingScope = false; }
     }
     const afterSubmit = () => queueMicrotask(store);
     note.addEventListener('input', store);
