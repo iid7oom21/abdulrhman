@@ -35,7 +35,12 @@ export const activities=[
 ['curtain-party','حفلة خلف الستارة','Behind the curtain',3,3,'أعطِ إشارة','Call a cue'],
 ['nightshift-window','نافذة فوق البحر','Window above the sea',3,3,'أخرج المشهد','Direct the scene'],
 ['nightshift-seat','مقعد حُجز لشخص لن يأتي','A Seat Kept for Someone Who Won’t Come',10,3,'ادخل شباك التذاكر','Open the ticket window'],
-['sound-museum','متحف الأصوات المنسيّة','Museum of forgotten sounds',3,3,'ركّب بطاقة بريدية','Arrange a postcard']
+['sound-museum','متحف الأصوات المنسيّة','Museum of forgotten sounds',3,3,'ركّب بطاقة بريدية','Arrange a postcard'],
+['third-witness','الشاهد الثالث','The Third Witness',6,0,'رتّب الشهادات','Order the testimonies'],
+['echo-room','غرفة الصدى','The Echo Room',5,0,'تتبّع الصدى','Trace the echo'],
+['shadow-map','خريطة الظلال','Map of Shadows',5,0,'اقرأ الظلال','Read the shadows'],
+['memory-lock','القفل ذو الذاكرة','The Lock with a Memory',6,0,'اكسر الرمز','Break the code'],
+['lost-montage','المونتاج المفقود','The Lost Montage',5,0,'رتّب اللقطات','Order the frames']
 ];
 export const extras=[
 ['time-door','عندي دقيقتين','I have two minutes'],['three-evening','أمسية من ثلاثة فصول','A three-chapter evening'],
