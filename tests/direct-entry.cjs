@@ -1,10 +1,10 @@
-// An ordinary first visit should never require either of the old welcome buttons.
+// The fixture requests reduced motion. No introduction or welcome gate should interrupt it.
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {expect}=require('playwright/test');
 const {visit}=require('./support/local-pages.cjs');
 for(const [width,route] of [[360,''],[390,'?v=moon-1'],[980,'?v=a30bde0'],[1280,'?lang=en']]){
-  test('first visit, refresh and back go straight to the project at '+width, async t=>{
+  test('reduced motion: first visit, refresh and back go straight to the project at '+width, async t=>{
     const {page,frame}=await visit(t,route,width);
     const directly=async()=>{
       await expect(frame.locator('#hall-taif')).toBeVisible();
@@ -23,7 +23,7 @@ for(const [width,route] of [[360,''],[390,'?v=moon-1'],[980,'?v=a30bde0'],[1280,
     await directly();
   });
 }
-test('the original introduction is optional and returns directly to the project',async t=>{
+test('reduced motion: the introduction is available from the menu and returns to the project',async t=>{
   const {page,frame}=await visit(t,'',390);
   await frame.locator('#ravenMenuToggle').click();
   await expect(frame.locator('#raven-watch-intro')).toHaveAttribute('href','../assets/intro/raven-worlds.mp4');

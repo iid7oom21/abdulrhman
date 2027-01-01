@@ -1,6 +1,6 @@
 // The host owns one soundtrack while the content document changes.
 import { createSoundtrack } from './site-audio.js?v=midnight-1';
-import { createPrologue } from './site-prologue.js?v=intro-2';
+import { createPrologue, prologueDue } from './site-prologue.js?v=arrival-1';
 
 import './site-reading.js?v=moon-1';
 
@@ -252,17 +252,22 @@ function navigate(value) {
   return true;
 }
 
-// A bare URL always opens the project. The original film is available only
-// when the visitor explicitly chooses it from the homepage menu.
+// Replay from the menu must come from the active home frame.
 function playIntro(child) {
-  if (!currentChild() || child !== frame.contentWindow || destination.url.pathname !== homePath ||
-      typeof HTMLDialogElement === 'undefined') return false;
+  if (!currentChild() || child !== frame.contentWindow || destination.url.pathname !== homePath) return false;
+  return openIntro(false);
+}
+
+// On entry the film starts in the host while the home frame loads behind it.
+// The frame sees entryOpen before its own muted cover can start.
+function openIntro(automatic) {
+  if (typeof HTMLDialogElement === 'undefined' || window.RavenDoor?.open === false) return false;
   if (introDialog?.open) return true;
   const dialog = document.createElement('dialog');
   dialog.id = 'raven-intro-film';
   dialog.className = 'archive-entry';
-  dialog.lang = document.documentElement.lang;
-  dialog.dir = document.documentElement.dir;
+  dialog.lang = automatic ? (destination.url.searchParams.get('lang') === 'en' ? 'en' : 'ar') : document.documentElement.lang;
+  dialog.dir = dialog.lang === 'en' ? 'ltr' : 'rtl';
   dialog.setAttribute('aria-label', dialog.lang === 'en' ? 'RAVEN introduction' : 'مقدمة رايفن');
   const origin = loadedDocument;
   const film = createPrologue({root, dialog, landing:dialog, onClose: () => dialog.close()});
@@ -272,16 +277,17 @@ function playIntro(child) {
     if (introDialog !== dialog) return;
     introDialog = null;
     soundtrack.setMediaActive(childPlaying);
-    if (currentChild() && origin === loadedDocument) {
-      origin.dispatchEvent(new Event('raven:intro-complete'));
-      origin.getElementById('ravenMenuToggle')?.focus({preventScroll:true});
+    const home = frame.contentDocument;
+    if (home && destination.url.pathname === homePath && (automatic || home === origin)) {
+      home.dispatchEvent(new Event('raven:intro-complete'));
+      if (!automatic) home.getElementById('ravenMenuToggle')?.focus({preventScroll:true});
     }
   }, {once:true});
   document.body.append(dialog);
   try { dialog.showModal(); } catch { dialog.remove(); return false; }
   introDialog = dialog;
   soundtrack.setMediaActive(true);
-  origin.getElementById('ravenHeroMotion')?.pause();
+  origin?.getElementById('ravenHeroMotion')?.pause();
   film.play({sound:true});
   return true;
 }
@@ -415,8 +421,18 @@ window.addEventListener('popstate', event => {
 });
 // A refreshed world page names itself here; see site-bridge.js.
 const initial = route(history.state?.page || location.href) || new URL('raven/', root);
+const freshHome = initial.pathname === homePath && !initial.hash && !history.state?.ravenShell;
 if (initial.pathname === episodesPath && initial.searchParams.has('episode') && !history.state?.ravenShell) arriveViaGallery(initial, false);
 else {
   updateHistory(initial, false, history.state?.childState, history.state?.view);
   show(initial, history.state?.childState, history.state?.view);
+}
+if (freshHome) {
+  const startIntro = () => {
+    if (window.RavenDoor?.open === false) return;
+    document.removeEventListener('raven:access', startIntro);
+    if (destination.url === initial && prologueDue(initial.searchParams.get('intro') === '1')) openIntro(true);
+  };
+  if (window.RavenDoor?.open === false) document.addEventListener('raven:access', startIntro);
+  else startIntro();
 }

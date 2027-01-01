@@ -625,6 +625,12 @@ body.is-gaming > :is(.site-player, [data-raven-visitor-widget]) { display:none; 
   mask:var(--sign) center/contain no-repeat;
 }
 .archive-entry .prologue-sound { bottom:var(--edge); inset-inline-start:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)); }
+.archive-entry .prologue.needs-sound .prologue-sound {
+  color:#20170b;
+  border-color:#ffdda3;
+  background:linear-gradient(110deg,#daa758,#ffdda3);
+}
+.prologue.needs-sound .prologue-sound::before { background:currentColor; }
 .archive-entry .prologue-skip { bottom:var(--edge); inset-inline-end:max(1rem,env(safe-area-inset-left),env(safe-area-inset-right)); }
 .prologue-sound { --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.8a7.5 7.5 0 0 1 0 10.4'/%3E%3C/svg%3E"); }
 .is-muted .prologue-sound { --sign:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E"); }
