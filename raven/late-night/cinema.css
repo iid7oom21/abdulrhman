@@ -1,0 +1,24 @@
+/* Artwork and bilingual story presentation for the twenty mystery games. */
+.cinema-thumb{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin:0 0 10px;border-radius:3px}
+.my-b2-list .cinema-thumb{max-height:220px}
+.cinema-story{box-sizing:border-box;min-width:0;margin:0 0 16px;padding:14px;border-inline-start:3px solid #d6b675;border-radius:3px;background:#0c1016;color:#f4f0e7;line-height:1.8;overflow-wrap:anywhere}
+.cinema-story p,.cinema-level p{margin:0 0 .55em}
+.cinema-story p:last-child,.cinema-level p:last-child{margin-bottom:0}
+.cinema-story h3{margin:0 0 .5em;color:#e8ca91;font-size:1.05rem}
+.cinema-story .cinema-hook{font-size:1.12em;color:#fff8e9;font-weight:600}
+.cinema-story .cinema-stakes{margin-top:10px;color:#f0dda9}
+.my-stage.cinema-stage,.b4-stage.cinema-stage{
+ scroll-margin-top:80px;
+ box-sizing:border-box;min-width:0;padding:clamp(8px,2.5vw,22px);border-radius:4px;
+ background-color:#080a0e;
+ background-image:linear-gradient(rgba(8,10,14,.62),rgba(8,10,14,.74)),var(--cinema-scene);
+ background-size:cover;background-position:center top;background-repeat:no-repeat;
+ color:#f4f0e7;
+}
+.cinema-level{box-sizing:border-box;min-width:0;margin:0 0 14px;padding:10px 12px;border:1px solid rgba(214,182,117,.45);border-radius:3px;background:rgba(8,10,14,.94);color:#f4f0e7;line-height:1.75;overflow-wrap:anywhere}
+.cinema-level .cinema-reveal{color:#e8ca91}
+.cinema-flavor{box-sizing:border-box;padding:6px 10px;border-radius:3px;background:#0c1016;color:#e8ca91;line-height:1.7;overflow-wrap:anywhere}
+@media (max-width:480px){
+ .cinema-story{padding:11px}
+ .cinema-story .cinema-hook{font-size:1.04em}
+}

@@ -97,7 +97,7 @@ function explain(puzzle, game, t, lang) {
 
 startGame({
   id: 'handless-clock',
-  title: ['ساعة بلا عقارب', 'The Clock Without Hands'],
+  title: ['الساعة الثالثة عشرة', 'The Thirteenth Hour'],
   intro: ['استنتج الوقت الدقيق من أدلة الضوء والصوت والمدّ.', 'Deduce the exact time from clues of light, sound and tide.'],
   rules: [
     ['اقرأ الأدلة كلها قبل أن تختار الوقت.', 'Read all the clues before choosing a time.'],

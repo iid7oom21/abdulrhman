@@ -1,3 +1,6 @@
+import {createCinema} from '../cinema.js';
+import stories from './stories.js';
+const cinema = createCinema(stories);
 // Shell for the batch-4 RAVEN mystery games (custody chain, last call, handless clock, negative, case of the night).
 // Self-contained: uses only the Late Night page shell and its local draft store.
 import {mount, element, action} from '../night-shell.js';
@@ -143,7 +146,7 @@ export function startGame(config) {
           if (run.phase !== 'play') return;
           run.mistakes++;
           if (next) run.game = next;
-          liveText = message || t('محاولة غير صحيحة.', 'Not quite right.');
+          liveText = cinema.mistake(config.id, message || t('محاولة غير صحيحة.', 'Not quite right.'), t);
           persist(); focusKey = key ?? null; redraw();
         },
         win(next, message) {
@@ -192,6 +195,8 @@ export function startGame(config) {
       ? t('لم يتأكد الحفظ على هذا الجهاز؛ تقدر تكمل اللعب هنا.', 'Saving on this device was not confirmed; you can keep playing here.')
       : t('يُحفظ تقدمك محليًا في هذا المتصفح على هذا الجهاز فقط.', 'Your progress is saved locally in this browser, on this device only.'), 'b4-store');
     wrap.append(store);
+
+    cinema.decorate(root, config.id, run, t);
 
     if (focusKey) {
       const target = [...root.querySelectorAll('[data-focus-key]')].find(n => n.dataset.focusKey === focusKey && !n.disabled);

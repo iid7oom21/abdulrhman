@@ -125,7 +125,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'scattered-archive',
-  title: ['الأرشيف المبعثر', 'The Scattered Archive'],
+  title: ['ملفات لا تُغلق', 'Files Never Closed'],
   intro: ['بطاقات مبعثرة وقاعدة فرز سرية. اختبر، لاحظ، ثم اكتشف القاعدة.', 'Scattered cards and a secret sorting rule. Test, observe, then discover the rule.'],
   rules: [
     ['كل بطاقة لها شكل ولون حبر ورقم، وقد تحمل ختمًا أحمر في الزاوية.', 'Each card has a shape, an ink colour and a number, and may carry a red seal in the corner.'],

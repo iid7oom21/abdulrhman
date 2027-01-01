@@ -1,5 +1,9 @@
 // Shared shell for the RAVEN mystery games in ./mystery/.
 // Uses the Late Night page shell (language toggle, header, footer) and its local draft store.
+import {createCinema} from '../cinema.js';
+import stories from './stories.js';
+const cinema = createCinema(stories);
+
 import {mount, element, action} from '../night-shell.js';
 
 export {element, action};
@@ -122,7 +126,7 @@ export function startGame(config) {
           if (run.phase !== 'play') return;
           run.mistakes++;
           if (next) run.game = next;
-          liveText = message || t('محاولة غير صحيحة.', 'Not quite right.');
+          liveText = cinema.mistake(config.id, message || t('محاولة غير صحيحة.', 'Not quite right.'), t);
           persist(); focusKey = key ?? null; redraw();
         },
         win(next, message) {
@@ -171,6 +175,8 @@ export function startGame(config) {
       ? t('لم يتأكد الحفظ على هذا الجهاز؛ تقدر تكمل اللعب هنا.', 'Saving on this device was not confirmed; you can keep playing here.')
       : t('يُحفظ تقدمك محليًا في هذا المتصفح على هذا الجهاز فقط.', 'Your progress is saved locally in this browser, on this device only.'), 'my-store');
     wrap.append(store);
+
+    cinema.decorate(root, config.id, run, t);
 
     if (focusKey) {
       const target = [...root.querySelectorAll('[data-focus-key]')].find(n => n.dataset.focusKey === focusKey && !n.disabled);

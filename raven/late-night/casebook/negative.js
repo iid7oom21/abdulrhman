@@ -166,7 +166,7 @@ function explain(puzzle, game, t, lang) {
 
 startGame({
   id: 'negative-film',
-  title: ['نيغاتيف', 'Negative'],
+  title: ['الوجه الآخر للصورة', 'The Other Side of the Picture'],
   intro: ['اعكس طبقات الفيلم السالب وطابقها حتى تظهر الرسالة.', 'Invert and align the film-negative layers until the message appears.'],
   rules: [
     ['اختر طبقة، ثم حرّكها بالأسهم أو بأزرار الاتجاه.', 'Choose a layer, then move it with the arrow keys or direction buttons.'],

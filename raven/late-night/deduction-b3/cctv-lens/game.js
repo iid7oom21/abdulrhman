@@ -221,7 +221,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'cctv-lens',
-  title: ['عدسة المراقبة', 'The Surveillance Lens'],
+  title: ['عينٌ لا تنام', 'The Eye That Never Sleeps'],
   intro: ['لقطتان من كاميرا غرفة واحدة في وقتين مختلفين. جد ما تغيّر، ثم فسّره.', 'Two frames from one room camera at different times. Find what changed, then explain it.'],
   rules: [
     ['قارن اللقطة الأولى بالثانية: قد يتحرك غرض أو يختفي أو يتغير حاله.', 'Compare the first frame with the second: an object may move, disappear or change state.'],
