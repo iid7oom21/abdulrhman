@@ -33,22 +33,28 @@
       try {
         key = next;
         blocked = false;
-        // Never copy a prior case's private text into the new session. Avoid
-        // writing this temporary clear into the new session's saved draft.
         if (hadScope && note.value) {
           note.value = '';
           note.dispatchEvent(new Event('input', { bubbles: true }));
         }
         if (!key || note.value.trim()) return;
+        let raw;
+        try { raw = sessionStorage.getItem(key); }
+        catch (_) { blocked = true; return; }
+        if (!raw) return;
+        let data;
         try {
-          const raw = sessionStorage.getItem(key);
-          if (!raw) return;
-          if (raw.length > 2000) { blocked = true; return; }
-          const data = JSON.parse(raw);
-          if (data?.version !== 1 || typeof data.note !== 'string' || data.note.length > 800) { blocked = true; return; }
-          note.value = data.note;
-          note.dispatchEvent(new Event('input', { bubbles: true }));
-        } catch (_) { blocked = true; }
+          if (raw.length > 2000) throw new Error('Oversized draft');
+          data = JSON.parse(raw);
+          if (data?.version !== 1 || typeof data.note !== 'string' || data.note.length > 800) throw new Error('Invalid draft');
+        } catch (_) {
+          // A corrupt entry must not permanently disable saving new notes.
+          // Never overwrite another scope; only discard this exact invalid entry.
+          try { sessionStorage.removeItem(key); } catch (_) { blocked = true; }
+          return;
+        }
+        note.value = data.note;
+        note.dispatchEvent(new Event('input', { bubbles: true }));
       } finally { changingScope = false; }
     }
     const afterSubmit = () => queueMicrotask(store);
