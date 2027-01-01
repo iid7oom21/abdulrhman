@@ -9,7 +9,10 @@ const origin = 'http://<scrubbed-url-domain>';
 const html = '<!doctype html><iframe id="site-content"></iframe>';
 async function attach(page) {
   await page.addScriptTag({ content: script });
-  await page.locator('#site-content').evaluate(el => { el.srcdoc = '<body data-investigation-lab><form id="lab-link-form"><textarea id="lab-link-note"></textarea></form></body>'; });
+  await page.locator('#site-content').evaluate(el => new Promise(resolve => {
+    el.addEventListener('load', resolve, { once: true });
+    el.srcdoc = '<body data-investigation-lab><form id="lab-link-form"><textarea id="lab-link-note"></textarea></form></body>';
+  }));
   const note = page.frameLocator('#site-content').locator('#lab-link-note');
   await note.waitFor();
   await note.evaluate(() => document.dispatchEvent(new CustomEvent('raven:case-view', { detail: { caseId:'case1', contentVersion:'v1', sessionId:'sessionA' } })));
