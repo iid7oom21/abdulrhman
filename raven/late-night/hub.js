@@ -1,6 +1,6 @@
 import { cover } from '../assets/home/covers.js?v=moon-1';
 import {mount, element, link} from './night-shell.js?v=polish-1';
-import {activities, sections, extras, featured} from './catalog.js?v=polish-1';
+import {activities, sections, extras, featured} from './catalog.js?v=ash-3';
 
 // Returning players can still find the renamed games by their former titles.
 const formerTitles = new Map([

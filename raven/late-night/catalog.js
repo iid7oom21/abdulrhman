@@ -40,7 +40,8 @@ export const activities=[
 ['echo-room','غرفة تتنفّس','The Breathing Room',5,0,'صوت خافت في غرفة مظلمة. حدّد مصدره من اتجاه الصدى وقوته قبل أن يصمت.','A faint sound in a dark room. Find its source by the echo’s direction and strength before it falls silent.'],
 ['shadow-map','حيث يسقط الظل','Where the Shadow Falls',5,0,'صورة بلا ساعة ولا تاريخ. الظلال وحدها تعرف متى التُقطت، وإلى أين كانت الشمس.','A photo with no clock and no date. Only the shadows know when it was taken, and where the sun stood.'],
 ['memory-lock','الخزنة تتذكّر','The Safe Remembers',6,0,'قفل يتذكر كل محاولة سابقة، ويكذب مرة واحدة فقط. جد الكذبة، يُفتح الباب.','A lock that remembers every earlier attempt, and lies only once. Find the lie, and the door opens.'],
-['lost-montage','الثانية المفقودة','The Missing Second',5,0,'لقطة واحدة قُطعت وتبعثرت إطاراتها. أعد ترتيبها، واعرف ما الذي أراد أحدهم إخفاءه.','One take was cut and its frames scattered. Put them back in order, and learn what someone wanted hidden.']
+['lost-montage','الثانية المفقودة','The Missing Second',5,0,'لقطة واحدة قُطعت وتبعثرت إطاراتها. أعد ترتيبها، واعرف ما الذي أراد أحدهم إخفاءه.','One take was cut and its frames scattered. Put them back in order, and learn what someone wanted hidden.'],
+['ash-harbor','مرسى الرماد','Ash Harbor',30,0,'ادخل الضباب','Enter the fog']
 ];
 export const extras=[
 ['time-door','عندي دقيقتين','I have two minutes'],['three-evening','أمسية من ثلاثة فصول','A three-chapter evening'],
