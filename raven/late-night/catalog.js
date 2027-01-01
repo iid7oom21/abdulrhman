@@ -40,7 +40,8 @@ export const activities=[
 ['echo-room','غرفة الصدى','The Echo Room',5,0,'تتبّع الصدى','Trace the echo'],
 ['shadow-map','خريطة الظلال','Map of Shadows',5,0,'اقرأ الظلال','Read the shadows'],
 ['memory-lock','القفل ذو الذاكرة','The Lock with a Memory',6,0,'اكسر الرمز','Break the code'],
-['lost-montage','المونتاج المفقود','The Lost Montage',5,0,'رتّب اللقطات','Order the frames']
+['lost-montage','المونتاج المفقود','The Lost Montage',5,0,'رتّب اللقطات','Order the frames'],
+['ash-harbor','مرسى الرماد','Ash Harbor',30,0,'ادخل الضباب','Enter the fog']
 ];
 export const extras=[
 ['time-door','عندي دقيقتين','I have two minutes'],['three-evening','أمسية من ثلاثة فصول','A three-chapter evening'],
