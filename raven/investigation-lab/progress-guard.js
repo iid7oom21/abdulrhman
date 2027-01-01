@@ -1,4 +1,4 @@
-/* Protect unfinished investigation notes without changing story or storage. */
+/* Protect unfinished investigation notes without changing story or visual design. */
 (() => {
   'use strict';
   const frame = document.getElementById('site-content');
@@ -35,5 +35,9 @@
   window.addEventListener('beforeunload', beforeUnload);
   frame.addEventListener('load', attach);
   window.addEventListener('pagehide', teardown);
+  const recovery = document.createElement('script');
+  recovery.defer = true;
+  recovery.src = './draft-recovery.js?v=1';
+  document.head.append(recovery);
   attach();
 })();
