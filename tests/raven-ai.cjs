@@ -274,8 +274,8 @@ for(const [width,height] of [[320,568],[375,667],[390,844],[414,896],[768,1024]]
       },{timeout:3600}).toBe(true);
     };
     await page.evaluate(()=>document.fonts.ready);
-    await frame.locator('#worlds').evaluate(el=>el.ownerDocument.fonts.ready);
-    await clear(frame.locator('#worlds li').last());
+    await frame.locator('#hero-games').evaluate(el=>el.ownerDocument.fonts.ready);
+    await clear(frame.locator('#hero-games li').last());
     await frame.locator('#hall-taif').click();
     await clear(frame.locator('#case .metadata'));
     await frame.locator('.start .primary').click();
@@ -291,6 +291,11 @@ for(const [width,height] of [[320,568],[375,667],[390,844],[414,896],[768,1024]]
 // Exercise pointer capture, keyboard placement and touch separately. No live assistant calls.
 async function assertInView(page,panel){
   const stage=page.viewportSize();
+  // The visual viewport and the compositor can settle on different frames
+  // after rotation. Require the new panel bounds before tapping its controls.
+  await expect.poll(()=>panel.evaluate(el=>parseInt(getComputedStyle(el).getPropertyValue('--float-width'))))
+    .toBe(stage.width-16);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const bar=await page.locator('.site-player').boundingBox();
   await expect.poll(async()=>{
     const b=await panel.boundingBox();
@@ -417,4 +422,25 @@ test('a delivered capture shortcut shades both the page and the framed view, the
   await expect(body).toHaveCSS('opacity','0');
   await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
   await expect(body).toHaveCSS('opacity','1');
+});
+
+test('Eden follows a quick game and the changing Pier Seven desks inside the player', async t=>{
+  const {page,ui,requests}=await pageFor(t,'raven/?lang=ar#game-19');
+  const home=page.frameLocator('#site-content');
+  await home.locator('#game-guide').tap();
+  await expect(ui.locator('#rai-game')).toHaveValue('play');
+  await expect(ui.locator('#rai-summary')).toContainText('الساعة الكاذبة');
+  await expect(ui.locator('#rai-log')).toContainText('ساعات المكان');
+  await ui.locator('#rai-close').tap();
+  await home.locator('#game-close').tap();
+  await expect(home.locator('#game-dialog')).toBeHidden();
+  await home.locator('#hero-games .pick-pier').tap();
+  await home.locator('[data-eden-play]').tap();
+  await expect(ui.locator('#rai-summary')).toContainText('نداء الرصيف ٧');
+  await ui.locator('#rai-close').tap();
+  await home.locator('#open-radio').tap();
+  await home.locator('[data-eden-play]').tap();
+  await expect(ui.locator('#rai-summary')).toContainText('صوت الموجة');
+  await expect(ui.locator('#rai-log')).not.toContainText('ساعات المكان');
+  assert.equal(requests.length,0);
 });

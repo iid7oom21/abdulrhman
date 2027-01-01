@@ -578,6 +578,13 @@ html:has(.rvnGaming) { overflow: hidden; }
   font: 500 1rem/1.55 var(--rvn-font-title);
 }
 .gameBar #game-close { padding-inline: .5rem; color: #facf92; }
+#game-dialog #game-guide { min-height:42px; min-width:42px; border:0; background:none; padding:0; border-radius:50% }
+#game-guide img { display:block; width:34px; height:34px; border-radius:50%; border:1px solid var(--rvn-glint) }
+@media(max-width:400px) {
+  #game-dialog .gameBar { gap:4px }
+  #game-dialog #game-close span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  #game-dialog #game-close { width:42px; min-width:42px; justify-content:center }
+}
 #game-view iframe { display: block; width: 100%; height: 100%; border: 0; }
 @media (max-width: 960px) { #home-shelf { --cols: 4; } }
 @media (max-width: 780px) { #home-shelf { --cols: 3; } }
@@ -1369,4 +1376,127 @@ button.socialIcon {
   :root:not([data-large-type]) #worlds .worldName { margin-block-start:.125rem; line-height:1.23; }
   :root:not([data-large-type]) #worlds :is(.worldKind,.homePoster>a) { line-height:1.28; }
   :root:not([data-large-type]) #worlds .taif-badge { inset-block-start:0; line-height:1.15; padding:.05rem .15rem; }
+}
+
+/* The first shelf goes straight to play. The six existing worlds keep their
+   addresses and keyboard order in a separate, always open directory. */
+.topPicks {
+  width:min(100% - 2 * var(--gutter), 54rem);
+  position:relative;
+  --caption:var(--soft);
+}
+.topPicks ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem clamp(.5rem,1.6vw,1.25rem); }
+.pick {
+  color:inherit; text-decoration:none; display:flex; flex-direction:column;
+  text-align:center; height:100%; min-height:44px;
+}
+.pickArt { position:relative; display:block; border-radius:.46rem; background:#0c1c2b; overflow:hidden; outline:1px solid #f4cd952e; outline-offset:-1px }
+.pickArt img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; transition:filter .22s, transform .32s }
+.pick-car img { object-position:50% 63% }
+.pick-harbor img { filter:brightness(1.65); object-position:50% 48% }
+.pickArt::after {
+  content:""; position:absolute; width:clamp(1.2rem, 4vw, 1.6rem); aspect-ratio:1;
+  inset-inline-end:5px; inset-block-end:5px; border-radius:50%; border:1px solid #fceac5bb;
+  background:#050b14ce url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23ffdfab' d='M7 5L15 10L7 15Z'/%3E%3C/svg%3E") center / cover;
+}
+.pick strong { display:block; overflow-wrap:anywhere; margin-top:.35rem; font:600 clamp(1rem,3.95vw,1.2rem)/1.36 var(--text); text-wrap:balance; flex:1 }
+.pickKind { display:block; color:var(--caption); font-size:clamp(.92rem,3.5vw,1rem); line-height:1.48 }
+.pick:is(:hover,:focus-visible) img { transform:scale(1.055) }
+.pick:is(:hover,:focus-visible) .pickArt::after { background-color:#122036; border-color:#ffe09d }
+#worlds {
+  display:block; margin:clamp(2.5rem,6vw,5rem) auto 0;
+  width:min(100% - 2*var(--gutter),var(--hall-width)); padding:0;
+  pointer-events:auto; text-shadow:none; color:var(--ink);
+}
+.destinations { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.8rem; align-items:center; margin-bottom:1.15rem }
+#worlds h2 { font-size:clamp(1.75rem,4.1vw,3rem) }
+#worlds .world { overflow-wrap:anywhere }
+#worlds .worldName { font-size:1.1rem; line-height:1.46; margin-inline:0 }
+#worlds :is(.worldKind,.homePoster>a) { font-size:1rem; line-height:1.56; margin-inline:0 }
+#worlds + .caseScene { padding-block-start:clamp(2.5rem,6vw,5rem) }
+#eden .edenIntro { font-size:clamp(1.04rem,2.5vw,1.22rem) }
+#eden .edenPlay { font-size:clamp(1.1rem,3vw,1.32rem) }
+#top .posterDoors a { font-size:clamp(1rem,3.7vw,1.17rem) }
+#top .hallLine { font-size:clamp(1.14rem,4.6vw,1.66rem) }
+@media (min-width:1180px), (min-width:900px) and (orientation:landscape) {
+  .topPicks {
+    grid-area:1/1; width:min(100% - 2*var(--gutter),90rem);
+    padding-block:var(--bar) .5rem; align-self:end; pointer-events:none;
+    text-shadow:0 1px 5px #000,0 1px 9px #000; color:#fff; --caption:#faf2e5;
+  }
+  .topPicks ul {
+    grid-template-columns:repeat(2,clamp(8.5rem,11.2vw,11rem));
+    grid-template-rows:repeat(3,auto); grid-auto-flow:column; justify-content:space-between;
+    gap:clamp(.5rem,1.3vh,1rem);
+  }
+  .pick { pointer-events:auto }
+  .pick strong { font-size:1.1rem; margin-inline:-.5rem }
+  .pickKind { font-size:.975rem }
+  #worlds ul { grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:1fr; grid-auto-flow:row }
+}
+@media (min-width:900px) and (max-height:800px) and (orientation:landscape) {
+  .topPicks ul { grid-template-columns:repeat(2,clamp(7.8rem, 19vh, 9.5rem)) }
+  .pick strong { font-size:1.05rem }
+}
+@media (max-width:520px) {
+  #worlds .worldName { font-size:1.025rem }
+  #worlds :is(.worldKind,.homePoster>a) { font-size:.96rem }
+  #eden .edenName { font-size:clamp(1.26rem,5vw,1.55rem) }
+  #top .posterDoors a { font-size:1rem; padding-inline:clamp(.4rem,2.55vw,.8rem) }
+  .pick:lang(en) strong { font-size:.97rem }
+}
+@media (max-width:379px) {
+  .pickKind { font-size:.89rem }
+  #top .posterDoors { gap:.42rem }
+  #top .posterDoors a { padding-inline:.45rem }
+  #top .hallLine { font-size:1.07rem }
+  #top .posterDoors .runtime { display:none }
+}
+@media (max-height:600px) and (orientation:portrait) {
+  :root:not([data-large-type]) .pickKind { display:none }
+  :root:not([data-large-type]) .topPicks ul { row-gap:.38rem }
+  :root:not([data-large-type]) .pickArt img { aspect-ratio:2/1; max-height:9vh }
+}
+:root[data-large-type] .pick strong { font-size:1.17rem }
+:root[data-large-type] .pickKind { font-size:1.045rem }
+:root[data-large-type] #worlds .worldName { font-size:1.2rem }
+:root[data-large-type] #worlds :is(.worldKind,.homePoster>a) { font-size:1.08rem }
+@media (max-width:480px) {
+  :root[data-large-type] .topPicks ul { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+.pierFeature {
+  display:grid; align-items:center; margin-block:clamp(1.5rem,4vw,2.5rem) 1.4rem;
+  position:relative; isolation:isolate; border-radius:.6rem; overflow:hidden;
+  background:#0a1826; color:#f4f5f3; min-height:clamp(18rem,35vw,25rem);
+}
+.pierFeature>img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:70% 30% }
+.pierFeature::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg, #04111ef5,#061523ae 38%, transparent 76%);
+}
+.pierFeature>div { width:min(58%,31rem); margin-right:auto; padding:clamp(1.25rem,4vw,3.5rem) }
+#workshops .pierFeature h3 { color:#ffe0a9; font-size:clamp(2.2rem,4.2vw,3.35rem) }
+.pierFeature p { font-size:clamp(1.15rem,2.3vw,1.32rem); margin-block:.4rem 1.25rem; line-height:1.7 }
+.missions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.9rem,2.2vw,1.8rem) }
+.missions article { display:flex; flex-direction:column; align-items:center; text-align:center }
+.missionArt { position:relative; overflow:hidden; border-radius:.5rem; width:100% }
+.missionArt img:first-child { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover }
+.missionArt .evidenceBoat { position:absolute; width:50%; height:auto; left:23%; bottom:24% }
+#after-show .missionArt::after {
+  content:''; position:absolute; inset:6%;
+  border-block:2px dashed #f3e9d992; border-inline:1px solid #f3e9d972;
+}
+#workshops .missions h3 { font-size:clamp(1.6rem,2.7vw,2rem); margin-block:.88rem .4rem }
+.missions p { flex:1; max-width:32ch; font-size:1.12rem; line-height:1.7; color:var(--soft); margin-bottom:1.1rem; text-wrap:pretty }
+#workshops :is(.plateButton,.lineButton,.quietLink) { font-size:1.09rem }
+#workshops .quietLink { display:inline-flex; align-items:center; min-height:44px; margin-top:.48rem }
+#late-night .plateButton { margin-bottom:.65rem }
+@media(max-width:760px) {
+  .pierFeature { align-items:end; min-height:24rem }
+  .pierFeature::after { background:linear-gradient(transparent, #05111dce 55%,#071320 95%) }
+  .pierFeature>div { padding:7rem 1.25rem 1.5rem; width:100% }
+  .pierFeature>img { object-position:86% 40% }
+  .missions { grid-template-columns:1fr; gap:1.8rem }
+  .missions article { max-width:30rem; margin-inline:auto }
+  .missions p { max-width:35ch; margin-bottom:.85rem }
 }

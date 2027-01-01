@@ -19,8 +19,8 @@ test('the entry offers the first screening and the Arabic investigation before a
   await expect(frame.locator('.rvnVisualScope').first()).toContainText('لا ينتقل');
   const sequence = await frame.locator('#main-content').evaluate(node => [...node.children].map(x=>x.id));
   await expect(frame.locator('#raven-17 .rvnHeroWatch')).toHaveAttribute('href', /episodes\//);
-  assert.equal(sequence[1], 'dialogue-preview');
-  assert.deepEqual(sequence,['eden','dialogue-preview','worlds-hub','behind-frame','contact-press']);
+  assert.equal(sequence[2], 'dialogue-preview');
+  assert.deepEqual(sequence,['eden','worlds','dialogue-preview','worlds-hub','behind-frame','contact-press']);
   assert.ok(await frame.locator('#last-shift').evaluate(node=>Boolean(node.compareDocumentPosition(document.getElementById('games')) & Node.DOCUMENT_POSITION_FOLLOWING)));
   await frame.locator('#hall-taif').tap();
   await frame.locator('.start .primary').tap();
@@ -131,8 +131,8 @@ for (const [width, lang] of [[320,'ar'],[390,'en'],[1280,'ar'],[1280,'en']]) {
     await expect(view.locator('html')).toHaveAttribute('dir',lang==='ar'?'rtl':'ltr');
     await expect(view.locator('body > header.hall')).toHaveCount(1);
     await expect(view.locator('main header.hall')).toHaveCount(0);
-    const regions = await view.locator('body > header.hall,main > section,body > footer').evaluateAll(nodes=>nodes.map(n=>n.id||n.localName));
-    assert.deepEqual(regions,['top','eden','dialogue-preview','worlds-hub','behind-frame','contact-press','footer']);
+    const regions = await view.locator('body > header.hall,main > section,main > nav,body > footer').evaluateAll(nodes=>nodes.map(n=>n.id||n.localName));
+    assert.deepEqual(regions,['top','eden','worlds','dialogue-preview','worlds-hub','behind-frame','contact-press','footer']);
     await expect(view.locator('#worlds-hub #home-query')).toHaveCount(1);
     await expect(view.locator('#worlds-hub #home-shuffle')).toHaveCount(1);
     const skip = view.locator('.rvnSkipLink');

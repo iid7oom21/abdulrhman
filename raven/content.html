@@ -32,8 +32,8 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-home-resume.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/featured-games.css?v=art-1" rel="stylesheet"/>
 <link href="./arcade/cards.css?v=desk-1" rel="stylesheet"/>
-<link href="./assets/raven-home-stage.css?v=eden-1" rel="stylesheet"/>
-<link rel="modulepreload" href="./assets/home-library.js?v=tales-1">
+<link href="./assets/raven-home-stage.css?v=pier-1" rel="stylesheet"/>
+<link rel="modulepreload" href="./assets/home-library.js?v=pier-1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWorkSeries","@id":"https://iid7oom21.github.io/abdulrhman/raven/#raven-17","name":"RAVEN 17","url":"https://iid7oom21.github.io/abdulrhman/raven/episodes/","image":"https://iid7oom21.github.io/abdulrhman/raven/assets/home/raven17-1536.webp","isPartOf":{"@id":"https://iid7oom21.github.io/abdulrhman/raven/#website"},"publisher":{"@id":"https://iid7oom21.github.io/abdulrhman/raven/#raven"}}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RAVEN">
@@ -149,7 +149,69 @@ if (window.self === window.top) import('./assistant/widget.js');
 
 </div>
 </div>
+<nav id="hero-games" class="topPicks" data-rvn-visual-label="strongest" aria-label="أقوى ألعاب رايفن">
+<ul>
+<li>
+  <a href="#game-deleted-name-night" class="pick pick-car">
+    <span class="pickArt"><img src="./assets/game-icons/deleted-name-night.webp" width="270" height="270" alt="" decoding="async"></span>
+    <strong data-rvn-visual="carGame">ليلة الاسم المحذوف</strong>
+    <span class="pickKind" data-rvn-visual="carGenre">قيادة وتحقيق</span>
+  </a>
+</li>
+<li>
+  <a href="#game-night-of-the-raven" class="pick pick-chase">
+    <span class="pickArt"><img src="./assets/game-icons/night-of-the-raven.webp" width="270" height="270" alt="" decoding="async"></span>
+    <strong data-rvn-visual="chaseGame">ليلة الغراب</strong>
+    <span class="pickKind" data-rvn-visual="chaseGenre">أكشن ومطاردة</span>
+  </a>
+</li>
+<li>
+  <a data-night-route="./late-night/ash-harbor.html" href="./late-night/ash-harbor.html?lang=ar" class="pick pick-harbor">
+    <span class="pickArt"><img src="./late-night/ash-harbor/art/ch1.webp" width="640" height="360" alt="" decoding="async"></span>
+    <strong data-rvn-visual="harborGame">مرسى الرماد</strong>
+    <span class="pickKind" data-rvn-visual="harborGenre">رعب نفسي</span>
+  </a>
+</li>
+<li>
+  <a data-night-route="./games/pier-seven/" href="./games/pier-seven/?lang=ar" class="pick pick-pier">
+    <span class="pickArt"><img src="./games/pier-seven/art/channel.webp" width="640" height="360" alt="" decoding="async"></span>
+    <strong data-rvn-visual="pierGame">نداء الرصيف ٧</strong>
+    <span class="pickKind" data-rvn-visual="pierGenre">ألغاز وإنقاذ</span>
+  </a>
+</li>
+<li>
+  <a href="#game-space-worm" class="pick pick-arena">
+    <span class="pickArt"><img src="./assets/game-icons/space-worm.webp" width="270" height="270" alt="" decoding="async"></span>
+    <strong data-rvn-visual="arenaGame">مسار الظلال</strong>
+    <span class="pickKind" data-rvn-visual="arenaGenre">معركة فرق</span>
+  </a>
+</li>
+<li>
+  <a href="#game-ravnrise" class="pick pick-leap">
+    <span class="pickArt"><img src="./assets/game-icons/ravnrise.webp" width="270" height="270" alt="" decoding="async"></span>
+    <strong data-rvn-visual="leapGame">صعود رايفن</strong>
+    <span class="pickKind" data-rvn-visual="leapGenre">قفز وتسلّق</span>
+  </a>
+</li>
+</ul>
+</nav>
+</header>
+<main id="main-content" tabindex="-1">
+<section class="edenGuide" id="eden" aria-labelledby="eden-name" hidden>
+  <button type="button" class="edenDoor" data-raven-ai-game="r17" aria-haspopup="dialog" aria-labelledby="eden-play eden-name" aria-describedby="eden-intro">
+    <span class="edenPortrait" aria-hidden="true">
+      <img src="./assets/home/eden.webp" width="512" height="512" alt="" decoding="async">
+    </span>
+    <span class="edenName" id="eden-name" data-rvn-visual="edenName">إيدن، دليلك في عالم رايفن</span>
+    <span class="edenIntro" id="eden-intro" data-rvn-visual="edenIntro">أدلّك على تجربة تناسبك، وإذا حيّرك دليل أعطيك تلميح بدون ما أحرق عليك.</span>
+    <span class="edenPlay">
+      <span id="eden-play" data-rvn-visual="edenPlay">العب مع الذكاء الاصطناعي</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+    </span>
+  </button>
+</section>
 <nav class="worlds" id="worlds" data-rvn-visual-label="worldsNav" aria-label="عوالم رايفن">
+<div class="destinations"><h2 data-rvn-visual="worldsNav">عوالم رايفن</h2><a href="#games" class="quietLink" data-rvn-visual="moreGames">كل الألعاب</a></div>
 <ul>
 <li class="world homePoster filmPoster" id="raven-17">
 <picture class="rvn-cover">
@@ -201,21 +263,6 @@ if (window.self === window.top) import('./assistant/widget.js');
 </li>
 </ul>
 </nav>
-</header>
-<main id="main-content" tabindex="-1">
-<section class="edenGuide" id="eden" aria-labelledby="eden-name" hidden>
-  <button type="button" class="edenDoor" data-raven-ai-game="r17" aria-haspopup="dialog" aria-labelledby="eden-play eden-name" aria-describedby="eden-intro">
-    <span class="edenPortrait" aria-hidden="true">
-      <img src="./assets/home/eden.webp" width="512" height="512" alt="" decoding="async">
-    </span>
-    <span class="edenName" id="eden-name" data-rvn-visual="edenName">إيدن، دليلك في عالم رايفن</span>
-    <span class="edenIntro" id="eden-intro" data-rvn-visual="edenIntro">أدلّك على تجربة تناسبك، وإذا حيّرك دليل أعطيك تلميح بدون ما أحرق عليك.</span>
-    <span class="edenPlay">
-      <span id="eden-play" data-rvn-visual="edenPlay">العب مع الذكاء الاصطناعي</span>
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
-    </span>
-  </button>
-</section>
 <section aria-labelledby="rvnDeletedNameTitle" class="caseScene" id="dialogue-preview">
 <span id="deleted-name-experience" aria-hidden="true"></span>
 <div class="caseTable">
@@ -377,21 +424,45 @@ if (window.self === window.top) import('./assistant/widget.js');
 <section class="play" id="workshops" aria-labelledby="workshops-title">
 <span id="selected-works" class="screenAnchor" aria-hidden="true"></span>
 <div class="wrap">
-<h2 id="workshops-title" data-rvn-visual="workshops">ورش وتجارب</h2>
-<article id="after-show" class="cutting" aria-labelledby="cutting-name">
-<div class="cuttingCopy">
-<h3 id="cutting-name" data-rvn-visual="afterShow">بعد العرض</h3>
-<p class="cuttingQuestion" data-rvn-visual="afterShowPitch">عندك ١٢ ثانية وثلاث لقطات. بأي لقطة تفتتح المشهد؟</p>
-<a data-after-show-play class="plateButton afterShowPlay" data-rvn-visual="afterShowPlay" href="./after-show/?activity=edit&amp;lang=ar">العب آخر إرسال</a>
+<h2 id="workshops-title" data-rvn-visual="pierSection">مغامرات الميناء</h2>
+<div class="pierFeature">
+  <img src="./games/pier-seven/art/channel.webp" width="1672" height="941" loading="lazy" decoding="async" alt="">
+  <div>
+    <h3 data-rvn-visual="pierGame">نداء الرصيف ٧</h3>
+    <p data-rvn-visual="pierDesc">نجدة في عرض البحر. حدّد القارب، وأوصل الرسالة، والتقط الإشارة قبل أن توجّه فريق الإنقاذ.</p>
+    <a class="plateButton" data-night-route="./games/pier-seven/" data-rvn-visual="pierStart" href="./games/pier-seven/?lang=ar">ابدأ المناوبة</a>
+  </div>
 </div>
-<div class="afterShowStrip" aria-hidden="true"><img src="./after-show/assets/exterior.webp" width="832" height="468" loading="lazy" decoding="async" alt=""><img src="./after-show/assets/hand.webp" width="832" height="468" loading="lazy" decoding="async" alt=""><img src="./after-show/assets/envelope.webp" width="832" height="468" loading="lazy" decoding="async" alt=""></div>
+<div class="missions">
+<article id="after-show" aria-labelledby="cutting-name">
+  <div class="missionArt"><img src="./games/pier-seven/art/channel.webp" width="896" height="504" loading="lazy" decoding="async" alt=""><img class="evidenceBoat" src="./games/pier-seven/art/launch.webp" width="850" height="283" loading="lazy" decoding="async" alt=""></div>
+  <h3 id="cutting-name" data-rvn-visual="filmMission">شريط العودة</h3>
+  <p data-rvn-visual="filmTease">ثلاثة قوارب خرجت قبل العاصفة. أوقف الشريط لحظة العبور واعرف من لم يعد.</p>
+  <a class="lineButton" data-night-route="./games/pier-seven/?mission=film" data-rvn-visual="filmStart" href="./games/pier-seven/?mission=film&amp;lang=ar">افحص الشريط</a>
+  <a data-after-show-play class="quietLink afterShowPlay" data-rvn-visual="afterShowPlay" href="./after-show/?activity=edit&amp;lang=ar">العب آخر إرسال</a>
 </article>
+<article id="ink-nights" aria-labelledby="ink-name">
+  <div class="missionArt"><img src="./late-night/ink/art/courier/crossing.webp" width="896" height="504" loading="lazy" decoding="async" alt=""></div>
+  <h3 id="ink-name" data-rvn-visual="inkMission">ساعي الحبر</h3>
+  <p data-rvn-visual="inkTease">اعبر الأزقة وقت الجَزر وأوصل الظرف قبل أن تنفد خطواتك.</p>
+  <a class="lineButton" data-night-route="./games/pier-seven/?mission=ink" data-rvn-visual="inkStart" href="./games/pier-seven/?mission=ink&amp;lang=ar">احمل الرسالة</a>
+  <a class="quietLink" data-night-route="./late-night/ink-studio.html" data-rvn-visual="enterInk" href="./late-night/ink-studio.html">ادخل ليالي الحبر</a>
+</article>
+<article id="raven-lab" aria-labelledby="lab-name">
+  <div class="missionArt"><img src="./late-night/assets/photo/radio-cipher.webp" width="896" height="504" loading="lazy" decoding="async" alt=""></div>
+  <h3 id="lab-name" data-rvn-visual="labMission">صوت الموجة</h3>
+  <p data-rvn-visual="labTease">التقط التردّد، وأصلح الدائرة، ثم ردّ بومضات المنارة.</p>
+  <a class="lineButton" data-night-route="./games/pier-seven/?mission=radio" data-rvn-visual="labStart" href="./games/pier-seven/?mission=radio&amp;lang=ar">اضبط اللاسلكي</a>
+  <a class="quietLink" data-rvn-visual="enterLab" href="./lab/">ادخل المختبر</a>
+</article>
+</div>
 </div>
 <article id="late-night" class="night" aria-labelledby="night-name">
 <div class="nightFeatureArt" aria-hidden="true"><picture><source media="(max-width:640px)" srcset="./late-night/assets/photo/harbour-cinema-mobile.webp"><img src="./late-night/assets/photo/harbour-cinema.webp" width="1440" height="960" loading="lazy" decoding="async" alt=""></picture></div>
 <div class="nightCopy">
-<h3 id="night-name" data-rvn-visual="lateNight">آخر الليل</h3>
-<p data-rvn-visual="nightPitch">سجّل مسارك في المحطّة أو اصنع مشهدًا عند الرصيف.</p>
+<h3 id="night-name" data-rvn-visual="harborGame">مرسى الرماد</h3>
+<p data-rvn-visual="harborTease">ادخل البلدة الغارقة في الضباب. إذا زاد تشويش الراديو، انتبه لما يقترب منك.</p>
+<a class="plateButton" data-night-route="./late-night/ash-harbor.html" data-rvn-visual="harborStart" href="./late-night/ash-harbor.html?lang=ar">ادخل مرسى الرماد</a>
 <a class="lineButton afterShowPlay" data-night-route="./late-night/#catalog" data-rvn-visual="exploreNight" href="./late-night/#catalog">الألعاب والمحاكاة</a>
 <nav class="screenChoices" data-rvn-visual-label="explore" aria-label="اختر تجربة">
 <a class="quietLink" data-night-route="./late-night/station-shadow.html" data-rvn-visual="twoMinutes" href="./late-night/station-shadow.html">عندي دقيقتين</a>
@@ -399,20 +470,6 @@ if (window.self === window.top) import('./assistant/widget.js');
 </nav>
 </div>
 </article>
-<div class="wrap pair">
-<article id="ink-nights" class="ink" aria-labelledby="ink-name">
-<img src="./late-night/ink/art/ferry-pier.webp" width="896" height="504" loading="lazy" decoding="async" alt="">
-<h3 id="ink-name" data-rvn-visual="inkTitle">ليالي الحبر</h3>
-<p data-rvn-visual="inkPitch">ركّب مشهد أنمي أو اطبع صفحة مانغا من لقطات المرفأ.</p>
-<a class="quietLink" data-night-route="./late-night/ink-studio.html" data-rvn-visual="enterInk" href="./late-night/ink-studio.html">ادخل ليالي الحبر</a>
-</article>
-<article id="raven-lab" class="labDoor" aria-labelledby="lab-name">
-<img src="./assets/home/lab-640.webp" srcset="./assets/home/lab-640.webp 640w, ./assets/home/lab-1120.webp 1120w" sizes="(max-width: 760px) 100vw, 45vw" width="1120" height="630" loading="lazy" decoding="async" alt="">
-<h3 id="lab-name" data-rvn-visual="labName">مختبر رايفن</h3>
-<p data-rvn-visual="labPitch">حقل جسيمات، وملعب فيزياء، ولعبة الحياة. تسع تجارب تشتغل بإصبعك.</p>
-<a class="quietLink" data-rvn-visual="enterLab" href="./lab/">ادخل المختبر</a>
-</article>
-</div>
 </section>
 <section class="rvnGamesPlans" id="games-plans" aria-labelledby="games-plans-title">
 <div class="wrap">
@@ -654,6 +711,7 @@ if (window.self === window.top) import('./assistant/widget.js');
     <div class="gameBar">
       <button type="button" id="game-close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg><span>الألعاب</span></button>
       <strong id="playing-name" dir="auto"></strong>
+      <button id="game-guide" data-eden-play hidden type="button" aria-label="إيدن · تلميح للّعبة" data-rvn-visual-label="askEden" aria-haspopup="dialog"><img src="./assets/home/eden.webp" alt="" width="34" height="34"></button>
       <button type="button" id="game-fullscreen" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
     </div>
     <div id="game-view"></div>
@@ -672,8 +730,8 @@ if (window.self === window.top) import('./assistant/widget.js');
 </dialog>
 <script defer src="./assets/raven-i18n.js?v=screening-room-1"></script>
 <script type="module" src="./assets/screening.js?v=hall-3"></script>
-<script type="module" src="./assets/home.js?v=eden-1"></script>
+<script type="module" src="./assets/home.js?v=pier-1"></script>
 <script type="module" src="./assets/home-library.js?v=tales-1"></script>
-<script defer data-raven-ai src="./raven-ai.js?v=eden-1"></script>
+<script defer data-raven-ai src="./raven-ai.js?v=pier-1"></script>
 </body>
 </html>

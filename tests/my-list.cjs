@@ -176,7 +176,7 @@ test('saved RAVEN lists are personal until a recipient explicitly imports one', 
   for (const id of merged) await saved.pick(id).tap();
   // Deleting the final pick restores the whole shelf for the next selection.
   await expect(saved.show).toHaveAttribute('aria-pressed','false');
-  await expect(saved.shelf.locator(':scope > a')).toHaveCount(466);
+  await expect(saved.shelf.locator(':scope > a')).toHaveCount(473);
   await expect(saved.frame.locator('#list-share')).toBeHidden();
   await saved.pick('entry-bell').tap();
   await saved.edit.tap();
