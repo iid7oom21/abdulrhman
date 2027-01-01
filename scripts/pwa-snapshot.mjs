@@ -29,6 +29,14 @@ async function visit(specifier, from = '') {
   const text = () => source.toString('utf8');
   const add = name => visit(name,file);
   if (file.endsWith('.html')) {
+    // Keep only the six entrance posters available on restart. Games and saves stay out of the shell.
+    if (file === 'raven/content.html') {
+      for (const tag of text().match(/<img\b[^>]*\bdata-offline-poster\b[^>]*>/gi) || []) {
+        const src = tag.match(/\bsrc="(\.\/[\w/-]+\.webp)"/)?.[1];
+        if (!src) throw Error('Expected a local WebP poster: ' + tag);
+        await add(src);
+      }
+    }
     for (const tag of text().match(/<(?:script|link)\b[^>]*>/gi) || []) {
       const ref = tag.match(/\b(?:src|href)="(\.{1,2}\/[^"]+)"/)?.[1];
       if (ref && /\.(css|js|woff2|svg|png)(?:\?|$)/.test(ref)) await add(ref);
