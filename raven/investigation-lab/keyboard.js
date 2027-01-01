@@ -76,5 +76,9 @@
   };
   frame.addEventListener('load', connect);
   window.addEventListener('pagehide', () => { currentDocument?.removeEventListener('keydown', onKey); teardown(); });
+  const reviewScript = document.createElement('script');
+  reviewScript.defer = true;
+  reviewScript.src = './hypothesis-review.js?v=1';
+  document.head.append(reviewScript);
   connect();
 })();
