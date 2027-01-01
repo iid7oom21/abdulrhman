@@ -28,8 +28,15 @@
       const next = safe(state?.caseId) && safe(state?.contentVersion) && typeof tag === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(tag)
         ? 'raven.investigation.draft.v1.' + encodeURIComponent(JSON.stringify([state.caseId, state.contentVersion, tag])) : null;
       if (next === key) return;
+      // Preserve the previous scope's stored draft, but never carry its text into
+      // another case, content version, or session. A missing identity is read-only.
+      const hadScope = key !== null;
       key = next;
       blocked = false;
+      if (hadScope && note.value) {
+        note.value = '';
+        note.dispatchEvent(new Event('input', { bubbles: true }));
+      }
       if (!key || note.value.trim()) return;
       try {
         const raw = sessionStorage.getItem(key);
