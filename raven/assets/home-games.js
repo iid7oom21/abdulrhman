@@ -2,7 +2,7 @@ import { installMix } from './mix.js?v=home-1';
 import { featuredSource } from './featured-games.js?v=midnight-1';
 import { games, groups } from '../arcade/catalog.js';
 import { key, readWins, createCards } from '../arcade/gallery.js?v=midnight-1';
-import { collections, results, tile } from './library.js?v=tales-1';
+import { collections, results, tile } from './library.js?v=pier-1';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');
@@ -243,7 +243,7 @@ function launch(id, from) {
     opener = from;
     // The shell will restore the exact scroll position saved by pushState.
     focusCover(from);
-    if (!mix.keepHash && location.hash !== '#games') history.replaceState(null, '', '#games');
+    if (!mix.keepHash && location.hash !== '#games' && !from?.closest('#hero-games')) history.replaceState(null, '', '#games');
     history.pushState({fromGames:true}, '', '#game-' + id);
   } else {
     history.replaceState(history.state, '', '#game-' + id);
@@ -279,11 +279,12 @@ function syncPlayer() {
   if (!url) {
     if (!active) return;
     active = '';
+    document.dispatchEvent(new CustomEvent('raven:playing'));
     const fullscreenExit = document.fullscreenElement && document.exitFullscreen();
     view.replaceChildren();
     dialog.close();
     theater(false);
-    if ((location.hash === '#games'||mix.keepHash) && opener?.isConnected) {
+    if (opener?.isConnected && (location.hash === '#games' || mix.keepHash || opener.closest('#hero-games'))) {
       focusCover(opener);
       const target = opener;
       fullscreenExit?.then(() => {
@@ -299,6 +300,7 @@ function syncPlayer() {
     theater(true);
   }
   active = id;
+  document.dispatchEvent(new CustomEvent('raven:playing'));
   const frame = document.createElement('iframe');
   frame.title = game?.title || $('featured-games').querySelector('[data-game="' + id + '"] strong').textContent;
   $('playing-name').textContent = frame.title;
@@ -331,12 +333,14 @@ function syncPlayer() {
   });
   view.replaceChildren(frame);
 }
-$('games').addEventListener('click', event => {
+function pickGame(event) {
   const link = event.target.closest('a[href^="#game-"], a[data-progress-game]');
   if (!link || event.defaultPrevented || event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   launch(link.dataset.progressGame || link.hash.slice(6), link);
-});
+}
+$('games').addEventListener('click', pickGame);
+$('hero-games')?.addEventListener('click', pickGame);
 $('game-close').onclick = returnToGames;
 dialog.addEventListener('cancel', event => { event.preventDefault(); returnToGames(); });
 fullscreen.hidden = !document.fullscreenEnabled;

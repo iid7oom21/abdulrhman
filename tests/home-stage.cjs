@@ -1,4 +1,4 @@
-// The homepage hall: one screen, its light, and the six worlds around it.
+// The homepage hall: one screen, its light, and the six featured games around it.
 // NODE_PATH=<existing Playwright installation> node --test tests/home-stage.cjs
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
@@ -58,20 +58,20 @@ test('the homepage hall', async t => {
   });
 
   for (const [width, height, lang] of [[320,568,'en'],[320,568,'ar'],[375,667,'ar'],[1024,768,'ar'],[390,844,'ar'],[390,844,'en'],[768,1024,'ar'],[1366,768,'en'],[1440,900,'ar']]) {
-    await t.test(`${width}×${height} ${lang}: the whole poster and all six worlds stand in the first screen`, () => visit({width,height,lang,motion:'reduce'}, async ({home}) => {
+    await t.test(`${width}×${height} ${lang}: the whole poster and all six games stand in the first screen`, () => visit({width,height,lang,motion:'reduce'}, async ({home}) => {
       await expect(home.locator('#ravenHeroMotion')).toBeInViewport({ratio:1});
-      const worlds = home.locator('.worlds .world');
-      await expect(worlds).toHaveCount(6);
+      await expect(home.locator('#hero-games .pick')).toHaveCount(6);
+      await expect(home.locator('#worlds .world')).toHaveCount(6);
       const view = await home.locator('html').evaluate(async html => {
         await document.fonts.ready;
-        await Promise.all([...document.querySelectorAll('.world img')].map(image => image.decode()));
+        await Promise.all([...document.querySelectorAll('#hero-games img')].map(image => image.decode()));
         return {height:innerHeight, overflow:html.scrollWidth - innerWidth,
-          bottoms:[...document.querySelectorAll('.world')].map(world => world.getBoundingClientRect().bottom),
-          targets:[...document.querySelectorAll('.world a')].map(link => { const box = link.closest('.world').getBoundingClientRect(); return Math.min(box.width, box.height); })};
+          bottoms:[...document.querySelectorAll('#hero-games .pick')].map(world => world.getBoundingClientRect().bottom),
+          targets:[...document.querySelectorAll('#hero-games a')].map(link => { const box = link.closest('.pick').getBoundingClientRect(); return Math.min(box.width, box.height); })};
       });
       assert.ok(view.overflow <= 0, 'no sideways scrolling');
-      assert.ok(Math.max(...view.bottoms) <= view.height, `worlds end at ${Math.max(...view.bottoms)} of ${view.height}`);
-      assert.ok(Math.min(...view.targets) >= 44, 'every world is a full-size target');
+      assert.ok(Math.max(...view.bottoms) <= view.height, `games end at ${Math.max(...view.bottoms)} of ${view.height}`);
+      assert.ok(Math.min(...view.targets) >= 44, 'every game is a full-size target');
     }));
   }
 

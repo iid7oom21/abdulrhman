@@ -46,7 +46,7 @@ async function stillImage(image) {
   return {url:image.currentSrc, size:[image.naturalWidth,image.naturalHeight], fit:getComputedStyle(image).objectFit};
 }
 
-test('the bilingual homepage exposes six worlds and leads to every published destination', {timeout:360000}, async t=>{
+test('the bilingual homepage starts with six games, preserves six worlds and leads to every published destination', {timeout:360000}, async t=>{
   const home = await serve(t), out = process.env.HOME_QA_DIR, report = [];
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
@@ -66,7 +66,7 @@ test('the bilingual homepage exposes six worlds and leads to every published des
       await expect(entry).toBeVisible();
       await expect(frame.locator('html')).toHaveAttribute('dir',lang==='en'?'ltr':'rtl');
       await frame.locator('html').evaluate(async html=>{await html.ownerDocument.fonts.ready;
-        await Promise.all([...html.querySelectorAll('.worlds img')].map(img=>img.decode()));});
+        await Promise.all([...html.querySelectorAll('#hero-games img, #worlds img')].map(img=>img.decode()));});
       await expect(frame.locator('#ravenHeroMotion')).toHaveCount(1);
       const film = frame.locator('header#top #ravenHeroMotion');
       await expect(film).toBeInViewport({ratio:1});
@@ -76,7 +76,7 @@ test('the bilingual homepage exposes six worlds and leads to every published des
       await expect(frame.locator('.ravenNav')).toHaveClass(/is-over-film/);
       const masthead = await film.evaluate(video=>{
         const rect=video.getBoundingClientRect(), nav=video.ownerDocument.querySelector('.ravenNav');
-        const cards=[...video.ownerDocument.querySelectorAll('.worlds .world')];
+        const cards=[...video.ownerDocument.querySelectorAll('#hero-games .pick')];
         const sources=[...video.querySelectorAll('source')].filter(s=>!s.media || matchMedia(s.media).matches).map(s=>s.src);
         return {sources, muted:video.muted, paused:video.paused,
           fit:getComputedStyle(video).objectFit, top:rect.top, bottom:rect.bottom, navigationBottom:nav.getBoundingClientRect().bottom,
@@ -91,14 +91,22 @@ test('the bilingual homepage exposes six worlds and leads to every published des
       if(touch)assert.ok(masthead.bottom<=masthead.firstCardTop+1,'all mobile cards follow the full masthead');
       assert.ok(await frame.locator('html').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'home must fit the viewport');
       const measurements=[];
+      const games=frame.locator('#hero-games .pick');
+      await expect(games).toHaveCount(6);
+      for(const game of await games.all()){
+        await expect(game).toBeInViewport({ratio:1});
+        const rect=await game.boundingBox();
+        const id=await game.getAttribute('href');
+        assert.ok(rect.x>=0 && rect.x+rect.width<=width+1 && rect.y>=0 && rect.y+rect.height<=height,
+          id+' must be fully visible without scrolling on first home entry');
+        measurements.push({id,y:Math.round(rect.y),height:Math.round(rect.height)});
+      }
       for(const world of worlds){
         const link=frame.locator(world.source);
         await expect(link).toHaveText(world.name[lang==='en'?1:0]);
-        await expect(link).toBeInViewport({ratio:1});
-        const rect=await frame.locator('.worlds .world:has('+world.source+')').boundingBox();
-        assert.ok(rect.x>=0 && rect.x+rect.width<=width+1 && rect.y>=0 && rect.y+rect.height<=height,
-          world.id+' must be fully visible without scrolling on first home entry');
-        measurements.push({id:world.id,y:Math.round(rect.y),height:Math.round(rect.height)});
+        await expect(link).toBeVisible();
+        const rect=await frame.locator('#worlds .world:has('+world.source+')').boundingBox();
+        assert.ok(rect.x>=0 && rect.x+rect.width<=width+1 && rect.height>=44,world.id);
       }
       if(out)await page.screenshot({path:path.join(out,'home-'+lang+'-'+width+'.png')});
       const visited=[];

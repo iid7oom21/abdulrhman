@@ -143,6 +143,8 @@ test('scene illustrations load, crop correctly and remain separate from player e
       await action('wait').click();
       assert.equal(await opening.locator('#hook').getAttribute('data-phase'),'after');
       assert.equal(await action('confirm').count(),0,'deferring writes no draft that needs a sharing confirmation');
+      assert.deepEqual(await opening.locator('html').evaluate(()=>Object.fromEntries(Object.entries(localStorage))),storedBefore,
+        'decorative art and private notes do not write or erase local data');
       await action('record').click();
       await checkArt(opening,'quiet-ending');
       assert.equal(await opening.locator('#hook-log [data-line-id="L20"] > p').innerText(),language==='ar'
@@ -150,7 +152,16 @@ test('scene illustrations load, crop correctly and remain separate from player e
         : 'Then why does the draft say that differences between copies do not change the file’s result?');
       assert.deepEqual(JSON.parse(await layers(opening)).recipientKnowledge,{jonas:[],claire:[],elena:[]});
       assert.equal(await opening.locator('#hook').getAttribute('data-phase'),'done');
-      assert.deepEqual(await opening.locator('html').evaluate(()=>Object.fromEntries(Object.entries(localStorage))),storedBefore,'decorative art and private notes do not write or erase local data');
+      // Completing the opening earns the existing silver trophy. Nothing from a note may be included.
+      await opening.locator('html').evaluate(async () => {
+        for(let i=0;i<60&&!localStorage.getItem('raven.trophies.v1');i++) await new Promise(requestAnimationFrame);
+      });
+      const afterEnding = await opening.locator('html').evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
+      const trophy=JSON.parse(afterEnding['raven.trophies.v1']);
+      assert.ok(Number.isFinite(trophy.opening.at));
+      assert.deepEqual(trophy,{opening:{at:trophy.opening.at,tier:'silver'}});
+      delete afterEnding['raven.trophies.v1'];
+      assert.deepEqual(afterEnding,storedBefore,'the opening stores only its completion trophy');
       assert.equal(await opening.locator('html').evaluate(el=>el.scrollWidth<=innerWidth+1),true);
 
       await page.goto(base+'/raven/dialogue/?lang='+language,{waitUntil:'domcontentloaded'});

@@ -92,10 +92,15 @@
   const STAGES=['البداية','نص التحقيق','قرب النهاية'];
   const DENY='هذا بيحرق عليك التجربة كلها، ما أبي أخربها عليك. تبي تلميح خفيف بدلها؟';
   const FUTURE='للحين ما وصلت لهالفصل، خلص اللي قبله أول.';
-  const script=document.currentScript;
-  const rootPath=new URL('.',script.src).pathname;
+  // A deferred shell script may execute after history already points to an
+  // embedded game. Resolve against the project mount, including on refresh.
+  const ownURL=new URL(document.currentScript.src);
+  const mount=location.pathname.match(/^(.*?)\/(?:raven|studio)\//);
+  if(mount&&document.getElementById('site-content'))ownURL.pathname=mount[1]+'/raven/raven-ai.js';
+  const scriptURL=ownURL.href;
+  const rootPath=new URL('.',scriptURL).pathname;
   // This loader is present in both the shell and all standalone visitor pages.
-  import(new URL('assets/screen-privacy.js',script.src).href).catch(()=>{});
+  import(new URL('assets/screen-privacy.js',scriptURL).href).catch(()=>{});
 
   // الغلاف يملك اللوحة. الصفحات الداخلية تستدعيها ولا تكرّر محادثة داخل الإطار.
   function owner(){
@@ -114,11 +119,50 @@
     if(page.startsWith('dispatch/'))return location.hash==='#patrol'?'shift':'shadow';
     return null;
   }
+  // A public route, never a save or a query string, picks a local game card.
+  function playKey(){
+    const path=location.pathname.slice(rootPath.length).replace(/(?:index|content)\.html$/,'');
+    const hash=location.hash;
+    if (!path) return hash.match(/^#game-([a-z\d-]+)$/)?.[1] || '';
+    if (path==='arcade/') return hash.match(/^#([1-9]\d{0,2})$/)?.[1] || '';
+    if (path==='ravnrise/') return 'ravnrise';
+    if (path==='games/pier-seven/') {
+      const area=new URLSearchParams(location.search).get('mission');
+      return 'pier-'+(['film','ink','radio','rescue'].includes(area)?area:'home');
+    }
+    if (path==='after-show/') {
+      const item=new URLSearchParams(location.search).get('activity');
+      return /^[a-z][a-z0-9-]+$/.test(item||'') ? 'after-show/'+item : '';
+    }
+    if (path==='late-night/ash-harbor.html')return '';
+    if (/^(late-night|after-show-25)\/[a-z0-9-]+\.html$/.test(path))return path.slice(0,-5);
+    if (/^lab\/[a-z0-9-]+\/$/.test(path))return path.slice(0,-1);
+    return path.match(/^games\/([a-z0-9-]+)\/$/)?.[1]||'';
+  }
+  function followGame(sync){
+    addEventListener('hashchange',sync);
+    addEventListener('popstate',sync);
+    document.addEventListener('raven:pier',sync);
+    document.addEventListener('raven:playing',sync);
+    if(location.pathname.startsWith(rootPath+'after-show/')){
+      document.addEventListener('click',()=>queueMicrotask(sync));
+    }
+  }
+  function wireGuideButton(api) {
+    document.addEventListener('click',event=>{
+      const trigger=event.target.closest?.('[data-eden-play]');
+      if(!trigger)return;
+      const go=()=>api.open('play');
+      if(document.fullscreenElement && document.exitFullscreen)document.exitFullscreen().then(go,go);
+      else go();
+    });
+    for(const trigger of document.querySelectorAll('[data-eden-play]'))trigger.hidden=false;
+  }
   // في أول شاشة فقط، احجز للزر مساحة عند طرف الغلاف. ما نعدّل ملفات الفيلم
   // ولا نجبر النص على سطر واحد. نعتمد على القياس الفعلي بعد تغيير اللغة أو الخط.
   function fitHall(){
     const film=document.querySelector('#top.hall .hallScreen');
-    const worlds=document.querySelector('#worlds');
+    const worlds=document.querySelector('#hero-games') || document.querySelector('#worlds');
     const caption=document.querySelector('#top .hallCaption');
     if(!film||!worlds||!caption)return;
     const fit=()=>{
@@ -144,6 +188,7 @@
     document.fonts?.ready.then(fit);
   }
   function cards(api){
+    wireGuideButton(api);
     fitHall();
     const guide=document.querySelector('#eden .edenDoor');
     if(guide){
@@ -198,10 +243,10 @@
     cards(api);
     const sync=()=>{
       const game=route();
-      host.document.dispatchEvent(new host.CustomEvent('raven-ai:route',{detail:{game}}));
+      host.document.dispatchEvent(new host.CustomEvent('raven-ai:route',{detail:{game,play:playKey()}}));
     };
     sync();
-    addEventListener('hashchange',sync);
+    followGame(sync);
     if(!host.RAVEN_AI)host.addEventListener('DOMContentLoaded',sync,{once:true});
     return;
   }
@@ -370,7 +415,7 @@
   ];
   function destinationLink(entry,destination){
     const link=document.createElement('a');
-    link.href=new URL(destination.path,script.src).href;
+    link.href=new URL(destination.path,scriptURL).href;
     link.textContent=destination.label;
     link.addEventListener('click',event=>{
       if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button)return;
@@ -394,6 +439,7 @@
     const backup=()=>({text:localReply(q),kind:'local'});
     // نص الحكايات وحفظها ما يحتاجون خدمة خارجية. الإرشاد هنا عن طريقة اللعب فقط.
     if(game==='tales')return {text:localReply(q),kind:'private'};
+    if(game==='play' && /^(كيف العب|وين ابدا|كيف ابدا)/.test(normal(q)))return backup();
     if(localOnly||navigator.onLine===false)return backup();
     let timer;
     try{
@@ -432,11 +478,47 @@
   }
   window.RAVEN_AI={open,setGame,setCharacter,ask};
   cards(window.RAVEN_AI);
-  document.addEventListener('raven-ai:route',e=>{
-    if(e.detail?.game)setGame(e.detail.game);
-    else if(game==='tales'||game==='harbor')setGame('r17');
-  });
-  addEventListener('hashchange',()=>{const next=route();if(next)setGame(next)});
+  let guideRevision=0, activeKey='', loadingGuide;
+  async function followRoute({game:base,play}){
+    const revision=++guideRevision;
+    if(play){
+      if(activeKey===play && GAMES.play)return;
+      try {
+        loadingGuide??=import(new URL('assets/game-guides.js',scriptURL).href);
+        const {gameGuide}=await loadingGuide;
+        if(revision!==guideRevision)return;
+        const profile=gameGuide(play);
+        if(profile){
+          activeKey=play;
+          GAMES.play=profile;
+          reached.play=0;
+          if(ui){
+            const item=ui.game.querySelector('option[value="play"]');
+            if(item)item.textContent=profile.name;
+            else option(ui.game,'play',profile.name);
+          }
+          if(game==='play'){cancel();if(ui)resetView()}
+          else setGame('play');
+          return;
+        }
+      }catch{loadingGuide=null}
+    }
+    if(revision!==guideRevision)return;
+    activeKey='';
+    const leavingGame=game==='play'||game==='tales'||game==='harbor';
+    if(base)setGame(base);
+    else if(leavingGame)setGame('r17');
+    if(game!=='play'){
+      delete GAMES.play;
+      ui?.game.querySelector('option[value="play"]')?.remove();
+    }
+  }
+  const followHere=()=>followRoute({game:route(),play:playKey()});
+  document.addEventListener('raven-ai:route',event=>followRoute(event.detail||{}));
+  if(!document.querySelector('#site-content')){
+    followGame(followHere);
+    followHere();
+  }
   const box=document.createElement('div');
   box.id='raven-ai-root';
   box.lang='ar';box.dir='rtl';box.translate=false;
@@ -445,7 +527,7 @@
   const css=document.createElement('style');
   css.textContent=`
     :host{all:initial;--gold:#f0ce8f;--line:#35435a;--muted:#bfccdf;--panel:#0b1322;
-      font:400 15px/1.65 system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+      font:400 16px/1.65 system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
       position:fixed;left:max(12px,env(safe-area-inset-left));bottom:var(--rai-edge,12px);
       z-index:2147482000;display:block;width:max-content;max-width:calc(100vw - 24px);
       color:#f6f1e8;color-scheme:dark;direction:rtl;text-align:start;pointer-events:none}
@@ -488,7 +570,7 @@
     #rai-close{margin-inline-start:auto;min-width:44px;font-size:25px;color:var(--muted)}
     #rai-guard{font-size:12px;color:#8befbc;font-weight:600}
     nav{display:flex;min-width:0;border-block:1px solid var(--line);background:#09101c;overflow-x:auto;scrollbar-width:thin}
-    nav button{font-size:13px;flex:1 0 auto;border-radius:0;padding:7px 5px;white-space:nowrap;color:var(--muted)}
+    nav button{font-size:14px;flex:1 0 auto;border-radius:0;padding:7px 5px;white-space:nowrap;color:var(--muted)}
     nav button[aria-pressed=true]{border-block-end:2px solid var(--gold);color:var(--gold);font-weight:650;background:#192338}
     .middle{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
     details{color:var(--muted);font-size:13px}
@@ -504,7 +586,7 @@
     .msg{flex:none;align-self:flex-start;max-width:95%;overflow-wrap:anywhere;white-space:pre-line;
       border:1px solid #273952;background:#111f33;border-radius:13px 4px 13px 13px;padding:9px 12px}
     .msg a{display:flex;align-items:center;min-height:42px;font-weight:bold;color:var(--gold);text-underline-offset:5px}
-    .msg b{display:block;color:var(--gold);font-size:12px;line-height:1.75}
+    .msg b{display:block;color:var(--gold);font-size:13px;line-height:1.75}
     .msg.mine{background:#2a2330;border-color:#574053;align-self:flex-end;border-radius:4px 13px 13px;color:#f7e7db}
     .msg.mine b{color:#e1bace}
     .msg small{display:block;font-size:12px;margin-top:5px;color:#bed1e9}
@@ -513,7 +595,7 @@
     #rai-source{color:#f3ca87}
     #rai-count{color:#a6e4c2}
     #rai-actions{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px 4px}
-    #rai-actions button{flex:1 1 auto;color:#f3d49f;background:#111f32;border-color:#465671;font-size:13px;padding-inline:7px;min-height:42px}
+    #rai-actions button{flex:1 1 auto;color:#f3d49f;background:#111f32;border-color:#465671;font-size:14px;padding-inline:7px;min-height:42px}
     #rai-actions button:hover{background:#283548}
     form{border-block-start:1px solid var(--line);background:#0e1827;padding:8px 10px 2px}
     .compose{display:flex;gap:6px;align-items:flex-end}
@@ -534,7 +616,7 @@
     #rai-clear{color:#ffdbad;font-size:13px}
     @media(max-width:380px){
       nav button{font-size:12px;padding-inline:4px}
-      #rai-actions button{font-size:12px;padding-inline:5px}
+      #rai-actions button{font-size:13px;padding-inline:5px}
       header{padding:6px 10px}.privacy{font-size:11.5px}
       .selects{grid-template-columns:1fr}
     }
@@ -562,7 +644,7 @@
     :host([data-dragging]) header{cursor:grabbing}
     #rai-move{min-width:0;display:flex;align-items:center;gap:8px;flex:1;padding:4px 1px;border-radius:8px}
     #rai-move:focus-visible{outline:2px solid #93d3f9;outline-offset:1px}
-    #rai-move h2{font:700 18px/1.45 system-ui,Tahoma,sans-serif;letter-spacing:0}
+    #rai-move h2{font:700 19px/1.45 system-ui,Tahoma,sans-serif;letter-spacing:0}
     #rai-move small{font:600 11px/1.2 Georgia,serif;letter-spacing:.07em;color:#e4c389}
     .bird{overflow:hidden;border:1px solid #e7bd77cc}
     .bird img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -608,7 +690,7 @@
   `;
 
   const bird='<span class="bird" aria-hidden="true"><img alt="" draggable="false" width="48" height="48"></span>';
-  const portrait=new URL('assets/home/eden.webp',script.src).href;
+  const portrait=new URL('assets/home/eden.webp',scriptURL).href;
   const launcher=document.createElement('button');
   launcher.id='rai-launch';
   launcher.type='button';
@@ -669,7 +751,7 @@
     return [0,true];
   }
   // The shared grip also works on the non-modal archive dialog.
-  const motion=import(new URL('assets/move-panel.js',script.src).href).catch(()=>null);
+  const motion=import(new URL('assets/move-panel.js',scriptURL).href).catch(()=>null);
   function bindMovement(){
     motion.then(module=>{
       if(!module)return;
@@ -691,7 +773,7 @@
   function position(){
     frame=0;
     const gate=document.querySelector('#raven-intro-film[open]');
-    const target=document.body;
+    const target=document.querySelector('#game-dialog[open]')||document.body;
     if(target && box.parentElement!==target)target.append(box);
     const visual=window.visualViewport;
     const height=visual?.height||innerHeight;
@@ -705,8 +787,10 @@
       observedGate=gate;
     }
     // أزرار الفيلم ومشغّل الأغنية لها الأولوية وقت العرض أو ضبط الصوت.
-    const harbor=contentDocument()?.getElementById('ah-ui');
-    const cover=gate||(harbor&&!harbor.querySelector('.ah-title'))||
+    const doc=contentDocument();
+    const harbor=doc?.getElementById('ah-ui');
+    const gameDoor=doc?.querySelector('#game-dialog[open] [data-eden-play]:not([hidden]),#deskbar [data-eden-play]:not([hidden])');
+    const cover=gate||(gameDoor&&!launcher.hidden)||(harbor&&!harbor.querySelector('.ah-title'))||
       document.querySelector('#music-settings[open],.rvw-dialog[open]');
     box.hidden=!!cover;
     if(cover){ui?.motion?.suspend();return}
@@ -734,6 +818,8 @@
     };
     doc.addEventListener('scroll',settle,{capture:true,passive:true});
     doc.addEventListener('toggle',schedule,true);
+    doc.addEventListener('raven:theater',schedule);
+    doc.addEventListener('raven:pier',schedule);
     doc.addEventListener('pointerup',settle,{passive:true});
     doc.defaultView?.addEventListener('hashchange',settle);
     doc.defaultView?.addEventListener('load',settle,{once:true});
@@ -933,12 +1019,16 @@
       hints:'حدد وين وصلت من القائمة فوق. خذ تلميحًا خفيفًا، وإذا احتجت قرّب أكثر.',
       case:'تمرين مستقل عن قصص رايفن. كل جولة فيها مكان ودليل وسؤال.'
     };
+    if(tab==='ask' && game==='play' && character==='raven'){
+      labels.ask='معك إيدن في «'+GAMES.play.name+'». '+GAMES.play.start;
+    }
     message('إيدن',labels[tab]);
     for(const b of ui.panel.querySelectorAll('[data-tab]')){
       b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
     }
     ui.actions.replaceChildren();
     const actions=tab==='hints'?['١ · خفيف','٢ · أوضح','٣ · قوي']
+      :tab==='ask'&&game==='play'&&character==='raven'?['كيف ألعب؟','تلميح أوضح','تلميح قوي']
       :tab==='ask'&&game==='r17'&&character==='raven'?tour.filter(t=>t.prompt).map(t=>t.prompt)
       :tab==='case'?['ولّد قضية جديدة']:['من كان هناك؟','عطني تلميح','ولّد قضية جديدة'];
     actions.forEach((text,i)=>{
@@ -951,7 +1041,9 @@
   }
   function open(mode){
     if(!ui)build();
-    if(mode==='guide'&&tab!=='ask'){cancel();tab='ask';resetView()}
+    if(mode==='play'&&GAMES.play)setGame('play');
+    if((mode==='guide'||mode==='play')&&tab!=='ask'){cancel();tab='ask';resetView()}
+    box.hidden=false;
     if(ui.panel.hidden||!launcher.hidden){
       trigger=document.activeElement;
       try{

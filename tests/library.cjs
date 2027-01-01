@@ -86,7 +86,7 @@ test('the integrated RAVEN library', async t => {
   await page.frameLocator('#site-content').locator('#ravenMenuToggle').tap();
   await page.frameLocator('#site-content').locator('#ravenNavPanel [href="#home-arcade"]').tap();
   await page.waitForURL(url => url.hash === '#home-arcade');
-  await expect(tiles).toHaveCount(466);
+  await expect(tiles).toHaveCount(473);
   assert.deepEqual(fetched.filter(url => /dispatch\/(noir|soundlab|objects|cutroom|press|wave|third)\/(?!(catalog|shared|keys)\.js$).*\.js$/.test(url)), [],
     'home loads the catalogues and shared controls without any Road nights or Shadow files experience modules');
   const inventory = await tiles.evaluateAll(links => links.map(a => ({
@@ -100,8 +100,11 @@ test('the integrated RAVEN library', async t => {
         || (['patrol','bell'].includes(a.dataset.entry) && a.hash === '#' + a.dataset.entry)
       : a.hash && !a.hash.startsWith('#game-') ? !!document.getElementById(a.hash.slice(1)) : true
   })));
-  assert.equal(new Set(inventory.map(item => item.id)).size, 466);
-  assert.equal(new Set(inventory.map(item => item.path)).size, 466);
+  assert.equal(new Set(inventory.map(item => item.id)).size, 473);
+  assert.equal(new Set(inventory.map(item => item.path)).size, 473);
+  const pier = inventory.find(item => item.id === 'entry-pier-seven');
+  assert.match(pier.path, /\/games\/pier-seven\//);
+  assert.match(pier.label, /نداء الرصيف ٧/);
   for (const item of inventory) {
     assert.ok(item.target && item.label && item.path.startsWith(mount), item.id);
     assert.ok((await stat(localFile(item.path))).isFile(), item.path);
@@ -167,7 +170,7 @@ test('the integrated RAVEN library', async t => {
   await expect(tiles).toHaveCount(100);
   await expect(shorts).toHaveAttribute('aria-pressed','true');
   for (const [group, count] of Object.entries({
-    games:104, shorts:100, roads:100, shadow:50, files:25, screen:6, case:5, studio:4, night:35, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
+    games:104, shorts:100, roads:100, shadow:50, files:25, screen:6, case:5, studio:4, night:42, ink:14, workshops:35, cinema:25, lab:9, extras:6, music:18
   })) {
     await filter.selectOption(group);
     await expect(tiles).toHaveCount(count);
