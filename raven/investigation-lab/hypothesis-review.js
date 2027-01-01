@@ -1,4 +1,4 @@
-/* Read-only review of the player's visible private evidence links. */
+/* Read-only review of the player's private evidence links; never writes case state. */
 (() => {
   'use strict';
   const frame = document.getElementById('site-content');
@@ -19,19 +19,43 @@
     const output = doc.createElement('p');
     output.setAttribute('role', 'status');
     output.setAttribute('aria-live', 'polite');
-    details.append(title, explanation, output);
+    const entries = doc.createElement('ol');
+    details.append(title, explanation, output, entries);
     list.after(details);
     function render() {
       const en = doc.documentElement.lang === 'en';
       title.textContent = en ? 'Review my hypotheses' : 'مراجعة فرضياتي';
-      explanation.textContent = en ? 'Private notes only. This is not a verdict or proof of any story event.' : 'ملاحظات خاصة فقط؛ ليست حكمًا أو إثباتًا لأي حدث في القصة.';
+      explanation.textContent = en ? 'Private notes only. Not a verdict or proof of any story event.' : 'ملاحظات خاصة فقط؛ ليست حكمًا أو إثباتًا لأي حدث في القصة.';
       const items = [...list.querySelectorAll('li.lab-link')];
       const types = { question: en ? 'Open question' : 'سؤال مفتوح', hypothesis: en ? 'Hypothesis' : 'فرضية', observation: en ? 'Observation' : 'ملاحظة' };
-      const counts = Object.fromEntries(Object.keys(types).map(key => [key, items.filter(item => item.querySelector('.lab-link-kind')?.textContent.trim() === types[key]).length]));
-      output.textContent = en ? `${counts.hypothesis} hypotheses, ${counts.question} open questions, ${counts.observation} observations. Review the sources before drawing conclusions.` : `${counts.hypothesis} فرضية، ${counts.question} سؤال مفتوح، ${counts.observation} ملاحظة. راجع المصادر قبل الاستنتاج.`;
+      const ofKind = key => items.filter(item => item.querySelector('.lab-link-kind')?.textContent.trim() === types[key]);
+      const hypotheses = ofKind('hypothesis');
+      output.textContent = en ? `${hypotheses.length} hypotheses, ${ofKind('question').length} open questions, ${ofKind('observation').length} observations.` : `${hypotheses.length} فرضية، ${ofKind('question').length} سؤال مفتوح، ${ofKind('observation').length} ملاحظة.`;
+      entries.replaceChildren();
+      for (const item of hypotheses) {
+        const row = doc.createElement('li');
+        const sources = item.querySelector('.lab-link-sources');
+        const note = item.querySelector('p');
+        if (sources) {
+          const heading = doc.createElement('strong');
+          heading.textContent = sources.textContent;
+          row.append(heading);
+        }
+        if (note) {
+          const body = doc.createElement('p');
+          body.textContent = note.textContent;
+          row.append(body);
+        }
+        if (row.childNodes.length) entries.append(row);
+      }
+      if (!entries.children.length) {
+        const empty = doc.createElement('li');
+        empty.textContent = en ? 'No reviewable hypotheses yet.' : 'لا توجد فرضيات قابلة للمراجعة بعد.';
+        entries.append(empty);
+      }
     }
     const observer = new MutationObserver(render);
-    observer.observe(list, { childList: true });
+    observer.observe(list, { childList: true, subtree: false });
     const language = new MutationObserver(render);
     language.observe(doc.documentElement, { attributes: true, attributeFilter: ['lang'] });
     render();
