@@ -10,9 +10,9 @@ let bytes = 0;
 const core = ['raven/index.html','raven/content.html','raven/manifest.json'];
 const entries = [...core, 'raven/offline.html', 'raven/assets/favicon.svg',
   'raven/assets/site-motion.css?v=1', 'raven/assets/raven-reading.css?v=moon-1',
-  'raven/assets/reading-controls.css?v=moon-1', 'raven/assistant/widget.css?v=guide-1',
+  'raven/assets/reading-controls.css?v=moon-1', 'raven/assistant/widget.css?v=eden-1',
   'raven/dispatch/soundlab/keys.js', // Keyboard controls are imported at run time by door.js.
-  'raven/assistant/widget.js', 'assets/film/raven-wings-tall.webp', 'assets/film/raven-wings-wide.webp'];
+  'raven/assistant/widget.js', 'raven/assets/screen-privacy.js', 'raven/assets/home/eden.webp', 'assets/film/raven-wings-tall.webp', 'assets/film/raven-wings-wide.webp'];
 
 async function visit(specifier, from = '') {
   const [local, query] = specifier.split('?');

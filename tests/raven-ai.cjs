@@ -46,7 +46,7 @@ test('one relative loader per visitor document, with no changes to OBS, test run
     const entries=fs.readdirSync(path.join(root,dir),{recursive:true}).filter(f=>f.endsWith('.html'));
     for(const part of entries){
       const key=dir+'/'+part,html=fs.readFileSync(path.join(root,key),'utf8');
-      const tags=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]*raven-ai\.js)"[^>]*>/g)];
+      const tags=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]*raven-ai\.js)(?:\?v=[\w-]+)?"[^>]*>/g)];
       if(protectedPages.includes(key)||/http-equiv=["']refresh/i.test(html)){assert.equal(tags.length,0,key);continue;}
       assert.equal(tags.length,1,key);n++;
       assert.equal(path.resolve(root,path.dirname(key),tags[0][1]),file,key);
@@ -109,7 +109,7 @@ test('only the exact keyless GET is used, never a profile, previous turn or page
   assert.equal(requests.length,1);
   const r=requests[0],prompt=decodeURIComponent(r.url().slice(api.length));
   assert.equal(r.method(),'GET');
-  assert.match(prompt,/أنت RAVEN، راوي ومحقق/);
+  assert.match(prompt,/أنت إيدن، دليل الزوّار/);
   assert.ok(prompt.includes(q)&&prompt.includes('الحارس')&&prompt.includes('الوردية الأخيرة'));
   assert.ok(!prompt.includes('http://')&&!r.headers()['referer']&&!r.headers()['cookie']&&!r.headers()['authorization']);
   handler(r=>r.fulfill({body:'القاتل هو شخص مجهول.',headers:{'access-control-allow-origin':'*'}}));
@@ -249,7 +249,9 @@ test('the four invitations identify the Arabic chat after switching interface la
   for(const lang of ['en','ar','en']){
     await home.locator('[data-raven-language="'+lang+'"]').click();
     const label=lang==='en'?'Play with RAVEN AI · Arabic':'العب مع الذكاء الاصطناعي';
-    await expect(buttons).toHaveText(Array(4).fill(label));
+    await expect(home.locator('[data-raven-ai-game]:not(.edenDoor)')).toHaveText(Array(3).fill(label));
+    await expect(home.locator('#eden-play')).toHaveText(lang==='en'?'Play with RAVEN AI':label);
+    await expect(home.locator('#eden-name')).toContainText(lang==='en'?'Eden':'إيدن');
     await expect(buttons.first()).toHaveAttribute('dir',lang==='en'?'ltr':'rtl');
   }
   assert.equal(requests.length,0);
@@ -285,3 +287,134 @@ for(const [width,height] of [[320,568],[375,667],[390,844],[414,896],[768,1024]]
     await expect(ui.locator('#rai-chapter option[value="1"]')).toHaveJSProperty('disabled',false);
   });
 }
+
+// Exercise pointer capture, keyboard placement and touch separately. No live assistant calls.
+async function assertInView(page,panel){
+  const stage=page.viewportSize();
+  const bar=await page.locator('.site-player').boundingBox();
+  await expect.poll(async()=>{
+    const b=await panel.boundingBox();
+    return !!b && b.x>=7 && b.y>=7 && b.x+b.width<=stage.width-7 &&
+      b.y+b.height<=Math.min(bar.y,stage.height)-7;
+  }).toBe(true);
+}
+test('Eden moves across the content frame and resets, without losing a draft or focus',async t=>{
+  const {page,ui,requests}=await pageFor(t,'raven/?lang=ar#eden',1280,800);
+  const home=page.frameLocator('#site-content');
+  const card=home.locator('#eden .edenDoor');
+  await expect(card).toBeInViewport();
+  await card.click();
+  const panel=ui.locator('#rai-panel'),grip=ui.locator('#rai-move');
+  await expect(ui.locator('#rai-title')).toContainText('إيدن');
+  await expect(ui.locator('header img')).toHaveAttribute('src',/eden\.webp$/);
+  await expect.poll(()=>ui.getAttribute('data-window')).toBe('');
+  await ui.locator('#rai-input').fill('مسودة');
+  const start=await panel.boundingBox(),target=await grip.boundingBox();
+  await page.mouse.move(target.x+50,target.y+20);
+  await page.mouse.down();
+  await page.mouse.move(target.x+620,target.y-90,{steps:12});
+  await page.mouse.up();
+  const end=await panel.boundingBox();
+  assert.ok(end.x-start.x>=560 && start.y-end.y>=95);
+  await assertInView(page,panel);
+  await grip.press('Shift+ArrowRight');
+  assert.equal((await panel.boundingBox()).x,end.x+48);
+  await grip.press('Escape');
+  await expect(card).toBeFocused();
+  await card.click();
+  await expect(ui.locator('#rai-input')).toHaveValue('مسودة');
+  assert.equal((await panel.boundingBox()).x,end.x+48);
+  await grip.press('Home');
+  await expect(ui.locator('#rai-reset')).toBeHidden();
+  assert.equal((await panel.boundingBox()).x,start.x);
+  assert.equal((await panel.boundingBox()).y,start.y);
+  await ui.locator('#rai-input').press('ArrowLeft');
+  assert.equal((await panel.boundingBox()).x,start.x);
+  assert.equal(requests.length,0);
+});
+test('compact touch drag, rotation, reset and a local recommendation in the player',async t=>{
+  const {page,ui,requests}=await pageFor(t,'raven/?lang=ar#eden',390,844);
+  const home=page.frameLocator('#site-content');
+  await home.locator('#eden .edenDoor').tap();
+  const panel=ui.locator('#rai-panel');
+  await expect(ui).toHaveAttribute('data-window','');
+  const rect=await panel.boundingBox();
+  await ui.locator('#rai-size').tap();
+  const start=await panel.boundingBox();
+  assert.ok(rect.width-start.width>50&&rect.height-start.height>100);
+  const grip=await ui.locator('#rai-move').boundingBox();
+  const cdp=await page.context().newCDPSession(page);
+  const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',
+    {type:'touch'+type,touchPoints:type==='End'?[]:[{x,y,id:1}]});
+  const x=grip.x+15, y=grip.y+20;
+  await touch('Start',x,y);
+  await touch('Move',x+45,y-120);
+  await touch('Move',x+135,y-245);
+  await touch('End');
+  await cdp.detach();
+  const dragged=await panel.boundingBox();
+  assert.ok(dragged.x-start.x>70&&start.y-dragged.y>200);
+  await expect(ui.locator('#rai-reset')).toBeVisible();
+  for(const [width,height] of [[844,390],[320,568],[390,844]]){
+    await page.setViewportSize({width,height});
+    await assertInView(page,panel);
+    await expect(ui.locator('#rai-close')).toBeInViewport();
+  }
+  await ui.locator('#rai-reset').tap();
+  await expect(ui.locator('#rai-reset')).toBeHidden();
+  await ui.locator('#rai-size').tap();
+  await ui.locator('#rai-actions').getByText('أبي رعب').tap();
+  const go=ui.locator('#rai-log a');
+  await expect(go).toHaveAttribute('href',/late-night\/ash-harbor.html$/);
+  await expect(go).toHaveText('ادخل مرسى الرماد');
+  assert.equal(requests.length,0);
+  await go.tap();
+  await expect(home.locator('.ah-screen .ah-warn')).toBeVisible();
+  await expect(panel).toBeHidden();
+  await expect(ui.locator('#rai-launch')).toBeHidden();
+  await home.locator('.ah-menu .primary').tap();
+  await expect(ui.locator('#rai-launch')).toBeVisible();
+  await expect(home.locator('.ah-title')).toBeVisible();
+  await expect(ui.locator('#rai-game')).toHaveValue('harbor');
+  assert.equal(requests.length,0);
+});
+test('the separate archive dialog moves with the keyboard, and its reset works',async t=>{
+  const {page}=await pageFor(t,'raven/?lang=ar',1280,800);
+  const archive=page.locator('.rvw-dialog');
+  await page.locator('.rvw-launcher').click();
+  await expect(archive).toHaveAttribute('data-window','');
+  const grip=archive.locator('.rvw-heading'), start=await archive.boundingBox();
+  await grip.press('Shift+ArrowUp');
+  await grip.press('Shift+ArrowRight');
+  const end=await archive.boundingBox();
+  assert.ok(end.x-start.x>=47 && start.y-end.y>=47);
+  await page.setViewportSize({width:320,height:568});
+  await assertInView(page,archive);
+  await archive.locator('.rvw-reset').click();
+  await expect(archive.locator('.rvw-reset')).toBeHidden();
+  await archive.locator('.rvw-minimize').click();
+  await expect(archive).toBeHidden();
+});
+test('a delivered capture shortcut shades both the page and the framed view, then recovers',async t=>{
+  const {page,ui}=await pageFor(t,'raven/?lang=ar#eden');
+  const home=page.frameLocator('#site-content');
+  await home.locator('#eden .edenDoor').tap();
+  await ui.locator('#rai-input').fill('يبقى النص');
+  const body=page.locator('body');
+  await expect(body).toHaveCSS('opacity','1');
+  await ui.locator('#rai-input').press('PrintScreen');
+  await expect(body).toHaveCSS('opacity','0');
+  await expect(body).toHaveCSS('opacity','1');
+  await expect(ui.locator('#rai-input')).toHaveValue('يبقى النص');
+  await ui.locator('#rai-close').tap();
+  await home.locator('#eden .edenDoor').focus();
+  await expect(body).toHaveCSS('opacity','1');
+  await page.keyboard.press('Meta+Shift+KeyS');
+  await expect(body).toHaveCSS('opacity','0');
+  await expect(body).toHaveCSS('opacity','1');
+  await expect(home.locator('#eden .edenDoor')).toBeFocused();
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));
+  await expect(body).toHaveCSS('opacity','0');
+  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+  await expect(body).toHaveCSS('opacity','1');
+});

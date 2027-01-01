@@ -6,11 +6,11 @@
   const STRICT = true;
   const ONLINE = true;
   const ENDPOINT = 'https://text.pollinations.ai/';
-  const SYSTEM = 'أنت RAVEN، راوي ومحقق مشروع RAVEN السينمائي. تتكلم بالعربي بلهجة سعودية خفيفة، غامض وشاعري. تساعد اللاعب يفكر، لا تحل عنه. قوانين صارمة: لا تكشف القاتل، لا تكشف النهاية، لا تعطي كود أو حل كامل، لا تكشف التويست. أعط تلميحات فقط. جاوب في 2-3 جمل فقط. ابق في شخصيتك.';
+  const SYSTEM = 'أنت إيدن، دليل الزوّار في عالم رايفن السينمائي. تتكلم بالعربي بلهجة سعودية خفيفة، غامض وشاعري. تساعد اللاعب يفكر، لا تحل عنه. قوانين صارمة: لا تكشف القاتل، لا تكشف النهاية، لا تعطي كود أو حل كامل، لا تكشف التويست. أعط تلميحات فقط. جاوب في 2-3 جمل فقط. ابق في شخصيتك.';
   // هذي أصوات مساعدة وتمثيل تدريبي خارج القصة، وليست شهادات أو أسماء مضافة لها.
   const PEOPLE = {
     raven: {
-      name:'الغراب RAVEN',
+      name:'إيدن',
       role:'راوٍ غامض. اسأل سؤالًا يفتح زاوية ثانية، ولا تدّعي أنك شاهد.',
       voice:'خلّنا نقرأ الأثر.',
       who:'قبل ما نعدّ الحاضرين، وش اللي يثبت حضور كل واحد؟ فرّق بين اللي شفته واللي سمعته.'
@@ -70,6 +70,15 @@
         ['ارجع للملاحظات من «راجع الأدلة».','استبعد التفسير اللي يناقض أحد الأدلة.','تأكد إن التفسير يشرح كل الملاحظات. قراءة النهاية قبل الحل تنهي الجولة بدون نقاط.']
       ]
     },
+    harbor: {
+      name:'مرسى الرماد',character:'raven',
+      start:'ابدأ من القائمة بعد تنبيه الرعب. حرّك العصا على الجوال، واقترب من الأثر حتى يظهر زر التفاعل.',
+      hints:[
+        ['فتّش طرف الرصيف قبل ما تتقدم.','أي شيء يتغيّر إذا قربت منه؟','قارن أثر الضوء على التفاصيل القريبة.'],
+        ['خذ وقتك في المكان الآمن.','خل عينك على مؤشّر الخطر وأقرب مخبأ.','راقب الإشارة قبل ما تنتقل بين مخبأين.'],
+        ['راجع اللي جمعته من كل مكان.','وش اللي تغيّر بعد آخر خطوة؟','قبل ما تختار، فكّر وش اللي تحاول ترجع له.']
+      ]
+    },
     r17: {
       name:'RAVEN 17',character:'raven',
       start:'من الحلقات اختر الحلقة الأولى واضغط تشغيل. تقدر ترجع لأي لقطة من شريط الوقت.',
@@ -85,6 +94,8 @@
   const FUTURE='للحين ما وصلت لهالفصل، خلص اللي قبله أول.';
   const script=document.currentScript;
   const rootPath=new URL('.',script.src).pathname;
+  // This loader is present in both the shell and all standalone visitor pages.
+  import(new URL('assets/screen-privacy.js',script.src).href).catch(()=>{});
 
   // الغلاف يملك اللوحة. الصفحات الداخلية تستدعيها ولا تكرّر محادثة داخل الإطار.
   function owner(){
@@ -96,6 +107,7 @@
   }
   function route(){
     const page=location.pathname.slice(rootPath.length);
+    if(page==='late-night/ash-harbor.html')return 'harbor';
     if(page.startsWith('deleted-name/'))return 'taif';
     if(page.startsWith('episodes/')||page.startsWith('arcade/')||page.startsWith('games/'))return 'r17';
     if(page.startsWith('short-cases/'))return 'tales';
@@ -133,9 +145,14 @@
   }
   function cards(api){
     fitHall();
+    const guide=document.querySelector('#eden .edenDoor');
+    if(guide){
+      guide.addEventListener('click',()=>{api.setGame('r17');api.setCharacter('raven');api.open('guide')});
+      guide.closest('section').hidden=false;
+    }
     const targets={
       shift:'#shift-open', taif:'#taif-play', shadow:'#shadow-play',
-      r17:'#raven-17 .hallDoors, #raven-17 .reelStory, .ep-hero-copy .ep-play'
+      r17:'.ep-hero-copy .ep-play'
     };
     for(const [key,selector] of Object.entries(targets)){
       const anchor=document.querySelector(selector);
@@ -159,6 +176,7 @@
           const key=b.dataset.ravenAiGame;
           b.dir=en?'ltr':'rtl';
           b.lang=en?'en':'ar';
+          if(b===guide)continue;
           b.textContent=en?'Play with RAVEN AI · Arabic':'العب مع الذكاء الاصطناعي';
           b.setAttribute('aria-label',b.textContent+' · '+(en?titles[key]:GAMES[key].name));
         }
@@ -166,7 +184,7 @@
       localize();
       document.addEventListener('raven:language',localize);
       const style=document.createElement('style');
-      style.textContent='body button[data-raven-ai-game]{display:inline-flex;justify-content:center;align-items:center;gap:.45em;min-height:44px;max-width:100%;height:auto;width:auto;margin-block:9px 2px;padding:7px 13px;color:#ffdfa3;background:#09111fec;border:1px solid #ad8a51;border-radius:8px;font:600 14px/1.65 system-ui,Tahoma,sans-serif;text-align:center;cursor:pointer;white-space:normal}body button[data-raven-ai-game]::before{content:"✦";color:#efc884}body button[data-raven-ai-game]:focus-visible{outline:3px solid #83c9ff;outline-offset:3px}body button[data-raven-ai-game]:hover{background:#243044}#raven-17>button[data-raven-ai-game]{display:flex;margin-inline:auto;margin-block-start:14px}';
+      style.textContent='body button[data-raven-ai-game]:not(.edenDoor){display:inline-flex;justify-content:center;align-items:center;gap:.45em;min-height:44px;max-width:100%;height:auto;width:auto;margin-block:9px 2px;padding:7px 13px;color:#ffdfa3;background:#09111fec;border:1px solid #ad8a51;border-radius:8px;font:600 14px/1.65 system-ui,Tahoma,sans-serif;text-align:center;cursor:pointer;white-space:normal}body button[data-raven-ai-game]:not(.edenDoor)::before{content:"✦";color:#efc884}body button[data-raven-ai-game]:not(.edenDoor):focus-visible{outline:3px solid #83c9ff;outline-offset:3px}body button[data-raven-ai-game]:not(.edenDoor):hover{background:#243044}';
       document.head.append(style);
     }
   }
@@ -190,7 +208,7 @@
 
   // تقدّم يحدده اللاعب. إن كان الفصل مفتوحًا أمامنا فهو الحد الأعلى.
   let game=route()||'r17',character=GAMES[game].character,tab='ask',blocked=0;
-  const reached={shift:0,taif:1,shadow:0,r17:0,tales:0};
+  const reached={harbor:0,shift:0,taif:1,shadow:0,r17:0,tales:0};
   let localOnly=!ONLINE, task=null, trigger=null, ui=null;
   const arabicDigits='٠١٢٣٤٥٦٧٨٩',persianDigits='۰۱۲۳۴۵۶۷۸۹';
   const normal=text=>String(text).normalize('NFKC').toLowerCase()
@@ -260,7 +278,7 @@
     if(/كيف العب|وين ابدا|كيف ابدا|كيف ادخل|كيف اشاهد|كيف اتفرج|كيف اشوف/.test(q))return GAMES[game].start;
     if(/يحفظ|انحفظ|تقدمي|حفظ اللعب/.test(q))return 'الحفظ يختلف من تجربة للثانية. إذا ظهرت لك علامة الحفظ المحلي، ارجع من نفس المتصفح ولا تمسح بياناته.';
     if(/وش رايفن|ايش رايفن|وش هو رايفن|ما هو رايفن/.test(q))return 'رايفن قصص تشاهدها وقضايا تدخلها بنفسك. ابدأ بـ RAVEN 17 للمشاهدة أو «الاسم المحذوف» للتحقيق.';
-    let reply=guide[game][pos];
+    let reply=guide[game]?.[pos]||GAMES[game].hints[pos][0];
     if(game==='shift'){
       if(/صندوق|مضخه/.test(q))reply='افصل بين وصف الصندوق وكلام اللي سلّمه. وش المعلومة اللي تقدر تثبتها؟';
       else if(/ساعه|توقيت|وقت/.test(q))reply=pos?'لو وحّدت الوقت في السجل، وش يبقى مختلف؟':'خذ كل وقت مع مصدره. متى سُمعت الرواية؟';
@@ -339,10 +357,37 @@
     )))throw Error('format');
     return {text:result,kind:'online'};
   }
+  // Only first-party routes we author are actionable. A model response stays plain text.
+  const tour=[
+    {prompt:'أبي أحقّق',match:/^(ابي|ابغي|ودي|ابغى) (احقق|تحقيق|قضيه)$/,label:'افتح مكتبة طيف',path:'deleted-name/taif/',
+      text:'في «الاسم المحذوف» توصلك دعوة عشاء من ست سنوات. افتح سجلّ المكتبة وقارن التواريخ بكلام الضيوف.'},
+    {prompt:'أبي رعب',match:/^(ابي|ابغي|ودي) (رعب|لعبه رعب|اخاف)$/,label:'ادخل مرسى الرماد',path:'late-night/ash-harbor.html',
+      text:'جرّب «مرسى الرماد». امشِ وسط الضباب ووفّر نور مصباحك للممرات المظلمة. انتبه، فيها رعب نفسي ومطاردات.'},
+    {prompt:'أبي أتفرّج',match:/^(ابي|ابغي|ودي) (اشوف|اتفرج|اشاهد)( حلقه| فيلم)?$/,label:'شاهد الحلقة الأولى',path:'episodes/?episode=1&lang=ar',
+      text:'ابدأ بأول حلقة من RAVEN 17. عندك دقيقة و٢٢ ثانية، راقب أطراف الكادر وقل لي وش لفت نظرك.'},
+    {match:/^(ابي|ابغي|ودي) (العب|لعبه|العاب|لعبه سريعه)|^(عندي دقيقتين|وش العب)$/,label:'ادخل ألعاب آخر الليل',path:'late-night/#catalog',
+      text:'جرّب «آخر الليل». تقدر تختار حسب الوقت اللي عندك، من لغز قصير إلى رحلة كاملة.'}
+  ];
+  function destinationLink(entry,destination){
+    const link=document.createElement('a');
+    link.href=new URL(destination.path,script.src).href;
+    link.textContent=destination.label;
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button)return;
+      if(window.RavenSite?.navigate(link.href))event.preventDefault();
+      close();
+    });
+    entry.append(link);
+    ui.log.scrollTop=ui.log.scrollHeight;
+  }
   async function replyTo(q,item){
     if(ahead(q))return {text:FUTURE,kind:'blocked'};
     if(unsafe(q))return {text:DENY,kind:'blocked'};
 
+    if(tab==='ask'&&character==='raven'&&!inDuo()){
+      const route=tour.find(item=>item.match.test(normal(q)));
+      if(route)return {kind:'tour',text:route.text,route};
+    }
     const level=hintLevel(q);
     if(level)return {text:hint(level),kind:'hint'};
     if(/(ولد|انشئ|سوي|اعطني|عطني) (لي )?قضيه|^قضيه جديده/.test(normal(q)))return {text:mini(),kind:'exercise'};
@@ -389,7 +434,7 @@
   cards(window.RAVEN_AI);
   document.addEventListener('raven-ai:route',e=>{
     if(e.detail?.game)setGame(e.detail.game);
-    else if(game==='tales')setGame('r17');
+    else if(game==='tales'||game==='harbor')setGame('r17');
   });
   addEventListener('hashchange',()=>{const next=route();if(next)setGame(next)});
   const box=document.createElement('div');
@@ -458,6 +503,7 @@
       background:radial-gradient(ellipse at 20% 110%,#172b4659,transparent 62%),#080e19}
     .msg{flex:none;align-self:flex-start;max-width:95%;overflow-wrap:anywhere;white-space:pre-line;
       border:1px solid #273952;background:#111f33;border-radius:13px 4px 13px 13px;padding:9px 12px}
+    .msg a{display:flex;align-items:center;min-height:42px;font-weight:bold;color:var(--gold);text-underline-offset:5px}
     .msg b{display:block;color:var(--gold);font-size:12px;line-height:1.75}
     .msg.mine{background:#2a2330;border-color:#574053;align-self:flex-end;border-radius:4px 13px 13px;color:#f7e7db}
     .msg.mine b{color:#e1bace}
@@ -503,6 +549,57 @@
       #rai-actions button{min-height:35px}
       form{position:sticky;bottom:0;padding-top:5px}
     }
+    :host([data-window]){left:var(--float-x,12px);top:var(--float-y,12px);bottom:auto;max-width:none}
+    :host([data-window]) #rai-panel{
+      inline-size:min(430px,calc(100vw - 24px),var(--float-width));
+      block-size:min(558px,70dvh,var(--float-room));max-height:var(--float-room)}
+    :host([data-window][data-compact]) #rai-panel{
+      inline-size:min(300px,max(237px,73vw),var(--float-width));block-size:min(392px,max(254px,48dvh),var(--float-room))}
+    header{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+      position:sticky;top:0;z-index:4;gap:2px;padding:9px 6px 7px 9px}
+    header::after{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);
+      width:32px;height:3px;background:#9baabe7a;border-radius:6px;pointer-events:none}
+    :host([data-dragging]) header{cursor:grabbing}
+    #rai-move{min-width:0;display:flex;align-items:center;gap:8px;flex:1;padding:4px 1px;border-radius:8px}
+    #rai-move:focus-visible{outline:2px solid #93d3f9;outline-offset:1px}
+    #rai-move h2{font:700 18px/1.45 system-ui,Tahoma,sans-serif;letter-spacing:0}
+    #rai-move small{font:600 11px/1.2 Georgia,serif;letter-spacing:.07em;color:#e4c389}
+    .bird{overflow:hidden;border:1px solid #e7bd77cc}
+    .bird img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+    #rai-launch{padding:5px 12px 5px 5px}
+    #rai-launch .bird{width:32px;height:32px}
+    header button{min-width:40px;display:grid;place-items:center;padding:0;color:#cddceb}
+    #rai-close{font-size:24px;min-width:40px;margin:0}
+    header button svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    :host([data-compact]) #rai-size svg{transform:rotate(90deg)}
+    :host([data-compact]) #rai-move small,:host([data-compact]) #rai-guard{display:none}
+    :host([data-compact]) header .bird{width:32px;height:32px}
+    :host([data-short]) #rai-panel{overflow:auto;overscroll-behavior:contain;scroll-padding-block:58px 98px}
+    :host([data-short]) header,:host([data-compact]) header{padding-block:3px}
+    :host([data-short]) header .bird{width:32px;height:32px}
+    :host([data-short]) #rai-guard{display:none}
+    :host([data-short]) .middle{flex:1;min-height:0;overflow:auto}
+    :host([data-short]) #rai-log{min-height:106px}
+    :host([data-short]) #rai-panel>nav button{font-size:12px;padding-inline:5px}
+    :host([data-short]) .privacy{font-size:11px}
+    :host([data-compact]) :is(nav,#rai-options,#rai-actions,#rai-rules){display:none}
+    :host([data-compact]) .middle{flex:1;min-height:0;overflow:auto}
+    :host([data-compact]) #rai-log{min-height:70px;padding:8px;font-size:14px}
+    :host([data-compact]) .msg{padding:6px 9px}
+    :host([data-compact]) .privacy{font-size:11px}
+    :host([data-compact]) form{position:static;padding:7px 7px 0}
+    :host([data-compact]) .compose textarea{min-height:40px;padding:6px}
+    :host([data-compact]) #rai-send{padding-inline:9px;min-height:40px}
+    :host([data-compact]) #rai-message{font-size:11px;padding-inline:6px}
+    @media(max-width:379px){
+      header .bird{width:34px;height:34px}
+      header #rai-move small{display:none}
+      #rai-guard{font-size:11px}
+      header button,#rai-close{min-width:38px}
+    }
+    @media(max-height:570px){
+      :host([data-window]) #rai-panel{block-size:min(470px,var(--float-room))}
+    }
     @media(prefers-reduced-motion:no-preference){
       #rai-panel{animation:enter .16s ease-out}
       @keyframes enter{from{transform:translateY(6px);opacity:.45}}
@@ -510,15 +607,17 @@
     @media(forced-colors:active){button,nav button[aria-pressed=true]{border:1px solid ButtonText}.led{background:Highlight}}
   `;
 
-  const bird='<span class="bird" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2 25 10 15Q11 5 19 4q6-1 8 5l5 3-6 1-4 6-2 8-4-6-2 7-2-6-7 6 3-6zM20 8l3 2-4 1z" fill-rule="evenodd"/></svg></span>';
+  const bird='<span class="bird" aria-hidden="true"><img alt="" draggable="false" width="48" height="48"></span>';
+  const portrait=new URL('assets/home/eden.webp',script.src).href;
   const launcher=document.createElement('button');
   launcher.id='rai-launch';
   launcher.type='button';
-  launcher.setAttribute('aria-label','🐦‍⬛ RAVEN AI');
+  launcher.setAttribute('aria-label','إيدن · RAVEN AI');
   launcher.setAttribute('aria-haspopup','dialog');
   launcher.setAttribute('aria-controls','rai-panel');
   launcher.setAttribute('aria-expanded','false');
   launcher.innerHTML=bird+'<span>RAVEN AI</span><i class="led" aria-hidden="true"></i>';
+  launcher.querySelector('img').src=portrait;
   launcher.onclick=()=>open();
   // تعاون مع سياسات الألعاب التي تسمح فقط بتنسيق الموقع نفسه.
   if('adoptedStyleSheets' in shadow && typeof CSSStyleSheet.prototype.replaceSync==='function'){
@@ -569,6 +668,26 @@
     }
     return [0,true];
   }
+  // The shared grip also works on the non-modal archive dialog.
+  const motion=import(new URL('assets/move-panel.js',script.src).href).catch(()=>null);
+  function bindMovement(){
+    motion.then(module=>{
+      if(!module)return;
+      ui.motion=module.attachPanelMove({panel:ui.panel,header:ui.panel.querySelector('header'),
+        handle:$('move'),reset:$('reset'),host:box});
+    });
+    $('size').onclick=()=>{
+      const small=box.toggleAttribute('data-compact');
+      $('size').setAttribute('aria-pressed',String(small));
+      $('size').setAttribute('aria-label',small?'تكبير نافذة إيدن':'تصغير نافذة إيدن');
+      ui.motion?.reflow();
+      ui.log.scrollTop=ui.log.scrollHeight;
+      ui.panel.scrollTop=0;
+    };
+  }
+  function contentDocument(){
+    try{return document.querySelector('#site-content')?.contentDocument||document}catch{return document}
+  }
   function position(){
     frame=0;
     const gate=document.querySelector('#raven-intro-film[open]');
@@ -586,21 +705,28 @@
       observedGate=gate;
     }
     // أزرار الفيلم ومشغّل الأغنية لها الأولوية وقت العرض أو ضبط الصوت.
-    const cover=gate||
+    const harbor=contentDocument()?.getElementById('ah-ui');
+    const cover=gate||(harbor&&!harbor.querySelector('.ah-title'))||
       document.querySelector('#music-settings[open],.rvw-dialog[open]');
     box.hidden=!!cover;
-    if(cover)return;
+    if(cover){ui?.motion?.suspend();return}
+    if(!launcher.hidden)box.removeAttribute('data-window');
     const stories=route()==='tales' && !!document.querySelector('body > [data-raven-visitor-widget]');
     box.toggleAttribute('data-story-dock',stories && !launcher.hidden);
     const [lift,small]=stories?[0,true]:!launcher.hidden?landingSpot(gap):[0,false];
     box.toggleAttribute('data-small',small);
     box.style.setProperty('--rai-edge',gap+lift+'px');
     box.style.setProperty('--rai-height',(height+keyboard)+'px');
+    if(launcher.hidden)ui?.motion?.reflow();
   }
   function schedule(){
     if(!frame)frame=requestAnimationFrame(position);
   }
+  const gameView=new MutationObserver(schedule);
   function watch(doc){
+    gameView.disconnect();
+    const harbor=doc?.getElementById('ah-ui');
+    if(harbor)gameView.observe(harbor,{childList:true});
     if(!doc)return;
     const settle=()=>{
       clearTimeout(scrollTimer);
@@ -646,13 +772,21 @@
     // القالب ثابت. الأسئلة والردود لا تمر عبر innerHTML.
     panel.innerHTML=`
       <header>
-        ${bird}
-        <div><h2 id="rai-title" dir="ltr">RAVEN AI</h2>
-        <p id="rai-guard"></p></div>
-        <button id="rai-close" type="button" aria-label="تصغير المحادثة">×</button>
+        <div id="rai-move" title="اسحب لتحريك النافذة" tabindex="0" role="group" aria-label="اسحب نافذة إيدن أو حرّكها بالأسهم. اضغط مفتاح Home لإعادتها.">
+          ${bird}
+          <div><h2 id="rai-title">إيدن <small dir="ltr">RAVEN AI</small></h2>
+          <p id="rai-guard"></p></div>
+        </div>
+        <button id="rai-reset" type="button" title="إعادة النافذة لمكانها" aria-label="إعادة النافذة لمكانها" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
+        </button>
+        <button id="rai-size" type="button" aria-pressed="false" aria-label="تصغير نافذة إيدن">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h6V3M9 9 3 3M21 15h-6v6M15 15l6 6"/></svg>
+        </button>
+        <button id="rai-close" type="button" aria-label="إخفاء المحادثة">×</button>
       </header>
       <nav aria-label="اختر طريقة المساعدة">
-        <button data-tab="ask">اسأل RAVEN</button>
+        <button data-tab="ask">اسأل إيدن</button>
         <button data-tab="witness">حقّق مع شاهد</button>
         <button data-tab="hints">تلميح</button>
         <button data-tab="case">ولّد قضية</button>
@@ -669,7 +803,7 @@
         </details>
         <div id="rai-log" role="log" aria-label="المحادثة" aria-live="polite" tabindex="0"></div>
         <div id="rai-message" role="status">
-          <span id="rai-wait" hidden>RAVEN يكتب…</span><span id="rai-source"></span><span id="rai-count"></span>
+          <span id="rai-wait" hidden>إيدن يكتب…</span><span id="rai-source"></span><span id="rai-count"></span>
         </div>
         <div id="rai-actions"></div>
       </div>
@@ -691,14 +825,16 @@
           <button id="rai-clear" type="button">امسح الرسائل هنا</button>
         </div>
       </details>`;
+    panel.querySelector('header img').src=portrait;
     shadow.append(panel);
     ui={panel};
+    bindMovement();
     for(const id of ['close','game','character','progress','chapter','summary','options','input','log','local','actions','source','wait','count','send'])ui[id]=$(id);
     for(const [k,v] of Object.entries(GAMES))option(ui.game,k,v.name);
     for(const [k,v] of Object.entries(PEOPLE))option(ui.character,k,v.name);
     STAGES.forEach((s,i)=>option(ui.progress,i,s));
     for(let i=1;i<=8;i++)option(ui.chapter,i,'الفصل '+i);
-    $('guard').textContent=STRICT?'🛡️ وضع عدم الحرق شغال':'تلميحات بدون حلول';
+    $('guard').textContent=STRICT?'بدون حرق للقصة':'تلميحات بدون حلول';
     $('clear').onclick=()=>{cancel();clear();$('rules').open=false;resetView()};
     panel.addEventListener('keydown',e=>{
       e.stopPropagation();
@@ -772,6 +908,7 @@
     while(ui.log.children.length>=26)ui.log.firstElementChild.remove();
     ui.log.append(entry);
     ui.log.scrollTop=ui.log.scrollHeight;
+    return entry;
   }
   function syncContext(){
     ui.game.value=game;
@@ -791,17 +928,18 @@
     syncContext();
     ui.log.replaceChildren();ui.source.textContent='';
     const labels={
-      ask:character==='raven'?'ضعت في عالم رايفن؟ قل لي وين وقفت، أو اختر التجربة من القائمة فوق.':'معك '+PEOPLE[character].name+' في تمرين خارج القصة. وين وقفت؟',
+      ask:character==='raven'?'أنا إيدن، دليلك في رايفن. وش ودّك تجرّب؟ إذا وقفت عند دليل، قل لي وين وصلت.':'معك '+PEOPLE[character].name+' في تمرين خارج القصة. وين وقفت؟',
       witness:'استجواب تدريبي خارج القصة. اختر صوت الشخصية فوق، واسألها عن ملاحظة وحدة.',
       hints:'حدد وين وصلت من القائمة فوق. خذ تلميحًا خفيفًا، وإذا احتجت قرّب أكثر.',
       case:'تمرين مستقل عن قصص رايفن. كل جولة فيها مكان ودليل وسؤال.'
     };
-    message('RAVEN AI',labels[tab]);
+    message('إيدن',labels[tab]);
     for(const b of ui.panel.querySelectorAll('[data-tab]')){
       b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
     }
     ui.actions.replaceChildren();
     const actions=tab==='hints'?['١ · خفيف','٢ · أوضح','٣ · قوي']
+      :tab==='ask'&&game==='r17'&&character==='raven'?tour.filter(t=>t.prompt).map(t=>t.prompt)
       :tab==='case'?['ولّد قضية جديدة']:['من كان هناك؟','عطني تلميح','ولّد قضية جديدة'];
     actions.forEach((text,i)=>{
       const b=document.createElement('button');
@@ -811,8 +949,9 @@
       ui.actions.append(b);
     });
   }
-  function open(){
+  function open(mode){
     if(!ui)build();
+    if(mode==='guide'&&tab!=='ask'){cancel();tab='ask';resetView()}
     if(ui.panel.hidden||!launcher.hidden){
       trigger=document.activeElement;
       try{
@@ -825,6 +964,7 @@
     position();syncContext();
   }
   function close(){
+    ui.motion?.suspend();
     ui.panel.hidden=true;launcher.hidden=false;launcher.setAttribute('aria-expanded','false');
     const back=trigger?.isConnected && trigger!==document.body ? trigger : launcher;
     back.focus?.({preventScroll:true});
@@ -844,7 +984,7 @@
     if(raw.length>360||personal(raw)){
       const note=raw.length>360?'اختصر سؤالك إلى 360 حرفًا.':'لا تكتب بيانات خاصة. احذف معلومات التواصل وجرّب مرة ثانية.';
       ui.source.textContent='محلي فقط';
-      message('RAVEN AI',note);
+      message('إيدن',note);
       return note;
     }
     const item=task={control:new AbortController(),stage:stage()};
@@ -859,12 +999,13 @@
       ui.count.textContent='تم حجب '+blocked+' محاولة حرق لحماية تجربتك';
     }
     const badge={
-      online:'رد مولّد · Pollinations',local:'ذكاء احتياطي بدون نت',
+      tour:'اقتراح من إيدن',online:'رد مولّد · Pollinations',local:'ذكاء احتياطي بدون نت',
       blocked:'حماية من الحرق',hint:'تلميح محلي',exercise:'تمرين محلي',private:'محلي فقط'
     }[result.kind];
     ui.source.textContent=badge;
-    message(result.kind==='exercise'?'RAVEN AI':PEOPLE[character].name,result.text,false,
+    const entry=message(result.kind==='exercise'?'إيدن':PEOPLE[character].name,result.text,false,
       result.kind==='local'?'رد محلي مكتوب':result.kind==='online'?'رد مولّد وقد يخطئ':'');
+    if(result.route)destinationLink(entry,result.route);
     return result.text;
   }
 })();

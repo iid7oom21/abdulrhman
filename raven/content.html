@@ -32,7 +32,7 @@ window.ravenIntro={complete:true,finish:function(){}};
 <link href="./assets/raven-home-resume.css?v=wings-1" rel="stylesheet"/>
 <link href="./assets/featured-games.css?v=art-1" rel="stylesheet"/>
 <link href="./arcade/cards.css?v=desk-1" rel="stylesheet"/>
-<link href="./assets/raven-home-stage.css?v=tales-1" rel="stylesheet"/>
+<link href="./assets/raven-home-stage.css?v=eden-1" rel="stylesheet"/>
 <link rel="modulepreload" href="./assets/home-library.js?v=tales-1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWorkSeries","@id":"https://iid7oom21.github.io/abdulrhman/raven/#raven-17","name":"RAVEN 17","url":"https://iid7oom21.github.io/abdulrhman/raven/episodes/","image":"https://iid7oom21.github.io/abdulrhman/raven/assets/home/raven17-1536.webp","isPartOf":{"@id":"https://iid7oom21.github.io/abdulrhman/raven/#website"},"publisher":{"@id":"https://iid7oom21.github.io/abdulrhman/raven/#raven"}}</script>
 <meta property="og:type" content="website">
@@ -151,7 +151,7 @@ if (window.self === window.top) import('./assistant/widget.js');
 </div>
 <nav class="worlds" id="worlds" data-rvn-visual-label="worldsNav" aria-label="عوالم رايفن">
 <ul>
-<li class="world homePoster filmPoster">
+<li class="world homePoster filmPoster" id="raven-17">
 <picture class="rvn-cover">
   <source media="not all" data-amber="all" srcset="./assets/home/gold/raven-480.webp">
   <img loading="lazy" src="./assets/home/moon/raven-480.webp" width="480" height="270" alt="">
@@ -203,27 +203,18 @@ if (window.self === window.top) import('./assistant/widget.js');
 </nav>
 </header>
 <main id="main-content" tabindex="-1">
-<section class="reel rvnSeries" id="raven-17" aria-labelledby="reel-title">
-<h2 class="rvnVisuallyHidden" id="reel-title" dir="ltr" translate="no">RAVEN 17</h2>
-<div class="hallDoors">
-<button type="button" class="rvnSeriesIcon" id="rvnSeriesToggle" aria-expanded="false" aria-controls="rvnSeriesPanel"><span class="rvnSeriesBadge" aria-hidden="true"><svg viewBox="0 0 48 48" width="30" height="30" focusable="false"><path d="M7 15 9 7l32 3-1 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 8.2 13.5 14M24 9l-1.5 5.8M33 9.8 31.5 15.5" stroke="currentColor" stroke-width="2.5"/><rect x="7" y="15" width="34" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 22.5 32 28l-12 5.5Z" fill="currentColor"/></svg></span><span class="rvnSeriesIconText"><strong data-rvn-visual="seriesToggle">المسلسل</strong><small data-rvn-visual="seriesToggleHint">RAVEN 17 — ثلاث حلقات</small></span><span class="rvnSeriesChevron" aria-hidden="true">&#8964;</span></button>
-</div>
-<div class="reelStrip" id="rvnSeriesPanel" hidden>
-<img class="reelKey" src="./assets/home/raven17-840.webp" srcset="./assets/home/raven17-840.webp 840w, ./assets/home/raven17-1536.webp 1536w" sizes="(max-width: 760px) 100vw, 50vw" width="1536" height="864" loading="lazy" decoding="async" alt="">
-<div class="reelStory">
-<p data-rvn-i18n="ravenStory">غموض نفسي، أدلة لا تقول الحقيقة كاملة، وشخصية لا تكشف كل ما تعرفه.</p>
-<a class="quietLink" data-raven-route="./episodes/" data-rvn-visual="reelAll" href="./episodes/?lang=ar">كل الحلقات</a>
-</div>
-<a class="reelFrame" data-home-episode="1" data-raven-route="./episodes/?episode=1" href="./episodes/?episode=1">
-<img src="./assets/home/episode-1.webp" width="450" height="800" loading="lazy" decoding="async" alt="">
-<span class="reelName" data-rvn-visual="episode1">الحلقة الأولى</span> <span class="runtime" dir="ltr">1:22</span><span class="reelSeen" hidden></span></a>
-<a class="reelFrame" data-home-episode="2" data-raven-route="./episodes/?episode=2" href="./episodes/?episode=2">
-<img src="./assets/home/episode-2.webp" width="450" height="800" loading="lazy" decoding="async" alt="">
-<span class="reelName" data-rvn-visual="episode2">الحلقة الثانية</span> <span class="runtime" dir="ltr">1:56</span><span class="reelSeen" hidden></span></a>
-<a class="reelFrame" data-home-episode="3" data-raven-route="./episodes/?episode=3" href="./episodes/?episode=3">
-<img src="./assets/home/episode-3.webp" width="450" height="800" loading="lazy" decoding="async" alt="">
-<span class="reelName" data-rvn-visual="episode3">الحلقة الثالثة</span> <span class="runtime" dir="ltr">3:58</span><span class="reelSeen" hidden></span></a>
-</div>
+<section class="edenGuide" id="eden" aria-labelledby="eden-name" hidden>
+  <button type="button" class="edenDoor" data-raven-ai-game="r17" aria-haspopup="dialog" aria-labelledby="eden-play eden-name" aria-describedby="eden-intro">
+    <span class="edenPortrait" aria-hidden="true">
+      <img src="./assets/home/eden.webp" width="512" height="512" alt="" decoding="async">
+    </span>
+    <span class="edenName" id="eden-name" data-rvn-visual="edenName">إيدن، دليلك في عالم رايفن</span>
+    <span class="edenIntro" id="eden-intro" data-rvn-visual="edenIntro">أدلّك على تجربة تناسبك، وإذا حيّرك دليل أعطيك تلميح بدون ما أحرق عليك.</span>
+    <span class="edenPlay">
+      <span id="eden-play" data-rvn-visual="edenPlay">العب مع الذكاء الاصطناعي</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+    </span>
+  </button>
 </section>
 <section aria-labelledby="rvnDeletedNameTitle" class="caseScene" id="dialogue-preview">
 <span id="deleted-name-experience" aria-hidden="true"></span>
@@ -432,6 +423,17 @@ if (window.self === window.top) import('./assistant/widget.js');
 <li><a href="./deleted-name/taif/" data-rvn-visual="taifPlay">ابدأ القضية</a></li>
 <li><a data-night-route="./lab/" href="./lab/" data-rvn-visual="planLab">ادخل المختبر</a></li>
 </ol>
+<div class="episodeRow">
+<a class="reelFrame" data-home-episode="1" data-raven-route="./episodes/?episode=1" href="./episodes/?episode=1">
+<img src="./assets/home/episode-1.webp" width="450" height="800" loading="lazy" decoding="async" alt="">
+<span class="reelName" data-rvn-visual="episode1">الحلقة الأولى</span> <span class="runtime" dir="ltr">1:22</span><span class="reelSeen" hidden></span></a>
+<a class="reelFrame" data-home-episode="2" data-raven-route="./episodes/?episode=2" href="./episodes/?episode=2">
+<img src="./assets/home/episode-2.webp" width="450" height="800" loading="lazy" decoding="async" alt="">
+<span class="reelName" data-rvn-visual="episode2">الحلقة الثانية</span> <span class="runtime" dir="ltr">1:56</span><span class="reelSeen" hidden></span></a>
+<a class="reelFrame" data-home-episode="3" data-raven-route="./episodes/?episode=3" href="./episodes/?episode=3">
+<img src="./assets/home/episode-3.webp" width="450" height="800" loading="lazy" decoding="async" alt="">
+<span class="reelName" data-rvn-visual="episode3">الحلقة الثالثة</span> <span class="runtime" dir="ltr">3:58</span><span class="reelSeen" hidden></span></a>
+</div>
 <a class="arcadeAll" href="#home-arcade" data-rvn-visual="arcadeAll">تصفّح الألعاب المئة</a>
 <div class="gamesGrid">
 <a class="gp-card" href="./deleted-name/taif/">
@@ -670,8 +672,8 @@ if (window.self === window.top) import('./assistant/widget.js');
 </dialog>
 <script defer src="./assets/raven-i18n.js?v=screening-room-1"></script>
 <script type="module" src="./assets/screening.js?v=hall-3"></script>
-<script type="module" src="./assets/home.js?v=tales-1"></script>
+<script type="module" src="./assets/home.js?v=eden-1"></script>
 <script type="module" src="./assets/home-library.js?v=tales-1"></script>
-<script defer data-raven-ai src="./raven-ai.js"></script>
+<script defer data-raven-ai src="./raven-ai.js?v=eden-1"></script>
 </body>
 </html>

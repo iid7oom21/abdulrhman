@@ -1,3 +1,4 @@
+import {attachPanelMove} from '../assets/move-panel.js';
 // Public visitor assistance only. This module never reads game state or owns audio.
 export const LIMITS = Object.freeze({ prompt: 1200, reply: 2400, history: 8, historyChars: 9600, turns: 12,
   timeout: 45000, visitorQuestions: 10, visitorWindow: 10 * 60 * 1000 });
@@ -386,7 +387,7 @@ export function mountWidget(view = window, { onDemand = false } = {}) {
   if (!doc.querySelector('#site-stage')) doc.body.prepend?.(root);
   const sheet = doc.createElement('link');
   sheet.rel = 'stylesheet';
-  sheet.href = new URL('./widget.css?v=guide-1', import.meta.url).href;
+  sheet.href = new URL('./widget.css?v=eden-1', import.meta.url).href;
   doc.head.append(sheet);
 
   const node = (tag, className, text) => {
@@ -429,8 +430,14 @@ export function mountWidget(view = window, { onDemand = false } = {}) {
   const minimize = button('rvw-minimize');
   minimize.textContent = '−';
   close.textContent = '×';
+  const reset = button('rvw-reset');
+  reset.textContent = '↻';
+  reset.hidden = true;
+  heading.tabIndex = 0;
+  heading.setAttribute('role','group');
   heading.append(title, kicker);
-  header.append(heading, minimize, close);
+  header.append(heading, reset, minimize, close);
+  const movement = attachPanelMove({panel:dialog, header, handle:heading, reset, right:()=>root.dir === 'ltr'});
   const content = node('div', 'rvw-content');
   const intro = node('p', 'rvw-intro');
   intro.id = 'raven-visitor-intro';
@@ -578,6 +585,10 @@ export function mountWidget(view = window, { onDemand = false } = {}) {
     launcher.setAttribute('data-notice', notice);
     kicker.textContent = t('kicker');
     title.textContent = t('title');
+    heading.title = lang === 'ar' ? 'اسحب لتحريك النافذة' : 'Drag to move this window';
+    heading.setAttribute('aria-label', lang === 'ar' ? 'حرّك النافذة بالأسهم وأعدها بمفتاح Home' : 'Move with arrow keys or reset with Home');
+    reset.title = lang === 'ar' ? 'إعادة النافذة لمكانها' : 'Reset window position';
+    reset.setAttribute('aria-label',reset.title);
     for (const [control,key] of [[minimize,'minimize'], [close,'close']]) {
       control.setAttribute('aria-label', t(key));
       control.title = t(key);
@@ -765,6 +776,7 @@ export function mountWidget(view = window, { onDemand = false } = {}) {
     returnFocus = launcher;
     // Non-modal by design. Browsing must remain possible while waiting.
     try { dialog.show(); } catch { return; }
+    movement?.reflow();
     minimized = false;
     notice = '';
     sync();
@@ -783,6 +795,7 @@ export function mountWidget(view = window, { onDemand = false } = {}) {
   });
   listen(dialog, 'close', () => {
     if (dialog.open) return;
+    movement?.suspend();
     if (!minimized) stopRequest();
     confirming = false;
     launcher.setAttribute('aria-expanded', 'false');
@@ -868,6 +881,7 @@ export function mountWidget(view = window, { onDemand = false } = {}) {
     clearTimeout(quotaTimer);
     if (dialog.open) dialog.close();
     observer.disconnect();
+    movement?.destroy();
     listeners.splice(0).forEach(remove => remove());
     history = [];
     pending = null;

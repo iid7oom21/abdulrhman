@@ -13,7 +13,10 @@
     gameGuide:['اختر لعبة رئيسية أو جولة قصيرة.','Choose a featured game or a quick round.'],
     midnight:['أرشيف منتصف الليل','Midnight Archive'],
     deskGuide:['حلّ قضية أو تدرّب على مقارنة الأدلة.','Solve a case or practise comparing evidence.'],
-    watchFirst:['شاهد الحلقة الأولى','Watch Ep. 1'],reelAll:['كل الحلقات','All episodes'],seriesToggle:['المسلسل','The series'],seriesToggleHint:['RAVEN 17 — ثلاث حلقات','RAVEN 17 — three episodes'],
+    watchFirst:['شاهد الحلقة الأولى','Watch Ep. 1'],
+    edenName:['إيدن، دليلك في عالم رايفن','Eden, your guide to RAVEN'],
+    edenIntro:['أدلّك على تجربة تناسبك، وإذا حيّرك دليل أعطيك تلميح بدون ما أحرق عليك.','I can help you pick a game or offer a spoiler-free hint. We’ll chat in Arabic.'],
+    edenPlay:['العب مع الذكاء الاصطناعي','Play with RAVEN AI'],
     episode1:['الحلقة الأولى','Episode one'],episode2:['الحلقة الثانية','Episode two'],episode3:['الحلقة الثالثة','Episode three'],
     watchNav:['المشاهدة والقضية','Screenings and the case'],
     productionNav:['الإنتاج والتواصل','Production and contact'],
@@ -154,13 +157,6 @@
     if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       document.querySelector(link.hash + ' .hub-drawer').open = true;
     }
-  });
-  const seriesToggle = document.getElementById('rvnSeriesToggle');
-  const seriesPanel = document.getElementById('rvnSeriesPanel');
-  seriesToggle?.addEventListener('click', () => {
-    const open = seriesPanel.hasAttribute('hidden');
-    seriesPanel.toggleAttribute('hidden', !open);
-    seriesToggle.setAttribute('aria-expanded', String(open));
   });
   translate();
   refreshCase();
