@@ -50,7 +50,7 @@ test('غرفة تتنفّس: start, visual mode, hint, failure, win all levels, 
   // Language switch
   await page.locator('[data-night-language]').click();
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'ltr');
-  assert.match(await page.locator('h1').innerText(), /Echo Room/);
+  assert.match(await page.locator('h1').innerText(), /The Breathing Room/);
   assert.equal(await page.locator('.my-game').getAttribute('data-level'), '2');
   await page.locator('[data-night-language]').click();
 

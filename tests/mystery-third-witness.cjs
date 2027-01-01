@@ -62,7 +62,7 @@ test('ثلاثة أصوات: start, hint, failure, win all levels, language, rel
   // Language switch keeps progress.
   await page.locator('[data-night-language]').click();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
-  assert.match(await page.locator('h1').innerText(), /Third Witness/);
+  assert.match(await page.locator('h1').innerText(), /Three Voices/);
   assert.deepEqual((await draft(page, ID)).game.placed, before.game.placed);
   await page.locator('[data-night-language]').click();
 

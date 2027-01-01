@@ -64,7 +64,7 @@ test('بصمة لا تموت: start, hint, three wrong matches, keyboard, win al
   await page.reload({timeout: 60000});
   await page.locator('.my-game').waitFor();
   assert.equal(await phase(page), 'done');
-  await switchLanguageKeepsState(page, assert, /Ink Print/);
+  await switchLanguageKeepsState(page, assert, /The Impression That Remains/);
   await checkMobile(page, assert);
   assert.deepEqual(errors, []);
 });

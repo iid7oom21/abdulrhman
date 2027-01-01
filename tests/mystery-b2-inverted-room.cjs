@@ -95,7 +95,7 @@ test('السقف تحت قدميك: start, hint, pit failure, keyboard, undo, wi
   await page.reload({timeout: 60000});
   await page.locator('.my-game').waitFor();
   assert.equal(await phase(page), 'done');
-  await switchLanguageKeepsState(page, assert, /Inverted Room/);
+  await switchLanguageKeepsState(page, assert, /The Ceiling Beneath Your Feet/);
   await checkMobile(page, assert);
   assert.deepEqual(errors, []);
 });

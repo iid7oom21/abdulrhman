@@ -58,7 +58,7 @@ test('الثانية المفقودة: start, hint, failure, win all levels, lan
   assert.equal(await page.locator('.my-game').getAttribute('data-level'), '2');
 
   await page.locator('[data-night-language]').click();
-  assert.match(await page.locator('h1').innerText(), /Lost Montage/);
+  assert.match(await page.locator('h1').innerText(), /The Missing Second/);
   await page.locator('[data-night-language]').click();
 
   for (let level = 1; level < 3; level++) {

@@ -52,7 +52,7 @@ test('كذبة واحدة تكفي: start, hint, three wrong accusations, keyboa
   await page.reload({timeout: 60000});
   await page.locator('.my-game').waitFor();
   assert.equal(await phase(page), 'done');
-  await switchLanguageKeepsState(page, assert, /Witness Who Lies Once/);
+  await switchLanguageKeepsState(page, assert, /One Lie Is Enough/);
   await checkMobile(page, assert);
   assert.deepEqual(errors, []);
 });

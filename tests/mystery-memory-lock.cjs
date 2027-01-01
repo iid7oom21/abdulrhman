@@ -41,7 +41,7 @@ test('الخزنة تتذكّر: start, hint, failure, win all levels, language,
   assert.equal(await page.locator('.my-game').getAttribute('data-level'), '2');
 
   await page.locator('[data-night-language]').click();
-  assert.match(await page.locator('h1').innerText(), /Lock with a Memory/);
+  assert.match(await page.locator('h1').innerText(), /The Safe Remembers/);
   await page.locator('[data-night-language]').click();
 
   for (let level = 1; level < 3; level++) {
