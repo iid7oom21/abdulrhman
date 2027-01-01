@@ -1,0 +1,144 @@
+/* Games 11-15 of the RAVEN mystery set (raven/late-night/deduction-b3/). */
+
+/* قطار 23:40 */
+.tr-brief{margin-bottom:14px}
+.tr-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.tr-scroll{overflow-x:auto;max-width:100%}
+.tr-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.tr-table th,.tr-table td{padding:6px;border-bottom:1px solid var(--edge);text-align:center;white-space:nowrap}
+.tr-table thead th{color:var(--gold-hi)}
+.tr-table tbody th{text-align:start;font-weight:500}
+.tr-people{display:grid;gap:10px}
+.tr-person h3{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tr-person .my-tag{color:var(--muted);font-weight:400}
+.tr-sightings{margin:0 0 10px;padding-inline-start:1.2em}
+.tr-marks button{min-width:96px}
+.tr-explain{margin:10px 0 0;font-size:.92rem;border-inline-start:3px solid var(--edge);padding-inline-start:8px}
+.tr-explain.my-good{border-inline-start-color:var(--sea)}
+.tr-explain.my-bad{border-inline-start-color:var(--crimson);color:var(--paper)}
+
+/* الأرشيف المبعثر */
+.ar-budget{color:var(--gold-hi)}
+.ar-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,104px),1fr));gap:10px;margin:10px 0 16px}
+.ar-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px!important;min-width:0!important;background:#08121f}
+.ar-card:disabled{opacity:1}
+.ar-art{display:block;width:100%;max-width:90px;height:auto}
+.ar-cap{font-weight:700;color:var(--gold-hi)}
+.ar-card[data-result="kept"]{border-color:var(--sea)}
+.ar-card[data-result="kept"] .ar-cap{color:var(--sea)}
+.ar-card[data-result="rejected"]{border-color:var(--crimson)}
+.ar-card[data-result="rejected"] .ar-cap{color:#ffb4ad}
+.ar-desc{font-size:.74rem;color:var(--muted);line-height:1.4;text-align:center}
+.ar-options{display:grid;gap:8px}
+.ar-option{text-align:start;width:100%}
+.ar-option[data-truth="true"]{border-color:var(--sea);color:var(--sea)}
+.ar-answer{margin-top:10px;color:var(--sea)}
+
+/* عدسة المراقبة */
+.cc-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.cc-fig{margin:0;min-width:0}
+.cc-frame{display:block;width:100%;height:auto;border:1px solid var(--edge-brass);border-radius:3px;background:#050b14}
+.cc-fig figcaption{font-size:.85rem;color:var(--muted);text-align:center;margin-top:4px}
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:8px}
+.cc-obj[aria-pressed="true"]{border-color:var(--sea);color:var(--sea);opacity:1}
+.cc-obj:disabled{opacity:.85}
+.cc-found{margin:10px 0 0;padding-inline-start:1.2em}
+.cc-explain{margin-top:14px}
+.cc-options{display:grid;gap:8px}
+.cc-option{text-align:start;width:100%}
+.cc-option[data-truth="true"]{border-color:var(--sea);color:var(--sea)}
+.cc-answer{margin-top:10px;color:var(--sea)}
+
+/* مائدة الكراسي الفارغة */
+.ec-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.ec-table{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;direction:ltr}
+.ec-disc{position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#1b2f47,#0a1524 70%);border:2px solid var(--edge-brass);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.ec-seat{position:absolute;transform:translate(-50%,-50%);width:27%;min-width:0!important;min-height:0!important;aspect-ratio:1.25;
+  padding:2px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#08121f;border-radius:50%!important;line-height:1.2}
+.ec-seat[data-host="true"]{border-color:var(--gold)}
+.ec-seat[data-filled="true"]{background:#152a44;border-color:var(--gold-hi)}
+.ec-num{font-size:.72rem;color:var(--muted)}
+.ec-who{font-size:.74rem;text-align:center;overflow-wrap:anywhere}
+.ec-side{display:grid;gap:12px;min-width:0}
+.ec-guest-list{display:flex;flex-wrap:wrap;gap:8px}
+.ec-clues ol{margin:0;padding-inline-start:1.4em}
+.ec-clues li{margin-bottom:6px;padding-inline-start:4px;border-inline-start:3px solid transparent}
+.ec-clues li[data-state="clash"]{border-inline-start-color:var(--crimson)}
+.ec-clues li[data-state="clash"] .my-tag{color:#ffb4ad}
+.ec-clues li[data-state="fits"]{border-inline-start-color:var(--sea)}
+.ec-answer{margin-top:12px;color:var(--sea)}
+
+/* سونار الميناء */
+.sn-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.sn-board{display:grid;grid-template-columns:repeat(calc(var(--sn-size) + 2),minmax(0,1fr));gap:3px;width:100%;max-width:520px;margin:0 auto}
+.sn-board button{padding:0!important;min-width:0!important;min-height:0!important;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.sn-port{background:#0f1e32;border-color:var(--control);font-size:.72rem}
+.sn-port:disabled{opacity:1}
+.sn-port-num{color:var(--muted);font-size:.66rem}
+.sn-port-res{font-weight:700;color:var(--gold-hi)}
+.sn-port[data-result="hit"]{border-color:var(--crimson)}
+.sn-port[data-result="hit"] .sn-port-res{color:#ffb4ad}
+.sn-port[data-result="reflect"]{border-color:var(--sea)}
+.sn-port[data-result="reflect"] .sn-port-res{color:var(--sea)}
+.sn-cell{background:#050f1c;border-color:#1a2b40}
+.sn-cell[aria-pressed="true"]{background:rgba(140,196,228,.22);border-color:var(--gold-hi)}
+.sn-mark{color:var(--gold-hi);font-size:1rem}
+.sn-cell[data-truth="object"]{border-color:var(--sea);box-shadow:0 0 0 2px var(--sea) inset}
+.sn-cell[data-truth="wrong"]{border-color:var(--crimson)}
+.sn-log ul{margin:0;padding-inline-start:1.2em}
+.sn-log li{font-size:.9rem}
+
+/* lobby */
+.b3-lobby{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.b3-lobby li{min-width:0}
+.b3-lobby-link{display:inline-flex;align-items:center;min-height:44px;font-size:1.15rem;color:var(--gold-hi)}
+.b3-entry-link{display:inline-flex;align-items:center;min-height:44px}
+
+@media(max-width:720px){
+  .tr-layout,.ec-layout,.sn-layout{grid-template-columns:minmax(0,1fr)}
+  .cc-frames{gap:6px}
+}
+@media(max-width:380px){
+  .ec-who{font-size:.66rem}
+  .sn-board{gap:2px}
+}
+
+/* readable mobile timetable */
+.tr-trains{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.tr-train{border:1px solid var(--edge);border-radius:3px;padding:8px;background:#08121f;min-width:0}
+.tr-train-name{display:block;color:var(--gold-hi);font-weight:600;margin-bottom:6px}
+.tr-stops{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.6rem),1fr));gap:6px}
+.tr-stops li{display:flex;flex-direction:column;min-width:0;padding:4px;border-radius:3px;font-size:.85rem}
+.tr-stops .tr-scene{background:rgba(184,74,65,.18);outline:1px solid var(--crimson)}
+.tr-station{font-weight:700}
+.tr-time-line{display:flex;flex-wrap:wrap;gap:0 4px;align-items:baseline;font-variant-numeric:tabular-nums}
+.tr-time-line small{color:var(--muted);font-size:.72rem}
+.my-game .cc-fig figcaption{overflow-wrap:anywhere}
+.ec-seat{width:28%;min-height:44px!important;height:auto;overflow:visible}
+.ar-card:disabled[data-result],.sn-port:disabled{opacity:1}
+.my-game [aria-checked="true"]{background:rgba(140,196,228,.17);border-color:var(--gold);color:var(--gold-hi)}
+.my-game *{scroll-behavior:auto}
+
+@media(max-width:640px){
+  #night-app .my-game,
+  #night-app .my-game *{overflow-wrap:anywhere;word-break:normal}
+  #night-app:has(.my-game){overflow-wrap:anywhere}
+  #night-app{min-width:0}
+  .night-mast,.night-bar,.night-heading,.night-bench{min-width:0;max-width:100%}
+  .night-bar a,.night-foot a{overflow-wrap:anywhere}
+  h1,.night-intro{overflow-wrap:anywhere}
+  body:has(#night-app[data-activity="train-2340"]),
+  body:has(#night-app[data-activity="scattered-archive"]),
+  body:has(#night-app[data-activity="cctv-lens"]),
+  body:has(#night-app[data-activity="empty-chairs"]),
+  body:has(#night-app[data-activity="harbour-sonar"]),
+  body:has(#night-app[data-activity="deduction-b3"]){overflow-wrap:anywhere}
+}
+@media(max-width:640px){
+  /* At large text sizes the circular layout keeps numbers on seats; names remain in the guest list. */
+  .ec-brand{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .my-game,.my-game *,.my-dialog,.my-dialog *{animation:none!important;transition:none!important}
+}

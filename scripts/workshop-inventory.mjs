@@ -35,7 +35,7 @@ exportsFor('ink','ink-apology ink-paint-room ink-room03',['JSON']);
 
 const workshopGames=group('edit','continuity','budget','daily','duo','custom','blocking','wayfinding');
 const workshopTools=group('free','brief','titles','subtitles','description','split-screen','film-ink','grade','leitmotif');
-const nightExtraTypes={'time-door':'card','three-evening':'story','my-notebook':'tool','festival-chair':'tool','idea-to-studio':'tool','dialogue-preview':'card','episode-ends':'card','behind-frame':'card',weekend:'game','screening-room':'story'};
+const nightExtraTypes={'time-door':'card','three-evening':'story','my-notebook':'tool','festival-chair':'tool','idea-to-studio':'tool','dialogue-preview':'card','episode-ends':'card','behind-frame':'card',weekend:'game','screening-room':'story',casebook:'card'};
 // Minutes here are reviewer estimates of a single visit, never a shot's length.
 const inkMeta={
   'ink-cut':['game',3],'ink-camera':['simulation',3],'ink-ferry':['story',3],'ink-page':['tool',4],
