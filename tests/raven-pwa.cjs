@@ -118,6 +118,12 @@ test('first load, installation, offline restart, deep links, recovery and cache 
   await p.reload({waitUntil:'domcontentloaded'});
   await expect(first).toBeVisible();
   await expect(content.locator('#home-shelf a').first()).toBeAttached();
+  const covers = content.locator('#hero-games .pickArt img');
+  await expect(covers).toHaveCount(6);
+  for (const url of await covers.evaluateAll(images => images.map(img => img.currentSrc || img.src))) {
+    assert.ok(info.urls.includes(url), 'Offline entrance is missing ' + url);
+  }
+  await covers.evaluateAll(images => Promise.all(images.map(img => img.decode())));
   await p.evaluate(()=>window.RAVEN_AI.open());
   await p.locator('#rai-local').check();
   await p.evaluate(()=>window.RAVEN_AI.ask('وش هو رايفن؟'));

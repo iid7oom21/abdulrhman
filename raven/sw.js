@@ -5,7 +5,7 @@ const CORE_ASSETS = ['./', './index.html', './content.html', './manifest.json'];
 const scope = new URL(self.registration.scope);
 const prefix = CACHE_NAME + ':' + scope.pathname + ':';
 // Start generated shell (node scripts/pwa-snapshot.mjs)
-const REVISION = '8b084564f24ce4cd';
+const REVISION = 'b60c98138ee5309a';
 const SHELL = [
   "../assets/film/raven-wings-tall.webp",
   "../assets/film/raven-wings-wide.webp",
@@ -38,6 +38,10 @@ const SHELL = [
   "./assets/fonts/raven-r.woff2",
   "./assets/fonts/reem-kufi-arabic.woff2",
   "./assets/fonts/reem-kufi-marks.woff2",
+  "./assets/game-icons/deleted-name-night-sm.webp",
+  "./assets/game-icons/night-of-the-raven-sm.webp",
+  "./assets/game-icons/ravnrise-sm.webp",
+  "./assets/game-icons/space-worm-sm.webp",
   "./assets/home-files.js?v=home-3",
   "./assets/home-games.js?v=pier-1",
   "./assets/home-library.js?v=pier-1",
@@ -88,6 +92,8 @@ const SHELL = [
   "./dispatch/third/catalog.js?v=home-1",
   "./dispatch/wave/catalog.js?v=atlas-1",
   "./dispatch/wave/shared.js",
+  "./games/pier-seven/art/channel.webp",
+  "./late-night/ash-harbor/art/ch1.webp",
   "./late-night/catalog.js",
   "./late-night/ink/catalog.js",
   "./offline.html",
