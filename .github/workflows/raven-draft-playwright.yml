@@ -17,9 +17,18 @@ jobs:
           node-version: '22'
       - name: Install Playwright and Chromium
         run: |
-          # Static GitHub Pages repository has no package.json at its root.
           npm init -y
           npm install --no-save --no-package-lock playwright
           npx playwright install --with-deps chromium
       - name: Run draft browser regression tests
-        run: node --test tests/investigation-draft-navigation-browser.cjs tests/investigation-draft-opener-identity-browser.cjs
+        shell: bash
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap tests/investigation-draft-navigation-browser.cjs tests/investigation-draft-opener-identity-browser.cjs 2>&1 | tee draft-browser-results.log
+      - name: Upload failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raven-draft-browser-diagnostics
+          path: draft-browser-results.log
+          if-no-files-found: warn
