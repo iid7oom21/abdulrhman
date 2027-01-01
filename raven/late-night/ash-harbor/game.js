@@ -1,3 +1,4 @@
+import {artUrl} from './art-data.js';
 
 // مرسى الرماد · Ash Harbor — original psychological-horror game for RAVEN Late Night.
 // Vanilla JS + Canvas 2D. All audio is synthesized with WebAudio. Saves use localStorage only.
@@ -231,7 +232,7 @@ function button(label, fn, cls){ const b = el('button', 'ah-btn'+(cls?' '+cls:''
 const images = {};
 function img(name){
   if (!name) return null;
-  if (!images[name]) { const i = new Image(); i.decoding='async'; i.src = ART + name + '.webp'; images[name] = i; }
+  if (!images[name]) { const i = new Image(); i.decoding='async'; i.src = artUrl(name) || ''; images[name] = i; }
   return images[name];
 }
 function ready(i){ return i && i.complete && i.naturalWidth > 0; }
