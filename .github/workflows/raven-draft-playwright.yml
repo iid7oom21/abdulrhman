@@ -1,0 +1,23 @@
+name: RAVEN investigation draft browser tests
+on:
+  pull_request:
+    paths:
+      - 'raven/investigation-lab/draft-recovery.js'
+      - 'tests/investigation-draft-*-browser.cjs'
+      - '.github/workflows/raven-draft-playwright.yml'
+  workflow_dispatch:
+jobs:
+  draft-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Run draft browser regression tests
+        run: node --test tests/investigation-draft-navigation-browser.cjs tests/investigation-draft-opener-identity-browser.cjs

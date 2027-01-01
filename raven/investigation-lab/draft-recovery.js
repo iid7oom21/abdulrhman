@@ -4,20 +4,25 @@
   const frame = document.getElementById('site-content');
   if (!frame) return;
   const prefix = 'raven.investigation.draft.v1.';
-  const tabMarker = 'raven.investigation.draft.tab.v1';
-  // Browsers can clone sessionStorage when window.open retains an opener.
-  // On a new child navigation, drop only cloned RAVEN drafts; preserve the
-  // original tab and its drafts on reload. Do not clear unrelated storage.
+  const marker = 'raven.investigation.draft.tab.v2';
+  // A child opened with an opener can inherit a snapshot of sessionStorage.
+  // Compare with the LIVE same-origin opener, not navigation.type/window.name.
+  // The child's own marker then survives its subsequent navigations.
   try {
-    const navigation = performance.getEntriesByType('navigation')[0];
-    if (window.opener && navigation?.type === 'navigate' && sessionStorage.getItem(tabMarker)) {
+    const stored = sessionStorage.getItem(marker);
+    let cloned = false;
+    if (stored && window.opener && !window.opener.closed) {
+      try { cloned = window.opener.sessionStorage.getItem(marker) === stored; }
+      catch (_) { /* Cross-origin opener: never delete uncertain data. */ }
+    }
+    if (cloned) {
       for (let i = sessionStorage.length - 1; i >= 0; i--) {
         const name = sessionStorage.key(i);
         if (name?.startsWith(prefix)) sessionStorage.removeItem(name);
       }
     }
-    sessionStorage.setItem(tabMarker, '1');
-  } catch (_) { /* Storage can be disabled. Never interrupt the investigation. */ }
+    if (!stored || cloned) sessionStorage.setItem(marker, crypto.randomUUID());
+  } catch (_) { /* Storage unavailable: never interrupt typing or erase uncertain data. */ }
   let detach = () => {};
   const safe = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(value);
   function attach() {
