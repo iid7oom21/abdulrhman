@@ -1,4 +1,4 @@
-// القفل ذو الذاكرة browser test. See mystery-helpers.cjs for the run command.
+// الخزنة تتذكّر browser test. See mystery-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, seed, checkMobile} = require('./mystery-helpers.cjs');
@@ -11,7 +11,7 @@ async function enter(page, code, keyboard) {
   }
 }
 
-test('القفل ذو الذاكرة: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
+test('الخزنة تتذكّر: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const {create, candidates} = await import('../raven/late-night/mystery/memory-lock-rules.js');

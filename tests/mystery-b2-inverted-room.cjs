@@ -1,4 +1,4 @@
-// الغرفة المقلوبة browser test. See mystery-b2-helpers.cjs for the run command.
+// السقف تحت قدميك browser test. See mystery-b2-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, level, seed, key, start, checkMobile, switchLanguageKeepsState, shot} = require('./mystery-b2-helpers.cjs');
@@ -25,7 +25,7 @@ async function play(page, deltas, keyboard = false) {
   }
 }
 
-test('الغرفة المقلوبة: start, hint, pit failure, keyboard, undo, win all levels, language, reload, mobile overflow', {timeout: 300000}, async t => {
+test('السقف تحت قدميك: start, hint, pit failure, keyboard, undo, win all levels, language, reload, mobile overflow', {timeout: 300000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const rules = await import('../raven/late-night/mystery-b2/inverted-room-rules.js');

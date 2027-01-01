@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const {defineGame} = require('./support/casebook.cjs');
 
 const game = defineGame({
-  number:20, id:'tonight-case', rules:'tonight', en:'Case of the Night',
+  number:20, id:'tonight-case', rules:'tonight', en:'The Night Without End',
   async solve(h,p) {
     let run = await h.saved();
     if (run.game.step === 0) {
@@ -37,7 +37,7 @@ const game = defineGame({
   },
 });
 
-test('Case of the Night: changes at midnight in Riyadh and preserves the official case during practice', async t => {
+test('The Night Without End: changes at midnight in Riyadh and preserves the official case during practice', async t => {
   const h = await game.fixture(t, {time:'2026-12-31T20:59:30Z'});
   const {page, rules} = h;
   await h.start();

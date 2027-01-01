@@ -1,10 +1,10 @@
-// خريطة الظلال browser test. See mystery-helpers.cjs for the run command.
+// حيث يسقط الظل browser test. See mystery-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, seed, checkMobile} = require('./mystery-helpers.cjs');
 const ID = 'shadow-map';
 
-test('خريطة الظلال: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
+test('حيث يسقط الظل: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const {create, answerDir, HOURS, POINTS} = await import('../raven/late-night/mystery/shadow-map-rules.js');
@@ -41,7 +41,7 @@ test('خريطة الظلال: start, hint, failure, win all levels, language, r
   assert.equal(await page.locator('.my-game').getAttribute('data-level'), '2');
 
   await page.locator('[data-night-language]').click();
-  assert.match(await page.locator('h1').innerText(), /Map of Shadows/);
+  assert.match(await page.locator('h1').innerText(), /Where the Shadow Falls/);
   await page.locator('[data-night-language]').click();
 
   for (let level = 1; level < 3; level++) {

@@ -1,10 +1,10 @@
-// غرفة الصدى browser test. See mystery-helpers.cjs for the run command.
+// غرفة تتنفّس browser test. See mystery-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, seed, checkMobile} = require('./mystery-helpers.cjs');
 const ID = 'echo-room';
 
-test('غرفة الصدى: start, visual mode, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
+test('غرفة تتنفّس: start, visual mode, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const {create} = await import('../raven/late-night/mystery/echo-room-rules.js');

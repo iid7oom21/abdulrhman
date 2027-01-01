@@ -6,7 +6,7 @@ async function setMarks(h, wanted) {
   for (const m of wanted) if (!(await h.draft()).game.marks.includes(m)) await h.click('sn-cell-' + m);
 }
 define('harbour-sonar', {
-  ar:'سونار الميناء', en:'Harbour Sonar', shot:'.sn-board', loses:true,
+  ar:'صوتٌ من القاع', en:'A Sound from the Depths', shot:'.sn-board', loses:true,
   async partial(h, p) {
     assert.equal(await h.page.locator('.sn-cell').count(), p.size * p.size);
     for (const port of [0, p.size]) {
