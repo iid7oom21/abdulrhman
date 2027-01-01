@@ -53,13 +53,18 @@ test('the entry gate opens with One More Chair, then Bring Me the Roses Now',asy
       if(sessionStorage.getItem('opening-song-seeded'))return;
       sessionStorage.setItem('opening-song-seeded','1');
       for(const [key,value] of Object.entries(seed))localStorage.setItem(key,value);
-      if(seen)sessionStorage.setItem('raven_studio_ident_v1','1');
+      if(seen)sessionStorage.setItem('raven_prologue_v1','1');
     },{seed,seen});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     try{
       await page.goto(`${base}/raven/${lang==='en'?'?lang=en':''}`,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(n=>document.querySelectorAll('#music-track-picker option').length===n,18);
+      if(!seen) {
+        assert.equal(await page.locator('#site-soundtrack').evaluate(a=>a.paused),true);
+        await page.locator('.prologue-skip').click();
+        await page.locator('#raven-intro-film').waitFor({state:'detached'});
+      }
       // The shell takes its language from the page once it is ready.
       if(lang==='en')await page.waitForFunction(()=>document.documentElement.lang==='en'&&/^Track /.test(document.getElementById('music-track-number').textContent));
       await fn(page);

@@ -1,8 +1,5 @@
-// RAVEN opens on the owner's film: 45 seconds, whole and uncropped, in the very
-// file he supplied. It leaves the welcome's picture, passes through every world on
-// the site and comes back to that picture, so its last frame settles into the
-// welcome. It asks to start with its sound. Browsers refuse sound nobody has asked
-// for, so there it starts muted and the first press anywhere turns the sound on.
+// Play the owner's full 45-second film. Try audible playback first. Where the
+// browser needs a gesture, keep the same video running silently until the tap.
 
 const source = 'assets/intro/raven-worlds.mp4';
 const still = 'assets/intro/raven-worlds.webp';
@@ -12,11 +9,14 @@ const words = {
   en: { film:'RAVEN introduction', play:'Play the intro', sound:'Turn sound on', mute:'Mute', wide:'Full screen', narrow:'Exit full screen', skip:'Skip intro', wait:'Loading…' }
 };
 
-// Once a session. The film has one version, his own quality, so a line too slow to
-// carry it goes straight to the welcome, where the film is still offered.
+// An ordinary visit respects the visitor's preferences and plays once per tab.
+// A dedicated intro link can replay the film even after a previous visit.
 let watched = false;
-export function prologueDue() {
-  if (/(^|-)[23]g$/.test(navigator.connection?.effectiveType || '')) return false;
+export function prologueDue(requested = false) {
+  if (navigator.onLine === false) return false;
+  if (requested) return true;
+  if (document.documentElement.hasAttribute('data-quiet') || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (navigator.connection?.saveData || /(^|-)[23]g$/.test(navigator.connection?.effectiveType || '')) return false;
   try { return !watched && sessionStorage.getItem(key) !== '1'; } catch { return !watched; }
 }
 
@@ -62,6 +62,7 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
       layer.setAttribute('aria-label', say.film);
       video.setAttribute('aria-label', say.film);
       layer.classList.toggle('is-muted', video.muted);
+      layer.classList.toggle('needs-sound', held && video.muted);
       playButton.textContent = say.play;
       soundButton.textContent = video.muted ? say.sound : say.mute;
       wideButton.textContent = document.fullscreenElement === layer ? say.narrow : say.wide;
@@ -87,7 +88,12 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
       video.play().catch(error => {
         if (now !== run || error.name === 'AbortError') return;
         if (error.name !== 'NotAllowedError') close();
-        else if (!video.muted) { video.muted = held = true; label(); begin(); }
+        else if (!video.muted) {
+          held = true;
+          video.defaultMuted = video.muted = true;
+          label();
+          begin();
+        }
         else {
           // Low power mode refuses even a silent start. One press starts it with sound.
           settled();
@@ -151,14 +157,17 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
     // Leaving an iPhone's own full-screen player pauses the film.
     video.addEventListener('webkitendfullscreen', () => { if (!video.ended) begin(); }, { signal });
     playButton.addEventListener('click', () => {
-      if (!started) video.muted = false;
+      if (!started || held) {
+        held = false;
+        video.muted = false;
+      }
       begin();
       skipButton.focus({ preventScroll:true });
     }, { signal });
     // The browser held the sound back: the first press anywhere gives it. The sound
     // button answers for itself, and skipping or leaving asks for nothing.
     const release = event => {
-      if (!held || event.key === 'Escape' || event.key === 'Tab' || event.target.closest('.prologue-sound, .prologue-skip')) return;
+      if (!held || event.key === 'Escape' || event.key === 'Tab' || event.target.closest('.prologue-play, .prologue-sound, .prologue-skip')) return;
       held = false;
       video.muted = false;
       if (video.paused) begin();
@@ -202,17 +211,23 @@ export function createPrologue({ root, dialog, landing, onClose } = {}) {
     // first frame does until there is a film. A few dots drawn large are already soft.
     // A blur filter over the room cost the film one frame in five.
     const dots = document.createElement('canvas').getContext('2d');
-    dots.canvas.width = dots.canvas.height = 4;
-    dots.imageSmoothingQuality = pen.imageSmoothingQuality = 'high';
     const light = (picture, strength) => {
       dots.drawImage(picture, 0, 0, 4, 4);
       pen.globalAlpha = strength;
       pen.drawImage(dots.canvas, 0, 0, 48, 48);
     };
-    const first = new Image();
-    first.onload = () => { if (!started) light(first, 1); };
-    first.src = video.poster;
-    const glow = setInterval(() => { if (started) light(video, .3); }, 160);
+    // The light is optional on phones that cannot allocate another canvas.
+    let glow;
+    if (dots && pen) {
+      dots.canvas.width = dots.canvas.height = 4;
+      dots.imageSmoothingQuality = pen.imageSmoothingQuality = 'high';
+      const first = new Image();
+      first.onload = () => { if (!started && !signal.aborted) light(first, 1); };
+      first.src = video.poster;
+      glow = setInterval(() => {
+        if (started && !video.paused && video.readyState >= 2) light(video, .3);
+      }, 160);
+    }
 
     const run = now = { label, dispose() { stop(); drop(); } };
     label();

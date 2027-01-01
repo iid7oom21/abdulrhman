@@ -1,5 +1,5 @@
 // Run: CHROMIUM_PATH=/usr/bin/chromium node --test tests/prologue.cjs
-// The introduction: the owner's optional film, whole and in his own quality.
+// The owner's complete film opens the first home visit and remains available from the menu.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -18,7 +18,7 @@ test('the published film is the file the owner supplied, byte for byte', () => {
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), '49ba465f1b1ccb4e91d278ee92b8f6232232c2eb3bfc05c46a481777e9422f0d');
 });
 
-test('the introduction is available on demand and never stands in the way', {concurrency:2}, async t => {
+test('the introduction starts on entry, can be skipped and stays available on demand', {concurrency:2}, async t => {
   const server = http.createServer((request, response) => {
     let pathname = decodeURIComponent(new URL(request.url, 'http://local').pathname);
     if (pathname.endsWith('/')) pathname += 'index.html';
@@ -42,7 +42,7 @@ test('the introduction is available on demand and never stands in the way', {con
     await frame.locator('#raven-watch-intro').click();
   }
 
-  async function visit(t, {width = 390, height = 844, motion = 'no-preference', address = 'raven/', init, answer, request = true} = {}) {
+  async function visit(t, {width = 390, height = 844, motion = 'no-preference', address = 'raven/', init, answer, automatic = true} = {}) {
     const touch = width < 1000;
     const context = await browser.newContext({viewport:{width,height}, isMobile:touch, hasTouch:touch, reducedMotion:motion});
     t.after(() => context.close());
@@ -69,9 +69,11 @@ test('the introduction is available on demand and never stands in the way', {con
     if (init) await context.addInitScript(init);
     await page.goto(base + address, {waitUntil:'domcontentloaded'});
     await page.frameLocator('#site-content').locator('#hall-taif').waitFor({state:'attached'});
-    assert.equal(await page.locator('#archive-entry-gate, #raven-intro-film, .prologue').count(), 0);
-    assert.ok(!films.includes(film), 'no download before the menu request');
-    if (request) await requestIntro(page);
+    assert.equal(await page.locator('#archive-entry-gate').count(), 0);
+    if (!automatic) {
+      assert.equal(await page.locator('#raven-intro-film, .prologue').count(), 0);
+      assert.ok(!films.includes(film), 'direct destinations and motion or data preferences avoid the download');
+    }
     const state = () => page.evaluate(() => {
       const video = document.querySelector('.prologue video'), loop = document.querySelector('#site-content').contentDocument.querySelector('#ravenHeroMotion');
       return {
@@ -85,11 +87,8 @@ test('the introduction is available on demand and never stands in the way', {con
       const video = document.querySelector('.prologue video');
       return video && !video.paused && video.currentTime > after && video.readyState > 2;
     }, after);
-    const welcomed = () => page.waitForFunction(() => {
-      const home = document.querySelector('#site-content').contentDocument;
-      return !document.querySelector('#raven-intro-film, #archive-entry-gate') &&
-        home.activeElement.id === 'ravenMenuToggle';
-    });
+    const welcomed = () => page.waitForFunction(() =>
+      !document.querySelector('#raven-intro-film, #archive-entry-gate'));
     return {page, films, faults, state, playing, welcomed};
   }
   const seek = (page, time) => page.evaluate(time => { document.querySelector('.prologue video').currentTime = time; }, time);
@@ -103,7 +102,8 @@ test('the introduction is available on demand and never stands in the way', {con
     assert.deepEqual(opened.size, [1280, 720]);
     assert.ok(Math.abs(opened.length - 45.07) < .1, `${opened.length} seconds`);
     assert.deepEqual([opened.intro, opened.muted, opened.focus, opened.rests], [true, true, 'prologue-skip', true]);
-    assert.ok(films.includes(film), 'the introduction loads after choosing it');
+    assert.ok(films.includes(film), 'a fresh visitor sees the introduction without pressing anything');
+    assert.ok(!films.some(path => path.includes('/raven-wings-')), 'the cover waits for the intro');
     const box = await page.evaluate(() => {
       const of = selector => { const {left, top, right, bottom, width, height} = document.querySelector(selector).getBoundingClientRect(); return {left, top, right, bottom, width, height}; };
       return {picture:of('.prologue-picture'), sound:of('.prologue-sound'), skip:of('.prologue-skip'), wide:of('.prologue-wide'), across:document.documentElement.scrollWidth};
@@ -130,8 +130,8 @@ test('the introduction is available on demand and never stands in the way', {con
   })));
 
   await Promise.all([
-    t.test('sound and skip are accessible, and refresh does not play the introduction', async t => {
-      const {page, films, state, playing, welcomed} = await visit(t);
+    t.test('sound and skip are accessible on a shared home link, and refresh does not replay it', async t => {
+      const {page, films, state, playing, welcomed} = await visit(t, {address:'raven/?lang=ar&v=eden-8'});
       await playing(.3);
       const [sound, skip] = [page.locator('.prologue-sound'), page.locator('.prologue-skip')];
       assert.deepEqual([await sound.textContent(), await skip.textContent()], ['تشغيل الصوت', 'تخطي المقدمة']);
@@ -146,6 +146,8 @@ test('the introduction is available on demand and never stands in the way', {con
       await skip.tap();
       await welcomed();
       assert.equal((await state()).gate, false, 'skipping returns directly to the project');
+      await page.waitForFunction(() => document.querySelector('#site-content').contentDocument.querySelector('#ravenHeroMotion')?.currentTime > 0);
+      assert.equal(await page.locator('#site-soundtrack').evaluate(audio => audio.paused), true);
       films.length = 0;
       await page.reload({waitUntil:'domcontentloaded'});
       await page.frameLocator('#site-content').locator('#hall-taif').waitFor();
@@ -156,9 +158,13 @@ test('the introduction is available on demand and never stands in the way', {con
       const {page, state, playing} = await visit(t);
       await playing(.3);
       assert.equal((await state()).muted, true);
+      assert.equal(await page.locator('.needs-sound .prologue-sound').isVisible(), true);
+      const time = (await state()).time;
       await page.locator('.prologue-picture').tap();
       await page.waitForFunction(() => !document.querySelector('.prologue video').muted);
-      await playing((await state()).time);
+      assert.ok((await state()).time >= time, 'first tap keeps the current frame');
+      await playing(time);
+      assert.equal(await page.locator('.needs-sound').count(), 0);
       await page.locator('.prologue-sound').tap();
       await page.locator('.prologue-picture').tap();
       assert.equal((await state()).muted, true, 'a mute the visitor chose stays');
@@ -169,9 +175,42 @@ test('the introduction is available on demand and never stands in the way', {con
       const page = await free.newPage();
       await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
       await page.goto(base + 'raven/', {waitUntil:'domcontentloaded'});
-      await requestIntro(page);
       await page.waitForFunction(() => { const video = document.querySelector('.prologue video'); return video && !video.paused && video.currentTime > .3; });
       assert.equal(await page.evaluate(() => document.querySelector('.prologue video').muted), false);
+      assert.equal(await page.locator('.needs-sound').count(), 0);
+      assert.equal(await page.locator('#site-soundtrack').evaluate(audio => audio.paused), true);
+    }),
+    t.test('the direct film link works after an ordinary visit, even without canvas effects', async t => {
+      const {page, films, playing, welcomed} = await visit(t, {automatic:false, init:() => {
+        sessionStorage.setItem('raven_prologue_v1', '1');
+        if (window === top) HTMLCanvasElement.prototype.getContext = () => null;
+      }});
+      assert.ok(!films.includes(film));
+      await page.goto(base + 'raven/?lang=ar&intro=1', {waitUntil:'domcontentloaded'});
+      await playing(.25);
+      assert.ok(films.includes(film));
+      await page.locator('.prologue-skip').tap();
+      await welcomed();
+      films.length = 0;
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.frameLocator('#site-content').locator('#hall-taif').waitFor();
+      assert.ok(!films.includes(film), 'a refresh never forces the film again');
+      await page.locator('#site-content').waitFor();
+      await page.goBack({waitUntil:'domcontentloaded'});
+      await page.frameLocator('#site-content').locator('#hall-taif').waitFor();
+      assert.equal(await page.locator('.prologue').count(), 0);
+    }),
+    t.test('a future sign-in screen gets priority over the automatic introduction', async t => {
+      const {page, playing, films} = await visit(t, {automatic:false, init:() => {
+        if (window === top) window.RavenDoor = {open:false};
+      }});
+      assert.ok(!films.includes(film));
+      await page.evaluate(() => {
+        window.RavenDoor.open = true;
+        document.dispatchEvent(new Event('raven:access'));
+      });
+      await playing(.25);
+      assert.equal(await page.locator('#raven-intro-film').count(), 1);
     }),
     t.test('it can be watched again from its start, with its sound', async t => {
       const {page, state, playing, welcomed} = await visit(t, {address:'raven/?lang=en'});
@@ -193,12 +232,13 @@ test('the introduction is available on demand and never stands in the way', {con
       await welcomed();
     }),
     t.test('reduced motion, a slow line and a direct link are not made to watch or download it', async t => {
-      const calm = await visit(t, {motion:'reduce', request:false});
-      const slow = await visit(t, {request:false, init:() => Object.defineProperty(navigator, 'connection', {value:{effectiveType:'3g', saveData:false}})});
-      const linked = await visit(t, {address:'raven/#games', request:false});
+      const calm = await visit(t, {motion:'reduce', automatic:false});
+      const slow = await visit(t, {automatic:false, init:() => Object.defineProperty(navigator, 'connection', {value:{effectiveType:'3g', saveData:false}})});
+      const linked = await visit(t, {address:'raven/#games', automatic:false});
+      const saved = await visit(t, {automatic:false, init:() => Object.defineProperty(navigator, 'connection', {value:{effectiveType:'4g', saveData:true}})});
       await linked.page.frameLocator('#site-content').locator('#games').waitFor({state:'attached'});
       await linked.page.waitForTimeout(500);
-      for (const {films, state} of [calm, slow, linked]) {
+      for (const {films, state} of [calm, slow, linked, saved]) {
         assert.equal((await state()).layers, 0);
         assert.ok(!films.includes(film));
       }
@@ -231,10 +271,21 @@ test('the introduction is available on demand and never stands in the way', {con
       const missing = await visit(t, {answer:route => route.fulfill({status:404, body:''})});
       await missing.welcomed();
       await missing.page.frameLocator('#site-content').locator('#hall-taif').waitFor();
-      // Its patience is twelve seconds. The test's is shorter.
-      const frozen = await visit(t, {answer:() => {}, init:() => { const wait = setTimeout; window.setTimeout = (run, time, ...rest) => wait(run, time === 12000 ? 2500 : time, ...rest); }});
-      await frozen.page.waitForFunction(() => document.querySelector('.prologue-wait')?.textContent === 'جارٍ التحميل…');
+      // The intro can show its loading message before the home frame is ready.
+      // Observe it from the start, then let the real twelve-second deadline run.
+      const frozen = await visit(t, {answer:() => {}, init:() => {
+        if (window !== top) return;
+        const observer = new MutationObserver(() => {
+          if (document.querySelector('.prologue-wait')?.textContent === 'جارٍ التحميل…') {
+            window.introWaitSeen = true;
+            observer.disconnect();
+          }
+        });
+        observer.observe(document, {childList:true, subtree:true});
+      }});
+      await frozen.page.waitForFunction(() => window.introWaitSeen);
       await frozen.welcomed();
+      await frozen.page.frameLocator('#site-content').locator('#hall-taif').waitFor();
       for (const {state, faults} of [missing, frozen]) {
         assert.deepEqual([(await state()).gate, (await state()).inert], [false, 0]);
         assert.deepEqual(faults, []);

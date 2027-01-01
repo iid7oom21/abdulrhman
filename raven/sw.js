@@ -5,7 +5,7 @@ const CORE_ASSETS = ['./', './index.html', './content.html', './manifest.json'];
 const scope = new URL(self.registration.scope);
 const prefix = CACHE_NAME + ':' + scope.pathname + ':';
 // Start generated shell (node scripts/pwa-snapshot.mjs)
-const REVISION = 'b60c98138ee5309a';
+const REVISION = 'a7ab0ef003bd340c';
 const SHELL = [
   "../assets/film/raven-wings-tall.webp",
   "../assets/film/raven-wings-wide.webp",
@@ -13,9 +13,9 @@ const SHELL = [
   "../mix-tools.js",
   "../site-audio.js?v=midnight-1",
   "../site-bridge.js?v=moon-1",
-  "../site-player.css?v=tales-1",
-  "../site-player.js?v=tales-1",
-  "../site-prologue.js?v=intro-2",
+  "../site-player.css?v=arrival-1",
+  "../site-player.js?v=arrival-1",
+  "../site-prologue.js?v=arrival-1",
   "../site-reading.js?v=moon-1",
   "./after-show/workshops.js",
   "./arcade/art-night.js",

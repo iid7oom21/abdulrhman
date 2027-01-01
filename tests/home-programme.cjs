@@ -150,7 +150,7 @@ test('the bilingual homepage starts with six games, preserves six worlds and lea
   if(out)await fs.writeFile(path.join(out,'home-journeys.json'),JSON.stringify({home,checks:report},null,2)+'\n');
 });
 
-test('the silent cover starts directly and pauses outside the viewport', async t=>{
+test('the silent cover starts after the intro and pauses outside the viewport', async t=>{
   const home = await serve(t);
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
@@ -158,6 +158,9 @@ test('the silent cover starts directly and pauses outside the viewport', async t
   await page.route('**/*',route=>new URL(route.request().url()).origin===new URL(home).origin?route.continue():route.abort());
   await page.goto(home,{waitUntil:'domcontentloaded'});
   const frame = page.frameLocator('#site-content'), masthead = frame.locator('#ravenHeroMotion');
+  await expect(page.locator('#raven-intro-film')).toBeVisible();
+  await expect(masthead).toHaveJSProperty('paused',true);
+  await page.locator('.prologue-skip').tap();
   await expect(page.locator('#archive-entry-gate, .prologue')).toHaveCount(0);
   await expect.poll(()=>masthead.evaluate(video=>video.currentTime)).toBeGreaterThan(0);
   await expect(masthead).toHaveJSProperty('muted',true);
@@ -172,6 +175,7 @@ test('a failed masthead video leaves its original poster and the episode entranc
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(()=>browser.close());
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'no-preference'});
+  await page.addInitScript(()=>sessionStorage.setItem('raven_prologue_v1','1'));
   const loop = /\/assets\/film\/raven-wings-(?:tall|wide)(?:\.(?:av1|hevc))?\.mp4\?v=flight-2$/;
   await page.route('**/*',route=>{
     const url = route.request().url();
@@ -197,7 +201,7 @@ test('a failed masthead video leaves its original poster and the episode entranc
   await expect(frame.locator('[data-visual-episode="1"]').first()).toBeVisible();
 });
 
-test('a delayed resume script never adds a gate or hides the masthead', async t => {
+test('the introduction opens and can be skipped while a delayed resume script holds the home frame', async t => {
   const home = await serve(t);
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
   t.after(() => browser.close());
@@ -213,6 +217,9 @@ test('a delayed resume script never adds a gate or hides the masthead', async t 
   const video = page.frameLocator('#site-content').locator('#ravenHeroMotion');
   try {
     await page.goto(home, {waitUntil:'domcontentloaded'});
+    await expect(page.locator('#raven-intro-film')).toBeVisible();
+    await page.locator('.prologue-skip').tap();
+    await expect(page.locator('#raven-intro-film')).toHaveCount(0);
     // The poster is already on screen, but the deferred resume script holds the
     // child's DOMContentLoaded handshake with the parent.
     const state = await video.evaluate(el => new Promise(resolve => {
@@ -241,6 +248,8 @@ test('the homepage plays the uploaded cover clip, with a direct tap when autopla
     const page = await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:900},
       isMobile:mobile,hasTouch:true,reducedMotion:mode==='reduced'?'reduce':'no-preference'});
     try{
+      // This test exercises the background video on a return visit.
+      await page.addInitScript(()=>sessionStorage.setItem('raven_prologue_v1','1'));
           await page.route('**/*',route=>{
         const url = new URL(route.request().url());
         const unsupported = mode==='compatibility' && /\.(av1|hevc)\.mp4$/.test(url.pathname);

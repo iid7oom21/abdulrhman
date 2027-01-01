@@ -78,13 +78,13 @@ The reading position is written to the browser history once scrolling settles, n
 
 On 2026-11-05 the owner had a former track and its files deleted from the site; do not bring it back. The older recording «Dark Pop Intimate - Revised» stays at its original path under `fourth-signature/assets/audio/`. That folder now holds only that recording, the Noto Sans Arabic font and the RAVEN favicon.
 
-## Direct homepage and optional film
+## Homepage introduction
 
-The public address is `/abdulrhman/raven/`. Its first screen offers the first episode and the investigation. No welcome dialog, soundtrack choice or introduction interrupts a new visit, a refresh or a return from another page. The cover still uses the existing muted 19.86-second loop where permitted. The display and soundtrack controls stay in the player.
+The first visit to [the homepage](https://iid7oom21.github.io/abdulrhman/raven/) in a tab plays the original 45-second film while the project loads behind it. The player tries sound first. If the browser requires a gesture, the same video starts muted. Tap the picture or the gold sound button to hear it. Browsers that require a gesture even for silent playback show a play button. Skip, Escape and the end of the film return to the same homepage, where the muted 19.86-second cover can start. Background music keeps its own play button.
 
-Choose **شاهد المقدمة · 45 ثانية** in the homepage menu to watch the original film. The player pauses background music and the cover while the movie is open, then returns to the same document. The link also reaches the original MP4 if the shell is unavailable. `assets/intro/raven-worlds.mp4` retains the owner's original 1280×720 recording and audio. The homepage does not fetch it until requested. The old `site-entry.js` is no longer loaded by the shell.
+Ordinary visits skip the film on refresh, history navigation, direct section links, slow connections (2G or 3G), reduced motion, quiet mode, data saver and offline restarts. [The direct intro link](https://iid7oom21.github.io/abdulrhman/raven/?lang=ar&intro=1) requests a replay on a fresh navigation, including in a tab where it already played. Choose **شاهد المقدمة · 45 ثانية** from the menu to replay without leaving the page. The menu also links directly to `assets/intro/raven-worlds.mp4`, the owner's original 1280×720 recording with audio, if the player is unavailable.
 
-Run `CHROMIUM_PATH=/usr/bin/chromium node --test tests/direct-entry.cjs tests/prologue.cjs` to check these routes, the byte identity of the movie, manual playback, errors, and return to the menu.
+Run `CHROMIUM_PATH=/usr/bin/chromium node --test tests/direct-entry.cjs tests/prologue.cjs` to check these routes, the byte identity of the movie, autoplay permissions, manual playback, errors and return to the menu.
 
 ## RAVEN library
 
