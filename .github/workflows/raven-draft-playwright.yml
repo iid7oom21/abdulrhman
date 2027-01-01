@@ -6,12 +6,16 @@ on:
       - 'tests/investigation-draft-*-browser.cjs'
       - '.github/workflows/raven-draft-playwright.yml'
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   draft-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
