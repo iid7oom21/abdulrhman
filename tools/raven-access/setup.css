@@ -1,0 +1,39 @@
+@font-face { font-family:Raven; src:url('../../raven/terminal-preview/assets/ibm-plex-arabic.woff2') format('woff2'); font-display:swap }
+@font-face { font-family:Heading; src:url('../../raven/assets/fonts/reem-kufi-arabic.woff2') format('woff2'); font-display:swap }
+:root { color-scheme:dark; background:#070e18; color:#edf3f9; font:400 18px/1.75 Raven,system-ui,sans-serif; --gold:#f5d397; --line:#95785b75 }
+* { box-sizing:border-box }
+body { margin:0; background:linear-gradient(#030d1955, #070e18de 20rem, #070e18 28rem),url('../../raven/games/pier-seven/art/channel.webp') center top / max(100%,65rem) auto no-repeat }
+main { max-inline-size:43rem; padding:0 clamp(18px,5vw,46px) 2rem; margin-inline:auto }
+header { padding-block:1.4rem 1.6rem; text-shadow:0 2px 9px #000 }
+.brand { display:inline-flex; align-items:center; gap:.6rem; direction:ltr; font:600 1.25rem Georgia,serif; letter-spacing:.14em; text-decoration:none }
+.eyebrow { margin:clamp(2.2rem,10vw,5rem) 0 0; font-weight:600; color:var(--gold) }
+a, bdi, code { color:var(--gold); overflow-wrap:anywhere; text-underline-offset:.22em }
+bdi { color:#feebcc; font-family:system-ui,sans-serif; font-size:.92em; direction:ltr }
+h1,h2 { margin:.15em 0 .4em; color:#fff4e1; line-height:1.45; font-family:Heading,system-ui,sans-serif; text-wrap:balance }
+h1 { font-size:clamp(1.85rem,5.8vw,2.6rem) }
+h2 { font-size:clamp(1.3rem,4.7vw,1.57rem) }
+p { margin:.3rem 0 .75rem; text-wrap:pretty }
+header p { max-width:29rem }
+button,.main { background:#172e45; display:inline-flex; align-items:center; justify-content:center; gap:.5em; border:1px solid #846439; color:var(--gold); text-decoration:none; font:600 .97rem/1.5 Raven,sans-serif; min-height:46px; padding:.48em 1em; border-radius:8px; cursor:pointer; text-shadow:none }
+button:hover,.main:hover { filter:brightness(1.14) }
+:focus-visible { outline:3px solid #8ddcff; outline-offset:4px }
+.main { background:linear-gradient(112deg,#dca466,#ffe1a9,#e6b57a); margin-top:.5em; color:#181109 }
+ol { list-style:none; padding:0; margin:0; counter-reset:step }
+ol>li { border-top:1px solid var(--line); counter-increment:step; padding:1.4rem 0 .9rem }
+ol>li h2 { display:flex; align-items:center; gap:.6rem }
+ol>li h2::before { content:counter(step,arabic-indic); display:grid; place-items:center; color:var(--gold); width:1.55em; aspect-ratio:1; border-radius:50%; flex:none; border:1px solid #cb9e62; font-size:.92em }
+.row,footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1rem }
+.row { padding:.7rem .8rem; margin:1rem 0; background:linear-gradient(115deg,#132335,#101b2a); border:1px solid #273547; border-radius:10px }
+code { font-size:.93rem; direction:ltr; user-select:all }
+.keys { list-style:none; padding:0; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.4rem; margin:.8rem 0 }
+.keys li { background:#122338; border:1px solid #395068; padding:.28rem .5rem; border-radius:.35rem; font:400 .86rem/1.5 monospace }
+.note,.fine { font-size:.94rem; color:#c3d7ea }
+.note { border-inline-start:3px solid var(--gold); padding:.55rem .85rem; color:#ffe9c9; background:#b1813d12 }
+footer { border-top:1px solid var(--line); padding-top:1rem }
+footer span { font:600 1rem Georgia,serif; letter-spacing:.12em; color:#a79c8c }
+#status:not(:empty) { position:fixed; bottom:max(20px,env(safe-area-inset-bottom)); inset-inline:0; margin-inline:auto; max-width:92%; width:max-content; padding:.7rem 1.1rem; background:#ffdfa7; color:#181109; border-radius:.45rem; box-shadow:0 10px 40px #0009 }
+dialog { color:#fff; background:#102032; max-width:min(95vw,34rem); width:100%; padding:1rem; border:1px solid var(--gold); border-radius:10px }
+dialog::backdrop { background:#010409cc }
+textarea { width:100%; height:clamp(110px,33dvh,330px); font:16px/1.5 monospace; background:#071321; color:#edf3f9; padding:.6rem; margin-block:.7rem; border-radius:.35rem }
+@media(max-width:750px){ body { background-position:100% 0,100% -1.7rem } }
+@media(max-width:370px){ .row { justify-content:center } .main,.row button { width:100% } }

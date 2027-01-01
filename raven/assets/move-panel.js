@@ -5,9 +5,9 @@ export function attachPanelMove({panel, header, handle, reset, host = panel, rig
   const view = doc?.defaultView;
   if (!view || !panel.getBoundingClientRect) return;
   const listeners = [];
-  const listen = (el, type, fn) => {
+  const listen = (el, type, fn, options) => {
     if (!el) return;
-    el.addEventListener(type, fn);
+    el.addEventListener(type, fn, options);
     listeners.push(() => el.removeEventListener(type, fn));
   };
   const viewport = view.visualViewport;
@@ -54,6 +54,29 @@ export function attachPanelMove({panel, header, handle, reset, host = panel, rig
     handle.focus({preventScroll:true});
   }
   listen(reset, 'click', restore);
+  // After a viewport rotation a browser can deliver a complete touch sequence
+  // but suppress its compatibility click. Handle a single in-bounds tap once.
+  // A drag, cancellation, or multi-finger gesture must not activate a button.
+  let tap;
+  listen(header, 'touchstart', event => {
+    const button = event.target.closest?.('button');
+    tap = button && event.touches.length === 1 ? {button, start:event.touches[0]} : null;
+  }, {passive:true});
+  listen(header, 'touchcancel', () => { tap = null; });
+  listen(header, 'touchend', event => {
+    if (!tap) return;
+    const {button, start} = tap;
+    tap = null;
+    if (!event.cancelable || event.defaultPrevented || event.touches.length || button.disabled) return;
+    const end = event.changedTouches[0];
+    if (!end || start.identifier !== end.identifier) return;
+    const bounds = button.getBoundingClientRect();
+    event.preventDefault();
+    if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 12 ||
+        end.clientX < bounds.left || end.clientX > bounds.right ||
+        end.clientY < bounds.top || end.clientY > bounds.bottom) return;
+    button.click();
+  }, {passive:false});
   listen(header, 'pointerdown', event => {
     if (drag || !event.isPrimary || event.button !== 0 || event.target.closest('button,a,input,select')) return;
     const rect = panel.getBoundingClientRect();

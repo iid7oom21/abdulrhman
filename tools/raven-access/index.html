@@ -1,0 +1,56 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#081320">
+  <title>تفعيل قوقل وآثار اللاعبين | RAVEN</title>
+  <link rel="icon" href="../../raven/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./setup.css">
+  <script defer src="./setup.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../../raven/?lang=ar" class="brand"><img alt="" src="../../raven/assets/favicon.svg" width="34" height="34">RAVEN</a>
+    <p class="eyebrow">دليل مالك الموقع</p>
+    <h1>تفعيل قوقل وآثار اللاعبين</h1>
+    <p>اربط رايفن بمشروع Firebase تملكه، عشان كل لاعب يقدر يترك علامة يشوفها اللي يمرّ بعده.</p>
+    <a class="main" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">افتح لوحة Firebase <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6 M20 4 9 15 M10 5H4v15h15v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></a>
+  </header>
+  <ol>
+    <li>
+      <h2>أنشئ مشروع رايفن</h2>
+      <p>ادخل بحسابك في قوقل، واختر <bdi>Create a project</bdi>. بعد الإنشاء، اختر إضافة تطبيق ويب <bdi>Web &lt;/&gt;</bdi> وسمّه <bdi>RAVEN</bdi>. يبقى الموقع على <bdi>GitHub Pages</bdi>، فما تحتاج تفعّل الاستضافة.</p>
+    </li>
+    <li>
+      <h2>فعّل الدخول بقوقل</h2>
+      <p>من <bdi>Authentication</bdi> افتح <bdi>Sign-in method</bdi> وفعّل <bdi>Google</bdi>. اختر بريد الدعم واحفظ. من <bdi>Settings</bdi> افتح <bdi>Authorized domains</bdi> وأضف النطاق التالي.</p>
+      <div class="row"><code id="domain">iid7oom21.github.io</code><button type="button" data-copy="domain">انسخ النطاق</button></div>
+    </li>
+    <li>
+      <h2>افتح قاعدة جديدة للآثار</h2>
+      <p>من <bdi>Realtime Database</bdi> اختر <bdi>Create Database</bdi>، واختر المنطقة وابدأ بوضع القفل <bdi>Locked mode</bdi>. في تبويب <bdi>Rules</bdi> للقاعدة الجديدة الفارغة، الصق قواعد رايفن ثم اضغط <bdi>Publish</bdi>.</p>
+      <div class="row"><button type="button" data-copy="rules">انسخ قواعد رايفن</button><a href="./database.rules.json" target="_blank" rel="noopener">عرض القواعد</a></div>
+      <p class="fine">تسمح القواعد بعلامة واحدة لكل حساب قوقل مؤكّد في كل مكان. يشوف اللاعب عدد العلامات وأنواعها فقط، ويقدر يراجع علامته هو.</p>
+    </li>
+    <li>
+      <h2>خذ إعداد تطبيق الويب</h2>
+      <p>افتح <bdi>Project settings</bdi> ثم <bdi>General</bdi>. عند <bdi>Your apps</bdi> اختر تطبيق الويب ثم <bdi>Config</bdi>. انسخ من <bdi>firebaseConfig</bdi> القيم الخمس التالية مع أسمائها وأرسلها في محادثتنا لإكمال النشر.</p>
+      <ul class="keys" dir="ltr"><li>apiKey</li><li>authDomain</li><li>projectId</li><li>appId</li><li>databaseURL</li></ul>
+      <p>إذا غاب <bdi>databaseURL</bdi>، انسخ رابط القاعدة من أعلى تبويب <bdi>Data</bdi> في <bdi>Realtime Database</bdi>.</p>
+      <p class="note">هذه إعدادات ويب عامة. احتفظ بكلمة المرور ورمز التحقق وملف حساب الخدمة والمفاتيح الخاصة عندك. هذي الصفحة ما تستقبل أي بيانات منك.</p>
+    </li>
+  </ol>
+  <footer><a href="../../raven/?lang=ar">ارجع لرايفن</a><span>RAVEN</span></footer>
+</main>
+<div id="status" role="status"></div>
+<dialog aria-labelledby="manual-title">
+  <h2 id="manual-title">حدّد النص وانسخه</h2>
+  <textarea aria-label="النص المطلوب نسخه" dir="ltr" readonly></textarea>
+  <button type="button" id="close">تم</button>
+</dialog>
+</body>
+</html>

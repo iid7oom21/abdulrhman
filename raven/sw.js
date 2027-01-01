@@ -5,7 +5,7 @@ const CORE_ASSETS = ['./', './index.html', './content.html', './manifest.json'];
 const scope = new URL(self.registration.scope);
 const prefix = CACHE_NAME + ':' + scope.pathname + ':';
 // Start generated shell (node scripts/pwa-snapshot.mjs)
-const REVISION = 'b6d57266964c86dd';
+const REVISION = '8b084564f24ce4cd';
 const SHELL = [
   "../assets/film/raven-wings-tall.webp",
   "../assets/film/raven-wings-wide.webp",
@@ -49,7 +49,7 @@ const SHELL = [
   "./assets/icon-maskable-512.png",
   "./assets/library.js?v=pier-1",
   "./assets/mix.js?v=home-1",
-  "./assets/move-panel.js",
+  "./assets/move-panel.js?v=touch-2",
   "./assets/raven-deleted-name-home.js?v=taif-1",
   "./assets/raven-enhancements-v1.js?v=hall-3",
   "./assets/raven-home-resume.css?v=wings-1",
@@ -73,7 +73,7 @@ const SHELL = [
   "./assets/world-art.js",
   "./assets/world-catalog.js?v=desk-1",
   "./assistant/widget.css?v=eden-1",
-  "./assistant/widget.js?v=eden-1",
+  "./assistant/widget.js?v=touch-2",
   "./deleted-name/taif/entry.css?v=1",
   "./dispatch/cases/catalog.js",
   "./dispatch/cutroom/catalog.js",
@@ -92,7 +92,7 @@ const SHELL = [
   "./late-night/ink/catalog.js",
   "./offline.html",
   "./pwa.js",
-  "./raven-ai.js?v=pier-1",
+  "./raven-ai.js?v=desk-2",
   "./short-cases/catalog.js",
   "./terminal-preview/assets/cinzel.woff2",
   "./terminal-preview/assets/ibm-plex-arabic.woff2"
