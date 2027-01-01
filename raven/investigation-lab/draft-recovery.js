@@ -13,14 +13,17 @@
     const note = doc.getElementById('lab-link-note');
     const form = doc.getElementById('lab-link-form');
     if (!note || !form) return;
-    let key = null, blocked = false, changingScope = false;
+    let key = null, changingScope = false;
     function store() {
-      if (!key || blocked || changingScope || note.disabled) return;
+      if (!key || changingScope || note.disabled) return;
       try {
         const value = note.value.slice(0, 800);
         if (value.trim()) sessionStorage.setItem(key, JSON.stringify({ version: 1, note: value }));
         else sessionStorage.removeItem(key);
-      } catch (_) { blocked = true; }
+      } catch (_) {
+        // Quota/security failures must not break typing or permanently disable
+        // future saves. Retry on the next user input without clearing the note.
+      }
     }
     function receive(event) {
       const state = event.detail;
@@ -32,7 +35,6 @@
       changingScope = true;
       try {
         key = next;
-        blocked = false;
         if (hadScope && note.value) {
           note.value = '';
           note.dispatchEvent(new Event('input', { bubbles: true }));
@@ -40,7 +42,7 @@
         if (!key || note.value.trim()) return;
         let raw;
         try { raw = sessionStorage.getItem(key); }
-        catch (_) { blocked = true; return; }
+        catch (_) { return; }
         if (!raw) return;
         let data;
         try {
@@ -48,9 +50,7 @@
           data = JSON.parse(raw);
           if (data?.version !== 1 || typeof data.note !== 'string' || data.note.length > 800) throw new Error('Invalid draft');
         } catch (_) {
-          // A corrupt entry must not permanently disable saving new notes.
-          // Never overwrite another scope; only discard this exact invalid entry.
-          try { sessionStorage.removeItem(key); } catch (_) { blocked = true; }
+          try { sessionStorage.removeItem(key); } catch (_) { /* Storage unavailable. */ }
           return;
         }
         note.value = data.note;
