@@ -1094,68 +1094,217 @@ function cameraTarget(){
 function sx(wx){ return (wx - cam) * (vw / viewWorldW()); }
 function sy(wy){ return wy * worldScale; }
 
+// Draw Salma in ground-relative coordinates. Both the flashlight and its beam
+// follow the same hand, including when she turns or stops walking.
+const figure = {
+  hair: new Path2D('M-2 -193 Q-15 -182 -14 -170 Q-21 -172 -23 -182 L-27 -177 Q-27 -188 -18 -202 C-17 -219 -8 -227 5 -225 Q17 -224 19 -212 L14 -207 L4 -198 Z'),
+  profile: new Path2D('M3 -217 Q15 -217 17 -211 L17 -207 L21 -202 L18 -201 L17 -195 Q17 -192 9 -193 L8 -183 L-9 -182 L-6 -203 Z'),
+  coat: new Path2D('M-13 -185 L7 -188 L17 -169 L19 -153 L14 -133 Q18 -104 30 -70 Q16 -64 0 -67 L-6 -81 L-9 -67 L-36 -72 Q-24 -112 -20 -133 L-24 -160 Q-26 -175 -13 -185 Z'),
+  collar: new Path2D('M-23 -188 L10 -184 L17 -188 L12 -169 L5 -165 L-11 -172 Z'),
+  arm: new Path2D('M-15 -170 Q-6 -181 3 -167 L9 -140 L36 -147 L40 -134 Q4 -118 -3 -123 Q-9 -126 -15 -160 Z'),
+  edge: new Path2D('M-20 -170 Q-21 -175 -13 -181 M-25 -169 L-24 -155 M-20 -132 Q-23 -114 -33 -75 M-15 -207 Q-13 -223 1 -224 M-13 -169 Q-9 -174 -5 -172'),
+  seams: new Path2D('M-16 -154 L-10 -132 M-21 -129 L-13 -130 M-12 -122 L-22 -109 M-19 -95 L-23 -75 M0 -127 L4 -88'),
+  torch: new Path2D('M30 -148 H50 L56 -151 H62 V-137 H56 L50 -140 H30 Z'),
+};
+let stride = 0;
 function drawPlayer(){
-  const x = sx(G.x), fy = sy(FLOOR), s = worldScale;
-  const hgt = 230 * s, wid = 70 * s;
+  const s = worldScale, walking = moving && !prefs.motion && !hidden;
+  const swing = walking ? Math.cos(stride) : .28;
+  const lift = walking ? Math.sin(stride) : 0;
+  const bob = walking ? 2.6 * Math.cos(stride * 2) : 0;
+  const lit = G.light && !hidden;
   ctx.save();
-  ctx.translate(x, fy);
-  ctx.scale(G.face, 1);
-  const bob = prefs.motion ? 0 : Math.sin(time*8) * (moving ? 3*s : 0);
-  ctx.translate(0, bob);
-  ctx.fillStyle = hidden ? 'rgba(5,7,10,0.55)' : '#05070a';
-  // coat silhouette
+  ctx.translate(sx(G.x), sy(FLOOR));
+  ctx.scale(s*G.face, s);
+  ctx.globalAlpha = hidden ? .42 : 1;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.fillStyle = 'rgba(0,0,0,.40)';
   ctx.beginPath();
-  ctx.moveTo(-wid*0.45, 0); ctx.lineTo(-wid*0.32, -hgt*0.62); ctx.quadraticCurveTo(-wid*0.5, -hgt*0.78, -wid*0.22, -hgt*0.84);
-  ctx.lineTo(wid*0.22, -hgt*0.84); ctx.quadraticCurveTo(wid*0.5, -hgt*0.78, wid*0.32, -hgt*0.62); ctx.lineTo(wid*0.45, 0); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.arc(0, -hgt*0.9, wid*0.2, 0, Math.PI*2); ctx.fill();
-  // flashlight
-  if (G.light && !hidden){ ctx.fillStyle = '#fff4d0'; ctx.fillRect(wid*0.3, -hgt*0.55, 14*s, 5*s); }
+  ctx.ellipse(-12, 0, 63, 5, 0, 0, 2*Math.PI);
+  ctx.fill();
+  // The rear leg swings forward with the knee bent, while the other boot
+  // stays on the floor. The stride advances with distance, not wall time.
+  for (const side of [-1, 1]) {
+    const rise = Math.max(0, -side * lift);
+    const foot = side * 36 * swing - rise * 10;
+    const knee = foot * .43 + rise * 31 + 4;
+    const y = -8 - rise * 19;
+    ctx.fillStyle = side < 0 ? '#030508' : '#080d12';
+    ctx.beginPath();
+    ctx.moveTo(-14, -107);
+    ctx.lineTo(knee - 12, -54);
+    ctx.lineTo(foot - 7, y);
+    ctx.lineTo(foot + 6, y);
+    ctx.lineTo(knee + 10, -53);
+    ctx.lineTo(12, -107);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(foot, y);
+    ctx.rotate(rise * .27);
+    ctx.beginPath();
+    ctx.moveTo(-9, -14); ctx.lineTo(6, -14); ctx.lineTo(8, -3);
+    ctx.quadraticCurveTo(24, 1, 21, 7); ctx.lineTo(-9, 7);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.translate(0, bob);
+  ctx.fillStyle = '#05080c';
+  ctx.fill(figure.hair);
+  ctx.fillStyle = lit ? '#291f1c' : '#11161b';
+  ctx.fill(figure.profile);
+  ctx.fillStyle = '#05090e';
+  ctx.fill(figure.coat);
+  ctx.fillStyle = '#151e28';
+  ctx.fill(figure.collar);
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#243342';
+  ctx.stroke(figure.seams);
+  ctx.fillStyle = '#101923';
+  ctx.fill(figure.arm);
+  ctx.strokeStyle = G.other ? '#735148' : '#485d70';
+  ctx.stroke(figure.edge);
+  ctx.fillStyle = '#07090e';
+  ctx.fill(figure.torch);
+  ctx.fillStyle = lit ? '#614632' : '#171e25';
+  ctx.fillRect(37, -148, 10, 10);
+  if (lit) {
+    ctx.fillStyle = '#fff3c4';
+    ctx.fillRect(60, -150, 3, 12);
+    ctx.strokeStyle = 'rgba(255,205,139,.6)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(17,-207); ctx.lineTo(20,-203); ctx.moveTo(16,-195); ctx.lineTo(11,-194);
+    ctx.moveTo(13,-170); ctx.lineTo(17,-162); ctx.moveTo(12,-141); ctx.lineTo(34,-146);
+    ctx.moveTo(18,-113); ctx.lineTo(26,-81); ctx.moveTo(48,-148); ctx.lineTo(55,-150);
+    ctx.stroke();
+  }
+  ctx.restore();
+  if (lit) drawBeam(sx(G.x) + G.face*62*s, sy(FLOOR) + (bob-144)*s, s);
+}
+
+function drawBeam(x, y, s){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s*G.face,s);
+  ctx.globalCompositeOperation = 'lighter';
+  const halo = ctx.createRadialGradient(0,0,0,0,0,36);
+  halo.addColorStop(0, '#fff3c895');
+  halo.addColorStop(.23, '#ffdc9230');
+  halo.addColorStop(1, '#ffd38400');
+  ctx.fillStyle = halo;
+  ctx.fillRect(-36,-36,72,72);
+  const g = ctx.createLinearGradient(0, 0, 540, 0);
+  g.addColorStop(0, 'rgba(255,237,197,.084)');
+  g.addColorStop(.43, 'rgba(245,221,177,.034)');
+  g.addColorStop(1, 'rgba(231,224,202,0)');
+  ctx.fillStyle = g;
+  for (const spread of [90,124,153,178,200]) {
+    ctx.beginPath();
+    ctx.moveTo(0,-5);
+    ctx.lineTo(540,118-spread);
+    ctx.lineTo(540,118+spread);
+    ctx.lineTo(0,5);
+    ctx.fill();
+  }
   ctx.restore();
 }
+
+// A thin rim keeps the patrol visible when the flashlight is off.
+const wraith = new Path2D('M-50 -12 Q-35 -56 -43 -153 L-48 -185 L-59 -131 L-61 -91 L-69 -119 L-66 -162 L-61 -203 Q-56 -236 -31 -256 C-33 -290 -18 -308 4 -310 Q26 -301 29 -263 Q49 -253 53 -219 L62 -165 L73 -117 L67 -79 L60 -123 L44 -171 Q47 -89 61 -16 L35 -59 L31 -12 L13 -46 L3 -8 L-15 -51 L-24 -5 L-30 -57 Z');
 function drawShapes(){
   const s = worldScale;
-  for (const sh of shapes){
-    const x = sx(sh.x), fy = sy(FLOOR);
-    const sway = prefs.motion ? 0 : Math.sin(time*2 + sh.phase) * 6 * s;
-    ctx.save(); ctx.translate(x + sway, fy);
-    ctx.globalAlpha = 0.82;
-    const grd = ctx.createLinearGradient(0, -300*s, 0, 0);
-    grd.addColorStop(0, 'rgba(10,10,12,0.95)'); grd.addColorStop(1, 'rgba(10,10,12,0.2)');
-    ctx.fillStyle = grd;
+  for (const sh of shapes) {
+    const x = sx(sh.x), y = sy(FLOOR);
+    if (x < -85*s || x > vw + 85*s) continue;
+    const near = Math.max(0, 1-Math.abs(G.x-sh.x)/520);
+    const sway = prefs.motion ? 0 : Math.sin(time*2 + sh.phase);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.transform(1, 0, .033*sway - sh.dir*.038, 1, 0, 0);
+    const mist = ctx.createRadialGradient(0,-210,8,0,-210,148);
+    mist.addColorStop(0, G.other ? '#c0664266' : '#8da8b86b');
+    mist.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = .2 + near*.8;
+    ctx.fillStyle = mist;
+    ctx.fillRect(-150,-360,300,300);
+    const shadow = ctx.createLinearGradient(0,-245,0,0);
+    shadow.addColorStop(0, '#020408');
+    shadow.addColorStop(1, 'rgba(2,4,8,.04)');
+    ctx.globalAlpha = .82 + near*.18;
+    ctx.fillStyle = shadow;
+    ctx.fill(wraith);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = G.other ? '#bd806070' : '#99b2c270';
     ctx.beginPath();
-    ctx.moveTo(-40*s, 0);
-    ctx.bezierCurveTo(-60*s, -160*s, -30*s, -300*s, 0, -330*s);
-    ctx.bezierCurveTo(40*s, -300*s, 55*s, -150*s, 36*s, 0);
-    ctx.closePath(); ctx.fill();
-    // faint arms
-    ctx.strokeStyle = 'rgba(8,8,10,0.7)'; ctx.lineWidth = 6*s;
-    ctx.beginPath(); ctx.moveTo(-20*s, -230*s); ctx.quadraticCurveTo(-70*s, -180*s + sway, -50*s, -90*s); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(20*s, -230*s); ctx.quadraticCurveTo(70*s, -180*s - sway, 55*s, -90*s); ctx.stroke();
+    ctx.moveTo(-58, -211); ctx.quadraticCurveTo(-56,-235,-31,-256);
+    ctx.bezierCurveTo(-32,-281,-23,-303,1,-309); ctx.stroke();
     ctx.restore();
   }
 }
+
+const shoe = new Path2D('M-22 -4 Q-24 -12 -19 -24 L-7 -21 L1 -23 L7 -15 C11 -11 24 -13 23 -4 Q15 1 -22 -4 Z');
+const markers = {
+  note: new Path2D('M-7 -5 H7 V5 H-7 Z M-7 -5 L0 1 L7 -5'),
+  item: new Path2D('M0 -7 L6 0 L0 7 L-6 0 Z'),
+  hide: new Path2D('M-7 -5 L0 -7 L7 -5 Q7 4 0 8 Q-7 5 -7 -5 Z'),
+  act: new Path2D('M0 -7 V7 M-7 0 H7'),
+};
 function drawSpots(){
-  const s = worldScale;
   for (const sp of room().spots){
     if (sp.type==='item' && hasItem(sp.item)) continue;
-    const x = sx(sp.x), y = sy(FLOOR) - 20*s;
-    const pulse = prefs.motion ? .6 : 0.5 + 0.5*Math.sin(time*3 + sp.x);
+    const s = worldScale, x = sx(sp.x), y = sy(FLOOR);
+    if (x < -32 || x > vw+32) continue;
+    const pulse = prefs.motion ? .6 : .5 + .5*Math.sin(time*3 + sp.x);
+    const near = Math.abs(G.x-sp.x) < 110;
+    const safe = sp.type === 'hide';
     ctx.save();
+    ctx.translate(x,y);
     if (sp.id==='shoe'){
-      ctx.fillStyle = '#8e2a24'; ctx.beginPath(); ctx.ellipse(x, y+8*s, 22*s, 9*s, 0, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#b23a30'; ctx.fillRect(x-18*s, y-6*s, 20*s, 14*s);
+      ctx.save();
+      const size = Math.max(.33,s);
+      ctx.scale(size, size);
+      ctx.fillStyle='#1c0d0a';
+      ctx.fillRect(-22,-6,44,5);
+      ctx.fillStyle='#a12c20';
+      ctx.fill(shoe);
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle='#efa895';
+      ctx.beginPath();
+      ctx.moveTo(-17,-23); ctx.lineTo(-7,-21);
+      ctx.moveTo(-3,-17); ctx.lineTo(4,-20);
+      ctx.moveTo(0,-14); ctx.lineTo(6,-17); ctx.stroke();
+      ctx.restore();
     }
-    ctx.globalAlpha = 0.65 + 0.3*pulse;
-    ctx.fillStyle = sp.type==='hide' ? '#86b3ad' : '#e8dcb0';
-    ctx.beginPath(); ctx.arc(x, y - 40*s, 7*s, 0, Math.PI*2); ctx.fill();
+    ctx.translate(0, -Math.max(20,60*s));
+    const size = Math.max(.77, Math.min(1.12,s)) * (near ? 1.25 : 1);
+    ctx.scale(size, size);
+    ctx.globalAlpha = near ? 1 : .65 + .28*pulse;
+    const light = ctx.createRadialGradient(0,0,3,0,0,26);
+    light.addColorStop(0, safe ? '#83e4cb99' : '#ffda8fa6');
+    light.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(-26,-26,52,52);
+    ctx.strokeStyle = safe ? '#9defdc' : '#ffdfa2';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke(markers[sp.type] || markers.act);
     ctx.restore();
   }
-  // exits
   for (const ex of room().exits){
     const x = sx(ex.side==='left'?40:W-40);
-    ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#8cc4e4';
-    ctx.font = Math.round(34*s) + 'px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(ex.side==='left' ? '‹' : '›', x, sy(FLOOR) - 120*s);
+    // Room exits are physical directions. Text chevrons mirror in RTL.
+    const dir = ex.side === 'left' ? -1 : 1;
+    const y = sy(FLOOR) - 120*worldScale;
+    const size = Math.max(5,worldScale*10);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(181,211,228,.7)';
+    ctx.lineWidth = Math.max(1.7,worldScale*3);
+    ctx.beginPath();
+    ctx.moveTo(x-dir*size*.5, y-size);
+    ctx.lineTo(x+dir*size*.5, y);
+    ctx.lineTo(x-dir*size*.5, y+size);
+    ctx.stroke();
     ctx.restore();
   }
 }
@@ -1177,21 +1326,6 @@ function drawLight(){
     dark.addColorStop(1, 'rgba(0,0,0,0.98)');
   }
   ctx.fillStyle = dark; ctx.fillRect(0,0,vw,vh);
-  if (G.light && !hidden){
-    // cone toward facing direction
-    const s = worldScale;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    const len = 520*s, spread = 190*s;
-    const g = ctx.createLinearGradient(px, py, px + G.face*len, py);
-    g.addColorStop(0, 'rgba(255,236,190,0.22)'); g.addColorStop(1, 'rgba(255,236,190,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.moveTo(px + G.face*20*s, py);
-    ctx.lineTo(px + G.face*len, py - spread + 40*s);
-    ctx.lineTo(px + G.face*len, py + spread);
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-  }
 }
 function drawFog(){
   patterns();
@@ -1235,8 +1369,13 @@ function update(dt){
   dx = Math.max(-1, Math.min(1, dx));
   if (hidden && dx!==0) { hidden = false; updateHud(); }
   moving = dx!==0 && fadeDir===0;
-  if (moving){ G.x += dx * 230 * dt; G.face = dx>0 ? 1 : -1; }
-  G.x = Math.max(30, Math.min(W-30, G.x));
+  if (moving){
+    const next = Math.max(30, Math.min(W-30, G.x + dx * 230 * dt));
+    stride = (stride + Math.abs(next-G.x) * Math.PI / 80) % (2*Math.PI);
+    moving = next !== G.x;
+    G.x = next;
+    G.face = dx>0 ? 1 : -1;
+  }
   // camera
   const target = cameraTarget();
   cam += (target - cam) * (prefs.motion ? 1 : Math.min(1, dt*5));
@@ -1282,8 +1421,8 @@ function render(){
   if (mode==='intro') { drawIntro(); drawFog(); drawGrain(); return; }
   drawBackground();
   const inWorld = mode==='play' || mode==='panel' || mode==='pause';
-  if (inWorld){ drawSpots(); drawShapes(); drawPlayer(); }
   drawLight();
+  if (inWorld){ drawShapes(); drawPlayer(); drawSpots(); }
   drawFog();
   if (shiftFlash>0 && !prefs.reduce && !prefs.motion){ ctx.fillStyle = 'rgba(120,50,20,' + (shiftFlash*0.35).toFixed(3) + ')'; ctx.fillRect(0,0,vw,vh); }
   drawGrain();
