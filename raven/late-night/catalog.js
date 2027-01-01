@@ -48,3 +48,5 @@ export function featured(time=Date.now()) {
   const rotation=['station-shadow','director-sentence','seven-windows','darkroom-minute','tide-harbor','dome-sky'];
   return activities.find(item=>item[0]===rotation[Math.floor(time/21600000)%rotation.length]);
 }
+// Entry to the separate Night Casebook (five deduction games).
+extras.push(['casebook','دفتر قضايا الليل','Night Casebook']);

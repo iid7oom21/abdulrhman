@@ -19,7 +19,7 @@ const activities = [
   'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller', 'memory-lift', 'seven-windows', 'curtain-party', 'nightshift-window', 'nightshift-seat', 'sound-museum',
 ];
 const extras = ['time-door', 'three-evening', 'my-notebook', 'festival-chair', 'idea-to-studio',
-  'dialogue-preview', 'episode-ends', 'behind-frame', 'weekend', 'screening-room'];
+  'dialogue-preview', 'episode-ends', 'behind-frame', 'weekend', 'screening-room', 'casebook'];
 
 async function serve(t) {
   if (process.env.RAVEN_LATE_NIGHT_URL) return new URL(process.env.RAVEN_LATE_NIGHT_URL);
