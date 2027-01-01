@@ -11,6 +11,8 @@ test('switching investigation scope never exposes previous session draft', async
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    await page.route('http://<scrubbed-url-domain>/**', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>RAVEN test</title>' }));
+    await page.goto('http://<scrubbed-url-domain>');
     await page.setContent('<iframe id="site-content"></iframe>');
     await page.addScriptTag({ content: script });
     const frame = page.frameLocator('#site-content');
