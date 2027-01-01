@@ -15,6 +15,7 @@ const activities = [
   'station-shadow', 'reel-run', 'last-minute-auction', 'lost-and-found', 'dome-sky', 'echo-two',
   'nightshift-mirrors', 'nightshift-post', 'nightshift-held', 'nightshift-rivals', 'nightshift-ending', 'nightshift-gift', 'nightshift-ride',
   'floor-13', 'instant-camera', 'lying-detective', 'torn-confession',
+  'third-witness', 'echo-room', 'shadow-map', 'memory-lock', 'lost-montage',
   'echo-last-seat', 'darkroom-minute', 'weightless-cam', 'tide-harbor', 'fabric-wind', 'nightshift-paper', 'harbour-watch', 'director-sentence',
   'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller', 'memory-lift', 'seven-windows', 'curtain-party', 'nightshift-window', 'nightshift-seat', 'sound-museum',
 ];
