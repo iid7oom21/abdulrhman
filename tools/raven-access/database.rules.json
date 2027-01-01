@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "raven": {
+      "v1": {
+        "$place": {
+          ".validate": "$place.matches(/^(gate|case|episodes|archive|studio|night|stories|workshops|laboratory|pier|pier-rescue|deleted-name-night|night-of-the-raven|ravnrise|space-worm)$/) || $place.matches(/^(game-([1-9]|[1-9][0-9]|100))$/) || $place.matches(/^(pier-(film|radio)-[0-2])$/) || $place.matches(/^(pier-ink-[0-2]-([0-9]|1[0-9]|2[0-4]))$/) || $place.matches(/^(late-night-(ash-harbor|behind-frame|burnt-letter|casebook|cctv-lens|city-radio|coast-map|curtain-party|custody-chain|darkroom-minute|deduction-b3|director-sentence|dome-sky|echo-last-seat|echo-room|echo-two|empty-chairs|episode-ends|fabric-wind|festival-chair|floor-13|handless-clock|harbour-sonar|harbour-watch|idea-to-studio|ink-alley|ink-apology|ink-beacon|ink-camera|ink-courier|ink-cut|ink-ferry|ink-fingerprint|ink-letters|ink-lines|ink-page|ink-paint-room|ink-recordings|ink-room03|ink-stars|ink-studio|instant-camera|inverted-room|last-call|last-minute-auction|lost-and-found|lost-montage|lying-detective|memory-lift|memory-lock|my-notebook|mystery-b2|negative-film|nightshift-ending|nightshift-gift|nightshift-held|nightshift-mirrors|nightshift-paper|nightshift-post|nightshift-ride|nightshift-rivals|nightshift-seat|nightshift-window|one-lie-witness|puzzle-owner|radio-cipher|reading-actor|reel-run|replay-caller|scattered-archive|screening-room|seven-windows|shadow-map|sound-museum|station-shadow|third-witness|three-evening|tide-harbor|time-door|tonight-case|torn-confession|train-2340|weekend|weightless-cam))$/) || $place.matches(/^(after-show-25-(01-last-send|02-shift|03-light|04-foley|05-archive|06-continuity|07-budget|08-duo|09-daily|10-night|11-brief|12-tweak|13-board|14-subs|15-sound|16-fast-cut|17-memory|18-rhythm|19-shadow|20-fx-time|21-sort|22-rehearsal|23-map|24-curtain|25-picker))$/) || $place.matches(/^(lab-(chords|game-of-life|kanban|palette|particles|physics|portfolio|probability|warp))$/) || $place.matches(/^(after-show-(titles|parallax|subtitles|blocking|forced-scale|matte|zoetrope|costume|rainbox|stopmotion|description|wayfinding|leitmotif|shadows|performance|popup|film-ink|scenic-texture|split-screen|branch-film|edit|projection|light|sound|archive|continuity|budget|grade|camera|festival|daily|duo|free|brief|custom|card))$/) || $place.matches(/^(dispatch-(bell|patrol|case-([1-9]|1[0-9]|2[0-5])|short-(5[1-9]|6[0-9]|7[0-5])|club-(7[6-9]|[89][0-9]|100)|entry-(10[1-9]|1[1-9][0-9]|2[0-4][0-9]|250)))$/) || $place.matches(/^(story-(0[1-9]|[12][0-9]|30)|episode-[1-3])$/)",
+          "marks": {
+            ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+            "$kind": {
+              ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && !data.parent().parent().child('by').child(auth.uid).exists() && newData.exists()",
+              ".validate": "($kind === 'light' || $kind === 'caution' || $kind === 'feather') && newData.isNumber() && newData.getPriority() === null && newData.val() === (data.exists() ? data.val() + 1 : 1) && newData.parent().parent().child('by').child(auth.uid).val() === $kind"
+            }
+          },
+          "by": {
+            "$user": {
+              ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && $user === auth.uid",
+              ".write": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && $user === auth.uid && !data.exists() && newData.exists()",
+              ".validate": "newData.isString() && newData.getPriority() === null && (newData.val() === 'light' || newData.val() === 'caution' || newData.val() === 'feather') && newData.parent().parent().child('marks').child(newData.val()).val() === (data.parent().parent().child('marks').child(newData.val()).exists() ? data.parent().parent().child('marks').child(newData.val()).val() + 1 : 1)"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
