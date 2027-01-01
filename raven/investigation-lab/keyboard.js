@@ -80,5 +80,9 @@
   reviewScript.defer = true;
   reviewScript.src = './hypothesis-review.js?v=1';
   document.head.append(reviewScript);
+  const guardScript = document.createElement('script');
+  guardScript.defer = true;
+  guardScript.src = './progress-guard.js?v=1';
+  document.head.append(guardScript);
   connect();
 })();
