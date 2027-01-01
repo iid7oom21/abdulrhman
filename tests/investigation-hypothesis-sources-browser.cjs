@@ -10,7 +10,7 @@ const fixture = `<!doctype html><html lang="ar"><body data-investigation-lab><ol
 <li class="lab-link"><span class="lab-link-kind">سؤال مفتوح</span><div class="lab-link-sources">مصدر آخر</div><p>سؤال خاص</p></li>
 </ol></body></html>`;
 
-test('hypothesis review shows only sourced hypotheses and never executes source markup', async () => {
+test('hypothesis review preserves source attribution and renders untrusted text safely', async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
   try {
     const page = await browser.newPage();
@@ -22,11 +22,13 @@ test('hypothesis review shows only sourced hypotheses and never executes source 
     const child = page.frameLocator('#site-content');
     const review = child.locator('#raven-hypothesis-review');
     await review.waitFor();
-    assert.match(await review.innerText(), /1 فرضية/);
-    assert.match(await review.innerText(), /الرسالة/);
-    assert.match(await review.innerText(), /الخريطة/);
-    assert.match(await review.innerText(), /تعارض في التوقيت/);
-    assert.doesNotMatch(await review.innerText(), /سؤال خاص/);
+    await review.locator('summary').click();
+    const status = review.locator('[role="status"]');
+    assert.match(await status.innerText(), /1 فرضية/);
+    assert.match(await review.locator('ol').innerText(), /الرسالة/);
+    assert.match(await review.locator('ol').innerText(), /الخريطة/);
+    assert.match(await review.locator('ol').innerText(), /تعارض في التوقيت/);
+    assert.doesNotMatch(await review.locator('ol').innerText(), /سؤال خاص/);
     await child.locator('#lab-links').evaluate(list => {
       const item = document.createElement('li');
       item.className = 'lab-link';
@@ -35,12 +37,12 @@ test('hypothesis review shows only sourced hypotheses and never executes source 
       const note = document.createElement('p'); note.textContent = '<script>window.injected=true</script>';
       item.append(kind, sources, note); list.append(item);
     });
-    await child.getByText('2 فرضية', { exact: false }).waitFor();
+    await status.getByText('2 فرضية', { exact: false }).waitFor();
     assert.equal(await review.locator('img,script').count(), 0);
     assert.equal(await child.locator('body').evaluate(() => Boolean(window.injected)), false);
     assert.equal(await review.locator('ol > li').count(), 2);
     await child.locator('#lab-links .lab-link').last().evaluate(node => node.remove());
-    await child.getByText('1 فرضية', { exact: false }).waitFor();
+    await status.getByText('1 فرضية', { exact: false }).waitFor();
     assert.equal(await review.locator('ol > li').count(), 1);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
