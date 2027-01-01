@@ -13,9 +13,9 @@
     const note = doc.getElementById('lab-link-note');
     const form = doc.getElementById('lab-link-form');
     if (!note || !form) return;
-    let key = null, blocked = false;
+    let key = null, blocked = false, changingScope = false;
     function store() {
-      if (!key || blocked || note.disabled) return;
+      if (!key || blocked || changingScope || note.disabled) return;
       try {
         const value = note.value.slice(0, 800);
         if (value.trim()) sessionStorage.setItem(key, JSON.stringify({ version: 1, note: value }));
@@ -28,18 +28,34 @@
       const next = safe(state?.caseId) && safe(state?.contentVersion) && typeof tag === 'string' && /^[A-Za-z0-9_-]{1,200}$/.test(tag)
         ? 'raven.investigation.draft.v1.' + encodeURIComponent(JSON.stringify([state.caseId, state.contentVersion, tag])) : null;
       if (next === key) return;
-      key = next;
-      blocked = false;
-      if (!key || note.value.trim()) return;
+      const hadScope = key !== null;
+      changingScope = true;
       try {
-        const raw = sessionStorage.getItem(key);
+        key = next;
+        blocked = false;
+        if (hadScope && note.value) {
+          note.value = '';
+          note.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (!key || note.value.trim()) return;
+        let raw;
+        try { raw = sessionStorage.getItem(key); }
+        catch (_) { blocked = true; return; }
         if (!raw) return;
-        if (raw.length > 2000) { blocked = true; return; }
-        const data = JSON.parse(raw);
-        if (data?.version !== 1 || typeof data.note !== 'string' || data.note.length > 800) { blocked = true; return; }
+        let data;
+        try {
+          if (raw.length > 2000) throw new Error('Oversized draft');
+          data = JSON.parse(raw);
+          if (data?.version !== 1 || typeof data.note !== 'string' || data.note.length > 800) throw new Error('Invalid draft');
+        } catch (_) {
+          // A corrupt entry must not permanently disable saving new notes.
+          // Never overwrite another scope; only discard this exact invalid entry.
+          try { sessionStorage.removeItem(key); } catch (_) { blocked = true; }
+          return;
+        }
         note.value = data.note;
         note.dispatchEvent(new Event('input', { bubbles: true }));
-      } catch (_) { blocked = true; }
+      } finally { changingScope = false; }
     }
     const afterSubmit = () => queueMicrotask(store);
     note.addEventListener('input', store);
