@@ -168,7 +168,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'third-witness',
-  title: ['الشاهد الثالث', 'The Third Witness'],
+  title: ['ثلاثة أصوات', 'Three Voices'],
   intro: ['أعد بناء ترتيب الوصول على الساعة من ثلاث شهادات متعارضة.', 'Rebuild the order of arrival on the clock from three conflicting testimonies.'],
   rules: [
     ['ثلاثة شهود يصفون ترتيب وصول أشخاص في سهرة واحدة.', 'Three witnesses describe the order in which people arrived at one evening gathering.'],

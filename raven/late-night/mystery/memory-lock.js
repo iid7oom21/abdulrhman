@@ -106,7 +106,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'memory-lock',
-  title: ['القفل ذو الذاكرة', 'The Lock with a Memory'],
+  title: ['الخزنة تتذكّر', 'The Safe Remembers'],
   intro: ['اكسر رمز القفل من سجل محاولاته، مع العلم أن نتيجة واحدة فقط كاذبة.', 'Break the lock’s code from its log of attempts, knowing exactly one result is a lie.'],
   rules: [
     ['القفل يتذكر محاولات سابقة ويعرض نتيجة كل محاولة.', 'The lock remembers earlier attempts and shows the result of each one.'],

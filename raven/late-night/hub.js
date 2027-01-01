@@ -16,7 +16,7 @@ function still(id, loading) {
   image.loading = loading;
   image.decoding = 'async';
   image.addEventListener('error', () => { image.hidden = true; }, {once: true});
-  image.src = './thumbs/' + id + '.webp?v=cinema';
+  image.src = './thumbs/' + id + '.webp?v=' + (["third-witness", "echo-room", "shadow-map", "memory-lock", "lost-montage"].includes(id) ? 'polish-1' : 'cinema');
   return image;
 }
 

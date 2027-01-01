@@ -150,7 +150,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'shadow-map',
-  title: ['خريطة الظلال', 'Map of Shadows'],
+  title: ['حيث يسقط الظل', 'Where the Shadow Falls'],
   intro: ['استنتج الساعة واتجاه الشمس من زاوية الظلال وطولها في مشاهد مرسومة.', 'Deduce the hour and the sun’s direction from the angle and length of shadows in drawn scenes.'],
   rules: [
     ['الشمس تشرق من الشرق، وتكون في الجنوب عند الظهيرة، وتغرب في الغرب.', 'The sun rises in the east, stands in the south at noon, and sets in the west.'],

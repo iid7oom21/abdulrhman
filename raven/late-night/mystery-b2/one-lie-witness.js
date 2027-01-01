@@ -82,7 +82,7 @@ function render(view) {
 
 startGame({
   id: 'one-lie-witness',
-  title: ['شاهد لا يكذب إلا مرة', 'The Witness Who Lies Once'],
+  title: ['كذبة واحدة تكفي', 'One Lie Is Enough'],
   intro: ['كل شاهد يكذب مرة واحدة فقط. استنتج من أخذ الختم وأين اختفى.', 'Each witness lies exactly once. Deduce who took the seal and where it vanished.'],
   rules: [
     ['اقرأ أقوال كل شاهد: قول واحد منها كاذب والبقية صادقة.', 'Read each witness’s statements: exactly one is a lie and the rest are true.'],

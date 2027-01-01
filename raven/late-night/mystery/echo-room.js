@@ -178,7 +178,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'echo-room',
-  title: ['غرفة الصدى', 'The Echo Room'],
+  title: ['غرفة تتنفّس', 'The Breathing Room'],
   intro: ['حدّد مصدر الصوت على مخطط الغرفة من اتجاه الصدى وشدته.', 'Locate the sound source on the floor plan from the direction and strength of the echo.'],
   rules: [
     ['مصدر صوت مخفي في الغرفة. أصدر نبضة واستمع: الصدى يصلك أقوى من الجهة التي فيها المصدر.', 'A sound source is hidden in the room. Send a ping and listen: the echo reaches you stronger from the side where the source is.'],

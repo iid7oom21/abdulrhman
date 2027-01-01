@@ -97,7 +97,7 @@ function render(view) {
 
 startGame({
   id: 'burnt-letter',
-  title: ['الرسالة المحترقة', 'The Burnt Letter'],
+  title: ['حبرٌ ورماد', 'Ink and Ash'],
   intro: ['رمّم رسالة احترقت بعض حروفها، مستعينًا بشظايا الحبر والشروط المتقاطعة.', 'Restore a letter whose letters partly burned, using the ink fragments and the crossing conditions.'],
   rules: [
     ['اختر شظية من الصندوق ثم ضعها في خانة محروقة.', 'Pick a fragment from the box and place it in a burnt cell.'],

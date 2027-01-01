@@ -86,7 +86,7 @@ function render(view) {
 
 startGame({
   id: 'ink-fingerprint',
-  title: ['بصمة الحبر', 'The Ink Print'],
+  title: ['بصمة لا تموت', 'The Impression That Remains'],
   intro: ['طابق بصمة الحبر المطلوبة مع بطاقة واحدة بمقارنة خصائصها.', 'Match the required ink print to one card by comparing features.'],
   rules: [
     ['انظر إلى البصمة المطلوبة ثم قارنها بالبطاقات.', 'Look at the required print, then compare it with the cards.'],

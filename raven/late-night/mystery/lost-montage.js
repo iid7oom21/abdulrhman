@@ -135,7 +135,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'lost-montage',
-  title: ['المونتاج المفقود', 'The Lost Montage'],
+  title: ['الثانية المفقودة', 'The Missing Second'],
   intro: ['رتّب لقطات فيلم مبعثرة حسب الاستمرارية: الكوب والنظرة والضوء.', 'Reorder scattered film frames by continuity: the cup, the gaze and the light.'],
   rules: [
     ['لقطة واحدة متصلة قُطعت إلى إطارات واختلط ترتيبها.', 'One continuous take was cut into frames and their order was shuffled.'],

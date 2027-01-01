@@ -113,7 +113,7 @@ function render(view) {
 
 startGame({
   id: 'inverted-room',
-  title: ['الغرفة المقلوبة', 'The Inverted Room'],
+  title: ['السقف تحت قدميك', 'The Ceiling Beneath Your Feet'],
   intro: ['أدر الغرفة وتحكم في الجاذبية لتوصل القطعة إلى المخرج دون أن تسقط في الفجوات.', 'Rotate the room and use gravity to guide the piece to the exit without falling into pits.'],
   rules: [
     ['القطعة تنزلق دائمًا نحو أسفل الشاشة حتى يوقفها جدار.', 'The piece always slides toward the bottom of the screen until a wall stops it.'],

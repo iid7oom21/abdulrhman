@@ -233,7 +233,7 @@ function settingsPanel(box, view) {
 
 startGame({
   id: 'radio-cipher',
-  title: ['شفرة المذياع', 'Radio Cipher'],
+  title: ['موجة صامتة', 'Silent Frequency'],
   intro: ['اضبط المذياع، التقط الإشارات، وفكّها إلى إحداثيات على خريطة المرفأ.', 'Tune the radio, catch the signals and decode them into coordinates on the harbour map.'],
   rules: [
     ['حرّك قرص التردد حتى تبلغ قوة الإشارة ذروتها، ثم ثبّت الإشارة.', 'Move the tuning dial until the signal peaks, then lock it.'],
