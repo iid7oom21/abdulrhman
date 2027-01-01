@@ -1,7 +1,15 @@
 import { cover } from '../assets/home/covers.js?v=moon-1';
-import {mount, element, link} from './night-shell.js';
-import {activities, sections, extras, featured} from './catalog.js';
+import {mount, element, link} from './night-shell.js?v=polish-1';
+import {activities, sections, extras, featured} from './catalog.js?v=polish-1';
 
+// Returning players can still find the renamed games by their former titles.
+const formerTitles = new Map([
+  ['third-witness', 'الشاهد الثالث The Third Witness'],
+  ['echo-room', 'غرفة الصدى The Echo Room'],
+  ['shadow-map', 'خريطة الظلال Map of Shadows'],
+  ['memory-lock', 'القفل ذو الذاكرة The Lock with a Memory'],
+  ['lost-montage', 'المونتاج المفقود The Lost Montage'],
+]);
 const tonight = featured();
 let searchText = '';
 function searchKey(value) {
@@ -16,7 +24,7 @@ function still(id, loading) {
   image.loading = loading;
   image.decoding = 'async';
   image.addEventListener('error', () => { image.hidden = true; }, {once: true});
-  image.src = './thumbs/' + id + '.webp?v=cinema';
+  image.src = './thumbs/' + id + '.webp?v=' + (formerTitles.has(id) ? 'polish-1' : 'cinema');
   return image;
 }
 
@@ -85,7 +93,7 @@ mount({
         const caption = element('div');
         caption.append(element('h3', t(ar, en)), element('small', t(aa, ae) + ' · ' + duration(minutes)));
         card.append(still(id, 'lazy'), caption);
-        searchable.push({card,group:i,key:searchKey([ar,en,aa,ae,...name].join(' '))});
+        searchable.push({card,group:i,key:searchKey([ar,en,aa,ae,formerTitles.get(id),...name].join(' '))});
         grid.append(card);
       }
       section.append(element('h2', t(...name)), grid);

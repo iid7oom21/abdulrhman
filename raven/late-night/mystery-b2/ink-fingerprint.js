@@ -1,5 +1,5 @@
 // بصمة الحبر / The Ink Print
-import {startGame, element, button, group} from './kit.js';
+import {startGame, element, button, group} from './kit.js?v=polish-1';
 import {create, fresh, valid, drawPrint, PATTERNS, CORES, SCARS, differences} from './ink-fingerprint-rules.js';
 
 const MAX_WRONG = 3;
@@ -86,7 +86,7 @@ function render(view) {
 
 startGame({
   id: 'ink-fingerprint',
-  title: ['بصمة الحبر', 'The Ink Print'],
+  title: ['بصمة لا تموت', 'The Impression That Remains'],
   intro: ['طابق بصمة الحبر المطلوبة مع بطاقة واحدة بمقارنة خصائصها.', 'Match the required ink print to one card by comparing features.'],
   rules: [
     ['انظر إلى البصمة المطلوبة ثم قارنها بالبطاقات.', 'Look at the required print, then compare it with the cards.'],

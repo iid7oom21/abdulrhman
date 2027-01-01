@@ -1,4 +1,4 @@
-import {startGame, element, button, group} from './kit.js';
+import {startGame, element, button, group} from './kit.js?v=polish-1';
 import {create, fresh, valid, ALIAS} from './calls-rules.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -107,7 +107,7 @@ function explain(puzzle, game, t) {
 
 startGame({
   id: 'last-call',
-  title: ['المكالمة الأخيرة', 'The Last Call'],
+  title: ['رنين بعد منتصف الليل', 'A Ring After Midnight'],
   intro: ['اقرأ سجل المكالمات كشبكة علاقات، واستنتج من هو الوسيط المخفي.', 'Read the call log as a network of contacts and deduce the hidden connector.'],
   rules: [
     ['كل سطر في السجل مكالمة: الوقت، المتصل، المتلقّي، وهل تمّت.', 'Each log line is a call: time, caller, receiver, and whether it connected.'],

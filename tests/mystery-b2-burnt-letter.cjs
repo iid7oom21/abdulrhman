@@ -1,4 +1,4 @@
-// الرسالة المحترقة browser test. See mystery-b2-helpers.cjs for the run command.
+// حبرٌ ورماد browser test. See mystery-b2-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, level, seed, key, start, checkMobile, switchLanguageKeepsState, shot} = require('./mystery-b2-helpers.cjs');
@@ -59,7 +59,7 @@ async function spoil(page, puzzle) {
   await key(page, 'bl-cell-' + cells[0]).click();
 }
 
-test('الرسالة المحترقة: start, hint, wrong seal, keyboard, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
+test('حبرٌ ورماد: start, hint, wrong seal, keyboard, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const rules = await import('../raven/late-night/mystery-b2/burnt-letter-rules.js');
@@ -97,7 +97,7 @@ test('الرسالة المحترقة: start, hint, wrong seal, keyboard, win al
   await page.reload();
   await page.locator('.my-game').waitFor();
   assert.equal(await phase(page), 'won');
-  await switchLanguageKeepsState(page, assert, /Burnt Letter/);
+  await switchLanguageKeepsState(page, assert, /Ink and Ash/);
   await key(page, 'my-next').click();
 
   for (let l = 1; l < 3; l++) {

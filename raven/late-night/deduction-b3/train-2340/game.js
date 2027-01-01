@@ -1,5 +1,5 @@
 // قطار 23:40 — who could have been at the scene?
-import {startGame, element, group, button} from '../kit.js';
+import {startGame, element, group, button} from '../kit.js?v=polish-1';
 import {STATIONS, INCIDENT, WALK_LEG, clock, trainStops, create, fresh, valid, check, answer, explain} from './rules.js';
 
 const MARKS = [['yes', 'ممكن', 'Could'], ['no', 'مستحيل', 'Could not']];
@@ -111,7 +111,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'train-2340',
-  title: ['قطار 23:40', 'The 23:40 Train'],
+  title: ['آخر رصيف', 'The Last Platform'],
   intro: ['من كان يمكن أن يكون في المحطة وقت الحادثة؟ اقرأ الجدول والمشاهدات واستنتج.', 'Who could have been at the station when it happened? Read the timetable and the sightings, then deduce.'],
   rules: [
     ['لكل شخص سجل مشاهدة مؤكد أو أكثر، وطريقة تنقّل: مشي أو قطار، أو قطار فقط.', 'Each person has one or more confirmed sightings and a way of moving: walking or train, or train only.'],

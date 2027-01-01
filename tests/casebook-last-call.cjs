@@ -1,7 +1,7 @@
 const {defineGame} = require('./support/casebook.cjs');
 
 defineGame({
-  number:17, id:'last-call', rules:'calls', en:'The Last Call',
+  number:17, id:'last-call', rules:'calls', en:'A Ring After Midnight',
   solve:(h,p) => h.click('call-' + p.answer),
   wrong:(h,p) => h.click('call-' + ((p.answer + 1) % p.people.length)),
   verify(r,p,a,where) {

@@ -1,4 +1,4 @@
-// شاهد لا يكذب إلا مرة browser test. See mystery-b2-helpers.cjs for the run command.
+// كذبة واحدة تكفي browser test. See mystery-b2-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, level, seed, key, start, checkMobile, switchLanguageKeepsState, shot} = require('./mystery-b2-helpers.cjs');
@@ -11,7 +11,7 @@ async function accuse(page, s, p, keyboard = false) {
   await key(page, 'wl-submit').click();
 }
 
-test('شاهد لا يكذب إلا مرة: start, hint, three wrong accusations, keyboard, win, language, reload, mobile overflow', {timeout: 300000}, async t => {
+test('كذبة واحدة تكفي: start, hint, three wrong accusations, keyboard, win, language, reload, mobile overflow', {timeout: 300000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const rules = await import('../raven/late-night/mystery-b2/one-lie-witness-rules.js');
@@ -52,7 +52,7 @@ test('شاهد لا يكذب إلا مرة: start, hint, three wrong accusations
   await page.reload({timeout: 60000});
   await page.locator('.my-game').waitFor();
   assert.equal(await phase(page), 'done');
-  await switchLanguageKeepsState(page, assert, /Witness Who Lies Once/);
+  await switchLanguageKeepsState(page, assert, /One Lie Is Enough/);
   await checkMobile(page, assert);
   assert.deepEqual(errors, []);
 });

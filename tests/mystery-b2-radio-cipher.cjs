@@ -1,4 +1,4 @@
-// شفرة المذياع browser test. See mystery-b2-helpers.cjs for the run command.
+// موجة صامتة browser test. See mystery-b2-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, level, seed, key, start, checkMobile, switchLanguageKeepsState, shot} = require('./mystery-b2-helpers.cjs');
@@ -23,7 +23,7 @@ async function winLevel(page, puzzle) {
   assert.equal(await phase(page), 'won');
 }
 
-test('شفرة المذياع: start, visual-only, hint, wrong square, keyboard, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
+test('موجة صامتة: start, visual-only, hint, wrong square, keyboard, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const rules = await import('../raven/late-night/mystery-b2/radio-cipher-rules.js');
@@ -74,7 +74,7 @@ test('شفرة المذياع: start, visual-only, hint, wrong square, keyboard,
   await page.locator('.my-game').waitFor();
   assert.equal(await phase(page), 'won');
   assert.equal((await draft(page, ID)).settings.visualOnly, true);
-  await switchLanguageKeepsState(page, assert, /Radio Cipher/);
+  await switchLanguageKeepsState(page, assert, /Silent Frequency/);
 
   await key(page, 'my-next').click();
   assert.equal(await level(page), 2);
@@ -116,7 +116,7 @@ test('ألغاز المحقق hub links the five batch-2 games and is reachable 
   }
   await page.locator('[data-night-language]').click();
   await page.waitForTimeout(200);
-  assert.match(await page.locator('.my-b2-list').innerText(), /Radio Cipher/);
+  assert.match(await page.locator('.my-b2-list').innerText(), /Silent Frequency/);
   await checkMobile(page, assert);
   assert.deepEqual(errors, []);
 });

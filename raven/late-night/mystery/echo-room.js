@@ -1,5 +1,5 @@
 // غرفة الصدى / The Echo Room
-import {startGame, element, group, button} from './kit.js';
+import {startGame, element, group, button} from './kit.js?v=polish-1';
 import {cue, create, fresh, valid} from './echo-room-rules.js';
 
 let audio = null;
@@ -157,7 +157,7 @@ function render(view) {
     const near = dist <= 1.5 ? t('قريب جدًا', 'very close') : dist <= 3 ? t('قريب', 'close') : t('بعيد', 'far');
     const next = {...structuredClone(state), tries};
     const left = puzzle.attempts - tries;
-    if (left <= 0) view.lose({...next, revealed: true}, 'my-next', t('انتهت المحاولات. المصدر معلّم على المخطط.', 'No attempts left. The source is marked on the plan.'));
+    if (left <= 0) view.lose({...next, revealed: true}, t('انتهت المحاولات. المصدر معلّم على المخطط.', 'No attempts left. The source is marked on the plan.'));
     else view.mistake(next, 'er-confirm', t('ليس هنا. تخمينك ', 'Not here. Your guess was ') + near + t('. المحاولات المتبقية: ', '. Attempts left: ') + view.fmt(left));
   }, '', 'er-confirm');
   confirm.disabled = ended;
@@ -178,7 +178,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'echo-room',
-  title: ['غرفة الصدى', 'The Echo Room'],
+  title: ['غرفة تتنفّس', 'The Breathing Room'],
   intro: ['حدّد مصدر الصوت على مخطط الغرفة من اتجاه الصدى وشدته.', 'Locate the sound source on the floor plan from the direction and strength of the echo.'],
   rules: [
     ['مصدر صوت مخفي في الغرفة. أصدر نبضة واستمع: الصدى يصلك أقوى من الجهة التي فيها المصدر.', 'A sound source is hidden in the room. Send a ping and listen: the echo reaches you stronger from the side where the source is.'],

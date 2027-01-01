@@ -1,5 +1,5 @@
 // سونار الميناء — find hidden objects by firing sonar pulses and reading the results.
-import {startGame, element, group, button} from '../kit.js';
+import {startGame, element, group, button} from '../kit.js?v=polish-1';
 import {create, fire, ports} from './rules.js';
 
 function fresh(puzzle) { return {shots: [], marks: [], solved: false}; }
@@ -126,7 +126,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'harbour-sonar',
-  title: ['سونار الميناء', 'Harbour Sonar'],
+  title: ['صوتٌ من القاع', 'A Sound from the Depths'],
   intro: ['صناديق غارقة تحت شبكة الميناء. أطلق نبضات السونار واقرأ انحرافها لتحدد أماكنها.', 'Sunken crates under the harbour grid. Fire sonar pulses and read their deflections to locate them.'],
   rules: [
     ['اضغط منفذًا على حافة الشبكة لتطلق نبضة، وتظهر النتيجة على المنفذ وفي السجل.', 'Press a port on the edge of the grid to fire a pulse; the result appears on the port and in the log.'],

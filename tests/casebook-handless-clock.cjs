@@ -17,7 +17,7 @@ async function setTime(h, minutes) {
 }
 
 defineGame({
-  number:18, id:'handless-clock', rules:'clock', en:'The Clock Without Hands',
+  number:18, id:'handless-clock', rules:'clock', en:'The Thirteenth Hour',
   solve:(h,p) => setTime(h, p.answer),
   wrong:(h,p) => setTime(h, p.times.find(m => m !== p.answer)),
   verify(r,p,a,where) {

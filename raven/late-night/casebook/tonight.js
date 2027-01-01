@@ -1,4 +1,4 @@
-import {startGame, element, button, group} from './kit.js';
+import {startGame, element, button, group} from './kit.js?v=polish-1';
 import {create, fresh, valid, orderCorrect, dayKey, seedForDay, PLACES, TRAITS} from './tonight-rules.js';
 
 const digits = (text, lang) => lang === 'ar' ? String(text).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(text);
@@ -129,7 +129,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'tonight-case',
-  title: ['قضية الليلة', 'Case of the Night'],
+  title: ['ليلة لا تنتهي', 'The Night Without End'],
   intro: ['قضية قصيرة جديدة كل ليلة بتوقيت الرياض، من ثلاث خطوات استدلال.', 'A new short case every night on Riyadh time, in three deduction steps.'],
   rules: [
     ['القضية الرسمية تتغير عند منتصف الليل بتوقيت الرياض، وهي نفسها لكل اللاعبين.', 'The official case changes at midnight Riyadh time and is the same for every player.'],

@@ -1,5 +1,5 @@
 // الشاهد الثالث / The Third Witness
-import {startGame, element, group, button} from './kit.js';
+import {startGame, element, group, button} from './kit.js?v=polish-1';
 import {WITNESSES, claimState, slotLabel, create, fresh, valid} from './third-witness-rules.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -110,7 +110,7 @@ function render(view) {
       const tries = state.tries + 1;
       const next = {...structuredClone(state), tries};
       const msg = t('هذا الترتيب لا يصمد أمام الشهادات. المحاولات المتبقية: ', 'This order does not hold up against the testimonies. Attempts left: ') + view.fmt(MAX_TRIES - tries);
-      if (tries >= MAX_TRIES) view.lose({...next, placed: puzzle.order.slice()}, 'my-next', t('انتهت المحاولات. الخط الزمني الصحيح معروض على الساعة.', 'No attempts left. The correct timeline is shown on the clock.'));
+      if (tries >= MAX_TRIES) view.lose({...next, placed: puzzle.order.slice()}, t('انتهت المحاولات. الخط الزمني الصحيح معروض على الساعة.', 'No attempts left. The correct timeline is shown on the clock.'));
       else view.mistake(next, 'tw-submit', msg);
     }
   }, 'my-primary', 'tw-submit');
@@ -168,7 +168,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'third-witness',
-  title: ['الشاهد الثالث', 'The Third Witness'],
+  title: ['ثلاثة أصوات', 'Three Voices'],
   intro: ['أعد بناء ترتيب الوصول على الساعة من ثلاث شهادات متعارضة.', 'Rebuild the order of arrival on the clock from three conflicting testimonies.'],
   rules: [
     ['ثلاثة شهود يصفون ترتيب وصول أشخاص في سهرة واحدة.', 'Three witnesses describe the order in which people arrived at one evening gathering.'],

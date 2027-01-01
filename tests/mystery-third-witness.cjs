@@ -1,4 +1,4 @@
-// الشاهد الثالث browser test. See mystery-helpers.cjs for the run command.
+// ثلاثة أصوات browser test. See mystery-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, seed, checkMobile} = require('./mystery-helpers.cjs');
@@ -18,7 +18,7 @@ async function placeSolution(page, puzzle) {
   }
 }
 
-test('الشاهد الثالث: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
+test('ثلاثة أصوات: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const {create} = await rules();
@@ -62,7 +62,7 @@ test('الشاهد الثالث: start, hint, failure, win all levels, language,
   // Language switch keeps progress.
   await page.locator('[data-night-language]').click();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
-  assert.match(await page.locator('h1').innerText(), /Third Witness/);
+  assert.match(await page.locator('h1').innerText(), /Three Voices/);
   assert.deepEqual((await draft(page, ID)).game.placed, before.game.placed);
   await page.locator('[data-night-language]').click();
 

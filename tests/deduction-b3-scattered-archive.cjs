@@ -1,7 +1,7 @@
 const {define} = require('./deduction-b3-helper.cjs');
 const assert = require('node:assert/strict');
 define('scattered-archive', {
-  ar:'الأرشيف المبعثر', en:'The Scattered Archive', shot:'.ar-cards',
+  ar:'ملفات لا تُغلق', en:'Files Never Closed', shot:'.ar-cards',
   async partial(h, p) {
     for (const i of [0, 1]) {
       if (!(await h.el('ar-card-' + i).getAttribute('data-result'))) await h.click('ar-card-' + i);

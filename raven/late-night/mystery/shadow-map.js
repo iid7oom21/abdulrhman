@@ -1,5 +1,5 @@
 // خريطة الظلال / Map of Shadows
-import {startGame, element, group, button} from './kit.js';
+import {startGame, element, group, button} from './kit.js?v=polish-1';
 import {HOURS, POINTS, pointName, sunAzimuth, shadowDirection, shadowRatio, create, fresh, valid, answerDir} from './shadow-map-rules.js';
 
 const MAX_TRIES = 3;
@@ -127,7 +127,7 @@ function render(view) {
     const next = {...structuredClone(state), tries};
     const msg = (!okH && !okD ? t('الوقت والاتجاه غير صحيحين.', 'Both the time and the direction are wrong.') : !okH ? t('الاتجاه صحيح، لكن الوقت لا.', 'The direction is right, but the time is not.') : t('الوقت صحيح، لكن الاتجاه لا.', 'The time is right, but the direction is not.'))
       + t(' المحاولات المتبقية: ', ' Attempts left: ') + view.fmt(MAX_TRIES - tries);
-    if (tries >= MAX_TRIES) view.lose({...next, revealed: true}, 'my-next', t('انتهت المحاولات. الإجابة: ', 'No attempts left. Answer: ') + hourLabel(puzzle.hour, lang) + ' · ' + t(...pointName(answerDir(puzzle))));
+    if (tries >= MAX_TRIES) view.lose({...next, revealed: true}, t('انتهت المحاولات. الإجابة: ', 'No attempts left. Answer: ') + hourLabel(puzzle.hour, lang) + ' · ' + t(...pointName(answerDir(puzzle))));
     else view.mistake(next, 'sm-submit', msg);
   }, 'my-primary', 'sm-submit');
   submit.disabled = ended;
@@ -150,7 +150,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'shadow-map',
-  title: ['خريطة الظلال', 'Map of Shadows'],
+  title: ['حيث يسقط الظل', 'Where the Shadow Falls'],
   intro: ['استنتج الساعة واتجاه الشمس من زاوية الظلال وطولها في مشاهد مرسومة.', 'Deduce the hour and the sun’s direction from the angle and length of shadows in drawn scenes.'],
   rules: [
     ['الشمس تشرق من الشرق، وتكون في الجنوب عند الظهيرة، وتغرب في الغرب.', 'The sun rises in the east, stands in the south at noon, and sets in the west.'],
