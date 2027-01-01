@@ -18,8 +18,9 @@ test('the entry offers the first screening and the Arabic investigation before a
   await expect(frame.locator('#rvnEnterDeletedName')).toHaveAttribute('href', './deleted-name/');
   await expect(frame.locator('.rvnVisualScope').first()).toContainText('لا ينتقل');
   const sequence = await frame.locator('#main-content').evaluate(node => [...node.children].map(x=>x.id));
+  await expect(frame.locator('#raven-17 .rvnHeroWatch')).toHaveAttribute('href', /episodes\//);
   assert.equal(sequence[1], 'dialogue-preview');
-  assert.deepEqual(sequence,['raven-17','dialogue-preview','worlds-hub','behind-frame','contact-press']);
+  assert.deepEqual(sequence,['eden','dialogue-preview','worlds-hub','behind-frame','contact-press']);
   assert.ok(await frame.locator('#last-shift').evaluate(node=>Boolean(node.compareDocumentPosition(document.getElementById('games')) & Node.DOCUMENT_POSITION_FOLLOWING)));
   await frame.locator('#hall-taif').tap();
   await frame.locator('.start .primary').tap();
@@ -131,7 +132,7 @@ for (const [width, lang] of [[320,'ar'],[390,'en'],[1280,'ar'],[1280,'en']]) {
     await expect(view.locator('body > header.hall')).toHaveCount(1);
     await expect(view.locator('main header.hall')).toHaveCount(0);
     const regions = await view.locator('body > header.hall,main > section,body > footer').evaluateAll(nodes=>nodes.map(n=>n.id||n.localName));
-    assert.deepEqual(regions,['top','raven-17','dialogue-preview','worlds-hub','behind-frame','contact-press','footer']);
+    assert.deepEqual(regions,['top','eden','dialogue-preview','worlds-hub','behind-frame','contact-press','footer']);
     await expect(view.locator('#worlds-hub #home-query')).toHaveCount(1);
     await expect(view.locator('#worlds-hub #home-shuffle')).toHaveCount(1);
     const skip = view.locator('.rvnSkipLink');
@@ -163,7 +164,7 @@ test('home uses one local layout and independent module entries for the hall and
   const files=await page.evaluate(source=>({
     // The reading controls and the assistant may add their own shared sheet.
     sheets:[...new DOMParser().parseFromString(source,'text/html').querySelectorAll('link[rel="stylesheet"]')].map(n=>n.getAttribute('href')),
-    entries:[...document.querySelectorAll('script[src]')].map(s=>s.getAttribute('src'))
+    entries:[...document.querySelectorAll('script[src]')].map(s=>s.getAttribute('src').split('?')[0])
   }),markup);
   assert.equal(files.sheets.filter(s=>s.includes('/raven-home-stage.css')).length,1);
   assert.ok(files.sheets.length<=8);

@@ -134,19 +134,19 @@ html[dir="rtl"] .world::before{clip-path:inset(0 0 0 100%)}
 .filmPoster .worldName{font:600 .9375rem/1.4 var(--rvn-font-mark)}
 
 /* ---- RAVEN 17: the key art stands across the page, its episodes hang from it ---- */
-.reel{position:relative;padding-block:clamp(2.5rem,5vw,4.5rem) 0}
-.reelStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:.5rem;width:min(100% - 2*var(--gutter),52rem);margin-inline:auto}
-.reelKey{--key:min(100vw,100rem);grid-column:1/-1;display:block;width:var(--key);max-width:none;margin-inline:calc(50% - var(--key)/2);aspect-ratio:16/10;object-fit:cover;object-position:38% 40%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 9%,#000 76%,transparent);mask-image:linear-gradient(180deg,transparent,#000 9%,#000 76%,transparent)}
+
+
+
 .reelFrame{position:relative;display:block;min-width:0;margin-top:-1.75rem;color:var(--ink);font-size:.9375rem;line-height:1.5;text-align:center;text-decoration:none}
-.reelFrame:nth-of-type(2){margin-top:-.75rem}
+
 .reelFrame img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;margin-bottom:.625rem;border-radius:var(--rvn-radius-xs);box-shadow:0 0 0 1px rgba(140,196,228,.2),0 24px 60px -20px #000;transition:filter var(--rvn-dur-base)}
 .reelFrame:hover img,.reelFrame:focus-visible img{filter:brightness(1.18)}
 .reelFrame .runtime{display:block;color:var(--muted);font-size:.875rem}
 .reelFrame:hover .reelName{color:var(--bright)}
 .reelSeen{position:absolute;inset-inline:0;top:0;aspect-ratio:9/16;border-bottom:3px solid transparent;border-image:linear-gradient(var(--seen-side,to right),var(--moon) calc(var(--seen)*100%),rgba(232,238,243,.25) 0) 1}
 html[dir="rtl"] .reelSeen{--seen-side:to left}
-.reelStory{grid-column:1/-1;order:9;display:grid;justify-items:center;gap:.5rem;padding-top:1.75rem;text-align:center}
-.reelStory p{max-width:30em;font-size:clamp(1.1875rem,1.8vw,1.5rem);font-weight:300;line-height:1.7;text-wrap:balance}
+
+
 
 /* ---- The Deleted Name: the lamp on the desk lights the words ---- */
 .caseScene{position:relative;padding-block:var(--chapter) 0}
@@ -355,10 +355,10 @@ footer{padding-block:2rem max(2.5rem,env(safe-area-inset-bottom));color:var(--mu
   .rvnStudioGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(min-width:761px){
-  .reelStrip{column-gap:clamp(.75rem,1.6vw,1.25rem)}
-  .reelKey{aspect-ratio:2/1;object-position:50% 10%;-webkit-mask-image:linear-gradient(180deg,transparent,#000 4%,#000 74%,transparent);mask-image:linear-gradient(180deg,transparent,#000 4%,#000 74%,transparent)}
-  .reelFrame{margin-top:calc(-1*min(7.4vw,7.5rem))}
-  .reelFrame:nth-of-type(2){margin-top:calc(2rem - min(7.4vw,7.5rem))}
+
+
+
+
   .afterShowStrip{grid-template-columns:1fr 2fr 1fr;gap:clamp(.625rem,1.1vw,1rem);margin-inline:0}
   .afterShowStrip img{height:100%;aspect-ratio:auto;border-radius:var(--rvn-radius-xs)}
   .afterShowStrip img:first-child{grid-column:2;grid-row:1;aspect-ratio:16/9}
@@ -417,7 +417,7 @@ footer{padding-block:2rem max(2.5rem,env(safe-area-inset-bottom));color:var(--mu
   .worldKind,.homePoster>a{margin-inline:-1rem;color:var(--soft)}
 }
 @media(min-width:1601px){
-  .reelKey{-webkit-mask-image:linear-gradient(180deg,transparent,#000 4%,#000 74%,transparent),linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 4%,#000 74%,transparent),linear-gradient(90deg,transparent,#000 12% 88%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+
 }
 /* Keep the explanation visible even on short phones. */
 @media(max-width:700px) and (max-height:740px) and (orientation:portrait){
@@ -1084,47 +1084,92 @@ button.socialIcon {
   .gp-card { padding: .75rem .25rem; column-gap: .75rem; }
 }
 
-/* ---- Series icon: RAVEN 17 reel stays hidden under one button ---- */
-.hallDoors {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  width: min(100% - 2*var(--gutter), 52rem);
-  margin-inline: auto;
-  gap: .75rem;
-}
 .arcadeDoor { text-decoration: none; }
 .arcadeAll { display: block; width: fit-content; min-height: 44px; margin: 0 auto 1rem; color: var(--rvn-glint); text-underline-offset: .4em; }
-.rvnSeriesIcon {
-  display: flex; align-items: center; gap: 1rem;
-  width: 100%;
-  min-height: 4.5rem; padding: .9rem 1.25rem; cursor: pointer;
-  font: inherit; color: inherit; text-align: start;
-  border: 1px solid var(--rule, #2c3a46); border-radius: 14px;
-  background: var(--rvn-bg-surface, rgba(10, 18, 28, .72));
-  transition: border-color var(--rvn-dur-fast, 180ms) ease, transform var(--rvn-dur-fast, 180ms) ease;
+/* Eden is a single, keyboard-accessible invitation. The portrait shares
+   its artwork with the assistant launcher and the conversation. */
+.edenGuide{
+  margin-inline:auto;width:min(100% - 2*var(--gutter),47rem);
+  padding-block-start:clamp(1.25rem,3.2vw,2.5rem);
 }
-.rvnSeriesIcon:hover { border-color: var(--bright, #9fc6e8); transform: translateY(-2px); }
-.rvnSeriesIcon:focus-visible { outline: 2px solid var(--bright, #9fc6e8); outline-offset: 3px; }
-.rvnSeriesBadge {
-  display: grid; place-items: center; flex: 0 0 auto;
-  width: 3.5rem; height: 3.5rem; border-radius: 50%;
-  color: var(--bright, #9fc6e8);
-  border: 1px solid var(--bright, #9fc6e8);
-  background: radial-gradient(circle at 35% 30%, rgba(159, 198, 232, .28), rgba(10, 18, 28, .9) 70%);
+.edenGuide[hidden]{display:none}
+.edenDoor{
+  --eden-gold:#f5d39a;
+  position:relative;isolation:isolate;display:grid;align-items:center;
+  grid-template-columns:clamp(8.25rem,18vw,11.5rem) minmax(0,1fr);
+  grid-template-areas:'portrait name' 'portrait intro' 'portrait play';
+  column-gap:clamp(1.25rem,3vw,2.25rem);row-gap:.45rem;
+  width:100%;padding:clamp(1.4rem,3.2vw,2rem);text-align:start;
+  line-height:1.6;border:1px solid #cda665a8;border-radius:1.1rem;
+  color:#fff6e8;cursor:pointer;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 90% 100%,#24619d40,transparent 65%),
+    radial-gradient(ellipse at 40% 0,#25578a29,transparent 65%),
+    linear-gradient(122deg,#090e19,#0b1a30 75%,#0c1724);
+  box-shadow:0 16px 46px #0004,inset 0 1px #fff1;
+  transition:border-color .2s,box-shadow .2s;
 }
-.rvnSeriesIconText { display: grid; gap: .15rem; flex: 1 1 auto; min-width: 0; }
-.rvnSeriesIconText strong { font: 500 1.35rem/1.4 var(--title, inherit); }
-.rvnSeriesIconText small { color: var(--soft, #aeb9c2); font-size: .9rem; }
-.rvnSeriesChevron { flex: 0 0 auto; font-size: 1.5rem; line-height: 1; transition: transform var(--rvn-dur-fast, 180ms) ease; }
-.rvnSeriesIcon[aria-expanded="true"] .rvnSeriesChevron { transform: rotate(180deg); }
-#rvnSeriesPanel[hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  .rvnSeriesIcon, .rvnSeriesChevron { transition: none; }
-  .rvnSeriesIcon:hover { transform: none; }
+.edenDoor::before,.edenDoor::after{
+  content:'';position:absolute;pointer-events:none;z-index:-1;
 }
-@media (max-width: 480px) {
-  .rvnSeriesIcon { gap: .6rem; padding-inline: .8rem; }
+.edenDoor::before{
+  inset:5px;border-radius:calc(1.1rem - 4px);border:1px solid #eec98525;
+  background:radial-gradient(circle at 28% 7%,#ffe19d8c 0 .7px,transparent 1.5px),
+    radial-gradient(circle at 68% 86%,#ffe19d7a 0 .8px,transparent 1.5px),
+    radial-gradient(circle at 95% 38%,#fff5dc6b 0 .8px,transparent 1.5px);
 }
+.edenDoor::after{
+  inset-inline-start:-5%;top:50%;translate:0 -50%;
+  width:44%;aspect-ratio:1;border-radius:50%;border:1px solid #b9965d38;
+  box-shadow:0 0 0 6px #0b17220a,0 0 0 7px #c79b5220,0 0 0 42px #06132310,0 0 0 43px #cfb47412;
+}
+.edenPortrait{
+  grid-area:portrait;display:block;position:relative;align-self:center;
+  border-radius:50%;padding:3px;background:linear-gradient(135deg,#875625,#fce2a2 30%,#9e7138 58%,#ffd999);
+  box-shadow:0 0 0 4px #071124,0 0 0 5px #cba15c93,0 0 32px #3084dc4d;
+}
+.edenPortrait img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:50%;background:#0c172b}
+.edenPortrait::before,.edenPortrait::after{
+  content:'';position:absolute;inline-size:15%;aspect-ratio:1;background:#ffe2a5;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+}
+.edenPortrait::before{top:4%;inset-inline-start:3%}
+.edenPortrait::after{bottom:7%;inset-inline-end:4%;inline-size:10%}
+.edenName{grid-area:name;align-self:end;font:500 clamp(1.5rem,3vw,2rem)/1.46 var(--title);color:var(--eden-gold);text-wrap:balance}
+.edenIntro{grid-area:intro;align-self:start;color:#e0e9f4;font:400 clamp(.98rem,1.8vw,1.13rem)/1.7 var(--text);text-wrap:pretty}
+.edenPlay{
+  grid-area:play;display:flex;align-items:center;justify-content:center;justify-self:start;gap:.7rem;
+  padding:.62rem 1.35rem;min-block-size:3.2rem;margin-top:.42rem;border-radius:.55rem;
+  color:#19140d;font:600 clamp(1.08rem,2vw,1.24rem)/1.5 var(--text);
+  background:linear-gradient(115deg,#d8a662,#ffe4b3 55%,#e4b776);text-align:center;
+  box-shadow:inset 0 1px #fff7,0 4px 16px #03071485;transition:filter .2s;
+}
+.edenPlay svg{flex:none}
+:dir(rtl) .edenPlay svg{transform:scaleX(-1)}
+.edenDoor:is(:hover,:focus-visible){border-color:#ffda95;box-shadow:0 10px 40px #3469a02e,inset 0 1px #fff3}
+.edenDoor:is(:hover,:focus-visible) .edenPlay{filter:brightness(1.09)}
+.edenDoor:focus-visible{outline:3px solid var(--bright);outline-offset:4px}
+.edenGuide+.caseScene{padding-block-start:clamp(1.8rem,4vw,3rem)}
+@media(max-width:640px){
+  .edenDoor{
+    grid-template-columns:clamp(5rem,23vw,7rem) minmax(0,1fr);
+    grid-template-areas:'portrait name' 'portrait intro' 'play play';
+    padding:1.2rem 1.1rem 1.1rem;gap:.32rem 1.12rem;
+  }
+  .edenName{font-size:clamp(1.15rem,4.9vw,1.55rem);line-height:1.44}
+  .edenIntro{font-size:clamp(.92rem,3.7vw,1.02rem);line-height:1.65}
+  .edenPlay{justify-self:stretch;margin-top:.65rem;padding-inline:.55rem}
+  .edenDoor::after{inset-inline-start:-3%;top:35%;width:40%}
+}
+@media(max-width:355px){
+  .edenDoor{gap:.4rem .92rem;padding:1rem .9rem;grid-template-columns:4.75rem minmax(0,1fr)}
+  .edenPlay{font-size:1rem;gap:.4rem}
+}
+@media(prefers-reduced-motion:reduce){.edenDoor,.edenPlay{transition:none}}
+@media(forced-colors:active){.edenPlay{border:1px solid ButtonText}}
+.episodeRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;max-inline-size:32rem;margin:1.25rem auto 2rem}
+.episodeRow .reelFrame,.episodeRow .reelFrame:nth-of-type(2){margin-top:0}
+.episodeRow .reelFrame img{object-position:50% 35%}
 
 /* ---- Worlds strip below the hero picture: one aligned grid ---- */
 /* Owner screenshot (2026-12-26): directly under the hero the six worlds
@@ -1147,19 +1192,6 @@ button.socialIcon {
 .world .worldName {
   flex: 1 0 auto;
 }
-/* The series bar keeps air above it, not a long empty night. */
-.rvnSeries {
-  padding-block-start: clamp(1.75rem, 3.5vw, 3rem);
-}
-
-/* ---- After the series bar: the case chapter starts sooner ---- */
-/* .caseScene kept the full chapter gap (52-96px) after the series bar,
-   leaving a long empty night between the bar and the case picture. The
-   series bar already keeps its air above; give the case the same rhythm. */
-.rvnSeries + .caseScene {
-  padding-block-start: clamp(1.75rem, 3.5vw, 3rem);
-}
-
 /* Faces below the case: on phones and tablets the middle column sat
    .875rem lower, so the names stepped instead of lining up in their rows
    (the same raggedness PR #235 removed from the worlds strip). The wide
@@ -1269,7 +1301,7 @@ button.socialIcon {
 }
 
 /* Let long section names wrap before they expand a grid at 200% text. */
-:is(.caseTable, .caseCopy, .hallDoors, #workshops, #games-plans, .faces, #studio, #watch, .rvnPrivacyBody) {
+:is(.caseTable, .caseCopy, .edenGuide, #workshops, #games-plans, .faces, #studio, #watch, .rvnPrivacyBody) {
   overflow-wrap:anywhere;
   min-inline-size:0;
 }
@@ -1299,8 +1331,6 @@ button.socialIcon {
 }
 .hub-drawer > summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 #visit-routes > summary > h2 { display:inline; font-size:clamp(1.25rem,2.5vw,1.8rem); }
-#raven-17 .hallDoors { max-inline-size:38rem; }
-#raven-17 .rvnSeriesIcon { inline-size:100%; }
 
 
 /* Arabic typography and accessible tab edges */

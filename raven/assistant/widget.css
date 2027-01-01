@@ -401,3 +401,46 @@ body:has(#music-settings[open]) [data-raven-visitor-widget] .rvw-launcher { visi
     background-color:ButtonText;
   }
 }
+[data-raven-visitor-widget] .rvw-dialog[data-window] {
+  inset:auto;
+  left:var(--float-x);
+  top:var(--float-y);
+  max-width:var(--float-width);
+  max-height:min(480px,56dvh,var(--float-room));
+}
+[data-raven-visitor-widget] .rvw-header {
+  cursor:grab;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+  position:relative;
+}
+[data-raven-visitor-widget] .rvw-header::before {
+  content:"";
+  position:absolute;
+  top:4px;
+  left:calc(50% - 16px);
+  width:32px;
+  height:3px;
+  background:var(--rvw-edge);
+  border-radius:2px;
+}
+[data-raven-visitor-widget] [data-dragging] .rvw-header { cursor:grabbing; }
+[data-raven-visitor-widget] .rvw-header .rvw-reset {
+  flex:0 0 42px;
+  padding:0;
+  font-size:1.3rem;
+  background:transparent;
+  border-color:transparent;
+  color:var(--rvw-accent);
+}
+[data-raven-visitor-widget] .rvw-header .rvw-reset[hidden] {display:none}
+[data-raven-visitor-widget] .rvw-heading:focus-visible {outline:2px solid var(--rvw-accent)}
+@media(max-width:480px){
+  [data-raven-visitor-widget] .rvw-dialog[data-window]{max-height:min(414px,52dvh,var(--float-room));width:min(350px,calc(100% - 40px))}
+  [data-raven-visitor-widget] [data-window] .rvw-header {padding:7px 4px;gap:0}
+  [data-raven-visitor-widget] [data-window] .rvw-kicker {display:none}
+}
+@media(max-height:480px){
+  [data-raven-visitor-widget] .rvw-dialog[data-window]{max-height:min(270px,80dvh,var(--float-room))}
+}

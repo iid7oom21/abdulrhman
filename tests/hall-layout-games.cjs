@@ -66,14 +66,15 @@ test('hall layout v2: games and plans, clear footer, untouched film', async t =>
     await expect(home.locator('button[data-rvn-discord-copy]')).toHaveCount(1);
     await expect(home.locator('a[data-rvn-discord-copy]')).toHaveCount(0);
     await expect(home.locator('#ravenNavPanel a[href="#games-plans"]')).toHaveCount(1);
-    // The series reel starts hidden under its icon button; one tap opens it.
-    await expect(home.locator('#rvnSeriesToggle')).toBeVisible();
-    await expect(home.locator('#rvnSeriesToggle')).toContainText('المسلسل');
-    await expect(home.locator('#rvnSeriesPanel')).toBeHidden();
-    await home.locator('#rvnSeriesToggle').click();
-    await expect(home.locator('#rvnSeriesPanel')).toBeVisible();
-    await expect(home.locator('#rvnSeriesPanel .reelFrame')).toHaveCount(3);
-    assert.equal(await home.locator('#rvnSeriesToggle').getAttribute('aria-expanded'), 'true');
+    await expect(home.locator('#rvnSeriesToggle,#rvnSeriesPanel')).toHaveCount(0);
+    await expect(home.locator('#eden .edenDoor')).toBeVisible();
+    await expect(home.locator('#eden-play')).toHaveText('العب مع الذكاء الاصطناعي');
+    await expect(home.locator('#eden-name')).toContainText('إيدن');
+    await expect(home.locator('#raven-17 .rvnHeroWatch')).toBeVisible();
+    await expect(home.locator('.episodeRow')).toBeHidden();
+    await home.locator('#visit-routes > summary').click();
+    await expect(home.locator('.episodeRow')).toBeVisible();
+    await expect(home.locator('.episodeRow .reelFrame')).toHaveCount(3);
   }));
 
   await t.test('ar desktop: footer privacy link remains readable above the player', () => visit({}, async home => {
@@ -94,8 +95,9 @@ test('hall layout v2: games and plans, clear footer, untouched film', async t =>
 
   await t.test('en desktop: the new section translates with the page', () => visit({ lang: 'en' }, async home => {
     await expect(home.locator('#games-plans-title')).toHaveText('RAVEN games and plans');
-    await expect(home.locator('#rvnSeriesToggle')).toContainText('The series');
-    await expect(home.locator('#rvnSeriesPanel')).toBeHidden();
+    await expect(home.locator('#rvnSeriesToggle')).toHaveCount(0);
+    await expect(home.locator('#eden-name')).toContainText('Eden');
+    await expect(home.locator('#eden-play')).toContainText('Play with RAVEN AI');
     await expect(home.locator('.gp-card')).toHaveCount(6);
     const hrefs = await home.locator('.gp-card').evaluateAll(cards => cards.map(card => card.getAttribute('href')));
     assert.ok(hrefs[3].includes('lang=en'), hrefs[3]);
