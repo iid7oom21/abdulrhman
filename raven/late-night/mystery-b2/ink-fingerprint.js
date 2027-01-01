@@ -55,7 +55,7 @@ function render(view) {
     const pick = button('', () => view.update({...state, pick: i}, 'fp-card-' + i), 'fp-pick', 'fp-card-' + i);
     pick.setAttribute('aria-pressed', String(state.pick === i));
     pick.setAttribute('aria-label', t('البطاقة ', 'Card ') + fmt(i + 1) + (ruled ? t('، مستبعدة', ', ruled out') : ''));
-    pick.append(canvasFor(card, puzzle.partial && i !== puzzle.answer, fmt(i + 1), 'fp-canvas'));
+    pick.append(canvasFor(card, puzzle.partial, fmt(i + 1), 'fp-canvas'));
     pick.disabled = locked;
     const out = button(ruled ? t('أعدها', 'Restore') : t('استبعد', 'Rule out'), () => {
       const next = ruled ? state.ruled.filter(x => x !== i) : [...state.ruled, i];

@@ -157,7 +157,7 @@ function render(view) {
     const near = dist <= 1.5 ? t('قريب جدًا', 'very close') : dist <= 3 ? t('قريب', 'close') : t('بعيد', 'far');
     const next = {...structuredClone(state), tries};
     const left = puzzle.attempts - tries;
-    if (left <= 0) view.lose({...next, revealed: true}, 'my-next', t('انتهت المحاولات. المصدر معلّم على المخطط.', 'No attempts left. The source is marked on the plan.'));
+    if (left <= 0) view.lose({...next, revealed: true}, t('انتهت المحاولات. المصدر معلّم على المخطط.', 'No attempts left. The source is marked on the plan.'));
     else view.mistake(next, 'er-confirm', t('ليس هنا. تخمينك ', 'Not here. Your guess was ') + near + t('. المحاولات المتبقية: ', '. Attempts left: ') + view.fmt(left));
   }, '', 'er-confirm');
   confirm.disabled = ended;

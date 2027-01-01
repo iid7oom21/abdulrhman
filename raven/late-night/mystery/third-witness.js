@@ -110,7 +110,7 @@ function render(view) {
       const tries = state.tries + 1;
       const next = {...structuredClone(state), tries};
       const msg = t('هذا الترتيب لا يصمد أمام الشهادات. المحاولات المتبقية: ', 'This order does not hold up against the testimonies. Attempts left: ') + view.fmt(MAX_TRIES - tries);
-      if (tries >= MAX_TRIES) view.lose({...next, placed: puzzle.order.slice()}, 'my-next', t('انتهت المحاولات. الخط الزمني الصحيح معروض على الساعة.', 'No attempts left. The correct timeline is shown on the clock.'));
+      if (tries >= MAX_TRIES) view.lose({...next, placed: puzzle.order.slice()}, t('انتهت المحاولات. الخط الزمني الصحيح معروض على الساعة.', 'No attempts left. The correct timeline is shown on the clock.'));
       else view.mistake(next, 'tw-submit', msg);
     }
   }, 'my-primary', 'tw-submit');

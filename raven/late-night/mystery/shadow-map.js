@@ -93,7 +93,7 @@ function render(view) {
   canvas.setAttribute('aria-label', t('مشهد مرسوم فيه ', 'A drawn scene with ') + puzzle.objects.length + t(' جسم وظلالها تمتد ', ' object(s), whose shadows stretch ') + (ratio > 2.2 ? t('طويلة جدًا', 'very long') : ratio > 1.1 ? t('بطول متوسط', 'to a medium length') : t('قصيرة', 'short')) + '.');
   drawScene(canvas, puzzle, ended || state.revealed);
   left.append(canvas);
-  left.append(element('p', puzzle.northOffset === 0
+  left.append(element('p', puzzle.level < 2
     ? t('البوصلة تشير إلى الشمال، والبحر في الشمال. الخط الفاتح بجانب كل جسم يمثل طوله الحقيقي، لتقارن به طول الظل.', 'The compass points north, and the sea is to the north. The pale bar beside each object shows its real height, to compare with the shadow length.')
     : t('البوصلة مفقودة، لكن البحر في أعلى الخريطة وهو الشمال. الخط الفاتح بجانب كل جسم يمثل طوله الحقيقي، لتقارن به طول الظل.', 'The compass is missing, but the sea at the top of the map is north. The pale bar beside each object shows its real height, to compare with the shadow length.'), 'my-note'));
 
@@ -127,7 +127,7 @@ function render(view) {
     const next = {...structuredClone(state), tries};
     const msg = (!okH && !okD ? t('الوقت والاتجاه غير صحيحين.', 'Both the time and the direction are wrong.') : !okH ? t('الاتجاه صحيح، لكن الوقت لا.', 'The direction is right, but the time is not.') : t('الوقت صحيح، لكن الاتجاه لا.', 'The time is right, but the direction is not.'))
       + t(' المحاولات المتبقية: ', ' Attempts left: ') + view.fmt(MAX_TRIES - tries);
-    if (tries >= MAX_TRIES) view.lose({...next, revealed: true}, 'my-next', t('انتهت المحاولات. الإجابة: ', 'No attempts left. Answer: ') + hourLabel(puzzle.hour, lang) + ' · ' + t(...pointName(answerDir(puzzle))));
+    if (tries >= MAX_TRIES) view.lose({...next, revealed: true}, t('انتهت المحاولات. الإجابة: ', 'No attempts left. Answer: ') + hourLabel(puzzle.hour, lang) + ' · ' + t(...pointName(answerDir(puzzle))));
     else view.mistake(next, 'sm-submit', msg);
   }, 'my-primary', 'sm-submit');
   submit.disabled = ended;

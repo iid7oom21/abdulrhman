@@ -66,7 +66,7 @@ function render(view) {
   right.append(keys);
   right.addEventListener('keydown', e => {
     if (ended) return;
-    const n = Number(e.key);
+    const n = Number(e.key.replace(/[٠-٩]/gu, c => String(c.codePointAt(0) - 0x660)).replace(/[۰-۹]/gu, c => String(c.codePointAt(0) - 0x6f0)));
     if (Number.isInteger(n) && n >= 1 && n <= puzzle.symbols && !e.ctrlKey && !e.metaKey) {
       e.preventDefault();
       root.querySelector('[data-focus-key="ml-key-' + n + '"]')?.click();
@@ -78,7 +78,7 @@ function render(view) {
     if (state.entry.every((d, i) => d === puzzle.code[i])) { view.win(null, t('فُتح القفل.', 'The lock opened.')); return; }
     const tries = state.tries + 1;
     const next = {...structuredClone(state), tries, entry: Array(puzzle.len).fill(null), cursor: 0};
-    if (tries >= MAX_TRIES) view.lose({...next, revealed: true, entry: puzzle.code.slice()}, 'my-next', t('انتهت المحاولات. الرمز الصحيح: ', 'No attempts left. The correct code: ') + digits(puzzle.code, lang));
+    if (tries >= MAX_TRIES) view.lose({...next, revealed: true, entry: puzzle.code.slice()}, t('انتهت المحاولات. الرمز الصحيح: ', 'No attempts left. The correct code: ') + digits(puzzle.code, lang));
     else view.mistake(next, 'ml-open', t('القفل لم يُفتح. المحاولات المتبقية: ', 'The lock did not open. Attempts left: ') + view.fmt(MAX_TRIES - tries));
   }, 'my-primary', 'ml-open');
   open.disabled = ended;

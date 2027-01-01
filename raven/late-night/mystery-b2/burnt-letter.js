@@ -15,6 +15,7 @@ function render(view) {
   letter.append(element('h2', t('الرسالة', 'The letter')));
   letter.append(element('p', t('الخانات المحروقة فارغة. اختر شظية ثم اضغط خانة محروقة لوضعها، أو اضغط خانة ممتلئة لاستعادة شظيتها.', 'Burnt cells are empty. Pick a fragment, then tap a burnt cell to place it, or tap a filled cell to take its fragment back.'), 'my-small'));
   const board = element('div', null, 'bl-grid');
+  board.dir = 'rtl';
   board.setAttribute('role', 'grid');
   board.setAttribute('aria-label', t('شبكة الرسالة', 'Letter grid'));
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {

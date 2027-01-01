@@ -55,7 +55,7 @@
 .my-game button.rc-cell[aria-pressed=true]{background:rgba(241,210,138,.35);border-color:#f1d28a;box-shadow:inset 0 0 0 2px #f1d28a}
 .rc-answer{color:var(--gold-hi);margin:8px 0 0}
 /* الرسالة المحترقة */
-.bl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:330px;margin:10px auto;padding:14px;border-radius:4px;background:radial-gradient(circle at 20% 10%,#efe3c6,#dcc9a2 70%,#c9b085);box-shadow:inset 0 0 30px rgba(80,50,20,.35)}
+.bl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:330px;margin:10px auto;padding:14px;border-radius:4px;background:radial-gradient(circle at 20% 10%,#efe3c6,#dcc9a2 70%,#c9b085);box-shadow:inset 0 0 30px rgba(80,50,20,.35);direction:rtl}
 .bl-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.6rem,7vw,2.4rem);border-radius:3px;color:#1d1a14}
 .my-game .bl-cell{min-width:0;padding:0}
 .bl-given{border:1px solid rgba(60,40,20,.25);background:rgba(255,250,235,.45)}
