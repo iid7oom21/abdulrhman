@@ -1,12 +1,13 @@
+import {cinemaThumb} from '../cinema.js';
 // دفتر قضايا الليل / Night Casebook: entry page for the five batch-4 deduction games.
-import {mount, element, link} from '../night-shell.js';
+import {mount, element, link} from '../night-shell.js?v=polish-1';
 
 const GAMES = [
-  ['custody-chain', 'سلسلة الحراسة', 'Chain of Custody', 'تتبّع الدليل بين الأيدي عبر الأوقات والأختام والأوزان.', 'Trace the evidence through every hand by times, seals and weights.', 'تتبّع السلسلة', 'Trace the chain'],
-  ['last-call', 'المكالمة الأخيرة', 'The Last Call', 'سجل مكالمات يُقرأ كشبكة علاقات لإيجاد الوسيط المخفي.', 'A call log read as a network, to find the hidden connector.', 'اقرأ السجل', 'Read the log'],
-  ['handless-clock', 'ساعة بلا عقارب', 'The Clock Without Hands', 'استنتج الوقت من أدلة الضوء والصوت والمدّ.', 'Deduce the time from clues of light, sound and tide.', 'استنتج الوقت', 'Deduce the time'],
-  ['negative-film', 'نيغاتيف', 'Negative', 'اعكس طبقات الفيلم وطابقها حتى تظهر الرسالة.', 'Invert and align film layers until the message appears.', 'طابق الطبقات', 'Align the layers'],
-  ['tonight-case', 'قضية الليلة', 'Case of the Night', 'قضية جديدة كل ليلة بتوقيت الرياض، من ثلاث خطوات استدلال.', 'A new case every night on Riyadh time, in three deduction steps.', 'افتح قضية الليلة', 'Open tonight’s case'],
+  ['custody-chain', 'من لمس الدليل؟', 'Who Touched the Evidence?', 'دليل انتقل بين عدة أيدٍ، وعُبث به مرة واحدة. الأختام والأوزان تعرف أين انكسرت السلسلة.', 'Evidence passed through several hands, and tampered with once. The seals and weights know where the chain broke.', 'تتبّع السلسلة', 'Trace the chain'],
+  ['last-call', 'رنين بعد منتصف الليل', 'A Ring After Midnight', 'مجموعتان لا تتصل إحداهما بالأخرى. شخص واحد فقط يصل بينهما. من هو الوسيط المخفي؟', 'Two groups that never call each other. Only one person links them. Who is the hidden connector?', 'اقرأ السجل', 'Read the log'],
+  ['handless-clock', 'الساعة الثالثة عشرة', 'The Thirteenth Hour', 'ساعة حائط سقطت عقاربها. المدّ والجرس والضوء يعرفون متى توقفت.', 'A wall clock whose hands fell off. The tide, the bell and the light know when it stopped.', 'استنتج الوقت', 'Deduce the time'],
+  ['negative-film', 'الوجه الآخر للصورة', 'The Other Side of the Picture', 'كلمة موزعة على طبقات فيلم، بعضها سالب ومزاح. اعكس وطابق، حتى تظهر الرسالة.', 'A word split across film layers, some negative and shifted. Invert and align, until the message appears.', 'طابق الطبقات', 'Align the layers'],
+  ['tonight-case', 'ليلة لا تنتهي', 'The Night Without End', 'قضية جديدة كل ليلة. رتّب الأحداث، واعرف من كان في المكان، وحدّد الغرض من أثره.', 'A new case every night. Order the events, find who was there, and identify the object from its trace.', 'افتح قضية الليلة', 'Open tonight’s case'],
 ];
 
 mount({
@@ -20,7 +21,7 @@ mount({
       card.dataset.case = id;
       const caption = element('div');
       caption.append(element('h3', t(ar, en)), element('small', t(dar, den)), element('span', t(aar + ' ←', aen + ' →'), 'b4-case-go'));
-      card.append(caption);
+      card.append(cinemaThumb(id), caption);
       grid.append(card);
     }
     root.append(grid);

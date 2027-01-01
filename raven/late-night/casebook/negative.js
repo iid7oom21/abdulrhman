@@ -1,4 +1,4 @@
-import {startGame, element, button, group} from './kit.js';
+import {startGame, element, button, group} from './kit.js?v=polish-1';
 import {create, fresh, valid, aligned, WORDS, W, H, LIMIT} from './negative-rules.js';
 
 const digits = (text, lang) => lang === 'ar' ? String(text).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(text);
@@ -166,7 +166,7 @@ function explain(puzzle, game, t, lang) {
 
 startGame({
   id: 'negative-film',
-  title: ['نيغاتيف', 'Negative'],
+  title: ['الوجه الآخر للصورة', 'The Other Side of the Picture'],
   intro: ['اعكس طبقات الفيلم السالب وطابقها حتى تظهر الرسالة.', 'Invert and align the film-negative layers until the message appears.'],
   rules: [
     ['اختر طبقة، ثم حرّكها بالأسهم أو بأزرار الاتجاه.', 'Choose a layer, then move it with the arrow keys or direction buttons.'],

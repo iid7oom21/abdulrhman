@@ -1,5 +1,5 @@
 // مائدة الكراسي الفارغة — seat the guests using the clues.
-import {startGame, element, group, button} from '../kit.js';
+import {startGame, element, group, button} from '../kit.js?v=polish-1';
 import {create, fresh, valid, clueText, violated, solutions} from './rules.js';
 
 function seatPositions(n) {
@@ -118,7 +118,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'empty-chairs',
-  title: ['مائدة الكراسي الفارغة', 'The Table of Empty Chairs'],
+  title: ['ضيوف بلا وجوه', 'Faceless Guests'],
   intro: ['ضيوف وكراسٍ فارغة حول مائدة مستديرة. الأدلة وحدها تحدد مكان كل ضيف.', 'Guests and empty chairs around a round table. The clues alone fix where each guest sits.'],
   rules: [
     ['ضيف المقعد المضيف (المقعد ١) ثابت، وبقية الضيوف يجلسون حسب الأدلة.', 'The guest in the host chair (seat 1) is fixed; the other guests sit according to the clues.'],

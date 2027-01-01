@@ -1,5 +1,5 @@
 // عدسة المراقبة — compare two CCTV frames, mark the changes, then explain them.
-import {startGame, element, group, button} from '../kit.js';
+import {startGame, element, group, button} from '../kit.js?v=polish-1';
 import {OBJECTS, create, fresh, valid, changeText} from './rules.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -221,7 +221,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'cctv-lens',
-  title: ['عدسة المراقبة', 'The Surveillance Lens'],
+  title: ['عينٌ لا تنام', 'The Eye That Never Sleeps'],
   intro: ['لقطتان من كاميرا غرفة واحدة في وقتين مختلفين. جد ما تغيّر، ثم فسّره.', 'Two frames from one room camera at different times. Find what changed, then explain it.'],
   rules: [
     ['قارن اللقطة الأولى بالثانية: قد يتحرك غرض أو يختفي أو يتغير حاله.', 'Compare the first frame with the second: an object may move, disappear or change state.'],

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const {defineGame} = require('./support/casebook.cjs');
 
 defineGame({
-  number:19, id:'negative-film', rules:'negative', en:'Negative',
+  number:19, id:'negative-film', rules:'negative', en:'The Other Side of the Picture',
   async solve(h) {
     for (let guard = 0; guard < 200; guard++) {
       if (await h.phase() === 'won') return;

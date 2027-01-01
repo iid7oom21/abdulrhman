@@ -1,7 +1,7 @@
 const {defineGame} = require('./support/casebook.cjs');
 
 defineGame({
-  number:16, id:'custody-chain', rules:'custody', en:'Chain of Custody',
+  number:16, id:'custody-chain', rules:'custody', en:'Who Touched the Evidence?',
   solve:(h,p) => h.click('custody-' + p.tamper),
   wrong:(h,p) => h.click('custody-' + (p.tamper === 1 ? 2 : 1)),
   verify(r,p,a,where) {

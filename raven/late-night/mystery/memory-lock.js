@@ -1,5 +1,5 @@
 // القفل ذو الذاكرة / The Lock with a Memory
-import {startGame, element, group, button} from './kit.js';
+import {startGame, element, group, button} from './kit.js?v=polish-1';
 import {create, fresh, valid} from './memory-lock-rules.js';
 
 const MAX_TRIES = 3;
@@ -78,7 +78,7 @@ function render(view) {
     if (state.entry.every((d, i) => d === puzzle.code[i])) { view.win(null, t('فُتح القفل.', 'The lock opened.')); return; }
     const tries = state.tries + 1;
     const next = {...structuredClone(state), tries, entry: Array(puzzle.len).fill(null), cursor: 0};
-    if (tries >= MAX_TRIES) view.lose({...next, revealed: true, entry: puzzle.code.slice()}, 'my-next', t('انتهت المحاولات. الرمز الصحيح: ', 'No attempts left. The correct code: ') + digits(puzzle.code, lang));
+    if (tries >= MAX_TRIES) view.lose({...next, revealed: true, entry: puzzle.code.slice()}, t('انتهت المحاولات. الرمز الصحيح: ', 'No attempts left. The correct code: ') + digits(puzzle.code, lang));
     else view.mistake(next, 'ml-open', t('القفل لم يُفتح. المحاولات المتبقية: ', 'The lock did not open. Attempts left: ') + view.fmt(MAX_TRIES - tries));
   }, 'my-primary', 'ml-open');
   open.disabled = ended;
@@ -106,7 +106,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'memory-lock',
-  title: ['القفل ذو الذاكرة', 'The Lock with a Memory'],
+  title: ['الخزنة تتذكّر', 'The Safe Remembers'],
   intro: ['اكسر رمز القفل من سجل محاولاته، مع العلم أن نتيجة واحدة فقط كاذبة.', 'Break the lock’s code from its log of attempts, knowing exactly one result is a lie.'],
   rules: [
     ['القفل يتذكر محاولات سابقة ويعرض نتيجة كل محاولة.', 'The lock remembers earlier attempts and shows the result of each one.'],

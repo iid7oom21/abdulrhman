@@ -9,7 +9,7 @@ async function mark(h, p, invert) {
   }
 }
 define('train-2340', {
-  ar:'قطار 23:40', en:'The 23:40 Train', shot:'.tr-layout',
+  ar:'آخر رصيف', en:'The Last Platform', shot:'.tr-layout',
   async partial(h, p) {
     assert.equal(await h.page.locator('.tr-train').count(), p.trains.length);
     assert.equal(await h.page.locator('.tr-person').count(), p.people.length);

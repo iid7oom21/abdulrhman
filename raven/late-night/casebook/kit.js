@@ -1,6 +1,9 @@
+import {createCinema} from '../cinema.js';
+import stories from './stories.js';
+const cinema = createCinema(stories);
 // Shell for the batch-4 RAVEN mystery games (custody chain, last call, handless clock, negative, case of the night).
 // Self-contained: uses only the Late Night page shell and its local draft store.
-import {mount, element, action} from '../night-shell.js';
+import {mount, element, action} from '../night-shell.js?v=polish-1';
 
 export {element, action};
 
@@ -120,7 +123,7 @@ export function startGame(config) {
       card.append(list);
       card.append(element('p', t('كل تلميح يخصم ' + fmt(HINT_COST, 'ar') + ' نقطة، وكل محاولة خاطئة تخصم ' + fmt(MISTAKE_COST, 'ar') + ' نقاط.',
         'Each hint costs ' + HINT_COST + ' points and each wrong attempt costs ' + MISTAKE_COST + ' points.'), 'b4-note'));
-      card.append(button(t('ابدأ اللعب', 'Start playing'), () => { run.phase = 'play'; persist(); focusKey = 'b4-stage'; redraw(); }, 'b4-primary', 'b4-start'));
+      card.append(button(t('ابدأ اللعب', 'Start playing'), () => { run.phase = 'play'; liveText = ''; persist(); focusKey = 'b4-stage'; redraw(); }, 'b4-primary', 'b4-start'));
       wrap.append(card);
     } else if (run.phase === 'done') {
       wrap.append(results(t, lang));
@@ -143,7 +146,7 @@ export function startGame(config) {
           if (run.phase !== 'play') return;
           run.mistakes++;
           if (next) run.game = next;
-          liveText = message || t('محاولة غير صحيحة.', 'Not quite right.');
+          liveText = cinema.mistake(config.id, message || t('محاولة غير صحيحة.', 'Not quite right.'), t);
           persist(); focusKey = key ?? null; redraw();
         },
         win(next, message) {
@@ -193,6 +196,8 @@ export function startGame(config) {
       : t('يُحفظ تقدمك محليًا في هذا المتصفح على هذا الجهاز فقط.', 'Your progress is saved locally in this browser, on this device only.'), 'b4-store');
     wrap.append(store);
 
+    cinema.decorate(root, config.id, run, t);
+
     if (focusKey) {
       const target = [...root.querySelectorAll('[data-focus-key]')].find(n => n.dataset.focusKey === focusKey && !n.disabled);
       (target || root.querySelector('[data-focus-key="b4-stage"]'))?.focus({preventScroll:true});
@@ -215,7 +220,7 @@ export function startGame(config) {
     const controls = group('b4-controls');
     if (run.practice) controls.append(button(t('ارجع لقضية الليلة', 'Back to tonight’s case'), () => { returnToOfficial(); persist(); redraw(); }, '', 'b4-tonight'));
     else controls.append(button(t('جولة تدريب جديدة', 'New practice round'), () => {
-      run = practiceRun(); run.phase = 'play'; persist(); focusKey = 'b4-stage'; redraw();
+      run = practiceRun(); run.phase = 'play'; liveText = ''; persist(); focusKey = 'b4-stage'; redraw();
     }, '', 'b4-practice'));
     bar.append(controls);
     return bar;
@@ -256,6 +261,7 @@ export function startGame(config) {
         run.game = config.fresh(puzzleFor(run.level, run.seed));
         run.phase = 'play';
       }
+      liveText = '';
       persist(); focusKey = last ? 'b4-results' : 'b4-stage'; redraw();
     }, 'b4-primary', 'b4-next'));
     return box;
@@ -278,7 +284,7 @@ export function startGame(config) {
     box.append(button(config.nightly ? t('جولة تدريب جديدة', 'New practice round') : t('جولة جديدة بألغاز جديدة', 'New run with new puzzles'), () => {
       if (config.nightly) run = practiceRun();
       else run = freshRun();
-      run.phase = 'play'; persist(); focusKey = 'b4-stage'; redraw();
+      run.phase = 'play'; liveText = ''; persist(); focusKey = 'b4-stage'; redraw();
     }, 'b4-primary', 'b4-again'));
     return box;
   }
@@ -315,7 +321,7 @@ export function startGame(config) {
         if (config.nightly && !run.practice) { startFresh(); }
         else if (config.nightly) run = practiceRun();
         else run = freshRun();
-        run.phase = 'play'; persist(); focusKey = 'b4-stage'; redraw();
+        run.phase = 'play'; liveText = ''; persist(); focusKey = 'b4-stage'; redraw();
       }, 'b4-primary')));
     ui.root.append(dialog);
     dialog.showModal();

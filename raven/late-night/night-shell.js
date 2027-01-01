@@ -5,6 +5,8 @@ const locationHeaders = new Set([
   'echo-last-seat', 'weightless-cam', 'tide-harbor', 'fabric-wind',
   'reading-actor', 'city-radio', 'puzzle-owner', 'replay-caller',
 ]);
+const cinemaGames = new Set(["third-witness", "echo-room", "shadow-map", "memory-lock", "lost-montage", "radio-cipher", "burnt-letter", "inverted-room", "one-lie-witness", "ink-fingerprint", "train-2340", "scattered-archive", "cctv-lens", "empty-chairs", "harbour-sonar", "custody-chain", "last-call", "handless-clock", "negative-film", "tonight-case"]);
+for (const id of cinemaGames) locationHeaders.add(id);
 
 // The bridge records a visit, not a draft. Retire just that visit, leaving the
 // result, portfolio and any newer activity opened in another tab untouched.
@@ -77,7 +79,7 @@ export function mount({id,title,intro=['',''],render}) {
     }, {once:true});
     header.classList.add('with-location');
     header.append(still);
-    still.src = new URL('./assets/photo/' + id + '.webp', import.meta.url).href;
+    still.src = new URL('./assets/photo/' + id + '.webp' + (cinemaGames.has(id) ? '?v=polish-1' : ''), import.meta.url).href;
   }
   shell.replaceChildren(header,notice,bench);
   let lastIssue=null, lastSaved=null, clean;

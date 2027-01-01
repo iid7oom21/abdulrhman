@@ -7,7 +7,7 @@ async function seat(h, guest, s) {
   await h.click('ec-seat-' + s);
 }
 define('empty-chairs', {
-  ar:'مائدة الكراسي الفارغة', en:'The Table of Empty Chairs', shot:'.ec-table',
+  ar:'ضيوف بلا وجوه', en:'Faceless Guests', shot:'.ec-table',
   async partial(h, p) {
     assert.equal(await h.page.locator('.ec-seat').count(), p.seats);
     const sols = h.R.solutions(p);

@@ -1,5 +1,5 @@
 // المونتاج المفقود / The Lost Montage
-import {startGame, element, group, button} from './kit.js';
+import {startGame, element, group, button} from './kit.js?v=polish-1';
 import {create, fresh, valid, isSolved} from './lost-montage-rules.js';
 
 const MAX_TRIES = 3;
@@ -113,7 +113,7 @@ function render(view) {
     const tries = state.tries + 1;
     const wrong = state.order.filter((id, i) => id !== i).length;
     const next = {...structuredClone(state), tries, selected: null};
-    if (tries >= MAX_TRIES) view.lose({...next, order: puzzle.frames.map(f => f.id)}, 'my-next', t('انتهت المحاولات. الترتيب الصحيح معروض.', 'No attempts left. The correct order is shown.'));
+    if (tries >= MAX_TRIES) view.lose({...next, order: puzzle.frames.map(f => f.id)}, t('انتهت المحاولات. الترتيب الصحيح معروض.', 'No attempts left. The correct order is shown.'));
     else view.mistake(next, 'lm-submit', t('الاستمرارية مكسورة في ', 'Continuity breaks in ') + view.fmt(wrong) + t(' مواضع. المحاولات المتبقية: ', ' positions. Attempts left: ') + view.fmt(MAX_TRIES - tries));
   }, 'my-primary', 'lm-submit');
   submit.disabled = ended;
@@ -135,7 +135,7 @@ function hint(game, puzzle, n) {
 
 startGame({
   id: 'lost-montage',
-  title: ['المونتاج المفقود', 'The Lost Montage'],
+  title: ['الثانية المفقودة', 'The Missing Second'],
   intro: ['رتّب لقطات فيلم مبعثرة حسب الاستمرارية: الكوب والنظرة والضوء.', 'Reorder scattered film frames by continuity: the cup, the gaze and the light.'],
   rules: [
     ['لقطة واحدة متصلة قُطعت إلى إطارات واختلط ترتيبها.', 'One continuous take was cut into frames and their order was shuffled.'],

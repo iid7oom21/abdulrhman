@@ -6,7 +6,7 @@ async function findAll(h, p) {
   }
 }
 define('cctv-lens', {
-  ar:'عدسة المراقبة', en:'The Surveillance Lens', shot:'.cc-frames',
+  ar:'عينٌ لا تنام', en:'The Eye That Never Sleeps', shot:'.cc-frames',
   async partial(h, p) {
     assert.equal(await h.page.locator('.cc-frame').count(), 2);
     const frames = await h.page.locator('.cc-frame').evaluateAll(nodes => nodes.map(n => n.innerHTML));

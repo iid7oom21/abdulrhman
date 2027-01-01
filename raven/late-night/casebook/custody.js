@@ -1,4 +1,4 @@
-import {startGame, element, button, group} from './kit.js';
+import {startGame, element, button, group} from './kit.js?v=polish-1';
 import {create, fresh, valid} from './custody-rules.js';
 
 const digits = (text, lang) => lang === 'ar' ? String(text).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(text);
@@ -64,7 +64,7 @@ function explain(puzzle, game, t, lang) {
 
 startGame({
   id: 'custody-chain',
-  title: ['سلسلة الحراسة', 'Chain of Custody'],
+  title: ['من لمس الدليل؟', 'Who Touched the Evidence?'],
   intro: ['تتبّع الدليل بين الأيدي عبر الأوقات والأختام والأوزان، واعثر على موضع العبث.', 'Trace the evidence through every hand by times, seals and weights, and find where it was tampered with.'],
   rules: [
     ['اقرأ سجل كل تسليم: الوقت، رقم الختم، حالته، والوزن.', 'Read each handover log: time, seal number, condition and weight.'],

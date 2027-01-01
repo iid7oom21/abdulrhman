@@ -1,4 +1,4 @@
-// القفل ذو الذاكرة browser test. See mystery-helpers.cjs for the run command.
+// الخزنة تتذكّر browser test. See mystery-helpers.cjs for the run command.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {serve, launch, open, draft, phase, seed, checkMobile} = require('./mystery-helpers.cjs');
@@ -11,7 +11,7 @@ async function enter(page, code, keyboard) {
   }
 }
 
-test('القفل ذو الذاكرة: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
+test('الخزنة تتذكّر: start, hint, failure, win all levels, language, reload, mobile overflow', {timeout: 180000}, async t => {
   const base = await serve(t);
   const browser = await launch(t);
   const {create, candidates} = await import('../raven/late-night/mystery/memory-lock-rules.js');
@@ -34,6 +34,8 @@ test('القفل ذو الذاكرة: start, hint, failure, win all levels, lang
     await page.locator('[data-focus-key="ml-open"]').click();
   }
   assert.equal(await phase(page), 'lost');
+  assert.match(await page.locator('.my-live').innerText(), /انتهت المحاولات/);
+  assert.equal(await page.locator('.my-level-end .cinema-story').count(), 1);
   await page.locator('[data-focus-key="my-next"]').click();
 
   await page.reload();
@@ -41,7 +43,7 @@ test('القفل ذو الذاكرة: start, hint, failure, win all levels, lang
   assert.equal(await page.locator('.my-game').getAttribute('data-level'), '2');
 
   await page.locator('[data-night-language]').click();
-  assert.match(await page.locator('h1').innerText(), /Lock with a Memory/);
+  assert.match(await page.locator('h1').innerText(), /The Safe Remembers/);
   await page.locator('[data-night-language]').click();
 
   for (let level = 1; level < 3; level++) {
@@ -55,6 +57,10 @@ test('القفل ذو الذاكرة: start, hint, failure, win all levels, lang
     await page.locator('[data-focus-key="my-next"]').click();
   }
   assert.equal(await phase(page), 'done');
+  const {default: stories} = await import('../raven/late-night/mystery/stories.js');
+  assert.equal(await page.locator('.cinema-twist p').textContent(), stories[ID].twist.ar);
+  await page.locator('[data-night-language]').click();
+  assert.equal(await page.locator('.cinema-twist p').textContent(), stories[ID].twist.en);
   assert.deepEqual((await draft(page, ID)).scores, [0, 100, 100]);
 
   await checkMobile(page, assert);

@@ -36,11 +36,11 @@ export const activities=[
 ['nightshift-window','نافذة فوق البحر','Window above the sea',3,3,'أخرج المشهد','Direct the scene'],
 ['nightshift-seat','مقعد حُجز لشخص لن يأتي','A Seat Kept for Someone Who Won’t Come',10,3,'ادخل شباك التذاكر','Open the ticket window'],
 ['sound-museum','متحف الأصوات المنسيّة','Museum of forgotten sounds',3,3,'ركّب بطاقة بريدية','Arrange a postcard'],
-['third-witness','الشاهد الثالث','The Third Witness',6,0,'رتّب الشهادات','Order the testimonies'],
-['echo-room','غرفة الصدى','The Echo Room',5,0,'تتبّع الصدى','Trace the echo'],
-['shadow-map','خريطة الظلال','Map of Shadows',5,0,'اقرأ الظلال','Read the shadows'],
-['memory-lock','القفل ذو الذاكرة','The Lock with a Memory',6,0,'اكسر الرمز','Break the code'],
-['lost-montage','المونتاج المفقود','The Lost Montage',5,0,'رتّب اللقطات','Order the frames']
+['third-witness','ثلاثة أصوات','Three Voices',6,0,'ثلاثة شهود على سهرة واحدة، وواحد منهم يقلب كل ما رآه. من يكذب؟','Three witnesses to one evening, and one of them reverses everything. Who is lying?'],
+['echo-room','غرفة تتنفّس','The Breathing Room',5,0,'صوت خافت في غرفة مظلمة. حدّد مصدره من اتجاه الصدى وقوته قبل أن يصمت.','A faint sound in a dark room. Find its source by the echo’s direction and strength before it falls silent.'],
+['shadow-map','حيث يسقط الظل','Where the Shadow Falls',5,0,'صورة بلا ساعة ولا تاريخ. الظلال وحدها تعرف متى التُقطت، وإلى أين كانت الشمس.','A photo with no clock and no date. Only the shadows know when it was taken, and where the sun stood.'],
+['memory-lock','الخزنة تتذكّر','The Safe Remembers',6,0,'قفل يتذكر كل محاولة سابقة، ويكذب مرة واحدة فقط. جد الكذبة، يُفتح الباب.','A lock that remembers every earlier attempt, and lies only once. Find the lie, and the door opens.'],
+['lost-montage','الثانية المفقودة','The Missing Second',5,0,'لقطة واحدة قُطعت وتبعثرت إطاراتها. أعد ترتيبها، واعرف ما الذي أراد أحدهم إخفاءه.','One take was cut and its frames scattered. Put them back in order, and learn what someone wanted hidden.']
 ];
 export const extras=[
 ['time-door','عندي دقيقتين','I have two minutes'],['three-evening','أمسية من ثلاثة فصول','A three-chapter evening'],

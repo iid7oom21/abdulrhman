@@ -1,4 +1,4 @@
-import {startGame, element, button, group} from './kit.js';
+import {startGame, element, button, group} from './kit.js?v=polish-1';
 import {create, fresh, valid, clock, value} from './clock-rules.js';
 
 const digits = (text, lang) => lang === 'ar' ? String(text).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(text);
@@ -97,7 +97,7 @@ function explain(puzzle, game, t, lang) {
 
 startGame({
   id: 'handless-clock',
-  title: ['ساعة بلا عقارب', 'The Clock Without Hands'],
+  title: ['الساعة الثالثة عشرة', 'The Thirteenth Hour'],
   intro: ['استنتج الوقت الدقيق من أدلة الضوء والصوت والمدّ.', 'Deduce the exact time from clues of light, sound and tide.'],
   rules: [
     ['اقرأ الأدلة كلها قبل أن تختار الوقت.', 'Read all the clues before choosing a time.'],

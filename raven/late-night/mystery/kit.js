@@ -1,6 +1,10 @@
 // Shared shell for the RAVEN mystery games in ./mystery/.
 // Uses the Late Night page shell (language toggle, header, footer) and its local draft store.
-import {mount, element, action} from '../night-shell.js';
+import {createCinema} from '../cinema.js';
+import stories from './stories.js';
+const cinema = createCinema(stories);
+
+import {mount, element, action} from '../night-shell.js?v=polish-1';
 
 export {element, action};
 
@@ -99,7 +103,7 @@ export function startGame(config) {
       card.append(list);
       card.append(element('p', t('ثلاث مراحل تتصاعد في الصعوبة. كل تلميح يخصم ' + fmt(HINT_COST, 'ar') + ' نقطة، وكل محاولة خاطئة تخصم ' + fmt(MISTAKE_COST, 'ar') + '.',
         'Three levels of rising difficulty. Each hint costs ' + HINT_COST + ' points and each wrong attempt costs ' + MISTAKE_COST + '.'), 'my-note'));
-      card.append(button(t('ابدأ اللعب', 'Start playing'), () => { run.phase = 'play'; persist(); focusKey = 'my-stage'; redraw(); }, 'my-primary', 'my-start'));
+      card.append(button(t('ابدأ اللعب', 'Start playing'), () => { run.phase = 'play'; liveText = ''; persist(); focusKey = 'my-stage'; redraw(); }, 'my-primary', 'my-start'));
       wrap.append(card);
     } else if (run.phase === 'done') {
       wrap.append(results(t, lang));
@@ -122,7 +126,7 @@ export function startGame(config) {
           if (run.phase !== 'play') return;
           run.mistakes++;
           if (next) run.game = next;
-          liveText = message || t('محاولة غير صحيحة.', 'Not quite right.');
+          liveText = cinema.mistake(config.id, message || t('محاولة غير صحيحة.', 'Not quite right.'), t);
           persist(); focusKey = key ?? null; redraw();
         },
         win(next, message) {
@@ -172,6 +176,8 @@ export function startGame(config) {
       : t('يُحفظ تقدمك محليًا في هذا المتصفح على هذا الجهاز فقط.', 'Your progress is saved locally in this browser, on this device only.'), 'my-store');
     wrap.append(store);
 
+    cinema.decorate(root, config.id, run, t);
+
     if (focusKey) {
       const target = [...root.querySelectorAll('[data-focus-key]')].find(n => n.dataset.focusKey === focusKey && !n.disabled);
       (target || root.querySelector('[data-focus-key="my-stage"]'))?.focus({preventScroll:true});
@@ -213,6 +219,7 @@ export function startGame(config) {
         if (config.carry) run.game = config.carry(previous, run.game);
         run.phase = 'play';
       }
+      liveText = '';
       persist(); focusKey = last ? 'my-again' : 'my-stage'; redraw();
     }, 'my-primary', 'my-next'));
     return box;
@@ -231,7 +238,7 @@ export function startGame(config) {
     const rank = total >= max * 0.9 ? t('محقق بارع', 'Master investigator') : total >= max * 0.6 ? t('محقق يقظ', 'Sharp investigator') : t('محقق متدرّب', 'Trainee investigator');
     box.append(element('p', t('التقدير: ', 'Rank: ') + rank, 'my-rank'));
     box.append(button(t('جولة جديدة بألغاز جديدة', 'New run with new puzzles'), () => {
-      { const previous = run.game; run = freshRun(); if (config.carry) run.game = config.carry(previous, run.game); } run.phase = 'play'; persist(); focusKey = 'my-stage'; redraw();
+      { const previous = run.game; run = freshRun(); if (config.carry) run.game = config.carry(previous, run.game); } run.phase = 'play'; liveText = ''; persist(); focusKey = 'my-stage'; redraw();
     }, 'my-primary', 'my-again'));
     return box;
   }
@@ -259,12 +266,13 @@ export function startGame(config) {
     dialog.append(h, element('p', t('تُستبدل جولة هذه اللعبة فقط بألغاز جديدة.', 'Only this game’s run is replaced, with new puzzles.')));
     dialog.append(group('my-controls',
       button(t('احتفظ بالجولة', 'Keep this run'), () => dialog.close()),
-      button(t('ابدأ من جديد', 'Start again'), () => { dialog.close(); { const previous = run.game; run = freshRun(); if (config.carry) run.game = config.carry(previous, run.game); } run.phase = 'play'; persist(); focusKey = 'my-stage'; redraw(); }, 'my-primary')));
+      button(t('ابدأ من جديد', 'Start again'), () => { dialog.close(); { const previous = run.game; run = freshRun(); if (config.carry) run.game = config.carry(previous, run.game); } run.phase = 'play'; liveText = ''; persist(); focusKey = 'my-stage'; redraw(); }, 'my-primary')));
     ui.root.append(dialog);
     dialog.showModal();
   }
 
   mount({id: config.id, title: config.title, intro: config.intro, render(context) {
+    liveText = '';
     ui = context;
     if (!run) {
       const stored = ui.load();
