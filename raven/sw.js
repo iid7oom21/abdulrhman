@@ -5,7 +5,7 @@ const CORE_ASSETS = ['./', './index.html', './content.html', './manifest.json'];
 const scope = new URL(self.registration.scope);
 const prefix = CACHE_NAME + ':' + scope.pathname + ':';
 // Start generated shell (node scripts/pwa-snapshot.mjs)
-const REVISION = '6e8b2b35075dece9';
+const REVISION = '9c22e86b3bfe4bd0';
 const SHELL = [
   "../assets/film/raven-wings-tall.webp",
   "../assets/film/raven-wings-wide.webp",
@@ -45,7 +45,7 @@ const SHELL = [
   "./assets/home-files.js?v=home-3",
   "./assets/home-games.js?v=ninth-1",
   "./assets/home-library.js?v=ninth-1",
-  "./assets/home.js?v=ninth-1",
+  "./assets/home.js?v=ninth-2",
   "./assets/home/covers.js?v=moon-1",
   "./assets/home/eden.webp",
   "./assets/icon-192.png",
@@ -58,7 +58,7 @@ const SHELL = [
   "./assets/raven-enhancements-v1.js?v=hall-3",
   "./assets/raven-home-resume.css?v=wings-1",
   "./assets/raven-home-resume.js?v=hall-3",
-  "./assets/raven-home-stage.css?v=ninth-1",
+  "./assets/raven-home-stage.css?v=ninth-2",
   "./assets/raven-home-stage.js?v=wings-1",
   "./assets/raven-i18n.js?v=screening-room-1",
   "./assets/raven-marks.css?v=1",
@@ -67,7 +67,7 @@ const SHELL = [
   "./assets/raven-obsidian-noir.css?v=wings-1",
   "./assets/raven-reading.css?v=moon-1",
   "./assets/raven-refinement-v2.js?v=hall-3",
-  "./assets/raven-visual-home.js?v=ninth-1",
+  "./assets/raven-visual-home.js?v=ninth-2",
   "./assets/reading-controls.css?v=moon-1",
   "./assets/screen-privacy.js",
   "./assets/screening.js?v=hall-3",

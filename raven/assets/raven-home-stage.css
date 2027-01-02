@@ -734,7 +734,7 @@ html:has(.rvnGaming) { overflow: hidden; }
 #desk-files { white-space:nowrap; }
 #home-shelf small { font-size:.82rem; }
 #home-shelf .game span,#home-shelf .rvnItem span {padding:.55rem .67rem .7rem}
-@media(max-width:640px){
+@media(max-width:670px){
 .deskDoor {gap:.5rem;flex-wrap:wrap;padding:.65rem}
 .deskDoor .doorMain {gap:.52rem;}
 .deskDoor strong {font-size:1rem}
@@ -1452,7 +1452,7 @@ button.socialIcon {
   #top .hallLine { font-size:1.07rem }
   #top .posterDoors .runtime { display:none }
 }
-@media (max-height:600px) and (orientation:portrait) {
+@media (max-height:660px) and (orientation:portrait) {
   :root:not([data-large-type]) .pickKind { display:none }
   :root:not([data-large-type]) .topPicks ul { row-gap:.38rem }
   :root:not([data-large-type]) .pickArt img { aspect-ratio:2/1; max-height:9vh }
@@ -1501,51 +1501,96 @@ button.socialIcon {
   .missions p { max-width:35ch; margin-bottom:.85rem }
 }
 
-/* The new story uses the space below the six picks, clear of Eden and the
-   shared player. Its title and launch link remain usable without the art. */
-#ninth-line{width:min(100% - 2*var(--gutter),29rem);margin-block:4px 0;position:relative;scroll-margin-top:1rem}
-.ninthDoor{display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;min-height:3.5rem;gap:6px;color:#fff1d6;background:linear-gradient(113deg,#0b2023 12%,#12100f 55%,#2a0e09);box-shadow:inset 0 0 0 1px #b38050aa,0 4px 15px #02080e7d;border-radius:.5rem;text-decoration:none;padding:4px 5% 4px 34%;line-height:1.23}
-.ninthDoor img{position:absolute;z-index:-1;left:0;top:0;width:41%;height:100%;object-fit:cover;object-position:30% 34%;mask-image:linear-gradient(90deg,#000 55%,transparent)}
-.ninthCopy{display:flex;flex-flow:column;align-items:center;gap:1px;min-width:0;text-align:center}
-.ninthCopy strong{font:600 1.17rem/1.26 var(--text);text-wrap:balance}
-.ninthCopy span{color:#f2c899;font-size:.95rem}
-.ninthPlay{color:#ffe9be;border:1px solid #c58353;background:linear-gradient(135deg,#5d130b,#86180f);display:inline-flex;gap:7px;justify-content:center;align-items:center;min-height:2.25rem;min-width:4.9rem;padding:3px 9px;font-size:1.02rem;border-radius:4px}
-.ninthPlay::before{content:"";width:.62em;height:.74em;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
-.ninthDoor:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px #ffe1a0,0 4px 14px #9d38143b}
-.ninthDoor:is(:hover,:focus-visible) .ninthPlay{background:#9a2316}
-@media(max-width:899px) and (orientation:portrait){
-  #ninth-line{margin-top:7px;width:min(29rem,100% - var(--gutter) - 5.5rem);justify-self:right;margin-right:var(--gutter)}
-  .ninthDoor{padding:3px 3% 3px 30%;min-height:3.24rem}
-  .ninthPlay{min-width:0;padding:3px 8px}
-  .ninthCopy strong{font-size:1.05rem}
-  .ninthCopy span{font-size:.875rem}
-  .hall:has(#ninth-line){padding-bottom:0}
+/* Lead with the game under the RAVEN poster. Keep the title and launch
+   action in the same link even when the portrait cannot load. */
+#top .hallCaption { grid-template-columns:minmax(0,1fr); gap:.55rem; padding-block:.45rem .65rem }
+#ninth-line { width:min(100%,35rem); scroll-margin-top:1rem; container-type:inline-size }
+.ninthDoor {
+  isolation:isolate; position:relative; display:flex; align-items:center; overflow:hidden;
+  padding:6px 3% 6px 28%; min-height:clamp(4.25rem,17cqw,5.25rem);
+  border:1px solid #d39d60; border-radius:.5rem; text-decoration:none;
+  color:#fff0d1; background:linear-gradient(110deg,#06161a 15%,#0e1819 49%,#30100e);
+  box-shadow:0 5px 16px #02081380,inset 0 0 22px #100a05a8;
 }
-@media(max-width:375px){
-  .ninthDoor{padding-left:24%;gap:3px}
-  .ninthDoor img{width:31%}
-  .ninthPlay{gap:4px;padding:4px 6px;font-size:.94rem}
-  .ninthCopy span{font-size:.84rem;text-wrap:balance}
-  html[lang=en] .ninthCopy strong{font-size:1rem}
+.ninthDoor:lang(ar) { flex-direction:row-reverse }
+.ninthDoor img {
+  position:absolute; z-index:-1; left:0; top:0; width:41%; height:100%; object-fit:cover;
+  object-position:30% 34%; mask-image:linear-gradient(90deg,#000 52%,transparent);
 }
-@media(min-width:900px) and (orientation:landscape),(min-width:1180px){
-  .hall:has(#ninth-line){padding-bottom:.3rem}
-  .hall:has(#ninth-line) .hallCaption{padding-block-end:.45rem;gap:.5rem}
+.ninthCopy { min-width:0; flex:1; display:grid; gap:1px; text-align:center; overflow-wrap:anywhere }
+.ninthCopy strong { font:600 clamp(1.4rem,6.5cqw,1.9rem)/1.32 var(--title); text-shadow:0 2px 5px #000 }
+.ninthCopy span { font-size:clamp(.86rem,4cqw,1.02rem); line-height:1.35; color:#f4ce99; text-wrap:balance }
+.ninthCopy:lang(en) strong { font:600 clamp(1.03rem,5.1cqw,1.55rem)/1.32 var(--text) }
+.ninthPlay {
+  display:inline-flex; align-items:center; justify-content:center; gap:.48em; min-height:44px;
+  padding:.3em clamp(.55rem,3.3cqw,1.25rem); font-size:clamp(.95rem,4.45cqw,1.18rem);
+  line-height:1.25; font-weight:600; color:#fff3da; background:linear-gradient(135deg,#b32b17,#7b1207);
+  border:1px solid #efaa6e; border-radius:.3rem; box-shadow:0 2px 8px #0906097d;
 }
-@media(max-width:419px) and (orientation:portrait){
-  html[lang=en] .ninthDoor{padding-left:26%}
-  html[lang=en] .ninthDoor img{width:33%}
-  html[lang=en] .ninthPlay{padding-inline:6px}
-  html[lang=en] .ninthCopy span{font-size:.84rem}
+.ninthPlay::before { content:""; flex:none; width:.62em; height:.74em; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%) }
+.ninthDoor:is(:hover,:focus-visible) { border-color:#ffe6a1 }
+.ninthDoor:is(:hover,:focus-visible) .ninthPlay { background:#ad2817 }
+@container (max-width:21rem) {
+  .ninthDoor { padding-left:24%; padding-right:2%; min-height:3.75rem }
+  .ninthDoor img { width:34% }
+  .ninthPlay { gap:.3em; padding-inline:.52em }
+  .ninthPlay:lang(en)::before { display:none }
 }
-@media(max-width:350px) and (orientation:portrait),(max-height:470px) and (orientation:portrait){
-  #ninth-line .ninthDoor{min-height:44px;padding-left:26%;gap:2px}
-  #ninth-line .ninthCopy span{display:none}
-  #ninth-line .ninthPlay{min-width:31px;min-height:32px;padding:0;gap:0;font-size:0}
-  #ninth-line .ninthPlay:before{width:11px;height:13px}
+@container (max-width:17rem) {
+  .ninthDoor { padding-left:20% }
+  .ninthDoor img { width:29% }
+  .ninthPlay::before { display:none }
 }
-@media(max-height:470px) and (orientation:portrait){
-  :root:not([data-large-type]) #top .pick strong{font-size:.94rem;line-height:1.23;margin-top:.22rem}
-  :root:not([data-large-type]) #top .pickArt img{max-height:8vh}
-  #ninth-line{margin-top:4px}
+@container (max-width:14rem) {
+  .ninthDoor { flex-wrap:wrap; justify-content:center; gap:6px; padding:6px }
+  .ninthDoor img { opacity:.25 }
+  .ninthCopy { flex-basis:100% }
+}
+@media (max-height:660px) and (orientation:portrait) {
+  :root:not([data-large-type]) #top .hallCaption { padding-block:.25rem .4rem; gap:.32rem }
+  :root:not([data-large-type]) #top .pick strong { font-size:.94rem; line-height:1.23; margin-top:.22rem }
+  :root:not([data-large-type]) #top .pickArt img { max-height:8vh }
+  .ninthDoor { min-height:3.25rem; padding-block:3px }
+}
+/* The shortest phones keep a full tap target for each existing game. */
+@media (max-height:520px) and (orientation:portrait) {
+  :root:not([data-large-type]) #top .pick { display:grid; position:relative; min-height:46px; align-items:center }
+  :root:not([data-large-type]) #top .pickArt { position:absolute; inset:0 }
+  :root:not([data-large-type]) #top .pickArt:after { display:none }
+  :root:not([data-large-type]) #top .pickArt img { height:100%; max-height:none; filter:brightness(.48) }
+  :root:not([data-large-type]) #top .pick strong { position:relative; margin:0; color:white; text-shadow:0 1px 4px #000 }
+}
+@media (max-height:480px) and (orientation:portrait) {
+  :root:not([data-large-type]) .hallLine { display:none }
+  #top .posterDoors a { min-height:44px; padding-block:.24rem }
+}
+@media (min-width:900px) and (orientation:landscape) {
+  .hall { --below:13.5rem }
+  #top .hallCaption { gap:.4rem }
+  .topPicks { padding-bottom:0 }
+  .pickArt img { max-height:10.3vh }
+}
+@media (min-width:900px) and (max-height:650px) and (orientation:landscape) {
+  :root:not([data-large-type]) .pickKind { display:none }
+}
+/* Put the poster beside the launch controls in a short, wide viewport. */
+@media (orientation:landscape) and (min-width:520px) and (max-height:545px) {
+  #top { grid-template-columns:repeat(2,minmax(0,1fr)); --film-w:min(50vw,165svh); align-items:center }
+  #top .hallScreen { grid-area:1/1 }
+  #top .hallCaption { grid-area:1/2; width:100%; padding:var(--bar) var(--gutter) .5rem .25rem }
+  #top:lang(ar) .hallScreen { grid-column:2 }
+  #top:lang(ar) .hallCaption { grid-column:1 }
+  #top .hallLine { font-size:clamp(1rem,2.5vw,1.35rem); line-height:1.3 }
+  #top .posterDoors { gap:6px }
+  #top .posterDoors a { font-size:1rem; min-height:44px; padding:.25rem .65rem }
+  #top .runtime { display:none }
+  #hero-games { grid-area:2/1/3/-1; padding:1rem 0 0; pointer-events:auto }
+  #hero-games ul { grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:auto; gap:.6rem }
+  #hero-games strong { font-size:1rem; margin-inline:0 }
+  #hero-games .pickArt img { max-height:none }
+}
+@media (orientation:landscape) and (min-width:520px) and (max-width:665px) and (max-height:545px) {
+  #top .hallCaption { gap:.32rem }
+  #top .posterDoors a { font-size:.94rem; padding-inline:.19rem }
+  #top .posterDoors .hallWatch::before { display:none }
 }

@@ -1,7 +1,7 @@
 // Static controls remain independent of the large library catalogues.
 import './home/covers.js?v=moon-1';
 import './raven-deleted-name-home.js?v=taif-1';
-import './raven-visual-home.js?v=ninth-1';
+import './raven-visual-home.js?v=ninth-2';
 import './raven-home-stage.js?v=wings-1';
 
 const replay = document.getElementById('raven-watch-intro');
