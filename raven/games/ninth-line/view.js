@@ -39,6 +39,7 @@ export const icon=name=>'<svg aria-hidden="true" class="icon i-'+name+'" viewBox
 export const action=(id,label,style='',attrs='')=>'<button type="button" data-action="'+id+'" class="'+style+'" '+attrs+'>'+label+'</button>'
 export const tool=(id,label,glyph,attrs='')=>action(id,icon(glyph),'tool','aria-label="'+label+'" title="'+label+'" '+attrs)
 export const actors = {
+  knockDoor:['knock-door'],outside:['fourth',0],backHere:['fourth',1],reverseDoor:['fourth',2],wireHand:['fourth',3],
   lift:['places',0], clay:['places',1], bus:['places',2], archive:['places',3],
   mansour:['lines',0], hadeel:['lines',1], hilal:['lines',2], training:['lines',3],
   ridge:['night',0], overrun:['blackout'], nawal:['night',2], heart:['night',3],

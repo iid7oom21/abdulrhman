@@ -1,12 +1,13 @@
+import { knocking } from './knock.js?v=fourth-1'
 import { observe,bag,chooseItem } from './watch.js?v=apartment-1'
 import { listen as listenForSteps } from './still.js?v=apartment-1'
 import { inventory } from './apartment.js?v=apartment-1'
 import { people, circuits, routes, endings } from './calls.js?v=apartment-1'
-import { key, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js?v=apartment-1'
+import { key, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js?v=fourth-1'
 import { devices, start, use, solved, sounds, validDraft } from './devices.js?v=apartment-1'
 import { renderDevice } from './equipment.js?v=apartment-1'
-import { icon, tool, portrait, picture, action, zeros } from './view.js?v=apartment-1'
-import { audioRoom } from './sound.js?v=apartment-1'
+import { icon, tool, portrait, picture, action, zeros } from './view.js?v=fourth-1'
+import { audioRoom } from './sound.js?v=fourth-1'
 import { storm } from './rain.js?v=apartment-1'
 
 const $=id=>document.getElementById(id)
@@ -23,7 +24,7 @@ let s=null, marks={}, ends=[], permanent=true, tapeUnlocked=false
 let tapeStep=-1, fromAlbum=false
 const reviewing=()=>tapeStep>=0
 const lineNumber=()=>reviewing()?tapeStep:s.step
-const prefs={music:true,calm:false,guide:false,print:false}
+const prefs={music:true,calm:false,guide:false,print:false,auto:false}
 try {
   const loaded=JSON.parse(localStorage.getItem(key))
   if(loaded?.version===1){
@@ -80,7 +81,7 @@ function notice(label){
 }
 function soundState() {
   sound.set(playing||reviewing()?(view?.kind||'story'):'',prefs.music,reduced(),panel.open||resumeWhenVisible)
-  weather.set(!reduced()&&!panel.open&&!document.hidden&&!['maze','watch','still'].includes(view?.kind),game.dataset.art)
+  weather.set(!reduced()&&!panel.open&&!document.hidden&&!['maze','watch','still','knock'].includes(view?.kind),game.dataset.art)
   detail?.pause?.(panel.open||document.hidden||resumeWhenVisible)
   walk?.pause(panel.open||document.hidden||resumeWhenVisible)
 }
@@ -117,6 +118,7 @@ function redrawHUD() {
   let name=view.name||chapter(s)
   if(view.kind==='maze') name=[t('ممرّ الأسلاك','Cable passage'),t('ممرّ الأسلاك','Cable passage')]
   hud.innerHTML='<div class="tools">'+tool('pause',t('إيقاف مؤقت','Pause'),'pause')+tool('journal',t('دفتر إيفلين','Evelyn’s journal'),'book')+
+    (view.kind==='talk'?action('auto',icon('play')+t('تلقائي','Auto'),'tool auto-talk','aria-label="'+t('تتابع الحوار تلقائيًا','Play dialogue automatically')+'" aria-pressed="'+prefs.auto+'"'):'')+
     (['room','puzzle','maze','pair','choose','watch','item'].includes(view.kind)?tool('hint',t('تلميح','Hint'),'hint'):'')+'</div>'+
     '<div class="caption" dir="'+root.dir+'"><span>'+t('الفصل ','Chapter ')+'<bdi>'+s.ch+'</bdi></span><i></i><b>'+t(...name)+'</b></div>'
 }
@@ -138,7 +140,14 @@ function dialogue(){
   const branching=step===lines.length-1 && choices.length
   const label=reviewing()&&step===2?t('أدقّ مرّتين','Knock twice'):
     reviewing()&&step===lines.length-1?t('الرجوع','Back'):t('تابع','Next')
-  const btn=action('advance',label+icon('next'),'primary advance')
+  const nextLabel=!reviewing()&&step===lines.length-1?({
+    firstEye:t('أفتّش الشقّة','Search the flat'),firstBack:t('أفتّش الشقّة','Search the flat'),
+    door:t('أنصت','Listen'),window:t('أروح للهاتف','Check the phone'),incoming:t('أدور على الأدوات','Look for tools'),
+    drawer:t('آخذ الأدوات','Take the tools'),ledger:t('أرجع للبدّالة','Back to the board'),
+    visitor:t('أفحص القفل','Check the lock'),last:t('أفكّ القرص','Unlock the dial'),
+    myKnock:t('أمسك السماعة','Take the receiver'),itsKnock:t('أمسك السماعة','Take the receiver')
+  })[s.at]:null
+  const btn=action('advance',(nextLabel||label)+icon('next'),'primary advance')
   return '<div class="conversation '+(branching?'deciding':'')+'"><section class="talk" aria-live="polite">'+
     portrait(actor)+'<div class="speech"><h2>'+people[actor][ix()]+'</h2><p>'+t(ar,english)+'</p><div class="progress" aria-hidden="true"><i style="width:'+((step+1)/lines.length*100)+'%"></i></div></div>'+
     (branching?'<div class="choices">'+choices.map(([a,b],i)=>selection('option-'+i,t(a,b))).join('')+'</div>':btn)+'</section></div>'
@@ -221,6 +230,35 @@ function drawDevice(keepFocus) {
   screenBox.innerHTML=renderDevice(s.draft,t)
   if(keepFocus&&focused)screenBox.querySelector('[data-action="'+focused+'"]')?.focus({preventScroll:true})
 }
+// Advance only written scenes. Choices, observations, the door and every
+// playable scene keep control with the player, including in Auto.
+let pace=0
+function paceDialogue(){
+  cancelAnimationFrame(pace)
+  const button=screenBox.querySelector('.advance')
+  button?.classList.remove('auto-running')
+  if(!button||!playing||reviewing()||!prefs.auto||view?.kind!=='talk')return
+  const line=view.lines[s.step][ix()]
+  const ms=Math.max(3400,1350+line.trim().split(/\s+/).length*(en?330:390))*(prefs.print?1.15:1)
+  let elapsed=0,then=performance.now()
+  button.classList.add('auto-running')
+  const distracted=()=>{
+    const busy='.rvw-dialog[open],#raven-ai-root[data-window]'
+    if(document.querySelector(busy))return true
+    try{return window.parent!==window&&!!window.parent.document.querySelector(busy)}catch{return false}
+  }
+  const tick=now=>{
+    if(!button.isConnected||!prefs.auto||!playing)return
+    if(!document.hidden&&!panel.open&&!distracted()){
+      elapsed+=Math.min(100,Math.max(now-then,0))
+      button.style.setProperty('--elapsed',Math.min(1,elapsed/ms))
+    }
+    then=now
+    if(elapsed>=ms)advance()
+    else pace=requestAnimationFrame(tick)
+  }
+  pace=requestAnimationFrame(tick)
+}
 function render(){
   session++
   finishBurst()
@@ -244,6 +282,13 @@ function render(){
   changeArt(kind==='room'?'':bg)
   if(kind==='title')screenBox.innerHTML=titlePage()
   if(kind==='talk')screenBox.innerHTML=dialogue()
+  if(kind==='knock'||(kind==='talk'&&!reviewing()&&s.at==='visitor'&&!s.step&&s.knocks?.length===3)){
+    if(kind==='knock'){
+      screenBox.replaceChildren()
+      if(!view.returning&&!s.knocks.length)fx='bolt'
+    }
+    detail=knocking(screenBox,view,s,t,sound,jump,save,reduced,changeArt)
+  }
   if(kind==='room'){
     screenBox.innerHTML=explore()
     bindRoom()
@@ -271,10 +316,11 @@ function render(){
   if(fx)sound.play(fx)
   if(kind==='talk'&&lineNumber()===0){
     const moment=reviewing()?'memory':s.at
-    const cue=({wake:'storm',window:'glass',double:'storm',memory:'memory',truth:'memory',visitor:'storm',vow:'glass',outcome:s.ending<2?'horizon':'storm'})[moment]
+    const cue=({firstEye:'storm',firstBack:'storm',myKnock:'memory',itsKnock:'storm',wake:'storm',window:'glass',double:'storm',memory:'memory',truth:'memory',visitor:'storm',vow:'glass',outcome:s.ending<2?'horizon':'storm'})[moment]
     if(cue)sound.theme(cue)
     if(!fx&&moment.startsWith('look'))sound.play(({cup:'taps',pulley:'lift',type:'keys',mirror:'keys',road:'horn',kiln:'snip',pot:'chime',cab:'rain',thermos:'pocket'})[bg])
   }
+  paceDialogue()
   document.dispatchEvent(new Event('raven:playing'))
 }
 
@@ -293,6 +339,7 @@ function chapterMenu(){
 }
 function notebook(){
   const photos={
+    otherMe:'outside',otherHand:'backHere',warnSelf:'reverseDoor',letIt:'wireHand',
     lock:'bolt',glass:'palm',forecast:'phone',wire:'manual',record:'signature',reply:'vera',evidence:'instant',
     signal:'safeWindow',paradox:'loop',archive:'vault',word:'cut',current:'gauges',voice:'nawal',seal:'keepsake',
     brass:'hiddenKey','memory-lift':'cab','clue-lift':'pulley','relic-lift':'cup',
@@ -312,6 +359,7 @@ function notebook(){
 function settings(){
   const option=(id,title,detail)=>action('option-'+id,'<span><b>'+title+'</b><small>'+detail+'</small></span><i></i>','setting','role="switch" aria-checked="'+(!!prefs[id])+'"')
   return option('music',t('الصوت','Sound'),t('المطر والموسيقى والمؤثرات. الحوار مكتوب.','Rain, score and effects. Dialogue is written.'))+
+    option('auto',t('تتابع الحوار','Auto dialogue'),t('يمشي الحوار تلقائيًا ويوقف عند القرارات واللعب.','Advance spoken lines automatically. Stops for choices and play.'))+
     option('guide',t('وضع الحكاية','Story mode'),t('استكشف بدون مطاردة، وتجاوز الممرات ومواجهات الصمت.','Explore without pursuit. Skip passages and stealth encounters.'))+
     option('calm',t('تخفيف المؤثرات','Gentle effects'),t('إضاءة ثابتة وصوت أهدأ بدون اهتزاز.','Steady light, softer sounds and no shake.'))+
     option('print',t('خطّ أكبر','Large text'),t('تكبير الحوار وأسماء الأدلة.','Increase dialogue and evidence type.'))+
@@ -495,6 +543,12 @@ function select(id){
     request?.catch(()=>notice(t('ملء الشاشة غير متاح.','Full screen is unavailable.')))
     return
   }
+  if(id==='auto'&&view?.kind==='talk'){
+    prefs.auto=!prefs.auto
+    save();redrawHUD();paceDialogue()
+    hud.querySelector('.auto-talk')?.focus({preventScroll:true})
+    return
+  }
   if(id==='sound'){
     prefs.music=!prefs.music;save();soundState();redrawHUD()
     notice(prefs.music?t('الصوت مفعّل','Sound on'):t('الصوت مكتوم','Sound muted'))
@@ -520,6 +574,7 @@ function select(id){
     const opt=id.slice(7)
     if(page==='settings'&&own(prefs,opt)){
       prefs[opt]=!prefs[opt];save();updateLanguage();redrawHUD();openPanel(page,false)
+      if(opt==='auto'||opt==='print')paceDialogue()
       if(opt==='guide')detail?.guide?.(prefs.guide)
       if(walk)walk.settings(prefs.guide,reduced())
       else if(opt==='guide'&&view?.kind==='maze')welcomeWalk()
@@ -529,7 +584,7 @@ function select(id){
     return
   }
   if(!view||panel.open)return
-  if(detail){detail.select(id);return}
+  if(detail?.select){detail.select(id);return}
   if(view.kind==='item'){
     if(id==='retreat'&&view.exit)jump(view.exit)
     if(id.startsWith('equip-')){
@@ -621,7 +676,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('#game [data-action],#panel [data-action]')
   if(el){
     if(el.disabled)return
-    if(playing)sound.play('tap')
+    if(playing&&view?.kind!=='knock')sound.play('tap')
     select(el.dataset.action)
   }else if(!panel.open&&view?.kind==='talk'&&e.target.closest('#screen')&&!getSelection()?.toString())advance()
 })
@@ -631,7 +686,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Escape'){e.preventDefault();if(reviewing())exitTape();else openPanel('pause');return}
   if(!reviewing()&&e.code==='KeyJ'){e.preventDefault();openPanel('journal');return}
   if(e.code==='KeyH'&&hud.querySelector('[data-action="hint"]')){e.preventDefault();openPanel('hint');return}
-  if(detail?.key&&!(e.code==='Space'&&e.target.closest('button,a'))&&detail.key(e.code)){e.preventDefault();return}
+  if(detail?.key&&!(['Enter','Space'].includes(e.code)&&e.target.closest('button,a'))&&detail.key(e.code)){e.preventDefault();return}
   if(view.kind==='talk'&&['Enter','Space'].includes(e.code)&&!e.target.closest('button,a')){
     e.preventDefault();advance()
   }
@@ -648,7 +703,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',e=>{
   if(playing)save()
-  if(!e.persisted){session++;walk?.destroy();detail?.destroy();sound.close();weather.close()}
+  if(!e.persisted){cancelAnimationFrame(pace);session++;walk?.destroy();detail?.destroy();sound.close();weather.close()}
 })
 window.addEventListener('pageshow',e=>{if(e.persisted)soundState()})
 motion.addEventListener?.('change',()=>{walk?.settings(prefs.guide,reduced());soundState()})

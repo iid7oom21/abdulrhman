@@ -167,7 +167,7 @@ export function audioRoom() {
   function tick() {
     if(!active||!enabled||!ready||hidden)return
     if(++ticks%7===0)hiss(1850,.19,.036,0,Math.random()*1.6-.8)
-    if(!['puzzle','still'].includes(space)&&ticks%12===1){
+    if(!['puzzle','still','knock'].includes(space)&&ticks%12===1){
       const scale=space==='ending'?[196,0,294,246.94,392,369.99,0,196]:[146.83,0,155.56,0,220,146.83,0,103.83]
       const f=scale[Math.floor(ticks/12)%scale.length]
       if(f){
@@ -201,6 +201,24 @@ export function audioRoom() {
     if(space!=='maze')alarm=0
     sync()
   }
+  // Position changes the timber resonance. The reply comes through the
+  // wood, while the final strike lands close, through the Bakelite phone.
+  function strike(x,y,reply=false,intruder=false){
+    if(!ready||!enabled||hidden)return
+    const pan=(x-50)*.017
+    const f=intruder?144:179+(100-y)*1.1
+    const level=(safe?.64:1)*(reply?.83:1)
+    hiss(intruder?870:490,.094,.33*level,0,pan)
+    tone(f,.244,.19*level,0,'sine',f*.36,.004,pan)
+    tone(f*1.97,.17,.08*level,0,'triangle',f*.72,.003,pan)
+    tone(f*.49,.37,.1*level,.016,'sine',58,.013,pan)
+    if(reply)tone(f*.72,.48,.049*level,.074,'sine',69,.03,-pan)
+    if(intruder){
+      tone(622,.8,.112*level,.02,'triangle',227,.004,-.63)
+      hiss(280,.62,.54*level,.05,-.27)
+      tone(121,.98,.21*level,.052,'sine',35,.009,.66)
+    }
+  }
   function beep(n,delay=0) {
     if(ready&&enabled&&!hidden)tone([330,294,393,494,622,733,819,925,1047,1175][n],.48,.115,delay,'triangle')
   }
@@ -210,5 +228,5 @@ export function audioRoom() {
     if(ready)ac.close().catch(()=>{})
     ac=null;ready=false
   }
-  return {set,play,beep,close,theme,danger:n=>{alarm=n}}
+  return {set,play,beep,close,theme,strike,danger:n=>{alarm=n}}
 }

@@ -11,7 +11,7 @@
     harborGame:["مرسى الرماد","Ash Harbor"],
     harborGenre:["رعب نفسي","Horror"],
     ninthTitle:['الخط التاسع','The Ninth Line'],
-    ninthKind:['رعب نفسي · ٩ فصول','Horror · 9 chapters'],
+    ninthKind:['مين يدقّ من جوّا؟','Who’s knocking inside?'],
     ninthPlay:['العب الآن','Play now'],
     pierGame:["نداء الرصيف ٧","Pier Seven"],
     pierGenre:["ألغاز وإنقاذ","Rescue puzzles"],
