@@ -3,7 +3,7 @@ import { observe,bag,chooseItem } from './watch.js?v=apartment-1'
 import { listen as listenForSteps } from './still.js?v=apartment-1'
 import { inventory } from './apartment.js?v=apartment-1'
 import { people, circuits, routes, endings } from './calls.js?v=apartment-1'
-import { key, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js?v=fourth-1'
+import { key, legacyKey, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js?v=restart-2'
 import { devices, start, use, solved, sounds, validDraft } from './devices.js?v=apartment-1'
 import { renderDevice } from './equipment.js?v=apartment-1'
 import { icon, tool, portrait, picture, action, zeros } from './view.js?v=fourth-1'
@@ -24,22 +24,52 @@ let s=null, marks={}, ends=[], permanent=true, tapeUnlocked=false
 let tapeStep=-1, fromAlbum=false
 const reviewing=()=>tapeStep>=0
 const lineNumber=()=>reviewing()?tapeStep:s.step
-const prefs={music:true,calm:false,guide:false,print:false,auto:false}
-try {
-  const loaded=JSON.parse(localStorage.getItem(key))
-  if(loaded?.version===1){
-    if(validState(loaded.run)) s=loaded.run
-    for(const prop of Object.keys(prefs)) if(typeof loaded.options?.[prop]==='boolean')prefs[prop]=loaded.options[prop]
-    for(let n=1;n<=9;n++) if(validState(loaded.bookmarks?.[n])&&loaded.bookmarks[n].ch===n)marks[n]=loaded.bookmarks[n]
+const defaults={music:true,calm:false,guide:false,print:false,auto:false}
+const prefs={...defaults}
+let lastRecord=null
+// Keep the existing document format. The new slot takes precedence as soon
+// as this version has saved once, even if an older tab rewrites its slot.
+function currentRecord(){
+  return localStorage.getItem(key)??localStorage.getItem(legacyKey)
+}
+function restore(raw){
+  lastRecord=raw
+  s=null;marks={};ends=[];tapeUnlocked=false
+  Object.assign(prefs,defaults)
+  try{
+    const loaded=JSON.parse(raw)
+    if(loaded?.version!==1)return
+    if(validState(loaded.run))s=loaded.run
+    for(const prop of Object.keys(prefs))if(typeof loaded.options?.[prop]==='boolean')prefs[prop]=loaded.options[prop]
+    for(let n=1;n<=9;n++)if(validState(loaded.bookmarks?.[n])&&loaded.bookmarks[n].ch===n)marks[n]=loaded.bookmarks[n]
     tapeUnlocked=loaded.tapeUnlocked===true||(s?.at==='ending'&&mementos(s)===8)
     ends=[0,1,2,3].filter(n=>Array.isArray(loaded.endings)&&loaded.endings.includes(n))
-  }
-} catch {permanent=false}
+  }catch{}
+}
+try{restore(currentRecord())}catch{permanent=false}
+function refresh(){
+  let raw
+  try{raw=currentRecord()}catch{return false}
+  if(raw===lastRecord)return false
+  restore(raw)
+  pending=undefined;tapeStep=-1;fromAlbum=false;overview=false
+  mainMenu()
+  notice(t('تحدّث الحفظ في نافذة ثانية.','Save updated in another window.'))
+  return true
+}
 function save(){
-  try {
-    localStorage.setItem(key,JSON.stringify({version:1,run:s,bookmarks:marks,endings:ends,tapeUnlocked,options:prefs}))
+  try{
+    // A hidden tab can wake up and try to save before its storage event.
+    // Do not let that older snapshot overwrite the other tab's progress.
+    if(currentRecord()!==lastRecord){
+      queueMicrotask(refresh)
+      return
+    }
+    const raw=JSON.stringify({version:1,run:s,bookmarks:marks,endings:ends,tapeUnlocked,options:prefs})
+    localStorage.setItem(key,raw)
+    lastRecord=raw
     permanent=true
-  } catch {permanent=false}
+  }catch{permanent=false}
 }
 const copy=value=>JSON.parse(JSON.stringify(value))
 let playing=false, view=null, walk, detail, session=0, hint=0, toastID, lastBG='', page='', parentPanel='',pending, sequence=0, resumeWhenVisible=false
@@ -59,9 +89,11 @@ function jump(target) {
   }
   hint=0;save();render()
 }
-function fresh(){
+function fresh(restart=false){
+  pending=undefined;tapeStep=-1;fromAlbum=false;overview=false
   s=initial()
   marks={};checkpoint();play()
+  if(restart&&permanent)notice(t('لعبة جديدة · الفصل الأول','New game · Chapter one'))
 }
 function play(){
   playing=true
@@ -124,10 +156,15 @@ function redrawHUD() {
 }
 const newGameLabel=()=>t('لعبة جديدة','New game')
 const newGameButton=()=>action('new',icon('restart')+newGameLabel(),'soft')
+// Opening the door without a single knock is a clean start. A reload
+// here must not offer to continue a run the player just replaced.
+function untouched(){
+  return !s||(s.at==='wake'&&s.ch===1&&!s.step&&s.knocks?.length===0&&!s.notes.length)
+}
 function titlePage(){
   const menu=(id,label,glyph,active=false)=>action(id,icon(glyph)+'<span>'+label+'</span>','menu-item '+(active?'chosen':''))
-  const canResume=s&&s.at!=='ending'
-  const menuLabel=canResume?t('تابع اللعب','Continue'):s?newGameLabel():t('ابدأ اللعبة','New game')
+  const canResume=!untouched()&&s.at!=='ending'
+  const menuLabel=canResume?t('تابع اللعب','Continue'):s?.at==='ending'?newGameLabel():t('ابدأ اللعبة','New game')
   return '<div class="menu"><div class="titles"><h1><img width="1040" height="520" src="art/logo.webp" alt="'+t('الخط التاسع','The Ninth Line')+'"></h1><div class="main-actions'+(canResume?' has-save':'')+'">'+
     menu('start',menuLabel,'call',true)+(canResume?menu('new',newGameLabel(),'restart'):'')+
     menu('chapters',t('الفصول','Chapters'),'book')+menu('settings',t('الإعدادات','Settings'),'settings')+
@@ -223,7 +260,7 @@ function ending(){
   const count=mementos(s)
   return '<section class="end"><div class="curtain"><span>'+t('النهاية ','Ending ')+'<bdi dir="ltr">'+(index+1)+' / 4</bdi></span><h2>'+t(...endings[index])+'</h2>'+
     '<p>'+t('المتصلون اللي أنقذتهم','Callers saved')+' <bdi dir="ltr">'+s.safe.length+' / 3</bdi> · '+t('التذكارات','Mementos')+' <bdi dir="ltr">'+count+' / 8</bdi></p>'+
-    '<div>'+tapeButton()+action('chapters',icon('book')+t('الفصول والنهايات','Chapters & endings'),tapeUnlocked?'soft':'primary')+action('menu',icon('back')+t('الرئيسية','Main menu'),'soft')+'</div></div></section>'
+    '<div>'+tapeButton()+action('chapters',icon('book')+t('الفصول والنهايات','Chapters & endings'),tapeUnlocked?'soft':'primary')+newGameButton()+action('menu',icon('back')+t('الرئيسية','Main menu'),'soft')+'</div></div></section>'
 }
 function drawDevice(keepFocus) {
   const focused=document.activeElement?.dataset?.action
@@ -383,9 +420,9 @@ function dialogPage(id){
   if(id==='hint')return [t('تلميح','Hint'),hints()]
   if(id==='settings')return [t('الإعدادات','Settings'),settings()]
   if(id==='confirm'&&pending===0)return [t('تبدأ لعبة جديدة؟','Start a new game?'),
-    '<p>'+t('بتبدأ من الفصل الأول وبتستبدل تقدّمك الحالي ونقاط حفظ الفصول. إعداداتك والنهايات والمشاهد اللي فتحتها بتبقى معك.',
+    '<p>'+t('بترجع لباب الشقّة في الفصل الأول. ينمسح تقدّمك وحفظ الفصول. تبقى إعداداتك والنهايات والمشاهد المفتوحة.',
       'Start from chapter one and replace your current progress and chapter saves. Your settings, unlocked endings and bonus scenes will stay.')+'</p>'+
-    action('accept',t('ابدأ من جديد','Start over'),'primary')+action('return',t('إلغاء','Cancel'),'soft')]
+    action('accept',t('ابدأ من أول دقّة','Restart at the door'),'primary')+action('return',t('إلغاء','Cancel'),'soft')]
   if(id==='confirm')return [t('بدء فصل جديد؟','Start again?'),'<p>'+t('بتستبدل تقدّمك الحالي من هذا الفصل وتحتفظ بصور النهايات المفتوحة.','This replaces progress from the chosen chapter onwards. Ending stills stay in your collection.')+'</p>'+
     action('accept',t('ابدأ','Start'),'primary')+action('return',t('إلغاء','Cancel'),'soft')]
   if(id.startsWith('gallery')){
@@ -517,7 +554,7 @@ function select(id){
   if(id==='close'){closePanel();return}
   if(id==='return'){goBackPanel();return}
   if(id==='start'){
-    if(!s)fresh()
+    if(untouched())fresh()
     else if(s.at==='ending')selectChapter(0)
     else play()
     return
@@ -560,7 +597,7 @@ function select(id){
   }
   if(id==='new'){selectChapter(0);return}
   if(id==='accept'&&page==='confirm'){
-    if(pending===0)fresh()
+    if(pending===0||pending===1)fresh(true)
     else if(marks[pending]){
       for(let n=pending+1;n<=9;n++)delete marks[n]
       s=copy(marks[pending]);play()
@@ -676,6 +713,7 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('#game [data-action],#panel [data-action]')
   if(el){
     if(el.disabled)return
+    if(refresh())return
     if(playing&&view?.kind!=='knock')sound.play('tap')
     select(el.dataset.action)
   }else if(!panel.open&&view?.kind==='talk'&&e.target.closest('#screen')&&!getSelection()?.toString())advance()
@@ -694,19 +732,31 @@ document.addEventListener('keydown',e=>{
 panel.addEventListener('cancel',e=>{e.preventDefault();goBackPanel()})
 document.addEventListener('fullscreenchange',()=>{redrawHUD()})
 document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&refresh())return
   if(document.hidden&&(walk||view?.kind==='still')&&!panel.open){
-    save()
     resumeWhenVisible=true
   }
   if(!document.hidden&&resumeWhenVisible&&!panel.open)openPanel('pause')
   soundState()
 })
 window.addEventListener('pagehide',e=>{
-  if(playing)save()
+  // Every change is already saved at the action that produced it. Never
+  // overwrite a newer run when this document leaves or enters bfcache.
   if(!e.persisted){cancelAnimationFrame(pace);session++;walk?.destroy();detail?.destroy();sound.close();weather.close()}
 })
-window.addEventListener('pageshow',e=>{if(e.persisted)soundState()})
+window.addEventListener('storage',e=>{
+  if(e.key===key||e.key===legacyKey||e.key===null)refresh()
+})
+window.addEventListener('pageshow',e=>{if(e.persisted&&!refresh())soundState()})
 motion.addEventListener?.('change',()=>{walk?.settings(prefs.guide,reduced());soundState()})
 // A malformed in-progress puzzle is repaired when opened. An old or invalid
 // bookmark is ignored instead of blocking the title screen.
 render()
+// A shared link can open the question, never confirm a destructive action.
+// Consume the request once, so reload and Back preserve the chosen run.
+const entry=new URL(location.href)
+if(entry.searchParams.get('new')==='1'){
+  entry.searchParams.delete('new')
+  try{history.replaceState(history.state,'',entry.href)}catch{}
+  if(!untouched())selectChapter(0)
+}

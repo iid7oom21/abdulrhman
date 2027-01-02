@@ -9,13 +9,14 @@ const root=path.resolve(__dirname,'..')
 const game=base+'raven/games/ninth-line/'
 const pageFor=async (t,width,height)=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'})
-  const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width<800,
+  const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:width<800,
     serviceWorkers:'block',locale:'ar-SA',reducedMotion:'reduce'})
+  const page=await context.newPage()
   const errors=[]
   page.setDefaultTimeout(8500)
   t.after(async()=>{await browser.close();assert.deepEqual(errors,[])})
   page.on('pageerror',err=>errors.push(err.message))
-  await page.route('**/*',route=>{
+  await page.context().route('**/*',route=>{
     const url=new URL(route.request().url())
     if(!url.href.startsWith(base))return route.abort()
     const file=decodeURIComponent(url.pathname.slice(new URL(base).pathname.length))
@@ -187,7 +188,7 @@ test('Eight mementos unlock a replayable tape without replacing the current play
 
 test('A saved game offers Continue and New game with a safe cancel and a durable restart',async t=>{
   const page=await pageFor(t,390,844)
-  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('raven.ninth-line.v1')))
+  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('raven.ninth-line.v2')))
   await page.goto(game+'?lang=ar')
   await expect(button(page,'start')).toHaveText('ابدأ اللعبة')
   await expect(button(page,'new')).toHaveCount(0)
@@ -270,7 +271,7 @@ test('The fourth knock remembers the player and Auto hands choices back to them'
   await button(page,'start').tap()
   const taps=button(page,'knock')
   for(const [x,y] of [[65,180],[215,221],[300,271]])await taps.tap({position:{x,y}})
-  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('raven.ninth-line.v1')).run)
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('raven.ninth-line.v2')).run)
   const {knocks}=await read()
   assert.equal(knocks.length,3)
   await expect(page.locator('.threshold')).toHaveAttribute('data-phase','reply')
@@ -293,7 +294,7 @@ test('The fourth knock remembers the player and Auto hands choices back to them'
   await button(page,'menu').tap()
   const moveTo=async at=>{
     await page.evaluate(at=>{
-      const key='raven.ninth-line.v1',saved=JSON.parse(localStorage.getItem(key))
+      const key='raven.ninth-line.v2',saved=JSON.parse(localStorage.getItem(key))
       saved.run.at=at
       saved.run.step=0
       if(at==='ringBack')Object.assign(saved.run,{ch:9,order:['lift','bus','clay']})
@@ -316,4 +317,58 @@ test('The fourth knock remembers the player and Auto hands choices back to them'
   await expect(page.locator('#game')).toHaveAttribute('data-node','itsKnock')
   assert.ok((await read()).notes.includes('letIt'))
   assert.deepEqual((await read()).knocks,knocks)
+})
+
+test('A confirmed restart survives tab changes, a late write by the previous build and reload',async t=>{
+  const old=await pageFor(t,390,844)
+  await old.goto(game+'?lang=ar')
+  const savedBeforeUpdate=await old.evaluate(async()=>{
+    const {legacyKey,initial}=await import('./story.js')
+    const run={...initial(),at:'passage',ch:2,order:['bus'],retries:2}
+    delete run.knocks
+    const raw=JSON.stringify({version:1,run,bookmarks:{1:initial(),2:run},endings:[1],options:{music:false}})
+    localStorage.setItem(legacyKey,raw)
+    return raw
+  })
+  await old.reload()
+  await button(old,'start').tap()
+  await mode(old,'maze')
+  const next=await old.context().newPage()
+  next.setDefaultTimeout(7000)
+  await next.goto(game+'?lang=ar&new=1')
+  await expect(next.locator('#panel-title')).toHaveText('تبدأ لعبة جديدة؟')
+  await expect(next).toHaveURL(game+'?lang=ar')
+  await button(next,'return').tap()
+  await expect(button(next,'start')).toHaveText('تابع اللعب')
+  await button(next,'new').tap()
+  await button(next,'accept').tap()
+  await mode(next,'knock')
+  await expect(next.locator('#toast')).toContainText('الفصل الأول')
+  await mode(old,'title')
+  await expect(button(old,'start')).toHaveText('ابدأ اللعبة')
+  // Simulate a cached older app that does not listen to storage updates.
+  await old.evaluate(async raw=>{
+    const {legacyKey}=await import('./story.js')
+    const stale=JSON.parse(raw)
+    stale.run.retries++
+    localStorage.setItem(legacyKey,JSON.stringify(stale))
+  },savedBeforeUpdate)
+  await old.goto('about:blank')
+  await next.reload()
+  await expect(button(next,'start')).toHaveText('ابدأ اللعبة')
+  await button(next,'start').tap()
+  await mode(next,'knock')
+  const state=await next.evaluate(async()=>{
+    const {key,initial}=await import('./story.js')
+    return {saved:JSON.parse(localStorage.getItem(key)),first:initial()}
+  })
+  assert.deepEqual(state.saved.run,state.first)
+  assert.deepEqual(state.saved.bookmarks,{1:state.first})
+  assert.deepEqual(state.saved.endings,[1])
+  assert.equal(state.saved.options.music,false)
+  await button(next,'knock').tap()
+  await next.reload()
+  await expect(button(next,'start')).toHaveText('تابع اللعب')
+  await button(next,'start').tap()
+  await expect(next.locator('.brass-light.on')).toHaveCount(1)
 })
