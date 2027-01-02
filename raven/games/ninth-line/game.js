@@ -116,11 +116,15 @@ function redrawHUD() {
     (['room','puzzle','maze','pair','choose'].includes(view.kind)?tool('hint',t('تلميح','Hint'),'hint'):'')+'</div>'+
     '<div class="caption" dir="'+root.dir+'"><span>'+t('الفصل ','Chapter ')+'<bdi>'+s.ch+'</bdi></span><i></i><b>'+t(...name)+'</b></div>'
 }
+const newGameLabel=()=>t('لعبة جديدة','New game')
+const newGameButton=()=>action('new',icon('restart')+newGameLabel(),'soft')
 function titlePage(){
   const menu=(id,label,glyph,active=false)=>action(id,icon(glyph)+'<span>'+label+'</span>','menu-item '+(active?'chosen':''))
-  const menuLabel=s&&s.at!=='ending'?t('تابع اللعب','Continue'):t('ابدأ اللعبة','New game')
-  return '<div class="menu"><div class="titles"><h1><img width="1040" height="520" src="art/logo.webp" alt="'+t('الخط التاسع','The Ninth Line')+'"></h1><div class="main-actions">'+
-    menu('start',menuLabel,'call',true)+menu('chapters',t('الفصول','Chapters'),'book')+menu('settings',t('الإعدادات','Settings'),'settings')+
+  const canResume=s&&s.at!=='ending'
+  const menuLabel=canResume?t('تابع اللعب','Continue'):s?newGameLabel():t('ابدأ اللعبة','New game')
+  return '<div class="menu"><div class="titles"><h1><img width="1040" height="520" src="art/logo.webp" alt="'+t('الخط التاسع','The Ninth Line')+'"></h1><div class="main-actions'+(canResume?' has-save':'')+'">'+
+    menu('start',menuLabel,'call',true)+(canResume?menu('new',newGameLabel(),'restart'):'')+
+    menu('chapters',t('الفصول','Chapters'),'book')+menu('settings',t('الإعدادات','Settings'),'settings')+
     '</div></div><div class="caution"><span>'+icon('headphones')+'</span><small>'+t('رعب نفسي · أصوات مفاجئة ومطاردات','Psychological horror · sudden sounds and pursuit')+'</small></div></div>'
 }
 function dialogue(){
@@ -268,7 +272,7 @@ function chapterMenu(){
     '<h3>'+t('النهايات','Endings')+' <bdi dir="ltr">'+ends.length+' / 4</bdi></h3>'+
     (ends.length?'<div class="minis">'+last+'</div>':'<p>'+t('أنهِ الليلة لفتح أول صورة.','Finish the night to reveal your first still.')+'</p>')+
     (tapeUnlocked?tapeButton():ends.length?'<small>'+t('اجمع التذكارات الثمانية في ليلة واحدة لفتح مشهد مخفي.','Find all eight mementos in one night to unlock a hidden scene.')+'</small>':'')+
-    (s?action('new',icon('restart')+t('لعبة جديدة','New game'),'soft'):'')
+    (s?newGameButton():'')
 }
 function notebook(){
   const cards=s.notes.slice().reverse().map(id=>{
@@ -305,6 +309,10 @@ function dialogPage(id){
   if(id==='chapters')return [t('الفصول','Chapters'),chapterMenu()]
   if(id==='hint')return [t('تلميح','Hint'),hints()]
   if(id==='settings')return [t('الإعدادات','Settings'),settings()]
+  if(id==='confirm'&&pending===0)return [t('تبدأ لعبة جديدة؟','Start a new game?'),
+    '<p>'+t('بتبدأ من الفصل الأول وبتستبدل تقدّمك الحالي ونقاط حفظ الفصول. إعداداتك والنهايات والمشاهد اللي فتحتها بتبقى معك.',
+      'Start from chapter one and replace your current progress and chapter saves. Your settings, unlocked endings and bonus scenes will stay.')+'</p>'+
+    action('accept',t('ابدأ من جديد','Start over'),'primary')+action('return',t('إلغاء','Cancel'),'soft')]
   if(id==='confirm')return [t('بدء فصل جديد؟','Start again?'),'<p>'+t('بتستبدل تقدّمك الحالي من هذا الفصل وتحتفظ بصور النهايات المفتوحة.','This replaces progress from the chosen chapter onwards. Ending stills stay in your collection.')+'</p>'+
     action('accept',t('ابدأ','Start'),'primary')+action('return',t('إلغاء','Cancel'),'soft')]
   if(id.startsWith('gallery')){
@@ -314,6 +322,7 @@ function dialogPage(id){
   const essay=t('أنت في بدّالة شِعب الغيم. افحص العلامات المضيئة وافتح الدفتر لمراجعة الأدلة.','You’re trapped in the exchange. Inspect lit marks and open the journal for clues.')
   return [t(...chapter(s)), '<p>'+essay+'</p><div class="pause-options">'+
     action('close',icon('play')+t('تابع','Resume'),'primary')+
+    newGameButton()+
     action('journal',icon('book')+t('دفتر ريم','Reem’s journal'),'soft')+
     action('settings',icon('settings')+t('الإعدادات','Settings'),'soft')+
     (document.fullscreenEnabled?action('full',icon(document.fullscreenElement?'shrink':'expand')+t('ملء الشاشة','Full screen'),'soft'):'')+
@@ -327,7 +336,7 @@ function openPanel(id,reset=true) {
   page=id
   const [title,html]=dialogPage(page)
   const was=panel.open,top=panel.scrollTop
-  $('panel-content').innerHTML='<div class="panel-top"><h2 id="panel-title">'+title+'</h2>'+tool('close',t('إغلاق','Close'),'close')+'</div>'+html
+  $('panel-content').innerHTML='<div class="panel-top"><h2 id="panel-title" tabindex="-1">'+title+'</h2>'+tool('close',t('إغلاق','Close'),'close')+'</div>'+html
   $('deskbar').hidden=!['pause','hint'].includes(id)
   if(!was)panel.showModal()
   panel.scrollTop=reset?0:top
@@ -471,8 +480,8 @@ function select(id){
     openPanel(id);return
   }
   if(id==='new'){selectChapter(0);return}
-  if(id==='accept'){
-    if(!pending)fresh()
+  if(id==='accept'&&page==='confirm'){
+    if(pending===0)fresh()
     else if(marks[pending]){
       for(let n=pending+1;n<=9;n++)delete marks[n]
       s=copy(marks[pending]);play()

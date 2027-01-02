@@ -333,6 +333,36 @@ img{display:block;max-width:100%}
   .speech h2{font-size:1.41rem}
   .speech p,[lang=en] .speech p{font-size:1.23rem}
 }
+/* Keep Continue and New game adjacent, even with the site controls visible. */
+@container (min-aspect-ratio:6/5) and (min-height:551px){
+  .titles:has(.has-save){gap:2.4cqh}
+  .titles:has(.has-save) h1 img{max-height:33cqh;object-fit:contain}
+  .has-save .menu-item{min-height:clamp(49px,8.8cqh,90px)}
+}
+@container (max-aspect-ratio:6/5) and (max-height:625px){
+  .titles:has(.has-save){padding-block-start:24cqh}
+  .titles:has(.has-save) h1 img{max-height:18cqh}
+}
+@container (min-aspect-ratio:6/5) and (max-height:550px){
+  .titles:has(.has-save){gap:1.2cqh}
+  .titles:has(.has-save) h1 img{max-height:30cqh}
+  .has-save .menu-item{min-height:clamp(38px,10cqh,53px)}
+}
+@container (min-aspect-ratio:6/5) and (max-height:370px){
+  .titles:has(.has-save) h1 img{max-height:clamp(38px,100cqh - 217px,30cqh)}
+  .has-save{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:0}
+  .has-save .menu-item:nth-child(-n+2){grid-column:1/-1}
+  .has-save .menu-item:nth-child(n+3){padding-inline:4px;justify-content:center;gap:6px;font-size:1rem}
+  .has-save .menu-item:nth-child(n+3) .icon{display:none}
+}
+@media (min-width:500px) and (max-height:550px) and (orientation:landscape){
+  #panel:has(.pause-options){padding:9px 16px;max-height:96dvh}
+  #panel-content:has(.pause-options),.pause-options{gap:6px}
+  #panel-content:has(.pause-options) .panel-top{margin:0;padding-bottom:5px}
+  .pause-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pause-options > :last-child:nth-child(odd){grid-column:1/-1}
+  .pause-options :is(.primary,.soft){min-height:44px;padding:.25rem .5rem}
+}
 @media(max-height:540px){:root{--bar:52px}}
 @media(max-width:375px){.brand{letter-spacing:.15em;font-size:15px;gap:6px}.caption{font-size:.99rem}.tools{gap:6px}.tools .tool{width:42px;height:42px}.pocket button{font-size:.98rem}.jack span{font-size:15px}}
 @media(prefers-contrast:more){:root{--paper:white;--line:#fbd394}.spot{color:yellow}.spot i{background:black}.speech{background:black}}
