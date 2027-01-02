@@ -1,7 +1,7 @@
-import { button, main, el, tag, row, line, num, scene, clock } from './ui.js'
+import { button, main, el, tag, row, line, num, clock } from './ui.js'
 
 const night={
-  picture:'harbour-watch',
+  frames:[0,1,2,3,4,5],
   cues:[
     [0,'يبدأ سجلّ الحارس. الشـاشة مفتوحة على طابق الوثائق.','bell'],
     [15,'مرّت عربة الصناديق وتركت الممر خاليًا.','steps'],
@@ -17,7 +17,7 @@ const night={
 }
 
 const pier={
-  picture:'tide-harbor',
+  frames:[8,9,10,11,12,13,5,14,15],
   cues:[
     [0,'المطر يعزل آخر رصيف عن المدينة.','rain'],
     [11,'بوق من جهة الماء. يقترب قارب بلا ضوء.','boat'],
@@ -51,12 +51,15 @@ const pier={
 function watchGame(g){
   const story=g.id===4?night:pier
   const {elapsed=0,choices=[]}=g.state
-  let time=elapsed,running=false,muted=false
+  let time=elapsed,running=false,muted=g.watchMuted
   const meter=el('progress','dc-meter')
   meter.max=120
   meter.setAttribute('aria-label','الزمن المنقضي')
   const display=num(''),duration=num('')
+  const still=el('div','dc-watch-frame')
+  still.setAttribute('aria-hidden','true')
   const description=line()
+  const stage=el('div','dc-scene dc-watch',still,el('div','dc-caption',display,description))
   description.setAttribute('aria-live','polite')
   const previous=el('div','dc-log')
   const control=row()
@@ -72,13 +75,15 @@ function watchGame(g){
     time=story.decisions[choices.length]?.[0]??120
     tick()
   })
-  const mute=button('اكتم الصوت',()=>{
+  const mute=button(muted?'شغّل الصوت':'اكتم الصوت',()=>{
     muted=!muted
+    g.muteWatch(muted)
     if(muted)g.audio.stop()
     else if(running)ambient(true)
     mute.textContent=muted?'شغّل الصوت':'اكتم الصوت'
     mute.setAttribute('aria-pressed',muted)
   })
+  mute.setAttribute('aria-pressed',muted)
   const cue=()=>story.cues.filter(([at])=>at<=time).at(-1)
   const waiting=()=>story.decisions[choices.length]?.[0]===time
   function ambient(force=false){
@@ -97,8 +102,17 @@ function watchGame(g){
     display.textContent=g.id===4?'03:'+clock(16*60+time):clock(time)
     duration.textContent=clock(120-time)
     meter.value=time
-    const branch=story.branch(time,choices)
-    const subtitle=cue()[1]+(branch?' '+branch:'')
+    const [at,text]=cue()
+    const frame=g.id===4&&at===78?(choices[0]?6:7):story.frames[story.cues.findIndex(c=>c[0]===at)]
+    if(still.dataset.shot!==String(frame)){
+      still.dataset.shot=frame
+      still.style.backgroundPosition=(frame%4*100/3)+'% '+(Math.floor(frame/4)*100/3)+'%'
+    }
+    const hold=waiting()
+    if(stage.toggleAttribute('data-decision',hold))g.react('danger')
+    else if(time||running)g.react('play')
+    const branch=hold?null:story.branch(time,choices)
+    const subtitle=text+(branch?' '+branch:'')
     if(description.textContent!==subtitle)description.textContent=subtitle
     start.textContent=running?'إيقاف مؤقت':time?'تابع المناوبة':'ابدأ الدقيقتين'
     if(control.childNodes.length && Boolean(decisions.childNodes.length)===waiting())return
@@ -124,7 +138,7 @@ function watchGame(g){
     if(running||waiting())ambient()
     paint()
   }
-  g.add(scene(story.picture,display,description),meter,row(tag('الوقت المتبقّي'),duration),decisions,control,previous,
+  g.add(stage,meter,row(tag('الوقت المتبقّي'),duration),decisions,control,previous,
     line('تتوقّف الساعة عند كل قرار. يمكنك تقديم المشهد إلى القرار التالي أو النهاية.'))
   paint()
   g.every(()=>{

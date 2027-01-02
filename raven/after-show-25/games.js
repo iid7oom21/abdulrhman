@@ -1,12 +1,12 @@
-// These short activities keep the original routes, budgets, cue windows and prompts.
-export function openGame(id, label) {
+import {reels} from './reels.js';
+export function openGame(id, label, scene=()=>{}) {
   const byId = key => document.getElementById(key);
   const value = key => Number(byId(key).value);
-  const message = (ar,en) => label(byId('msg'),ar,en);
+  const message = (ar,en,mood='step',fx) => { label(byId('msg'),ar,en);scene(mood,fx); };
   const on = (name,fn) => document.querySelectorAll('[data-action="'+name+'"]').forEach(button =>
     button.addEventListener('click', () => fn(Number(button.dataset.value))));
-  const answer = (name,index,yes,no) => on(name,n => message(...(n===index ? yes : no)));
-  const fixed = (name,ar,en) => on(name,() => message(ar,en));
+  const answer = (name,index,yes,no) => on(name,n => message(...(n===index ? yes : no),n===index?'win':'danger'));
+  reels(id,label,on,message,scene);
 
   if (id===1) {
     const shots = [
@@ -37,12 +37,16 @@ export function openGame(id, label) {
     window.addEventListener('pagehide', pause);
     window.addEventListener('pageshow', resume);
     function draw() {
-      slots.forEach((button,i) => label(button,cut[i]?.ar || 'خانة '+(i+1),cut[i]?.en || 'Slot '+(i+1)));
+      slots.forEach((button,i) => {
+        label(button,cut[i]?.ar || 'خانة '+(i+1),cut[i]?.en || 'Slot '+(i+1));
+        if(cut[i])button.style.setProperty('--shot','url(../after-show/assets/'+cut[i].id+'.webp)');
+        else button.style.removeProperty('--shot');
+      });
     }
     function stop() { pause();nextFrame=null;byId('stage').replaceChildren(); }
     for (const shot of shots) {
       const button=document.createElement('button');
-      button.type='button';button.className='shot';button.setAttribute('aria-pressed','false');
+      button.type='button';button.className='shot';button.style.setProperty('--shot','url(../after-show/assets/'+shot.id+'.webp)');button.setAttribute('aria-pressed','false');
       label(button,shot.ar+' · '+shot.duration+' ث',shot.en+' · '+shot.duration+' s');
       button.addEventListener('click',() => {
         selected=shot;
@@ -65,7 +69,7 @@ export function openGame(id, label) {
       const total=cut.reduce((sum,shot) => sum+shot.duration,0);
       const sequential=cut.every((shot,i) => shot===shots[i]);
       message('نسختك '+total+' ثانية. '+(total>12?'تجاوزت المهلة.':sequential?'بدأت بالمكان وانتهيت بأثر الفعل.':'تغيّر ترتيب المكان والفعل والأثر.'),
-        'Your cut runs '+total+' seconds. '+(total>12?'It exceeds the brief.':sequential?'The place, action and effect follow in sequence.':'The place, action and effect appear in a different order.'));
+        'Your cut runs '+total+' seconds. '+(total>12?'It exceeds the brief.':sequential?'The place, action and effect follow in sequence.':'The place, action and effect appear in a different order.'),sequential?'win':'danger');
       const snapshot=[...cut];
       function frame(i) {
         const shot=snapshot[i],caption=document.createElement('p'),image=new Image();
@@ -89,10 +93,11 @@ export function openGame(id, label) {
   if (id===2) on('run',() => {
     const minutes = input => input.valueAsNumber/60000;
     const a=minutes(byId('a')), b=minutes(byId('b'));
-    if(!Number.isFinite(a+b)||Math.min(a,b)<1194) return message('تبدأ الفحوص من 19:54.','Checks start at 19:54.');
-    if(a+4>b && b+3>a) return message('الفحصان يحتاجان الشاشة في الوقت نفسه.','Both checks are using the screen at the same time.');
-    const last=Math.max(a+4,b+3), clock=Math.floor(last/60)+':'+String(last%60).padStart(2,'0');
-    message('الشاشة جاهزة '+clock,'Screen ready at '+clock+'.');
+    if(!Number.isFinite(a+b)||Math.min(a,b)<1194) return message('تبدأ الفحوص من 19:54.','Checks start at 19:54.','danger');
+    if(a+4>b && b+3>a) return message('الفحصان يحتاجان الشاشة في الوقت نفسه.','Both checks are using the screen at the same time.','danger');
+    const last=Math.max(a+4,b+3), clock=String(Math.floor(last/60)%24).padStart(2,'0')+':'+String(last%60).padStart(2,'0');
+    if(last===1201) message('جاهزين '+clock+'. كسبت كل دقيقة، نبّه الجمهور بتأخّر العرض دقيقة.','Ready at '+clock+'. Best possible. Announce a one-minute delay.','win');
+    else message('جاهزين '+clock+'. تقدر تختصر '+(last-1201)+' دقيقة بين الفحوص.','Ready at '+clock+'. You can save '+(last-1201)+' min.','step');
   });
   if (id===3) {
     const canvas=document.createElement('canvas');canvas.width=480;canvas.height=96;
@@ -108,15 +113,7 @@ export function openGame(id, label) {
     }
     document.querySelectorAll('input').forEach(el => el.addEventListener('input',draw));draw();
     on('chk',() => message(...(value('w')>30&&value('w')<70&&value('e')>30&&value('e')<75 ?
-      ['تظهر تفاصيل الملمس.','The surface detail is visible.']:['جرّب وسط المجال للاتساع والتعريض.','Try bringing width and exposure towards the middle.'])));
-  }
-  if (id===4) {
-    byId('t').addEventListener('input',() => {byId('v').textContent=value('t').toFixed(1);});
-    on('tst',() => {
-      const difference=Math.abs(value('t')-2);
-      message(...(difference<=.25?['متزامن مع الورقة.','In sync with the paper.']:
-        ['الفارق '+difference.toFixed(1)+' ثانية.','The cue is '+difference.toFixed(1)+' seconds off.']));
-    });
+      ['تظهر تفاصيل الملمس.','The surface detail is visible.','win']:['جرّب وسط المجال للاتساع والتعريض.','Try bringing width and exposure towards the middle.','danger'])));
   }
   if (id===5) answer('ans',2,['رقم الإصدار ناقص.','The version number is missing.'],['راجع خانة الإصدار.','Check the version field.']);
   if (id===6) answer('ans',1,['تغيّر الدفتر والإضاءة.','Both the notebook and the light changed.'],['بقي الكوب على اليمين.','The cup stayed on the right.']);
@@ -130,54 +127,16 @@ export function openGame(id, label) {
       button.addEventListener('click',() => {
         if(chosen.has(key)){chosen.delete(key);left+=cost;}
         else if(left>=cost){chosen.add(key);left-=cost;}
-        else return message('الرصيد المتبقي أقل من الكلفة.','There are too few units remaining.');
+        else return message('الرصيد المتبقي أقل من الكلفة.','There are too few units remaining.','danger');
         button.setAttribute('aria-pressed',String(chosen.has(key)));byId('l').textContent=left;
-        message(...(chosen.has('mic')&&chosen.has('place')?['غطّيت الحوار والمكان بكلفة '+(10-left)+'.','Dialogue and location are covered for '+(10-left)+' units.']:
+        message(...(chosen.has('mic')&&chosen.has('place')?['غطّيت الحوار والمكان بكلفة '+(10-left)+'.','Dialogue and location are covered for '+(10-left)+' units.','win']:
           ['تحتاج إلى ميكروفون ومكان.','You still need a microphone and location.']));
       });
       byId('o').append(button);
     }
   }
-  if (id===8) on('m',() => message('سلّم الجهاز للمونتير.','Pass the device to the editor.'));
-  if (id===9) {
-    const date=new Date().toISOString().slice(0,10);
-    label(byId('d'),'اليوم '+date,'Today · '+date);
-    const briefs=[['مكان ثم فعل ثم أثر','Place, action, effect'],['اضغط المشهد إلى 12 ثانية','Cut the scene to twelve seconds'],['حافظ على الاستمرارية','Match the continuity']];
-    const brief=briefs[[...date].reduce((sum,char)=>sum+char.charCodeAt(0),0)%3];
-    on('go',()=>message(...brief));
-  }
-  if (id===10) {
-    const done=new Set();
-    on('f',n=>{done.add(n);message(...(done.size===3?['اكتملت ليلة العرض.','Screening night is complete.']:['أكملت '+done.size+' من 3 فصول.','Completed '+done.size+' of 3 chapters.']));});
-  }
-  if (id===11) fixed('g','تكليف محلي من القوالب. ابدأ بالمكان ثم الفعل ثم الأثر.','Local template brief. Start with place, then action, then effect.');
-  if (id===12) fixed('s','جرّب نقل المكان إلى البداية وقارن النسختين.','Move the place to the opening and compare the cuts.');
-  if (id===13) on('b',() => {
-    byId('c').replaceChildren();
-    for (const [ar,en] of [['واجهة · 5 ث','Exterior · 5 s'],['يد · 4 ث','Hand · 4 s'],['ظرف · 3 ث','Envelope · 3 s']]) {
-      const card=document.createElement('p');label(card,ar,en);byId('c').append(card);
-    }
-    message('ثلاث بطاقات جاهزة.','Three shot cards are ready.');
-  });
   if (id===14) answer('a',1,['صحيح. الفحص أربع دقائق.','The check takes four minutes.'],['راجع مدة فحص الترجمة.','Review the subtitle check duration.']);
-  if (id===15) on('m',() => message(...(value('a')>value('b')+10?['الحوار واضح.','Dialogue is clear.']:['ارفع الحوار فوق الموسيقى.','Raise the dialogue above the music.'])));
-  if (id===16) {
-    let remaining=30;
-    const timer=setInterval(()=>{if(document.hidden)return;byId('t').textContent=--remaining;if(remaining===0){clearInterval(timer);message('انتهى الوقت.','Time is up.');}},1000);
-    on('ok',()=>{clearInterval(timer);if(remaining>0)message('أنهيت المونتاج وبقي '+remaining+' ثانية.','You finished with '+remaining+' seconds left.');});
-    window.addEventListener('pagehide',event=>{if(!event.persisted)clearInterval(timer);});
-  }
-  if (id===17) fixed('h','واجهة، يد، ظرف.','Exterior, hand, envelope.');
-  if (id===18) {let n=0;on('h',()=>{n++;message(n+'/5'+(n>=5?' · ثابت':''),n+'/5'+(n>=5?' · steady':''));});}
   if (id===19) answer('a',1,['الظل على يسار الجسم.','The shadow is on the left.'],['الظل في الجهة المقابلة للضوء.','The shadow falls opposite the light.']);
-  if (id===20) on('s',()=>message('وضعت المؤثر عند '+value('t')+' ث.','Cue placed at '+value('t')+' s.'));
   if (id===21) answer('a',2,['ينقص الشحنة وصف اللغة.','The language field is missing.'],['تحقق من لغة الشحنة.','Check the delivery language.']);
   if (id===22) answer('a',0,['يُفحص الصوت أولًا.','Sound is checked first.'],['افحص الصوت قبل الفيلم.','Check the sound before the screening.']);
-  if (id===23) fixed('g','الردهة، المونتاج، الضوء، الصوت، ثم العرض.','Lobby, editing, light, sound, then screening.');
-  if (id===24) fixed('e','أُسدلت الستارة. نسختك جاهزة.','The curtain is down. Your cut is ready.');
-  if (id===25) {
-    fixed('a','جرّب عين الاستمرارية.','Try Continuity Eye.');
-    fixed('b','جرّب طاولة الضوء.','Try Light Table.');
-    fixed('c','جرّب المخرج والمونتير.','Try Director and Editor.');
-  }
 }

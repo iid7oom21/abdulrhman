@@ -42,7 +42,7 @@ function uv(g){
   paper.addEventListener('pointermove',e=>{if(paper.hasPointerCapture(e.pointerId))point(e)})
   paper.style.setProperty('--uvx',x+'%')
   paper.style.setProperty('--uvy',y+'%')
-  g.add(line('مرّر الضوء على هوامش الوثيقة. يمكنك أيضًا تحريكه بالمؤشّرين.'),paper,
+  g.add(paper,line('أو حرّك الضوء بالمؤشّرين.'),
     el('div','dc-axis',el('span','','أفقي'),horizontal,el('span','','رأسي'),vertical),confirm)
 }
 

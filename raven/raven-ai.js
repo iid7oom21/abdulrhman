@@ -723,7 +723,7 @@
   let frame,observedGate,scrollTimer;
   const gateObserver=new MutationObserver(schedule);
   // لا نغطي زر مرحلة أو خيارًا في أسفل اللعبة. نفحص أماكن العناصر فقط.
-  const controls='a[href],button,summary,select,input,textarea,label,[role=button],[role=tab],[contenteditable=true],video[controls],audio[controls],#case .metadata';
+  const controls='a[href],button,summary,select,input,textarea,label,[role=button],[role=tab],[contenteditable=true],video[controls],audio[controls],#case .metadata,.dc-paper,.rs-ink.rs-writing,.rs-tip,.w-answer,#player #surface,#player #status,.dc-watch';
   function obstacle(x,y){
     let doc=document,offset=0;
     for(let depth=0;depth<3;depth++){

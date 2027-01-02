@@ -122,6 +122,16 @@ Open `raven/#games` for all 105 games. The library offers four inline featured g
 
 `raven/assets/home-games.js` opens a single game on demand inside the homepage. `raven/#game-ravnrise` and `raven/#game-19` are examples of direct links. The game has its own rendering context. The hall keeps the search, selection and scroll position. Back or the close button returns to the catalogue. Run `node --test tests/featured-games.cjs` for the entry links, images, game history and completion checks.
 
+## Illustrated companions and tools
+
+Open **Tools** or tap the portrait for a hint specific to the current game. The lantern brightens the board. Use the pen to mark the scene, then return to play with the marks still visible. Sketches stay in memory for this round. Shared turns and selected memory challenges omit the pen. The hourglass halves movement or elapsed ticks in twelve compatible arcade games. Audio puzzles keep their original timing. The arcade sound switch controls the companion too.
+
+The shared components live in `raven/late-night/scene-kit/`. The arcade, Late Night, Ink Nights, both After Show editions and the interactive archive cases select their own artwork, public hints and cues. Some games also change the illustration at a decision or its outcome. The two archive watches pause for a choice, and their sound switches cover the ending music. Pier Seven and Ash Harbor use their own story-specific artwork.
+
+In the four standalone engine games the small portrait opens an optional illustrated side mission. Drag the portrait, move it with the arrow keys or hide it until reload. Play before the main round or while paused. The mission cannot pause the underlying engine or change its saves and scores. Choose an item, then use the timing strip or the untimed option. Mission sound starts off.
+
+Run `CHROMIUM_PATH=/usr/bin/chromium node --test --test-concurrency=1 tests/scene-kit.mjs tests/scene-kit-browser.cjs tests/dispatch-cases.mjs` with Playwright available. These checks cover the local assets, hints, tools, isolated mission controls and archive decisions.
+
 ## RAVEN 100
 
 The 100 Arabic games run as static browser modules with no account, backend or build step. Pass-and-play games use a single device. Older standalone bookmarks such as `raven/arcade/#1` still work.

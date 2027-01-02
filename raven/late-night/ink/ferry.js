@@ -92,6 +92,7 @@ function render(ui) {
     sequence.playing=false;stopTimer();sync();
   }
   function startTimer(){stopTimer();timer=setInterval(sync,100);}
+  let cue;
   function sync() {
     if(sequence.playing)sequence.elapsed=Math.min(total(),Math.max(0,now()-anchor));
     if(finished()){sequence.playing=false;stopTimer();}
@@ -101,6 +102,11 @@ function render(ui) {
       image.src=new URL('./art/ferry-'+shot.plate+'.webp',import.meta.url).href;
       image.dataset.plate=shot.plate;image.alt=t(...shot.alt);
       caption.textContent=t(...shot.caption);
+    }
+    const phase=finished()?'win':!occupied()?'ready':shot===pier?'play':'step';
+    if(phase!==cue){
+      cue=phase;
+      ui.scene(phase,'',image.src,phase==='step'?(shot.plate==='signal'?'bell':'walk'):undefined);
     }
     choices.hidden=occupied();
     clock.hidden=!occupied();controls.hidden=!occupied();

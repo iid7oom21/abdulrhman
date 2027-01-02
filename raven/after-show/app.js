@@ -25,7 +25,7 @@ const notice = document.querySelector('#as-status');
 const sessionControls = document.querySelector('#as-session');
 let lang = 'ar', route = 'hub', signature = '', revision = 0;
 let cleanups = [], lastNotice = null;
-let mountedActivity = null;
+let mountedActivity = null, crew=null;
 const t = (ar,en) => lang === 'en' ? en : ar;
 const store = activityStore(() => window.localStorage, showIssue);
 function node(tag, text, className) {
@@ -232,6 +232,8 @@ async function draw(force=false) {
   const sameRoute=id===route&&signature!=='',scroll=window.scrollY;
   const keepFocus=document.activeElement?.id;
   const translateActivity = sameRoute && !force && language !== lang && mountedActivity?.setLanguage;
+  const muted=route===id?crew?.muted():undefined;
+  crew?.destroy();crew=null;
   signature=next;const renderId=++revision;
   if (!translateActivity) {
     for(const clean of cleanups.splice(0)) clean();
@@ -264,6 +266,15 @@ async function draw(force=false) {
           onCleanup(fn) {cleanups.push(fn);}
         });
       }
+      // Keep each workshop usable even if its optional scene art is unavailable.
+      import('./crew.js').then(({studioGuide})=>{
+        if(renderId!==revision)return;
+        const meta=catalog[id];
+        crew=studioGuide(root,id,lang==='en',{
+          cover:new URL('./assets/'+meta[7]+'.webp',import.meta.url).href,
+          hint:t(meta[2],meta[3]),muted
+        });
+      }).catch(()=>{});
       const siblings = Object.keys(workshops).filter(key => catalog[key][8] === group);
       const nextActivity=siblings.length
         ? siblings[(siblings.indexOf(id) + 1) % siblings.length]
@@ -307,6 +318,6 @@ document.getElementById('as-size').onclick=()=>{
   document.getElementById('as-size').setAttribute('aria-pressed',String(next));
 };
 window.addEventListener('popstate',()=>draw());
-window.addEventListener('pagehide',()=>{for(const clean of cleanups.splice(0))clean();});
+window.addEventListener('pagehide',()=>{crew?.destroy();crew=null;for(const clean of cleanups.splice(0))clean();});
 window.addEventListener('pageshow',event=>{if(event.persisted)draw(true);});
 draw();

@@ -1,3 +1,4 @@
+import {director} from './director.js';
 import {games, groups} from './catalog.js';
 import {key, readWins, filterGames, createCards} from './gallery.js?v=midnight-1';
 
@@ -67,7 +68,7 @@ function title(text){
   if(window.RavenPage)document.dispatchEvent(new Event('raven:language'));
 }
 
-let audio, enabled=true;
+let audio, enabled=true,companion;
 const voices=new Set(), media=new Set();
 function syncSound(){
   for(const track of media)track.muted=!enabled;
@@ -84,7 +85,7 @@ $('sound').onclick=()=>{
   $('sound').setAttribute('aria-pressed', String(enabled));
   $('sound').textContent=enabled?'صوت اللعبة':'الصوت مغلق';
   if (enabled) unlock();
-  else for(const stop of voices)stop();
+  else {for(const stop of voices)stop();companion?.mute();}
   syncSound();
 };
 
@@ -92,6 +93,7 @@ let close = ()=>{}, generation=0, lastId;
 async function render(){
   const version=++generation;
   close();
+  companion?.destroy();companion=null;
   progress();
   const id = Number(location.hash.slice(1));
   const game = Number.isInteger(id) && games[id-1];
@@ -122,7 +124,7 @@ async function render(){
   $('surface').replaceChildren(stage);
   $('serial').textContent=number(id)+' / 100';
   $('gameTitle').textContent=game.title;
-  $('description').textContent=game.description;
+  companion=director(game,$('round-story'),$('surface'),controls,()=>enabled);
   $('status').textContent='';
   controls.replaceChildren();
   $('win').hidden=true;
@@ -141,7 +143,15 @@ async function render(){
   };
   const g={
     id, stage, controls, wins:new Map(wins),
-    say(text){if(!ended) $('status').textContent=text;},
+    moment(text,effect,urgent){
+      if(!ended)companion.moment(text,effect,urgent);
+    },
+    say(text,cue){
+      if(!ended){
+        $('status').textContent=text;
+        companion.current(text,cue);
+      }
+    },
     actions(...buttons){
       if(ended)return;
       controls.replaceChildren(...buttons.map(([label,fn,disabled])=>{
@@ -158,7 +168,12 @@ async function render(){
       cleanup.add(()=>target.removeEventListener(event,fn,opts));
     },
     every(fn,ms){
-      const handle=setInterval(fn,ms);
+      let credit=0;
+      const handle=setInterval(()=>{
+        if(ended)return;
+        credit+=companion.rate();
+        if(credit>=1){credit-=1;fn();}
+      },ms);
       cleanup.add(()=>clearInterval(handle));
       return handle;
     },
@@ -172,7 +187,7 @@ async function render(){
       let prev=performance.now(), frame;
       function loop(now){
         if(ended)return;
-        fn(now, Math.max(0,Math.min(.06,(now-prev)/1000)));
+        fn(now, Math.max(0,Math.min(.06,(now-prev)/1000))*companion.rate());
         prev=now;
         if(!ended) frame=requestAnimationFrame(loop);
       }
@@ -212,6 +227,7 @@ async function render(){
     win(message,score=1){
       if(ended||version!==generation)return;
       close();
+      companion.finish($('win'));
       wins.set(id,Number.isFinite(score)?score:1);
       try {localStorage.setItem(key,JSON.stringify([...wins]));}
       catch {$('storage').textContent='التخزين غير متاح. تقدمك محفوظ حتى تغلق هذه الصفحة.';}

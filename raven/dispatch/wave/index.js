@@ -1,3 +1,4 @@
+import {partner} from '../partners.js';
 import {metrics,record,url,copy} from './shared.js';
 import {save,store} from '../state.js';
 import {groups,groupOf,roads,roadTitle,roadCover,roadImage,roadFilter} from './catalog.js?v=atlas-1';
@@ -68,9 +69,14 @@ export async function mount(root,id,en,signal){
   let finished=false;
   record(key);
   const challenge=[101,103,104,105,107,111,112,114,117,118,119,125,127,132,138,144,146,149,151,152].includes(id);
+  const board=root.querySelector('section');
+  const crew=challenge?partner(board,id,roadCover(id),signal):null;
+  const react=mood=>crew?.express(mood);
   if(challenge)window.RavenCheckpoint?.({id:key,slot:root,state:'playing'});
   const done=()=>{
-    if(finished||signal.aborted)return;
+    if(signal.aborted)return;
+    react('win');
+    if(finished)return;
     finished=true;
     record(key,true);
     if(challenge)window.RavenCheckpoint?.({id:key,slot:root,state:'finished',award:key,title:info.title});
@@ -79,7 +85,7 @@ export async function mount(root,id,en,signal){
   };
   signal.addEventListener('abort',()=>hold(false),{once:true});
   const go=n=>{if(n<101||n>200)return;if(window.RavenInside)window.RavenInside.go('entry-'+n);else location.hash=href(n)};
-  const release=await mod.mount(root.querySelector('section'),id,{signal,en,done,go,hold,image:roadImage,url,metrics});
+  const release=await mod.mount(board,id,{signal,en,react,done,go,hold,image:roadImage,url,metrics});
   if(typeof release==='function'){
     if(signal.aborted)release();
     else signal.addEventListener('abort',release,{once:true});

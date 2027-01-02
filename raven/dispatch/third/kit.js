@@ -15,7 +15,7 @@ export function pickLine(s,intro,lines,answer,why){
   s.all('.v-lines button').forEach((b,i)=>b.onclick=()=>{
     s.all('.v-lines button').forEach(x=>x.removeAttribute('aria-pressed'));
     b.setAttribute('aria-pressed','true');
-    s.finish(i===answer?why:'هذه الجملة تستقيم مع البقية. اقرأ البلاغ مرة ثانية.',i===answer);
+    s.finish(i===answer?why:'هذه الجملة تستقيم مع البقية. اقرأ البلاغ مرة ثانية.',i===answer,'danger');
   });
 }
 
@@ -37,7 +37,7 @@ export function sequence(s,intro,parts,why){
   function check(){
     if(chosen.length<parts.length)return;
     if(chosen.every((v,i)=>v===i))return s.finish(why);
-    s.finish('الترتيب لا يستقيم بعد. أعد المحاولة من البداية.',false);
+    s.finish('الترتيب لا يستقيم بعد. أعد المحاولة من البداية.',false,'danger');
     chosen.length=0;draw();
   }
   s.add('تراجع خطوة',()=>{chosen.pop();draw()});

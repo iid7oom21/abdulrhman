@@ -1,0 +1,39 @@
+button.rs-badge{position:fixed;z-index:400;top:32%;left:max(9px,env(safe-area-inset-left));width:46px;height:46px;min-height:0;min-width:0;padding:2px;margin:0;border:1px solid #e4bc79;border-radius:50%;background:#09101ae8;box-shadow:0 3px 12px #000a;cursor:grab;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none}
+button.rs-badge[hidden],.rs-mission [hidden]{display:none!important}
+.rs-badge[data-world=ravnrise]{left:32vw;top:28%}
+.rs-badge[data-world=space-worm]{top:24%}
+.rs-badge:active{cursor:grabbing}
+.rs-badge:focus-visible{outline:3px solid #f8c069;outline-offset:3px}
+.rs-badge .rs-face{border-radius:50%;width:100%;height:100%}
+.rs-badge::after{content:"✦";position:absolute;inset:auto -3px -3px auto;display:grid;place-items:center;font:16px/1.1 serif;width:19px;height:19px;border-radius:50%;color:#ffcf79;background:#191409;border:1px solid #bf9754}
+dialog.rs-mission{color:#e9edf2;background:#081421;box-sizing:border-box;width:min(620px,96vw);max-width:calc(100vw - 12px);max-height:95vh;max-height:95dvh;position:fixed;inset:0;margin:auto;padding:0;border:1px solid #cfab67a1;box-shadow:0 15px 70px #000c;border-radius:10px;overscroll-behavior:contain;overflow:auto;font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;touch-action:pan-y;pointer-events:auto}
+.rs-mission::backdrop{background:#01050bdb}
+.rs-mission .rs-guide[data-placement=bar]{margin:0;border:0}
+.rs-mission .rs-film{display:flex;align-items:end;position:relative;aspect-ratio:2;background:url(mission-film.webp) var(--rs-col,0%) var(--rs-row,0%)/300% 400%;box-shadow:inset 0 -60px 46px -27px #000c}
+.rs-mission .rs-episode{margin:0;padding:22px 16px 8px;width:100%;font:inherit;font-size:1.25rem;font-weight:700;text-shadow:0 1px 4px #000;color:#ffdc9e;background:linear-gradient(transparent,#000b)}
+.rs-mission .rs-mission-stage{padding:12px;display:grid;gap:10px;background:#101d2c}
+.rs-mission .rs-mission-actions{display:flex;gap:8px;flex-wrap:wrap}
+.rs-mission .rs-mission-act{flex:1 1 auto}
+.rs-mission button.rs-mission-act:is(:only-child,[data-move=return],[data-move=time]){background:#efc57f;color:#22190c;font-weight:700}
+.rs-mission .rs-mission-meter{position:relative;border:1px solid #977949;border-radius:3px;height:19px;background:#030e1b;margin:6px}
+.rs-mission .rs-mission-gap{position:absolute;inset-block:0;background:repeating-linear-gradient(-60deg,#af8445 0 4px,#ebbf76 4px 9px)}
+.rs-mission .rs-mission-marker{position:absolute;inset-block:-6px;width:5px;transform:translateX(-50%);background:#fff;box-shadow:0 0 9px #fff,0 0 5px #000;border:1px solid #111}
+.rs-mission .rs-mission-meter[data-inside=true] .rs-mission-gap{background:#ffe893}
+.rs-mission .rs-mission-act.rs-now{outline:2px solid #ffe9ac;outline-offset:2px;box-shadow:0 0 15px #fee39b88}
+.rs-mission .rs-guide .rs-drawer{display:grid;grid-template-columns:1fr;gap:7px;padding:9px 12px}
+.rs-mission .rs-drawer .rs-art{display:none}
+.rs-mission .rs-guide .rs-bag button{min-width:0}
+.rs-mission .rs-guide button.rs-mission-hide{font-size:.86rem;color:#c3cdd4;border-color:transparent;padding:4px 0}
+.rs-mission .rs-guide .rs-tip:empty{display:none}
+@media(max-height:625px) and (min-width:580px){
+  dialog.rs-mission{width:min(900px,96vw)}
+  .rs-mission .rs-guide[data-placement=bar]{display:grid;grid-template-columns:minmax(220px,43%) minmax(0,1fr);align-items:start}
+  .rs-mission .rs-guide .rs-head{grid-column:1/-1;grid-row:1}
+  .rs-mission .rs-film{grid-column:1;grid-row:2}
+  .rs-mission .rs-mission-stage{grid-column:2;grid-row:2;align-self:stretch;align-content:center}
+  .rs-mission .rs-guide .rs-drawer{grid-column:1/-1;grid-row:3;padding:5px 10px}
+}
+@media(max-width:525px){
+  .rs-badge[data-world=ravnrise]{left:4%;top:17%}
+  .rs-mission .rs-guide .rs-bag button{font-size:15px}
+}

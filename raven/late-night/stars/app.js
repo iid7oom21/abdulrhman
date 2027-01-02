@@ -237,6 +237,7 @@ mount({id,title,intro:['وجّه نجمة فوق المرفأ وارسم طري�
       temporary:t('تعذّر تأكيد الحفظ. نزّل نسخة من المسار.','Saving could not be confirmed. Download a copy of your path.'),
       invalid:t('تعذّرت قراءة المسار. يمكنك متابعة رحلتك الحالية.','This path could not be read. You can continue your current flight.'),
       'no-image':t('تعذّر إنشاء الصورة. يمكنك تنزيل مسار JSON.','The picture could not be created. You can download the path JSON.')};
+    live.dataset.flight=final.status;
     const result=notices[message]||outcome[final.status];
     if(live.textContent!==result)live.textContent=result;
     live.hidden=!result;

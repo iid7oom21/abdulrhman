@@ -65,6 +65,7 @@ function mountScale(ui){
     view.update(side?'side':'lens');if(s.c)drawScale(s.c,settings,side);
     s.setCaption((side?t('ارتفاع المجسمين ثابت','The two models have fixed heights'):t('المسافة بين العلامتين','Gap between the marks'))+' · '+gap.toFixed(1)+t(' بكسل',' px'));
     result.hidden=!shot;
+    if(shot)result.dataset.crew='step';
     if(shot){
       const d=forcedProjection(shot.cupCm,shot.towerCm).gap;
       const ctx=thumb.getContext('2d');if(ctx)drawScale(ctx,shot,reveal,false);
@@ -120,6 +121,7 @@ function mountMatte(ui){
     inspect.textContent=reveal?t('اعرض التركيب','Show composite'):t('اكشف اللوحتين','Reveal the two plates');
     curtain.form.hidden=!reveal;
     score.hidden=!played;
+    if(played)score.dataset.crew=d.gridGap<=5&&d.windowGap<=3?'win':'danger';
     score.textContent=(d.gridGap<=5&&d.windowGap<=3?t('تطابقت الشبكتان. ','Grids aligned. '):t('طابق التلاشي ضمن ٥ بكسلات والمقياس ضمن ٣ درجات. ','Match the vanishing points within 5 pixels and the scales within 3 units. '))+
       (d.clipped?t('يمر خط الوصل على مسار العربة. ','The splice crosses the cart route. '):t('يمر المسار كاملًا حتى العمود الأخير. ','The full route reaches the last column. '))+
       (cut>0&&!reveal?t('الجزء المخفي من العربة الآن ','Cart currently hidden by the matte: ')+Math.round(cut)+t(' بكسل.',' px.'):'');
@@ -162,6 +164,7 @@ function mountDrum(ui){
     play.textContent=timer?t('وقّف الدولاب','Pause drum'):reduced?t('تقدّم يدويًا','Advance manually'):compare?t('شغّل المقارنة البطيئة','Play slow comparison'):t('شغّل الدولاب','Turn the drum');
     pair.textContent=compare?t('اعرض طيّاتي وحدها','View my folds alone'):t('قارن بالبداية ببطء','Compare with the starting loop');pair.hidden=!examined;
     verdict.hidden=!examined;
+    if(examined)verdict.dataset.crew=seam<loopLimit?'win':'danger';
     verdict.textContent=(seam<loopLimit?t('اتصلت النهاية بالبداية. ','Loop seam accepted. '):t('قفزة الإغلاق ما زالت كبيرة. ','The seam still jumps. '))+
       t('أكبر تغيّر بين خانتين ','Largest adjacent change ')+max+'° · '+t('قفزة الإغلاق ','Seam jump ')+seam+'°.';
   }
@@ -238,7 +241,7 @@ function mountCostume(ui){
     oldScore.textContent=t('أعلى تداخل عند ٢٠ بكسل ','Highest overlap at 20 px ')+Math.round(best*100)+'%'+
       (previous!=null?t(' · القياس المحفوظ ',' · saved measurement ')+Math.round(previous*100)+'%':'');
     explain.hidden=!quiz||!graded;
-    if(graded&&quiz){const matched=picks.filter((v,i)=>v===order[i]).length;explain.textContent=t('مطابقات صحيحة ','Correct matches ')+matched+'/3 · '+order.map((v,i)=>String.fromCharCode(65+i)+' '+t(...costumeRoles[v])).join(' / ');}
+    if(graded&&quiz){const matched=picks.filter((v,i)=>v===order[i]).length;scoreBox.dataset.crew=matched===3?'win':'danger';explain.textContent=t('مطابقات صحيحة ','Correct matches ')+matched+'/3 · '+order.map((v,i)=>String.fromCharCode(65+i)+' '+t(...costumeRoles[v])).join(' / ');}
   }
   s.box.append(editor,group('il-actions',position,colour,quizBtn),quizRows,evaluate,explain,el('p',t('نقارن أقنعة الظلال عند عروض من ٨٠ إلى ٨ بكسلات. تداخل ٩٠٪ أو أكثر يعني أن القصّتين متشابهتان عند هذا العرض.','We sample silhouette masks from 80 to 8 pixels wide. An overlap of at least 90% marks a similar pair at that width.'),'il-note'),scoreBox);update();
 }

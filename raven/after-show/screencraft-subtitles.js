@@ -89,10 +89,13 @@ export function subtitles(ui){
     },()=>duration*3);
   function save(){ui.save('subtitles',state);}
   function feedback(){
+    let clear=true;
     const details=state.edits.map((s,i)=>{
       const m=layout(w.ctx,s,i,state.narrow,t), rate=m.chars/s.hold,missing=m.missing.length?m.missing.join('، '):t('مكتمل','complete');
+      if(m.covered||m.missing.length)clear=false;
       return (i+1)+' · '+rate.toFixed(1)+' '+t('حرف/ث','characters/s')+' · '+(m.covered?t('الاسم مغطّى','shop name covered'):t('الاسم ظاهر','shop name visible'))+' · '+(m.longest>m.max?t('السطر يتجاوز العرض','line exceeds frame'):t('يناسب العرض','fits frame'))+' · '+t('المعنى','meaning')+' '+missing;
     });
+    w.result.dataset.crew=clear?'win':'step';
     w.result.textContent=details.join('\n');
     w.frame.setAttribute('aria-label',t('واجهة مخبز مع ترجمة الحوار','Bakery window with dialogue subtitles')+' · '+details[state.clip]);
   }

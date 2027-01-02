@@ -1,3 +1,4 @@
+import {partner} from '../partners.js';
 import {record,url,copy} from '../wave/shared.js';
 import {save,store} from '../state.js';
 import {groups,groupOf,items,shadowTitle,shadowCover,shadowFilter} from './catalog.js?v=home-1';
@@ -67,9 +68,14 @@ export async function mount(root,id,en,signal){
   let finished=false;
   record(key);
   const challenge=id<=240;
+  const board=root.querySelector('.wave-third');
+  const crew=challenge?partner(board,id,shadowCover(id),signal):null;
+  const react=mood=>crew?.express(mood);
   if(challenge)window.RavenCheckpoint?.({id:key,slot:root,state:'playing'});
   const done=()=>{
-    if(finished||signal.aborted)return;
+    if(signal.aborted)return;
+    react('win');
+    if(finished)return;
     finished=true;
     record(key,true);
     if(challenge)window.RavenCheckpoint?.({id:key,slot:root,state:'finished',award:key,title:info.title});
@@ -77,7 +83,7 @@ export async function mount(root,id,en,signal){
     root.querySelector('.wave-bar bdi').textContent='R / '+id+' ✓';
   };
   signal.addEventListener('abort',()=>hold(false),{once:true});
-  const release=await mod.mount(root.querySelector('.wave-third'),id,{signal,en,done,hold,wins:getWins});
+  const release=await mod.mount(board,id,{signal,en,react,done,hold,wins:getWins});
   if(typeof release==='function'){
     if(signal.aborted)release();
     else signal.addEventListener('abort',release,{once:true});
