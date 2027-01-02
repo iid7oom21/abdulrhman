@@ -36,6 +36,16 @@ test('Every call order supports nine chapters, bilingual dialogue, and every end
           seen.add(s.ch)
           if(v.kind==='ending')break
           let next=v.next
+          if(v.kind==='knock'){
+            if(s.at==='wake'){
+              s.knocks=[[24,45,0],[71,30,350],[43,52,164]]
+              if(!connect)next={to:'firstBack',note:'otherHand'}
+            }else{
+              assert.equal(s.at,'ringBack')
+              assert.equal(s.knocks.length,3)
+              if(!connect)next={to:'itsKnock',note:'letIt'}
+            }
+          }
           if(v.kind==='talk'){
             for(const [i,[actor,ar,en,bg]] of v.lines.entries()){
               assert.ok(people[actor],actor)
@@ -69,6 +79,7 @@ test('Every call order supports nine chapters, bilingual dialogue, and every end
         }
         assert.equal(s.at,'ending')
         assert.equal(seen.size,9)
+        assert.ok(s.notes.includes(connect?'warnSelf':'letIt'))
         assert.equal(read.size,8)
         assert.deepEqual(s.order,order)
         assert.equal(s.safe.length,connect?3:0)
@@ -209,4 +220,22 @@ test('All listening scenes allow a full breath between audible cues',async()=>{
     }
     assert.equal(moment(spec.cycles,elapsed+.1).phase,'safe')
   }
+})
+
+
+test('Door signature has bounded coordinates and gaps and keeps old dialogue saves playable',async()=>{
+  const {beatPoint}=await import('../raven/games/ninth-line/knock.js')
+  const run=initial()
+  const knocks=[beatPoint(.23,.77,2246,true),beatPoint(1.23,.5,0),beatPoint(.64,-1,32000)]
+  assert.deepEqual(knocks,[[23,77,0],[100,50,100],[64,0,1200]])
+  assert.ok(validState({...run,knocks}))
+  for(const invalid of [null,'1,2',[[1,2,20]],[...knocks,[1,1,150]],[[101,0,0]],[[1,2,0],[3,4,56000]]]){
+    assert.equal(validState({...run,knocks:invalid}),false)
+  }
+  delete run.knocks
+  run.step=2
+  assert.ok(validState(run))
+  assert.equal(scene(run).kind,'talk')
+  transition(run,scene(run).next)
+  assert.equal(scene(run).kind,'room')
 })
