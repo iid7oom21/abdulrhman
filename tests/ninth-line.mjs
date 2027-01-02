@@ -152,3 +152,61 @@ test('All five passages have continuous, bounded routes and consistent plan hit 
     assert.equal(onPlan(canvas,n,{clientX:0,clientY:0}),null)
   }
 })
+
+test('Apartment observations keep bearings, tools and separate ways back to each room',async()=>{
+  const {inventory}=await import('../raven/games/ninth-line/apartment.js')
+  const s=initial()
+  assert.deepEqual(inventory(s),[])
+  transition(s,'peek')
+  assert.equal(scene(s).exit,'room')
+  s.focus=2;s.zoomed=true
+  assert.ok(validState(s))
+  assert.ok(!validState({...s,focus:3}))
+  transition(s,scene(s).exit)
+  assert.equal(s.focus,undefined)
+  Object.assign(s,{at:'hub',notes:['wire','glass','lock']})
+  transition(s,'watch')
+  assert.equal(scene(s).exit,'hub')
+  const sets=new Set()
+  for(const ch of [1,2,3,4,8]){
+    s.ch=ch
+    s.order=callers.slice(0,ch-1)
+    for(const at of ['peek','watch']){
+      s.at=at
+      const v=scene(s)
+      assert.ok(validState(s))
+      sets.add(v.bg)
+      assert.equal(v.points.length,3)
+      assert.equal(v.exit,ch===8?'lastRoom':'hub')
+      for(const point of v.points){
+        two(point.name)
+        two(point.caption)
+        if(point.actor)assert.ok(people[point.actor])
+      }
+      if(v.item)assert.ok(inventory(s).includes(v.item))
+    }
+  }
+  assert.equal(sets.size,5)
+  assert.ok(!inventory(s).includes('brass'))
+  s.notes.push('brass')
+  assert.equal(inventory(s).length,4)
+  const ending=flags=>scene({...s,ch:9,at:'outcome',ending:1,flags}).lines
+  assert.notDeepEqual(ending(['blind']),ending(['warned']))
+  assert.equal(ending([]).length+1,ending(['warned']).length)
+})
+
+test('All listening scenes allow a full breath between audible cues',async()=>{
+  const {encounters,moment}=await import('../raven/games/ninth-line/still.js')
+  for(const [id,spec] of Object.entries(encounters)){
+    let elapsed=0
+    for(const [i,[a,h,b]] of spec.cycles.entries()){
+      assert.ok(a+h<6.6 && b>1.8,id)
+      assert.equal(moment(spec.cycles,elapsed+.1).phase,'approach')
+      assert.equal(moment(spec.cycles,elapsed+a+.1).phase,'hold')
+      assert.equal(moment(spec.cycles,elapsed+a+h+.1).phase,'rest')
+      assert.equal(moment(spec.cycles,elapsed+a+.1).i,i)
+      elapsed+=a+h+b
+    }
+    assert.equal(moment(spec.cycles,elapsed+.1).phase,'safe')
+  }
+})

@@ -1,5 +1,5 @@
-import { devices, weights, total, blocked, stops, roadNext, pipeRun, strips, need, sounds } from './devices.js'
-import { action, icon, tool, relic } from './view.js'
+import { devices, weights, total, blocked, stops, roadNext, pipeRun, strips, need, sounds } from './devices.js?v=apartment-1'
+import { action, icon, tool, relic } from './view.js?v=apartment-1'
 
 const key=(i,n,mark,title,on=false,attrs='')=>action('input-'+i,n,mark+(on?' selected':''),'aria-label="'+title+'" '+attrs)
 const fields=(v,n,more='')=>'<div dir="ltr" class="output '+more+'">'+Array.from({length:n},(_,i)=>'<b>'+(v[i]??'·')+'</b>').join('')+'</div>'

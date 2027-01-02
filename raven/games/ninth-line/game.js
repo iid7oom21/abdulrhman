@@ -1,10 +1,13 @@
-import { people, circuits, routes, endings } from './calls.js'
-import { key, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js'
-import { devices, start, use, solved, sounds, validDraft } from './devices.js'
-import { renderDevice } from './equipment.js'
-import { icon, tool, portrait, picture, action, zeros } from './view.js'
-import { audioRoom } from './sound.js'
-import { storm } from './rain.js'
+import { observe,bag,chooseItem } from './watch.js?v=apartment-1'
+import { listen as listenForSteps } from './still.js?v=apartment-1'
+import { inventory } from './apartment.js?v=apartment-1'
+import { people, circuits, routes, endings } from './calls.js?v=apartment-1'
+import { key, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js?v=apartment-1'
+import { devices, start, use, solved, sounds, validDraft } from './devices.js?v=apartment-1'
+import { renderDevice } from './equipment.js?v=apartment-1'
+import { icon, tool, portrait, picture, action, zeros } from './view.js?v=apartment-1'
+import { audioRoom } from './sound.js?v=apartment-1'
+import { storm } from './rain.js?v=apartment-1'
 
 const $=id=>document.getElementById(id)
 const root=document.documentElement, screenBox=$('screen'), game=$('game'), hud=$('hud'), panel=$('panel')
@@ -38,7 +41,7 @@ function save(){
   } catch {permanent=false}
 }
 const copy=value=>JSON.parse(JSON.stringify(value))
-let playing=false, view=null, walk, session=0, hint=0, toastID, lastBG='', page='', parentPanel='',pending, sequence=0, resumeWhenVisible=false
+let playing=false, view=null, walk, detail, session=0, hint=0, toastID, lastBG='', page='', parentPanel='',pending, sequence=0, resumeWhenVisible=false
 const finishBurst=()=>{sequence++}
 function checkpoint(){
   marks[s.ch]=copy(s)
@@ -77,11 +80,12 @@ function notice(label){
 }
 function soundState() {
   sound.set(playing||reviewing()?(view?.kind||'story'):'',prefs.music,reduced(),panel.open||resumeWhenVisible)
-  weather.set(!reduced()&&!panel.open&&!document.hidden&&view?.kind!=='maze',game.dataset.art)
+  weather.set(!reduced()&&!panel.open&&!document.hidden&&!['maze','watch','still'].includes(view?.kind),game.dataset.art)
+  detail?.pause?.(panel.open||document.hidden||resumeWhenVisible)
   walk?.pause(panel.open||document.hidden||resumeWhenVisible)
 }
 function background(name){
-  const lamps=name==='locked'&&s?.order.length?'<div class="bolt-lamps" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(s.order.length>i?'off':'')+'"></i>').join('')+'</div>':''
+  const lamps=(name==='locked'||name==='overrun')&&s?.order.length?'<div class="bolt-lamps" aria-hidden="true">'+[0,1,2].map(i=>'<i class="'+(s.order.length>i?'off':'')+'"></i>').join('')+'</div>':''
   return picture(name,lamps)
 }
 function changeArt(name){
@@ -110,10 +114,10 @@ function redrawHUD() {
       action('language',t('EN','عربي'),'lang','aria-label="'+t('English','العربية')+'"')+volume+full+'</nav>'
     return
   }
-  let name=view.kind==='room'?view.name:chapter(s)
+  let name=view.name||chapter(s)
   if(view.kind==='maze') name=[t('ممرّ الأسلاك','Cable passage'),t('ممرّ الأسلاك','Cable passage')]
-  hud.innerHTML='<div class="tools">'+tool('pause',t('إيقاف مؤقت','Pause'),'pause')+tool('journal',t('دفتر ريم','Reem’s journal'),'book')+
-    (['room','puzzle','maze','pair','choose'].includes(view.kind)?tool('hint',t('تلميح','Hint'),'hint'):'')+'</div>'+
+  hud.innerHTML='<div class="tools">'+tool('pause',t('إيقاف مؤقت','Pause'),'pause')+tool('journal',t('دفتر إيفلين','Evelyn’s journal'),'book')+
+    (['room','puzzle','maze','pair','choose','watch','item'].includes(view.kind)?tool('hint',t('تلميح','Hint'),'hint'):'')+'</div>'+
     '<div class="caption" dir="'+root.dir+'"><span>'+t('الفصل ','Chapter ')+'<bdi>'+s.ch+'</bdi></span><i></i><b>'+t(...name)+'</b></div>'
 }
 const newGameLabel=()=>t('لعبة جديدة','New game')
@@ -197,7 +201,7 @@ new ResizeObserver(()=>{if(view?.kind==='room')frameRoom()}).observe(game)
 function phonebook(){
   return '<section class="directory"><h2 class="rule">'+t('أيّ خط تفتح؟','Which line will you open?')+'</h2><div class="call-list">'+view.choices.map(({id},i)=>
     action('line-'+i,portrait(id)+'<span><b>'+people[id][ix()]+'</b><br>'+t(...circuits[id].name)+'</span><em dir="ltr">0'+circuits[id].line+'</em>'+icon('call'),'contact')
-  ).join('')+'</div><p>'+t('رتّب المكالمات بنفسك. جسمك يبقى في الغرفة.','You decide the order. Your body stays in the room.')+'</p>'+action('room',icon('back')+t('ارجع للغرفة','Back to the room'),'soft')+'</section>'
+  ).join('')+'</div><p>'+t('رتّب المكالمات بنفسك. جسمك يبقى في الشقّة.','You decide the order. Your body stays in your apartment.')+'</p>'+action('room',icon('back')+t('ارجع للشقّة','Back to the flat'),'soft')+'</section>'
 }
 function compare(){
   return '<section class="directory"><h2 class="rule">'+t('وصّل الصوت الحقيقي','Connect the real caller')+'</h2><div class="who">'+portrait(view.id)+people[view.id][ix()]+'</div><p>'+t(...view.question)+'</p><div class="call-list">'+view.answers.map(([a,b],i)=>selection('option-'+i,'<bdi>0'+(i+1)+'</bdi><span>'+t(a,b)+'</span>')).join('')+'</div>'+action('journal',icon('book')+t('راجع الدفتر','Review journal'),'soft')+'</section>'
@@ -220,6 +224,7 @@ function drawDevice(keepFocus) {
 function render(){
   session++
   finishBurst()
+  detail?.destroy();detail=null
   walk?.destroy();walk=null;resumeWhenVisible=false
   $('toast').classList.remove('show')
   view=reviewing()?otherSide:playing?scene(s):null
@@ -246,6 +251,12 @@ function render(){
     if(view.haunt)fx=view.haunt==='latch'?'bolt':'breath'
     if(view.target==='phone')fx='ring'
   }
+  if(kind==='watch'){
+    detail=observe(screenBox,view,s,t,sound,jump,save)
+    fx=view.home?'lens':'rain'
+  }
+  if(kind==='item')screenBox.innerHTML=chooseItem(s,view,t)
+  if(kind==='still')detail=listenForSteps(screenBox,view,t,sound,prefs.guide,jump,changeArt)
   if(kind==='choose')screenBox.innerHTML=phonebook()
   if(kind==='pair')screenBox.innerHTML=compare()
   if(kind==='puzzle') {
@@ -258,6 +269,12 @@ function render(){
   game.focus({preventScroll:true})
   soundState()
   if(fx)sound.play(fx)
+  if(kind==='talk'&&lineNumber()===0){
+    const moment=reviewing()?'memory':s.at
+    const cue=({wake:'storm',window:'glass',double:'storm',memory:'memory',truth:'memory',visitor:'storm',vow:'glass',outcome:s.ending<2?'horizon':'storm'})[moment]
+    if(cue)sound.theme(cue)
+    if(!fx&&moment.startsWith('look'))sound.play(({cup:'taps',pulley:'lift',type:'keys',mirror:'keys',road:'horn',kiln:'snip',pot:'chime',cab:'rain',thermos:'pocket'})[bg])
+  }
   document.dispatchEvent(new Event('raven:playing'))
 }
 
@@ -275,19 +292,27 @@ function chapterMenu(){
     (s?newGameButton():'')
 }
 function notebook(){
+  const photos={
+    lock:'bolt',glass:'palm',forecast:'phone',wire:'manual',record:'signature',reply:'vera',evidence:'instant',
+    signal:'safeWindow',paradox:'loop',archive:'vault',word:'cut',current:'gauges',voice:'nawal',seal:'keepsake',
+    brass:'hiddenKey','memory-lift':'cab','clue-lift':'pulley','relic-lift':'cup',
+    'memory-clay':'type','clue-clay':'kiln','relic-clay':'pot','memory-bus':'mirror','clue-bus':'road','relic-bus':'thermos',
+    'fragment-lift':'pulley','fragment-clay':'type','fragment-bus':'ticket','fragment-archive':'cut','fragment-heart':'hunter'
+  }
   const cards=s.notes.slice().reverse().map(id=>{
     const [a,b,c,d]=journal[id]
-    return '<article><h3>'+t(a,b)+'</h3><p>'+t(c,d)+'</p></article>'
+    return '<article><h3>'+t(a,b)+'</h3><p>'+t(c,d)+'</p>'+(photos[id]?'<div class="exhibit">'+picture(photos[id])+'</div>':'')+'</article>'
   }).join('')
-  const cast=['reem',...(s.notes.includes('forecast')?['nawal']:[]),...s.order,...(s.ch>=5?['echo']:[])]
-  return '<div class="ledger"><div class="register">'+cast.map(k=>'<div>'+portrait(k)+'<span><b>'+people[k][ix()]+'</b> '+people[k][ix()+2]+'</span></div>').join('')+'</div>'+
+  const items=bag(s,t)
+  const cast=['reem',...(s.notes.includes('glass')?['vera']:[]),...(s.notes.includes('forecast')?['nawal']:[]),...s.order,...(s.ch>=5?['echo']:[])]
+  return '<div class="ledger">'+(items?'<h3>'+t('حقيبة إيفلين','Evelyn’s bag')+'</h3>'+items:'')+'<div class="register">'+cast.map(k=>'<div>'+portrait(k)+'<span><b>'+people[k][ix()]+'</b> '+people[k][ix()+2]+'</span></div>').join('')+'</div>'+
     '<h3>'+t('الأدلّة والتذكارات','Evidence and mementos')+'</h3>'+
     (cards||'<p>'+t('الدفتر فاضي. افحص الباب والشباك عشان تسجّل أول ملاحظة.','Nothing here yet. Check the door and the window.')+'</p>')+'</div>'
 }
 function settings(){
   const option=(id,title,detail)=>action('option-'+id,'<span><b>'+title+'</b><small>'+detail+'</small></span><i></i>','setting','role="switch" aria-checked="'+(!!prefs[id])+'"')
   return option('music',t('الصوت','Sound'),t('المطر والموسيقى والمؤثرات. الحوار مكتوب.','Rain, score and effects. Dialogue is written.'))+
-    option('guide',t('وضع الحكاية','Story mode'),t('امشِ من غير مطاردة أو اعبر الممرّ مباشرة.','Explore without pursuit or cross passages instantly.'))+
+    option('guide',t('وضع الحكاية','Story mode'),t('استكشف بدون مطاردة، وتجاوز الممرات ومواجهات الصمت.','Explore without pursuit. Skip passages and stealth encounters.'))+
     option('calm',t('تخفيف المؤثرات','Gentle effects'),t('إضاءة ثابتة وصوت أهدأ بدون اهتزاز.','Steady light, softer sounds and no shake.'))+
     option('print',t('خطّ أكبر','Large text'),t('تكبير الحوار وأسماء الأدلة.','Increase dialogue and evidence type.'))+
     action('language',t('English','العربية'),'soft')
@@ -298,14 +323,14 @@ function hints(){
     return '<p>'+t(...a[2])+'</p>'+(hint?'<p class="tip">'+t(...a[3])+'</p>':action('more',t('تلميح أوضح','Another hint'),'soft'))
   }
   const message=view.hint||{
-    pair:['نسخة الردّاد تغلط بتفصيل صغير. دوّر على اسم المتصل بدفتر ريم.','The copy gets a small detail wrong. Find the caller in Reem’s journal.'],
+    pair:['نسخة الردّاد تغلط بتفصيل صغير. دوّر على اسم المتصل بدفتر إيفلين.','The copy gets a small detail wrong. Find the caller in Evelyn’s journal.'],
     choose:['كل الخطوط مطلوبة. اختَر أي واحد أولًا وارجع للبقية.','You need all three lines. Start with any one.'],
     maze:['امشِ للمفاتيح النحاسيّة ثم للهاتف الأحمر. اضغط على الخريطة لتختار طريقًا. إذا اقترب الردّاد، استخدم النبضة.','Reach the brass switches, then the red phone. Tap the map to plot a route. Pulse if the Repeater gets close.']
   }[view.kind]
-  return '<p>'+t(...message)+'</p>'+action('journal',icon('book')+t('دفتر ريم','Journal'),'soft')
+  return '<p>'+t(...message)+'</p>'+action('journal',icon('book')+t('دفتر إيفلين','Journal'),'soft')
 }
 function dialogPage(id){
-  if(id==='journal')return [t('دفتر ريم','Reem’s journal'),notebook()]
+  if(id==='journal')return [t('دفتر إيفلين','Evelyn’s journal'),notebook()]
   if(id==='chapters')return [t('الفصول','Chapters'),chapterMenu()]
   if(id==='hint')return [t('تلميح','Hint'),hints()]
   if(id==='settings')return [t('الإعدادات','Settings'),settings()]
@@ -319,11 +344,11 @@ function dialogPage(id){
     const n=Number(id.at(-1)), art=endings[n][2]
     return [t(...endings[n]),'<div class="gallery">'+picture(art)+'</div>'+action('return',t('الفصول','Chapters'),'soft')]
   }
-  const essay=t('أنت في بدّالة شِعب الغيم. افحص العلامات المضيئة وافتح الدفتر لمراجعة الأدلة.','You’re trapped in the exchange. Inspect lit marks and open the journal for clues.')
+  const essay=t('أنت في شقّة إيفلين. راقب الممرّ والعمارة المقابلة. افتح الدفتر لمراجعة الأدلة والأدوات.','You’re locked in Evelyn’s apartment. Watch the landing and the windows across the street. Your journal holds clues and tools.')
   return [t(...chapter(s)), '<p>'+essay+'</p><div class="pause-options">'+
     action('close',icon('play')+t('تابع','Resume'),'primary')+
     newGameButton()+
-    action('journal',icon('book')+t('دفتر ريم','Reem’s journal'),'soft')+
+    action('journal',icon('book')+t('دفتر إيفلين','Evelyn’s journal'),'soft')+
     action('settings',icon('settings')+t('الإعدادات','Settings'),'soft')+
     (document.fullscreenEnabled?action('full',icon(document.fullscreenElement?'shrink':'expand')+t('ملء الشاشة','Full screen'),'soft'):'')+
     action('menu',icon('back')+t('القائمة الرئيسية','Main menu'),'soft')+
@@ -495,6 +520,7 @@ function select(id){
     const opt=id.slice(7)
     if(page==='settings'&&own(prefs,opt)){
       prefs[opt]=!prefs[opt];save();updateLanguage();redrawHUD();openPanel(page,false)
+      if(opt==='guide')detail?.guide?.(prefs.guide)
       if(walk)walk.settings(prefs.guide,reduced())
       else if(opt==='guide'&&view?.kind==='maze')welcomeWalk()
       panel.querySelector('[data-action="'+id+'"]')?.focus({preventScroll:true})
@@ -503,6 +529,21 @@ function select(id){
     return
   }
   if(!view||panel.open)return
+  if(detail){detail.select(id);return}
+  if(view.kind==='item'){
+    if(id==='retreat'&&view.exit)jump(view.exit)
+    if(id.startsWith('equip-')){
+      const selected=id.slice(6)
+      if(selected===view.item&&inventory(s).includes(selected)){
+        sound.play(selected==='brass'?'bolt':'snip')
+        jump(view.next)
+      }else {
+        sound.play('fail')
+        notice(t(...view.hint))
+      }
+    }
+    return
+  }
   if(id==='zoom'){overview=!overview;frameRoom();return}
   if(id==='advance'){advance();return}
   if(id.startsWith('spot-')){
@@ -525,7 +566,7 @@ function select(id){
 function welcomeWalk(caught=false,failed=false) {
   changeArt(view.id==='heart'?'heart':view.id==='archive'?'archive':circuits[view.id].image)
   const reach=t('فعّل مفاتيح النحاس، ثم التقط السماعة الحمراء.','Flip the brass switches, then reach the red phone.')
-  const intro=t('جسمك في الغرفة. اللي يتحرّك في السلك هو صداك.','Your body is in the room. Your echo can walk the wire.')
+  const intro=t('جسمك في الشقّة. اللي يتحرّك في السلك هو صداك.','Your body is in the apartment. Your echo can walk the wire.')
   const msg=caught?t('رجعك الردّاد للغرفة. المفاتيح اللي شغّلتها محفوظة.','The Repeater pulled you back. Activated switches remain on.'):intro
   const easy=prefs.guide
   screenBox.innerHTML='<section class="crossing"><div><h2 class="rule">'+(failed?t('تعذّر فتح الممرّ','Passage unavailable'):caught?t('انقطع الخط','Disconnected'):t('ممرّ الأسلاك','Wire passage'))+'</h2>'+
@@ -590,6 +631,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Escape'){e.preventDefault();if(reviewing())exitTape();else openPanel('pause');return}
   if(!reviewing()&&e.code==='KeyJ'){e.preventDefault();openPanel('journal');return}
   if(e.code==='KeyH'&&hud.querySelector('[data-action="hint"]')){e.preventDefault();openPanel('hint');return}
+  if(detail?.key&&!(e.code==='Space'&&e.target.closest('button,a'))&&detail.key(e.code)){e.preventDefault();return}
   if(view.kind==='talk'&&['Enter','Space'].includes(e.code)&&!e.target.closest('button,a')){
     e.preventDefault();advance()
   }
@@ -597,7 +639,7 @@ document.addEventListener('keydown',e=>{
 panel.addEventListener('cancel',e=>{e.preventDefault();goBackPanel()})
 document.addEventListener('fullscreenchange',()=>{redrawHUD()})
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&walk&&!panel.open){
+  if(document.hidden&&(walk||view?.kind==='still')&&!panel.open){
     save()
     resumeWhenVisible=true
   }
@@ -606,7 +648,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',e=>{
   if(playing)save()
-  if(!e.persisted){session++;walk?.destroy();sound.close();weather.close()}
+  if(!e.persisted){session++;walk?.destroy();detail?.destroy();sound.close();weather.close()}
 })
 window.addEventListener('pageshow',e=>{if(e.persisted)soundState()})
 motion.addEventListener?.('change',()=>{walk?.settings(prefs.guide,reduced());soundState()})

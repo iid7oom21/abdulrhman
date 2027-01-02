@@ -1,6 +1,6 @@
 // Scene atlases are framed in CSS. All labels, focus targets, captions,
 // objective markers and controls stay live even if a picture cannot load.
-import { people } from './calls.js'
+import { people } from './calls.js?v=apartment-1'
 export const icons={
   speaker:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 4.5q7 7.5 0 15',
   silent:'M3 9h4l5-5v16l-5-5H3z M16 9l6 6m0-6-6 6',
@@ -41,19 +41,39 @@ export const tool=(id,label,glyph,attrs='')=>action(id,icon(glyph),'tool','aria-
 export const actors = {
   lift:['places',0], clay:['places',1], bus:['places',2], archive:['places',3],
   mansour:['lines',0], hadeel:['lines',1], hilal:['lines',2], training:['lines',3],
-  ridge:['night',0], overrun:['night',1], nawal:['night',2], heart:['night',3],
+  ridge:['night',0], overrun:['blackout'], nawal:['night',2], heart:['night',3],
   together:['dawn',0], empty:['dawn',1], stay:['dawn',2], mask:['dawn',3],
   bolt:['details',0], palm:['details',1], phone:['details',2], manual:['details',3],
   maskGlass:['secrets',0], cabinet:['secrets',1], hiddenKey:['secrets',2], keepsake:['secrets',3],
-  locked:['locked'],exchange:['exchange'],title:['title']
+  hall:['hall'],hallShift:['hall-shift'],court:['court'],courtShift:['court-shift'],courtLast:['court-last'],near:['hall-near'],
+  vera:['signals',0],instant:['signals',1],kit:['signals',2],cutWire:['signals',3],
+  loop:['return',0],pipe:['return',1],safeWindow:['return',2],nest:['return',3],
+  gap:['silence',0],feet:['silence',1],quiet:['silence',2],hunter:['silence',3],
+  locked:['home'],exchange:['exchange'],title:['title']
 }
+const contactSheets={
+  clues:['cab','pulley','cup','kiln','type','pot','mirror','road','thermos'],
+  archive:['signature','ticket','monitor','vault','cut','flood','copies','gauges','unlock']
+}
+for(const [sheet,names] of Object.entries(contactSheets))names.forEach((name,i)=>actors[name]=[sheet,i,3])
+
 export function picture(name,overlay='') {
-  const [sheet,cell]=actors[name]||actors.locked
+  const [sheet,cell,columns]=actors[name]||actors.locked
+  if(columns===3){
+    const position=cell%3*50+'% '+Math.floor(cell/3)*50+'%'
+    return '<div class="frame art-'+name+'" aria-hidden="true"><div class="image nine" style="background-image:url(art/'+sheet+'.webp);background-position:'+position+'"></div>'+overlay+'</div>'
+  }
   return '<div class="frame art-'+name+'" aria-hidden="true"><div class="image '+(cell==null?'one':'cell quad-'+cell)+'" style="background-image:url(art/'+sheet+'.webp)"></div>'+overlay+'</div>'
 }
 export const relic=n=>'<span aria-hidden="true" class="relic quad-'+n+'"></span>'
 export function portrait(person) {
   const index=people[person][0]
+  if(person==='unknown')return portrait('reem')
+  const thumb={vera:'vera',ninth:'phone',tape:'keepsake',paper:'manual',air:'ridge',sound:'bolt'}[person]
+  if(thumb){
+    const [sheet,cell]=actors[thumb]
+    return '<span class="face pic"><span class="photo-'+cell+'" style="background-image:url(art/'+sheet+'.webp)"></span></span>'
+  }
   return index<0?'<span class="face unknown">'+icon(person==='unknown'||person==='ninth'?'call':person==='paper'?'book':'speaker')+'</span>':
     '<span class="face"><span style="background-position:'+((index%3)*50)+'% '+(index>2?100:0)+'%"></span></span>'
 }

@@ -151,12 +151,12 @@ img{display:block;max-width:100%}
 .objective p{display:flex;align-items:center;justify-content:center;gap:17px}
 .objective p:before,.objective p:after{content:"";width:.38em;height:.38em;transform:rotate(45deg);background:var(--gold);flex:none;box-shadow:0 0 7px #fa841970}
 .pocket{display:none}
-.ghost{position:absolute;height:50%;top:2%;left:20%;mask-image:linear-gradient(black,transparent 75%);opacity:.78;filter:brightness(.76);animation:appear 4s ease-out both}
+.ghost{position:absolute;height:47%;top:0;left:8%;mask-image:linear-gradient(black,transparent 75%);opacity:.78;filter:brightness(.76);animation:appear 4s ease-out both}
 @keyframes appear{from{opacity:0}to{opacity:.78}}
-.bolt-lamps{position:absolute;left:85.82%;top:34.36%;height:1.9%;width:3.7%;display:flex;direction:ltr;justify-content:space-between}
+.bolt-lamps{position:absolute;left:85.84%;top:33.69%;height:1.72%;width:2.31%;display:flex;direction:ltr;justify-content:space-between}
 .bolt-lamps i{width:28%;border-radius:50%}
 .bolt-lamps .off{background:radial-gradient(#646557,#0c120f 39%,#201408 60%,transparent);box-shadow:0 0 5px 2px #1b130b}
-.smoke{position:absolute;inset:48% 18% 20% 65%;box-shadow:inset 0 0 50px #240800;filter:blur(12px);background:radial-gradient(#aa451288,transparent 65%);animation:appear 2s ease infinite alternate}
+.smoke{position:absolute;inset:45% 32% 22% 51%;box-shadow:inset 0 0 50px #240800;filter:blur(12px);background:radial-gradient(#aa451288,transparent 65%);animation:appear 2s ease infinite alternate}
 .directory,.crossing,.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;gap:clamp(13px,2.8cqh,34px);padding:calc(var(--bar) + 14px) var(--side) max(5cqh,var(--bottom));background:radial-gradient(#050f11bd,#060a0aec);font-size:clamp(1.1rem,1.62vw,1.67rem);text-align:center}
 .call-list{display:grid;gap:12px;width:min(100%,550px)}
 .contact{gap:16px;padding:10px 16px}

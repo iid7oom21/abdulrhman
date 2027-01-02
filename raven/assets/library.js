@@ -116,7 +116,7 @@ export function results(value, choice, wins) {
   }
   function matches(item) {
     if (!term) return true;
-    if (item.id === 'ninth-line' && clean('رعب نفسي غرفة البدالة الغرفة محبوس ألغاز ريم الخط ٩ Psychological horror locked room').includes(term)) return true;
+    if (item.id === 'ninth-line' && clean('رعب نفسي غرفة البدالة الغرفة محبوس ألغاز الشقة ١٧ مراقبة إيفلين فيرا الخط ٩ Psychological horror locked room apartment Evelyn Vera').includes(term)) return true;
     if (item.id === 'pier-seven' && clean('شريط العودة ساعي الحبر صوت الموجة Return reel Ink courier Radio watch Pier 7').includes(term)) return true;
     if (volumes[item.group]) return volumes[item.group](item.number);
     const names = [item.ar, item.en, ...collections[item.group]].join(' ');
