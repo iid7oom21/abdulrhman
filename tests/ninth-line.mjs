@@ -1,0 +1,154 @@
+// Story graph checks use public choices, never a list of puzzle solutions.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { access } from 'node:fs/promises'
+import { initial, validState, chapter, scene, transition, journal, otherSide, tapeTitle } from '../raven/games/ninth-line/story.js'
+import { routes as callers, people, endings } from '../raven/games/ninth-line/calls.js'
+import { start, use, validDraft, devices, solved } from '../raven/games/ninth-line/devices.js'
+import { renderDevice } from '../raven/games/ninth-line/equipment.js'
+import { actors } from '../raven/games/ninth-line/view.js'
+import { network, routes, center } from '../raven/games/ninth-line/wires.js'
+import { onPlan } from '../raven/games/ninth-line/route-map.js'
+
+const permutations=items=>!items.length?[[]]:items.flatMap(x=>
+  permutations(items.filter(y=>y!==x)).map(tail=>[x,...tail]))
+const two=([ar,en])=>{
+  assert.ok(typeof ar==='string'&&/[\u0600-\u06ff]/.test(ar),ar)
+  assert.ok(typeof en==='string'&&/[a-z]/i.test(en),en)
+}
+
+test('Every call order supports nine chapters, bilingual dialogue, and every ending',()=>{
+  const orders=permutations(callers)
+  assert.equal(orders.length,6)
+  for(const order of orders){
+    const finished=new Set()
+    for(let take=0;take<3;take++){
+      for(const connect of [true,false]){
+        const s=initial(),seen=new Set(),read=new Set()
+        let actions=0
+        while(++actions<=155){
+          const saved=JSON.parse(JSON.stringify(s))
+          assert.ok(validState(saved),s.at)
+          const v=scene(saved)
+          assert.deepEqual(v,scene(s))
+          two(chapter(s))
+          if(v.bg)assert.ok(actors[v.bg],v.bg)
+          seen.add(s.ch)
+          if(v.kind==='ending')break
+          let next=v.next
+          if(v.kind==='talk'){
+            for(const [i,[actor,ar,en,bg]] of v.lines.entries()){
+              assert.ok(people[actor],actor)
+              assert.ok(validState({...s,step:i}),s.at)
+              if(bg)assert.ok(actors[bg],bg)
+              two([ar,en])
+            }
+            if(v.choices.length){
+              v.choices.forEach(two)
+              next=v.choices[v.choices.length===3?take:connect?0:1][2]
+            }
+          }
+          if(v.kind==='room'){
+            two(v.goal);two(v.hint)
+            v.spots.forEach(spot=>two(spot.name))
+            next=v.spots.find(p=>p.id===v.target)?.to
+          }
+          if(v.kind==='puzzle'){
+            assert.ok(devices[v.id])
+            read.add(v.id)
+          }
+          if(v.kind==='maze')assert.ok(routes[v.id])
+          if(v.kind==='choose')next=v.choices.find(q=>q.id===order[s.order.length])?.to
+          if(v.kind==='pair'){
+            two(v.question)
+            v.answers.forEach(two)
+            next=v.answers.find(row=>Boolean(row[2].save)===connect)[2]
+          }
+          assert.ok(next,'Unreachable next action for '+s.at)
+          transition(s,next)
+        }
+        assert.equal(s.at,'ending')
+        assert.equal(seen.size,9)
+        assert.equal(read.size,8)
+        assert.deepEqual(s.order,order)
+        assert.equal(s.safe.length,connect?3:0)
+        finished.add(s.ending)
+      }
+    }
+    assert.equal(finished.size,4)
+  }
+})
+
+test('The journals and scenes use complete bilingual entries and local artwork',async()=>{
+  two(tapeTitle)
+  for(const [person,ar,en,bg] of otherSide.lines){
+    two([ar,en])
+    assert.ok(people[person])
+    assert.ok(actors[bg])
+  }
+  for(const row of Object.values(journal)){two(row);two(row.slice(2))}
+  for(const row of endings){two(row);assert.ok(actors[row[2]])}
+  for(const [sheet] of Object.values(actors)){
+    await access(new URL('../raven/games/ninth-line/art/'+sheet+'.webp',import.meta.url))
+  }
+})
+
+test('Devices resume legal moves and reject incomplete or damaged saves',()=>{
+  assert.equal(Object.keys(devices).length,8)
+  for(const [id,description] of Object.entries(devices)){
+    description.forEach(two)
+    const d=start(id)
+    assert.ok(validDraft(d,id))
+    assert.equal(solved(d),false)
+    for(const index of [0,1]){
+      const html=renderDevice(d,(...text)=>text[index])
+      assert.ok(html.includes(description[0][index]))
+      assert.doesNotMatch(html,/undefined|NaN/)
+    }
+    assert.equal(validDraft({...d,values:[-1]},id),false)
+    assert.equal(validDraft({...d,attempts:-1},id),false)
+    if(id!=='road'){
+      use(d,1)
+      assert.ok(validDraft(JSON.parse(JSON.stringify(d)),id),id)
+    }
+  }
+  const s=initial()
+  for(const patch of [{notes:['bogus']},{step:99},{at:'missing'},{order:[false]},{ch:0},{safe:['lift']},{trust:[null]},{ch:5}]){
+    assert.equal(validState({...s,...patch}),false)
+  }
+})
+
+test('All five passages have continuous, bounded routes and consistent plan hit targets',()=>{
+  assert.equal(Object.keys(routes).length,5)
+  for(const [id,map] of Object.entries(routes)){
+    const n=network(id)
+    assert.ok(map.every(line=>line.length===n.cols))
+    assert.ok(n.switches.length>0)
+    for(const k of ['S','R','P','O'])assert.equal(n.tunnels.filter(c=>c.type===k).length,1)
+    for(const cell of n.tunnels){
+      const walk=n.path(n.spawn,cell)
+      assert.ok(walk)
+      let prev=n.spawn
+      for(const waypoint of walk){
+        assert.notEqual(waypoint.type,'#')
+        assert.equal(Math.abs(prev.x-waypoint.x)+Math.abs(prev.y-waypoint.y),1)
+        prev=waypoint
+      }
+      assert.equal(prev,cell)
+      assert.equal(n.reachable(center(cell),cell),true)
+    }
+    const pos=center(n.spawn)
+    for(let j=0;j<80;j++)n.move(pos,-.06,-.06)
+    assert.ok(pos.x>1&&pos.y>1)
+    assert.equal(n.at(pos),n.spawn)
+    const canvas={width:n.cols+1,height:n.rows+1,
+      getBoundingClientRect:()=>({width:640,height:240,left:0,top:0})}
+    const size=240/(n.rows+1)
+    for(const c of n.targets){
+      const clientX=320+(c.x+.5-n.cols/2)*size
+      const clientY=120+(c.y+.5-n.rows/2)*size
+      assert.equal(onPlan(canvas,n,{clientX,clientY}),c)
+    }
+    assert.equal(onPlan(canvas,n,{clientX:0,clientY:0}),null)
+  }
+})

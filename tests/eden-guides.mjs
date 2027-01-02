@@ -9,7 +9,7 @@ test('Eden has a local starting point and three legible hints for every catalogu
     ...games.map(game=>String(game.id)),
     ...activities.map(({path})=>path.replace(/^\.\//,'').replace('?activity=','').replace(/\.html$|\/$/,'')),
     'pier-home','pier-film','pier-radio','pier-ink','pier-rescue',
-    'night-of-the-raven','deleted-name-night','ravnrise','space-worm'
+    'night-of-the-raven','deleted-name-night','ravnrise','space-worm','ninth-line'
   ]
   assert.equal(new Set(keys).size, keys.length)
   for (const key of keys) {

@@ -51,6 +51,8 @@ const rooms = [
 const featured = featuredGames.map(([id, ar, en]) =>
   ({id, group:'games', ar, en, path:'#game-' + id, image:'./assets/game-covers/' + id + '.webp'}));
 
+featured.push({id:'ninth-line', group:'games', ar:'الخط التاسع', en:'The Ninth Line',
+  path:'./games/ninth-line/', image:'./assets/game-covers/ninth-line.webp'});
 const music = TRACKS.map(({title, file}, index) => ({
   id:'song-' + index, group:'music', ar:title, en:title, path:'../' + file, index
 }));
@@ -83,6 +85,7 @@ const other = [...rooms, ...activities, ...music, ...files, ...numbered, ...stor
 const songTimes = [234,226,203,241,248,272,218,208,220,202,217,283,212,218,237,212,238,255];
 const filmTimes = {'episode-1':82,'episode-2':116,'episode-3':238,wide:10,shoulder:10,detail:10};
 function runtime(item,en) {
+  if (item.id === 'ninth-line') return en ? '9 chapters' : '٩ فصول';
   if (item.id === 'taif') return en ? '8 chapters' : '٨ فصول';
   const sec = item.group==='music'?songTimes[item.index]:filmTimes[item.id];
   if (sec) return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
@@ -113,18 +116,19 @@ export function results(value, choice, wins) {
   }
   function matches(item) {
     if (!term) return true;
+    if (item.id === 'ninth-line' && clean('رعب نفسي غرفة البدالة الغرفة محبوس ألغاز ريم الخط ٩ Psychological horror locked room').includes(term)) return true;
     if (item.id === 'pier-seven' && clean('شريط العودة ساعي الحبر صوت الموجة Return reel Ink courier Radio watch Pier 7').includes(term)) return true;
     if (volumes[item.group]) return volumes[item.group](item.number);
     const names = [item.ar, item.en, ...collections[item.group]].join(' ');
     return clean(names).includes(term);
   }
   const covers = includeGames ? featured.filter(matches) : [];
-  // The four featured games already appear above the library. Start with a page
+  // The featured games already appear above the library. Start with a page
   // of quick games on phones, then show the featured covers together.
   if (choice === 'games') return [...shorts.slice(0, 4), ...covers, ...shorts.slice(4)];
   if (choice !== 'all') return other.filter(item => item.group === choice && matches(item));
   if (term) return [...covers, ...shorts, ...mixed.filter(matches)];
-  // Keep the four covers in the full inventory as well as the featured row.
+  // Keep the covers in the full inventory as well as the featured row.
   const all = [];
   for (let i = 0; i < Math.max(shorts.length, mixed.length); i += 2) {
     all.push(...shorts.slice(i, i + 2), ...mixed.slice(i, i + 2));
@@ -148,7 +152,9 @@ export function tile(item, english) {
       art.alt = '';
       art.loading = 'lazy';
       art.decoding = 'async';
-      if (group === 'games') {
+      if (id === 'ninth-line') {
+        art.addEventListener('error', () => { art.src = './games/ninth-line/art/card.webp'; }, {once:true});
+      } else if (group === 'games') {
         art.addEventListener('error', () => { art.src = './assets/game-icons/' + id + '-sm.webp'; }, {once:true});
       }
       art.src = image;

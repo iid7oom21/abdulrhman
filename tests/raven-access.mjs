@@ -76,7 +76,7 @@ test('Every quick game, engine, and public activity has its own allowed location
   for(const p of [
     ...activities.map(item=>at(item.path)),
     ...games.map(({id})=>at('./arcade/?embed=1#'+id)),
-    ...['night-of-the-raven','deleted-name-night','space-worm','pier-seven'].map(name=>at('./games/'+name+'/')),
+    ...['night-of-the-raven','deleted-name-night','space-worm','pier-seven','ninth-line'].map(name=>at('./games/'+name+'/')),
     at('./ravnrise/')
   ]){
     assert.ok(validPlace(p),p)

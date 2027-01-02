@@ -3,7 +3,7 @@
 const places = [
   /^(dispatch-(bell|patrol|case-([1-9]|1[0-9]|2[0-5])|short-(5[1-9]|6[0-9]|7[0-5])|club-(7[6-9]|[89][0-9]|100)|entry-(10[1-9]|1[1-9][0-9]|2[0-4][0-9]|250)))$/,
   /^(story-(0[1-9]|[12][0-9]|30)|episode-[1-3])$/,
-  /^(gate|case|episodes|archive|studio|night|stories|workshops|laboratory|pier|pier-rescue|deleted-name-night|night-of-the-raven|ravnrise|space-worm)$/,
+  /^(gate|case|episodes|archive|studio|night|stories|workshops|laboratory|pier|pier-rescue|ninth-line|deleted-name-night|night-of-the-raven|ravnrise|space-worm)$/,
   /^(game-([1-9]|[1-9][0-9]|100))$/,
   /^(pier-(film|radio)-[0-2])$/,
   /^(pier-ink-[0-2]-([0-9]|1[0-9]|2[0-4]))$/,

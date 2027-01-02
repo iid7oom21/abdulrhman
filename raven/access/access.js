@@ -137,7 +137,7 @@ export async function mount(settings,allow) {
     const label = heading + (ready ? ' · '+number(sum) : '')
     const best = kinds.reduce((a,b) => (counters?.[b] || 0) > (counters?.[a] || 0) ? b : a,'feather')
     const badge = el('badge')
-    badge.classList.toggle('compact',/^(game-\d+|deleted-name-night|night-of-the-raven|ravnrise|space-worm|archive|dispatch-.*)$/.test(place) || sum > 9)
+    badge.classList.toggle('compact',/^(game-\d+|deleted-name-night|night-of-the-raven|ravnrise|space-worm|ninth-line|archive|dispatch-.*)$/.test(place) || sum > 9)
     badge.classList.toggle('has-signs',!!(ready && sum))
     badge.setAttribute('aria-label',label)
     badge.title=label
