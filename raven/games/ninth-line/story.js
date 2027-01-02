@@ -3,7 +3,10 @@ import { people, circuits, routes, endings } from './calls.js?v=apartment-1'
 
 // A save is a position, an inventory and a list of decisions. No live DOM,
 // translated dialogue, pathfinding object or account identifier is persisted.
-export const key = 'raven.ninth-line.v1'
+// The old build wrote the whole run again when its tab closed. Keep its
+// slot read-only so even a still-open old build cannot undo a new game.
+export const legacyKey = 'raven.ninth-line.v1'
+export const key = 'raven.ninth-line.v2'
 export const initial = () => ({
   at:'wake', knocks:[], step:0, ch:1, order:[], notes:[], flags:[], trust:[], safe:[],
   draft:null, retries:0, walk:null, ending:null
