@@ -117,11 +117,11 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
     await page.goto(home + '?lang=en#games');
     const hall = page.frameLocator('#site-content');
     await expect(hall.locator('#library-groups [data-choice="games"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(hall.locator('#home-shelf > a')).toHaveCount(104);
-    await expect(hall.locator('#home-count')).toContainText('/ 104');
+    await expect(hall.locator('#home-shelf > a')).toHaveCount(105);
+    await expect(hall.locator('#home-count')).toContainText('/ 105');
   });
 
-  await t.test('the 104 games shortcut filters the shelf and preserves search through game history', async t => {
+  await t.test('the 105 games shortcut filters the shelf and preserves search through game history', async t => {
     const page = await visit(t, 360);
     await page.goto(home + '?v=hall-1');
     const arcadeLink = page.frameLocator('#site-content').locator('.arcadeDoor');
@@ -133,8 +133,8 @@ test('RAVEN plays featured and arcade games inside the homepage', async t => {
     const arcade = hall.locator('#games #home-arcade');
     const cards = arcade.locator('#home-shelf a.game');
     await expect(arcade.locator('#home-filter')).toHaveValue('games');
-    await expect(arcade.locator('#home-shelf > a')).toHaveCount(104);
-    await expect(arcade.locator('#home-shelf [data-group="games"]')).toHaveCount(4);
+    await expect(arcade.locator('#home-shelf > a')).toHaveCount(105);
+    await expect(arcade.locator('#home-shelf [data-group="games"]')).toHaveCount(5);
     await expect(cards).toHaveCount(100);
     await expect(cards.locator('img')).toHaveCount(100);
     const inventory = await cards.evaluateAll(async cards => {

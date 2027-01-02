@@ -88,7 +88,7 @@ Run `CHROMIUM_PATH=/usr/bin/chromium node --test tests/direct-entry.cjs tests/pr
 
 ## RAVEN library
 
-Open `raven/#home-arcade` or choose the library in the homepage menu. The library combines 436 public entries. These include 104 games, 25 interactive case files, 100 Road nights, 50 Shadow files, 124 activities and tools, three episodes, three clips, five investigation entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles and both Arabic and Western digits. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
+Open `raven/#home-arcade` or choose the library in the homepage menu. The library combines 474 public entries. These include 105 games, 30 tales, 25 interactive case files, 100 Road nights, 50 Shadow files, 131 activities and tools, three episodes, three clips, five investigation entries, four studio and showcase destinations, and 18 live tracks. Search accepts Arabic and English titles and both Arabic and Western digits. The Arabic games use their original titles. Entries for the studio, gallery and cinema continue playing the same soundtrack across navigation. The library remembers the current filter, query, expansion and position in the page history.
 
 The homepage menu links to Shadow files. Their ten field games also appear below the featured games.
 
@@ -102,9 +102,19 @@ Choose **Add picks**, then tap covers in the order you want and select **Done**.
 
 “The Guest Key” at `raven/dispatch/#bell` is a separate one-frame investigation. Inspect the key tag and follow the three groups of chimes. The photograph rotates in place and the audio has a visual alternative. Both new cases are self-contained side stories. The original welcome video is unchanged. Play the two cases, a radio experience and a track in the [After the last shift mix](https://iid7oom21.github.io/abdulrhman/raven/#mix=patrol,bell,road-121,song-1). Run `node --test tests/bell.cjs` for the key and call interaction.
 
+## The Ninth Line · الخط التاسع
+
+[Open the game](https://iid7oom21.github.io/abdulrhman/raven/games/ninth-line/?lang=ar) or choose its illustrated link on [the RAVEN homepage](https://iid7oom21.github.io/abdulrhman/raven/#ninth-line). Reem is locked in a telephone exchange during a mountain storm. Follow three callers in any order across nine chapters, explore five first-person passages and operate eight devices. The game has four illustrated endings. Collecting all eight mementos in one playthrough unlocks a scene in the chapter gallery.
+
+The title screen switches between Arabic and English. Start the game to hear the local score and effects. Dialogue is written, with visual cues for sound puzzles. Settings include large text, gentler effects and Story mode. Story mode lets players explore without pursuit or bypass a passage. Progress, chapter starting points and unlocked scenes stay in this browser under `raven.ninth-line.v1`. Private or restricted storage can make progress temporary.
+
+Tap marked objects or the list below the room on small screens. In a passage, drag to look, move with the stick, or open the map and select a destination. The keyboard supports WASD and arrows for movement and turning, E to interact, F to follow the wire, M for the map and Space for a pulse. J opens the journal, H brings up a hint and Escape pauses play. Enter or Space advances ordinary dialogue.
+
+Run `CHROMIUM_PATH=/usr/bin/chromium node --test tests/ninth-line.mjs tests/ninth-line-browser.cjs` with Playwright available to check story routes, local artwork, passage paths, saved state, the optional scene and the launch from the hall.
+
 ## Games in the hall
 
-Open `raven/#games` for all 104 games. The entrance and homepage link to the same four featured games. Each square WebP cover in `raven/assets/game-icons/` has 270px and 627px variants. The shelf uses 104 dedicated 320 × 200 WebP covers in `raven/assets/game-covers/`, keyed by the four slugs or a three-digit game number. Select Quick games to browse just the 100 numbered games by swiping, using the arrows, or expanding the grid. Each short game retains its original SVG artwork as a fallback. Search by Arabic title or number and filter by world or completion.
+Open `raven/#games` for all 105 games. The library offers four inline featured games, The Ninth Line and 100 quick games. Each square WebP cover in `raven/assets/game-icons/` has 270px and 627px variants. The shelf uses 105 dedicated 320 × 200 WebP covers in `raven/assets/game-covers/`, keyed by the five slugs or a three-digit game number. Select Quick games to browse just the 100 numbered games by swiping, using the arrows, or expanding the grid. Each short game retains its original SVG artwork as a fallback. Search by Arabic title or number and filter by world or completion.
 
 `raven/assets/home-games.js` opens a single game on demand inside the homepage. `raven/#game-ravnrise` and `raven/#game-19` are examples of direct links. The game has its own rendering context. The hall keeps the search, selection and scroll position. Back or the close button returns to the catalogue. Run `node --test tests/featured-games.cjs` for the entry links, images, game history and completion checks.
 

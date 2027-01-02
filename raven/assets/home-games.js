@@ -2,7 +2,7 @@ import { installMix } from './mix.js?v=home-1';
 import { featuredSource } from './featured-games.js?v=midnight-1';
 import { games, groups } from '../arcade/catalog.js';
 import { key, readWins, createCards } from '../arcade/gallery.js?v=midnight-1';
-import { collections, results, tile } from './library.js?v=pier-1';
+import { collections, results, tile } from './library.js?v=ninth-1';
 
 const $ = id => document.getElementById(id);
 const shelf = $('home-shelf');

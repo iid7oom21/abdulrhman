@@ -29,7 +29,7 @@ async function visit(specifier, from = '') {
   const text = () => source.toString('utf8');
   const add = name => visit(name,file);
   if (file.endsWith('.html')) {
-    // Keep only the six entrance posters available on restart. Games and saves stay out of the shell.
+    // Keep the entrance posters available on restart. Games and saves stay out of the shell.
     if (file === 'raven/content.html') {
       for (const tag of text().match(/<img\b[^>]*\bdata-offline-poster\b[^>]*>/gi) || []) {
         const src = tag.match(/\bsrc="(\.\/[\w/-]+\.webp)"/)?.[1];

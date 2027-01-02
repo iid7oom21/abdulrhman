@@ -490,7 +490,7 @@
     if(play){
       if(activeKey===play && GAMES.play)return;
       try {
-        loadingGuide??=import(new URL('assets/game-guides.js?v=desk-2',scriptURL).href);
+        loadingGuide??=import(new URL('assets/game-guides.js?v=ninth-1',scriptURL).href);
         const {gameGuide,material}=await loadingGuide;
         if(revision!==guideRevision)return;
         let profile;
