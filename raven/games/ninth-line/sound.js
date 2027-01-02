@@ -1,5 +1,5 @@
-// An original score inside the browser. No microphone, downloaded audio,
-// speech service or autoplay permission is needed; a player gesture starts it.
+// The score and effects are generated in the browser. The opening uses a
+// local narration track, mixed above a quieter bed of rain and music.
 export function audioRoom() {
   let ac,master,noise,hum,weather,ready=false,enabled=true,hidden=false,alarm=0,clock=0,ticks=0
   let space='',active=false,safe=false
@@ -183,7 +183,7 @@ export function audioRoom() {
     if(!ready)return
     if(ok) {
       ac.resume().catch(()=>{})
-      master.gain.setTargetAtTime(safe?.46:.76,ac.currentTime,.1)
+      master.gain.setTargetAtTime((safe?.46:.76)*(space==='intro'?.43:1),ac.currentTime,.1)
       if(!clock)clock=setInterval(tick,270)
     } else {
       clearInterval(clock);clock=0

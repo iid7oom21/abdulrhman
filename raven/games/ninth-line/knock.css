@@ -81,3 +81,28 @@
   #hud .tools .auto-talk svg{display:none}
   #game[data-mode=talk] #hud .caption{font-size:.95rem}
 }
+
+.knock-time[dir=auto]:lang(ar){letter-spacing:normal}
+#game[data-node=wake] .knock-copy h2{font-size:clamp(1.36rem,min(5.15cqh,6.25cqw),3.25rem);line-height:1.38;text-wrap:balance}
+#game[data-node=wake] .knock-copy p{text-wrap:balance}
+#game[data-node=wake] .threshold:is([data-phase=fourth],[data-phase=decide]) .knock-copy{
+  top:auto;bottom:calc(14cqh + var(--bottom) + 60px)
+}
+#game[data-node=wake][data-art=phone] #set::after{background:linear-gradient(#0004,transparent 26%,#060808d9 79%)}
+#game[data-node=wake] .threshold[data-phase=reply] .knock-time{color:#bceaff}
+@container(max-aspect-ratio:1/1){
+  #game[data-node=wake][data-art=phone] #set>.frame{height:66cqh;width:117.34cqh;top:33cqh}
+  #game[data-node=wake][data-art=phone] #set::after{background:linear-gradient(#0005,transparent 24%,#040a0b 64%)}
+}
+@container(max-width:475px){
+  #game[data-node=wake] .threshold:is([data-phase=fourth],[data-phase=decide]) .knock-copy{bottom:calc(14cqh + var(--bottom) + 118px)}
+}
+@container(max-height:595px) and (max-width:475px){
+  #game[data-node=wake] .threshold:is([data-phase=fourth],[data-phase=decide]) .knock-copy{bottom:calc(11cqh + var(--bottom) + 98px)}
+  #game[data-node=wake] .knock-copy h2{font-size:1.16rem}
+}
+@container(max-height:490px) and (min-width:476px){
+  #game[data-node=wake] .threshold:is([data-phase=fourth],[data-phase=decide]) .knock-copy{bottom:calc(var(--bottom) + 9cqh + 46px)}
+  #game[data-node=wake] .knock-copy h2{font-size:1.24rem}
+  #game[data-node=wake] .knock-choices button{font-size:.99rem}
+}

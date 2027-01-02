@@ -1,13 +1,14 @@
-import { knocking } from './knock.js?v=fourth-1'
-import { observe,bag,chooseItem } from './watch.js?v=apartment-1'
+import { prologue } from './prologue.js?v=evelyn-1'
+import { knocking } from './knock.js?v=evelyn-1'
+import { observe,bag,chooseItem } from './watch.js?v=evelyn-1'
 import { listen as listenForSteps } from './still.js?v=apartment-1'
-import { inventory } from './apartment.js?v=apartment-1'
+import { inventory } from './apartment.js?v=evelyn-1'
 import { people, circuits, routes, endings } from './calls.js?v=apartment-1'
-import { key, legacyKey, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js?v=restart-2'
+import { key, legacyKey, initial, chapter, journal, times, scene, transition, validState, tapeTitle, otherSide, mementos } from './story.js?v=evelyn-1'
 import { devices, start, use, solved, sounds, validDraft } from './devices.js?v=apartment-1'
 import { renderDevice } from './equipment.js?v=apartment-1'
-import { icon, tool, portrait, picture, action, zeros } from './view.js?v=fourth-1'
-import { audioRoom } from './sound.js?v=fourth-1'
+import { icon, tool, portrait, picture, action, zeros } from './view.js?v=evelyn-1'
+import { audioRoom } from './sound.js?v=evelyn-1'
 import { storm } from './rain.js?v=apartment-1'
 
 const $=id=>document.getElementById(id)
@@ -72,6 +73,7 @@ function save(){
   }catch{permanent=false}
 }
 const copy=value=>JSON.parse(JSON.stringify(value))
+let opening=null
 let playing=false, view=null, walk, detail, session=0, hint=0, toastID, lastBG='', page='', parentPanel='',pending, sequence=0, resumeWhenVisible=false
 const finishBurst=()=>{sequence++}
 function checkpoint(){
@@ -92,16 +94,18 @@ function jump(target) {
 function fresh(restart=false){
   pending=undefined;tapeStep=-1;fromAlbum=false;overview=false
   s=initial()
-  marks={};checkpoint();play()
+  marks={};checkpoint();play(true)
   if(restart&&permanent)notice(t('لعبة جديدة · الفصل الأول','New game · Chapter one'))
 }
-function play(){
+function play(intro=false){
+  opening=intro?'start':null
   playing=true
   closePanel()
   hint=0;save();render()
   if(!permanent) notice(t('الحفظ متاح إلى أن تقفل الصفحة.','Saves last until you close this page.'))
 }
 function mainMenu(){
+  opening=null
   playing=false;closePanel();render()
 }
 function notice(label){
@@ -114,6 +118,7 @@ function notice(label){
 function soundState() {
   sound.set(playing||reviewing()?(view?.kind||'story'):'',prefs.music,reduced(),panel.open||resumeWhenVisible)
   weather.set(!reduced()&&!panel.open&&!document.hidden&&!['maze','watch','still','knock'].includes(view?.kind),game.dataset.art)
+  detail?.mute?.(!prefs.music)
   detail?.pause?.(panel.open||document.hidden||resumeWhenVisible)
   walk?.pause(panel.open||document.hidden||resumeWhenVisible)
 }
@@ -138,6 +143,10 @@ function updateLanguage(){
 function redrawHUD() {
   const volume=tool('sound',t(prefs.music?'كتم الصوت':'تشغيل الصوت',prefs.music?'Mute':'Enable audio'),prefs.music?'speaker':'silent','aria-pressed="'+prefs.music+'"')
   const full=document.fullscreenEnabled?tool('full',document.fullscreenElement?t('تصغير الشاشة','Exit full screen'):t('ملء الشاشة','Full screen'),document.fullscreenElement?'shrink':'expand'):''
+  if(opening){
+    hud.innerHTML='<div class="tools">'+tool('pause',t('إيقاف مؤقت','Pause'),'pause')+volume+'</div><div class="caption" dir="'+root.dir+'"><b>'+t('الشقة ١٧','Apartment 17')+'</b><i></i><bdi dir="ltr">03:09</bdi></div>'
+    return
+  }
   if(reviewing()){
     hud.innerHTML='<div class="tools">'+tool('exit-tape',t('الرجوع','Back'),'back')+volume+'</div><div class="caption" dir="'+root.dir+'"><b>'+t(...tapeTitle)+'</b></div>'
     return
@@ -168,7 +177,8 @@ function titlePage(){
   return '<div class="menu"><div class="titles"><h1><img width="1040" height="520" src="art/logo.webp" alt="'+t('الخط التاسع','The Ninth Line')+'"></h1><div class="main-actions'+(canResume?' has-save':'')+'">'+
     menu('start',menuLabel,'call',true)+(canResume?menu('new',newGameLabel(),'restart'):'')+
     menu('chapters',t('الفصول','Chapters'),'book')+menu('settings',t('الإعدادات','Settings'),'settings')+
-    '</div></div><div class="caution"><span>'+icon('headphones')+'</span><small>'+t('رعب نفسي · أصوات مفاجئة ومطاردات','Psychological horror · sudden sounds and pursuit')+'</small></div></div>'
+    '</div></div><div class="caution">'+(untouched()?'':action('hear-intro',icon('headphones')+t('اسمع مقدّمة إيفلين','Hear Evelyn’s introduction'),'intro-replay'))+
+    '<span>'+icon('headphones')+'</span><small>'+t('رعب نفسي · أصوات مفاجئة ومطاردات','Psychological horror · sudden sounds and pursuit')+'</small></div></div>'
 }
 function dialogue(){
   const {lines,choices}=view
@@ -179,7 +189,7 @@ function dialogue(){
     reviewing()&&step===lines.length-1?t('الرجوع','Back'):t('تابع','Next')
   const nextLabel=!reviewing()&&step===lines.length-1?({
     firstEye:t('أفتّش الشقّة','Search the flat'),firstBack:t('أفتّش الشقّة','Search the flat'),
-    door:t('أنصت','Listen'),window:t('أروح للهاتف','Check the phone'),incoming:t('أدور على الأدوات','Look for tools'),
+    door:t('أنصت','Listen'),window:s.notes.includes('lock')?t('أروح للهاتف','Check the phone'):t('أشيّك على الباب','Check the door'),incoming:t('أدور على الأدوات','Look for tools'),
     drawer:t('آخذ الأدوات','Take the tools'),ledger:t('أرجع للبدّالة','Back to the board'),
     visitor:t('أفحص القفل','Check the lock'),last:t('أفكّ القرص','Unlock the dial'),
     myKnock:t('أمسك السماعة','Take the receiver'),itsKnock:t('أمسك السماعة','Take the receiver')
@@ -302,7 +312,7 @@ function render(){
   detail?.destroy();detail=null
   walk?.destroy();walk=null;resumeWhenVisible=false
   $('toast').classList.remove('show')
-  view=reviewing()?otherSide:playing?scene(s):null
+  view=opening?{kind:'intro',bg:'operator'}:reviewing()?otherSide:playing?scene(s):null
   const kind=view?.kind||'title'
   game.dataset.mode=kind
   game.dataset.node=reviewing()?'tape':playing?s.at:'title'
@@ -318,6 +328,13 @@ function render(){
   }
   changeArt(kind==='room'?'':bg)
   if(kind==='title')screenBox.innerHTML=titlePage()
+  if(kind==='intro'){
+    detail=prologue(screenBox,t,opening==='preview',changeArt,sound,()=>{
+      if(opening==='preview'){mainMenu();return}
+      opening=null
+      render()
+    })
+  }
   if(kind==='talk')screenBox.innerHTML=dialogue()
   if(kind==='knock'||(kind==='talk'&&!reviewing()&&s.at==='visitor'&&!s.step&&s.knocks?.length===3)){
     if(kind==='knock'){
@@ -374,6 +391,17 @@ function chapterMenu(){
     (tapeUnlocked?tapeButton():ends.length?'<small>'+t('اجمع التذكارات الثمانية في ليلة واحدة لفتح مشهد مخفي.','Find all eight mementos in one night to unlock a hidden scene.')+'</small>':'')+
     (s?newGameButton():'')
 }
+function recap(){
+  if(opening||(s.at==='wake'&&s.knocks?.length<3))return t('أنت إيفلين، موظّفة الطوارئ. باب شقّتك مقفول. دقّي ثلاث مرّات عشان اللي في الممرّ يسمعك ويفتح لك.','You’re Evelyn, the emergency operator. You’re locked in. Knock three times so someone in the hall can help.')
+  if(s.notes.includes('warnSelf'))return t('الردّاد قلّد دقّاتي من الممرّ. أنا أرسلت الدقّة الرابعة لنفسي عبر التلفون.','The Repeater copied me from the hall. I sent the fourth knock to myself through the phone.')
+  if(s.notes.includes('letIt'))return t('الردّاد قلّد دقّاتي من الممرّ. وهو اللي دقّ الرابعة على السماعة.','The Repeater copied me from the hall and made the fourth knock on the receiver.')
+  if(s.knocks?.length===3){
+    if(s.flags.includes('connected'))return t('الردّاد على الخطّ التاسع هو اللي قلّد دقّاتي من الممرّ. يقدر يسرق صوت أيّ واحد فينا.','The Repeater on Line Nine copied my knocks from the hall. It can steal any of our voices.')
+    if(s.notes.includes('forecast'))return t('أمّي روث تكلّمني من غرفة المولّد. لازم أنقذ ثلاثة محاصرين عشان تنطفي لمبات القفل وأطلع.','Mum is calling from the generator room. I have to rescue three people to release the emergency lock.')
+    return t('أنا دقّيت الباب ثلاث مرّات أطلب النجدة. أحد قلّدني من الممرّ. بعدها سمعت دقّة رابعة من التلفون اللي وراي.','I knocked three times for help. Someone in the hall copied all three. Then a fourth knock came from the phone behind me.')
+  }
+  return t('أنت إيفلين. انحبستِ في الشقّة ١٧ أثناء مناوبة الطوارئ. راجعي الدفتر للأدلّة والأدوات.','You’re Evelyn. You were locked in Apartment 17 on the emergency shift. Check the journal for clues and tools.')
+}
 function notebook(){
   const photos={
     otherMe:'outside',otherHand:'backHere',warnSelf:'reverseDoor',letIt:'wireHand',
@@ -389,13 +417,13 @@ function notebook(){
   }).join('')
   const items=bag(s,t)
   const cast=['reem',...(s.notes.includes('glass')?['vera']:[]),...(s.notes.includes('forecast')?['nawal']:[]),...s.order,...(s.ch>=5?['echo']:[])]
-  return '<div class="ledger">'+(items?'<h3>'+t('حقيبة إيفلين','Evelyn’s bag')+'</h3>'+items:'')+'<div class="register">'+cast.map(k=>'<div>'+portrait(k)+'<span><b>'+people[k][ix()]+'</b> '+people[k][ix()+2]+'</span></div>').join('')+'</div>'+
+  return '<div class="ledger"><h3>'+t('وش صار؟','What happened?')+'</h3><p>'+recap()+'</p>'+(items?'<h3>'+t('حقيبة إيفلين','Evelyn’s bag')+'</h3>'+items:'')+'<div class="register">'+cast.map(k=>'<div>'+portrait(k)+'<span><b>'+people[k][ix()]+'</b> '+people[k][ix()+2]+'</span></div>').join('')+'</div>'+
     '<h3>'+t('الأدلّة والتذكارات','Evidence and mementos')+'</h3>'+
     (cards||'<p>'+t('الدفتر فاضي. افحص الباب والشباك عشان تسجّل أول ملاحظة.','Nothing here yet. Check the door and the window.')+'</p>')+'</div>'
 }
 function settings(){
   const option=(id,title,detail)=>action('option-'+id,'<span><b>'+title+'</b><small>'+detail+'</small></span><i></i>','setting','role="switch" aria-checked="'+(!!prefs[id])+'"')
-  return option('music',t('الصوت','Sound'),t('المطر والموسيقى والمؤثرات. الحوار مكتوب.','Rain, score and effects. Dialogue is written.'))+
+  return option('music',t('الصوت','Sound'),t('صوت إيفلين في المقدّمة، والموسيقى والمؤثرات. بقية الحوار مكتوب.','Evelyn’s voice in the prologue, music and effects. Later dialogue is written.'))+
     option('auto',t('تتابع الحوار','Auto dialogue'),t('يمشي الحوار تلقائيًا ويوقف عند القرارات واللعب.','Advance spoken lines automatically. Stops for choices and play.'))+
     option('guide',t('وضع الحكاية','Story mode'),t('استكشف بدون مطاردة، وتجاوز الممرات ومواجهات الصمت.','Explore without pursuit. Skip passages and stealth encounters.'))+
     option('calm',t('تخفيف المؤثرات','Gentle effects'),t('إضاءة ثابتة وصوت أهدأ بدون اهتزاز.','Steady light, softer sounds and no shake.'))+
@@ -420,8 +448,8 @@ function dialogPage(id){
   if(id==='hint')return [t('تلميح','Hint'),hints()]
   if(id==='settings')return [t('الإعدادات','Settings'),settings()]
   if(id==='confirm'&&pending===0)return [t('تبدأ لعبة جديدة؟','Start a new game?'),
-    '<p>'+t('بترجع لباب الشقّة في الفصل الأول. ينمسح تقدّمك وحفظ الفصول. تبقى إعداداتك والنهايات والمشاهد المفتوحة.',
-      'Start from chapter one and replace your current progress and chapter saves. Your settings, unlocked endings and bonus scenes will stay.')+'</p>'+
+    '<p>'+t('بتسمع مقدّمة إيفلين وترجع لباب الشقّة في الفصل الأول. ينمسح تقدّمك وحفظ الفصول. تبقى إعداداتك والنهايات والمشاهد المفتوحة.',
+      'Hear Evelyn’s introduction and restart chapter one. This replaces your progress and chapter saves. Your settings, unlocked endings and bonus scenes will stay.')+'</p>'+
     action('accept',t('ابدأ من أول دقّة','Restart at the door'),'primary')+action('return',t('إلغاء','Cancel'),'soft')]
   if(id==='confirm')return [t('بدء فصل جديد؟','Start again?'),'<p>'+t('بتستبدل تقدّمك الحالي من هذا الفصل وتحتفظ بصور النهايات المفتوحة.','This replaces progress from the chosen chapter onwards. Ending stills stay in your collection.')+'</p>'+
     action('accept',t('ابدأ','Start'),'primary')+action('return',t('إلغاء','Cancel'),'soft')]
@@ -429,7 +457,8 @@ function dialogPage(id){
     const n=Number(id.at(-1)), art=endings[n][2]
     return [t(...endings[n]),'<div class="gallery">'+picture(art)+'</div>'+action('return',t('الفصول','Chapters'),'soft')]
   }
-  const essay=t('أنت في شقّة إيفلين. راقب الممرّ والعمارة المقابلة. افتح الدفتر لمراجعة الأدلة والأدوات.','You’re locked in Evelyn’s apartment. Watch the landing and the windows across the street. Your journal holds clues and tools.')
+  const essay=recap()+(view?.goal?' '+t(...view.goal):'')
+
   return [t(...chapter(s)), '<p>'+essay+'</p><div class="pause-options">'+
     action('close',icon('play')+t('تابع','Resume'),'primary')+
     newGameButton()+
@@ -553,6 +582,12 @@ function select(id){
   if(id==='exit-tape'){exitTape();return}
   if(id==='close'){closePanel();return}
   if(id==='return'){goBackPanel();return}
+  if(id==='hear-intro'&&s&&!playing){
+    opening='preview'
+    playing=true
+    render()
+    return
+  }
   if(id==='start'){
     if(untouched())fresh()
     else if(s.at==='ending')selectChapter(0)
@@ -714,7 +749,7 @@ document.addEventListener('click',e=>{
   if(el){
     if(el.disabled)return
     if(refresh())return
-    if(playing&&view?.kind!=='knock')sound.play('tap')
+    if(playing&&!['knock','intro'].includes(view?.kind))sound.play('tap')
     select(el.dataset.action)
   }else if(!panel.open&&view?.kind==='talk'&&e.target.closest('#screen')&&!getSelection()?.toString())advance()
 })

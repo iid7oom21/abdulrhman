@@ -59,9 +59,9 @@ export function knocking(box,view,s,t,sound,commit,save,reduced,art){
   const head=document.createElement('section')
   head.className='knock-copy'
   const dial=document.createElement('bdi')
-  dial.dir='ltr'
+  dial.dir=last?'ltr':'auto'
   dial.className='knock-time'
-  dial.textContent=last?'05:11 → 03:09':'03:09'
+  dial.textContent=last?'05:11 → 03:09':t('إيفلين · داخل الشقّة','Evelyn · Inside the flat')
   const status=document.createElement('h2')
   const hint=document.createElement('p')
   const picks=document.createElement('div')
@@ -84,8 +84,8 @@ export function knocking(box,view,s,t,sound,commit,save,reduced,art){
   function say(title,subtitle=''){
     status.textContent=title;hint.textContent=subtitle
   }
-  const words=()=>say(t('دقّ على الباب ثلاث مرّات','Knock three times'),
-    !hits.length?t('باب شقّتك مقفول من برّا.','Someone locked you in.'):
+  const words=()=>say(t('اضغط على الباب ثلاث مرّات','Tap the door three times'),
+    !hits.length?t('عشان يسمعك اللي في الممرّ ويفتح لك.','Get someone in the hall to let you out.'):
       hits.length===1?t('باقي دقّتين.','Two more.'):t('باقي دقّة.','One more.'))
   function show(i,point,reply,quiet=false){
     const [x,y]=point
@@ -128,30 +128,38 @@ export function knocking(box,view,s,t,sound,commit,save,reduced,art){
     layer.dataset.phase='decide'
     if(last){
       art('wireHand')
-      say(t('دقّاتي… من قبل ساعتين.','My knocks. Two hours ago.'),
-        t('يد ثانية تمتدّ للسماعة.','Another hand reaches for the phone.'))
+      say(t('هذي دقّاتي قبل ساعتين.','My knocks, two hours ago.'),
+        t('أقدر أحذّر نفسي. بس يد الردّاد تسبقني للسماعة…','I can warn myself. The Repeater reaches for the receiver…'))
       choose('knock-back',t('أدقّ الرابعة','Knock a fourth time'),view.next,true)
       choose('stay-quiet',t('أسحب يدي','Pull away'),{to:'itsKnock',note:'letIt'})
     }else{
-      say(t('الرابعة جت من وراك.','That fourth knock came from behind you.'))
-      choose('look-out',t('أطالع من عين الباب','Look through the peephole'),view.next,true)
-      choose('turn-back',t('ألتفت','Turn around'),{to:'firstBack',note:'otherHand'})
+      dial.textContent=t('إيفلين · الشقّة ١٧','Evelyn · Apartment 17')
+      say(t('أحد في الممرّ قلّد دقّاتي الثلاث.','Someone copied my three knocks.'),
+        t('بس الرابعة… من التلفون وراي!','Three from the hall. A fourth from the phone behind me!'))
+      choose('look-out',t('أشوف مين برا من عين الباب','Check the peephole'),view.next,true)
+      choose('turn-back',t('ألتفت للتلفون','Turn to the phone'),{to:'firstBack',note:'otherHand'})
     }
   }
   function repeat(i=0){
     if(i===0){
       clear()
       layer.dataset.phase='reply'
-      if(!visitor)say(last?t('الخطّ التاسع متّصل بشقّتي.','Line Nine is connected to my flat.'):t('أحد يردّ عليك…','Someone knocks back…'))
+      if(last)say(t('الخطّ التاسع رجّعني لبداية الليلة.','Line Nine takes me back to the start of the night.'))
+      else if(!visitor){
+        dial.textContent=t('الممرّ · خلف الباب','Hall · Outside the door')
+        say(t('أحد يدقّ من برّا…','Someone knocks back…'),t('نفس دقّاتي!','Those are my knocks!'))
+      }
     }
     show(i,hits[i],true)
     if(i<2)clock.later(hits[i+1][2],()=>repeat(i+1))
     else if(last)clock.later(680,decide)
     else if(!visitor)clock.later(860,()=>{
       layer.dataset.phase='fourth'
+      dial.textContent=t('داخل الشقّة · وراي','Inside the flat · Behind me')
+      art('phone')
       show(3,[50,35],true)
       if(!reduced())layer.classList.add('shock')
-      say(t('أربع؟','Four?'))
+      say(t('دقّة من التلفون!','A knock from the phone!'))
       clock.later(650,decide)
     })
   }
@@ -172,7 +180,7 @@ export function knocking(box,view,s,t,sound,commit,save,reduced,art){
   function echo(){
     hit.remove()
     layer.dataset.phase='wait'
-    if(!visitor)say(last?t('صوت على الخطّ.','A sound on the line.'):t('اسمع…','Listen…'))
+    if(!visitor)say(last?t('صوت على الخطّ.','A sound on the line.'):t('ثلاث دقّات.','Three knocks.'))
     clock.later(last||visitor?360:590,repeat)
   }
   if(hits.length===3)echo()

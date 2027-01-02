@@ -1,5 +1,5 @@
-import { gear,inventory } from './apartment.js?v=apartment-1'
-import { action,icons,icon,portrait,actors } from './view.js?v=apartment-1'
+import { gear,inventory } from './apartment.js?v=evelyn-1'
+import { action,icons,icon,portrait,actors } from './view.js?v=evelyn-1'
 
 icons.focus='M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
 icons.nearer='M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6M7 10h6M10 7v6'

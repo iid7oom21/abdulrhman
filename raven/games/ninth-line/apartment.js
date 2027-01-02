@@ -15,7 +15,7 @@ const lastDoors=[
 ]
 const firstWindows=[
   place(17,52,'غرفة النوم','Bedroom',['الشاشة تشوّش مع كل طقّة من الباب. واحد. اثنين. ثلاث.','Static rolls up the TV with each knock. One. Two. Three.'],'wire'),
-  place(53,49,'المطبخ','Kitchen',['فيرا تلوّح لي من المطبخ. ليه تأشّر على اللي ورائي؟','Vera waves at me from her kitchen. Why is she pointing behind me?'],'twice','vera'),
+  place(53,49,'المطبخ','Kitchen',['فيرا جارتي تلوّح لي من المطبخ. قاعدة تكتب تحذير على الزجاج.','My neighbour Vera waves from her kitchen. She’s writing a warning on the window.'],'twice','vera'),
   place(83,54,'الراديو','Radio',['الراديو مضيء. قبل العاصفة شلت بطارياته بنفسي.','The radio is on. I took its batteries out before the storm.'],'tune')
 ]
 const shiftedWindows=[
