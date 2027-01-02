@@ -81,7 +81,16 @@ test('First room, clickable scenery, Eden and puzzle state survive a phone reloa
     const kind=await page.locator('#game').getAttribute('data-mode')
     if(kind==='puzzle')break
     if(kind==='talk')await button(page,'advance').tap()
-    else await page.locator('.pocket .suggest').tap()
+    else if(kind==='watch'){
+      if(await page.locator('.peep').count())await button(page,'focus-2').tap()
+      await button(page,'observe').tap()
+    }else if(kind==='still'){
+      await button(page,'listen-in').tap()
+      await button(page,'hold').tap()
+      await page.locator('[data-phase=rest]').waitFor()
+      await button(page,'hold').tap()
+      await button(page,'survive').tap()
+    }else await page.locator('.pocket .suggest').tap()
   }
   await mode(page,'puzzle')
   await button(page,'input-1').tap()

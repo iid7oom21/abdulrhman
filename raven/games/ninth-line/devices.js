@@ -32,7 +32,7 @@ export const devices = {
   splice:[
     ['رتّب شريط البث','Splice the tape'],
     ['انقر القصاصات بالترتيب. كل توقيت محفور من بداية البكرة.','Tap the strips in order. The notches count time from the start of the reel.'],
-    ['القصاصة القصيرة تحت اللاصق كانت قبل جملة ريم الأولى.','The short strip under the adhesive came before Reem’s first line.'],
+    ['القصاصة القصيرة تحت اللاصق كانت قبل جملة إيفلين الأولى.','The short strip under the adhesive came before Evelyn’s first line.'],
     ['رتّب من أقرب وقت للصفر حتّى آخر ثانية. انقر على قطعة مركّبة عشان تفكّها.','Sort by elapsed time starting nearest zero. Tap an assembled strip to remove it.'],
     ['البكرة تقفز إلى الوراء. راجع التوقيت.','The reel jumps backwards. Check the times.']
   ],
@@ -64,8 +64,8 @@ export const strips=[
   ['00:18','اكتمل إخلاء','Evacuation of'],
   ['00:03','تجربة','Drill'],
   ['00:36','الطريق السفلي آمن','The lower road is safe'],
-  ['00:09','هنا ريم سالم','This is Reem Salem'],
-  ['00:27','شِعب الغيم','Shib Al Ghaim complete']
+  ['00:09','هنا إيفلين كارتر','This is Evelyn Carter'],
+  ['00:27','غرايمور','Greymoor complete']
 ]
 export const blocked=[0,7,15]
 export const stops=[12,5,14,3]

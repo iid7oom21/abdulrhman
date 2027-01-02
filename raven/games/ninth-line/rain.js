@@ -4,7 +4,7 @@ export function storm(canvas) {
   const ctx=canvas.getContext('2d')
   if(!ctx)return {set(){},close(){}}
   let shown=false,art='',req=0,prev=0
-  const rain=['maskGlass','palm','title','locked','ridge','exchange','mansour','lift','bus','hilal','stay','mask']
+  const rain=['maskGlass','palm','title','locked','overrun','ridge','flood','vera','courtShift','courtLast','exchange','mansour','lift','bus','hilal','stay','mask']
   const drops=Array.from({length:126},()=>({x:Math.random(),y:Math.random(),s:.25+Math.random()*.8,a:Math.random()*6.29}))
   function draw(ms){
     if(!shown)return
@@ -17,6 +17,16 @@ export function storm(canvas) {
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     else ctx.clearRect(0,0,w,h)
     const window=rain.includes(art)
+    const interior=['locked','overrun'].includes(art)
+    const pane=interior?document.querySelector('.art-'+art):null
+    const bounds=pane?.getBoundingClientRect()
+    const base=canvas.getBoundingClientRect()
+    if(bounds){
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(bounds.left-base.left+bounds.width*.065,bounds.top-base.top,bounds.width*.215,bounds.height*.44)
+      ctx.clip()
+    }
     ctx.lineWidth=1
     for(const p of drops){
       if(window){
@@ -32,6 +42,7 @@ export function storm(canvas) {
         ctx.fillRect(p.x*w+Math.sin(p.a+ms*.0006)*15,p.y*h,p.s*2,p.s*2)
       }
     }
+    if(bounds)ctx.restore()
   }
   function set(active,name) {
     art=name

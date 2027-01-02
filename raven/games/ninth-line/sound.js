@@ -63,6 +63,52 @@ export function audioRoom() {
   const play=what=>{
     if(!ready||!enabled||hidden||!what)return
     switch(what) {
+      case 'heartBeat':
+        for(const beat of [0,.16]){
+          tone(beat?95:124,.22,safe?.075:.15,beat,'sine',38,.012)
+          hiss(135,.19,.32,beat)
+        }
+        break
+      case 'silence': hiss(360,.24,.25);tone(135,.82,.072,0,'sine',58,.13);break
+      case 'release': hiss(670,1.12,.13,.04,-.1);hiss(385,1.8,.14,.25,.1);break
+      case 'unspool':
+        for(let i=0;i<11;i++){hiss(1340-i*50,.092,.24,.11*i+i*i*.004,i*.12-.65)}
+        tone(205,1.82,.039,0,'triangle',89,.22)
+        break
+      case 'footfall':
+        for(const [i,d] of [0,.59,1.15,1.61].entries()){
+          const pan=.8-i*.38
+          hiss(245,.29,.22+i*.085,d,pan)
+          hiss(1230,.12,.07+i*.015,d+.11,pan)
+          tone(117,.21,.069+i*.025,d,'triangle',52,.007,pan)
+        }
+        break
+      case 'pocket': for(let i=0;i<3;i++)hiss(390+i*430,.24,.14,i*.107,i*.1-.1);break
+      case 'lens': hiss(890,.2,.12);tone(162,.11,.082,.09,'triangle',105);break
+      case 'keys': for(let i=0;i<6;i++){tone(555+170*i,.055,.041,i*.096,'triangle',205);hiss(1320,.055,.17,i*.096)}break
+      case 'lift':
+        hiss(160,.93,.4);tone(75,.95,.062,0,'triangle',58,.19)
+        for(const [i,f] of [740,1484,1110].entries())tone(f,1.57,.06/(i+1),.25,'sine',0,.008,.25)
+        break
+      case 'horn':
+        for(const f of [174.61,220,261.62])tone(f,1.9,.043,.14,'triangle',f*.964,.12,.25)
+        break
+      case 'shutter':
+        for(const d of [0,.083]){hiss(1670,.11,.34,d);tone(334,.19,.11,d,'square',78)}
+        hiss(590,.74,.22,.21);tone(313,.78,.03,.22,'triangle',460,.17)
+        break
+      case 'snip': hiss(2300,.11,.35);hiss(520,.19,.19,.06);tone(1200,.33,.063,.018,'triangle',88);break
+      case 'flash':case 'beacon':
+        for(const time of what==='beacon'?[0,.89,1.27]:[0,.46]){
+          tone(312,.13,.1,time,'triangle',90)
+          tone(587,what==='beacon'&&!time?.89:.4,.047,time+.02,'sine',0,.037)
+          hiss(2010,.08,.12,time)
+        }
+        break
+      case 'tune':
+        hiss(1700,1.1,.13,.02,.6);tone(470,.79,.029,.05,'triangle',1034,.23,.3)
+        for(const [i,f] of [719,224,578].entries())tone(f,.13,.026,.27*i,'triangle',f*1.01)
+        break
       case 'tap': tone(850,.045,.055,0,'triangle',270);hiss(2400,.05,.105);break
       case 'plug': hiss(1090,.18,.3);tone(340,.14,.15,0,'triangle',80);tone(1220,.08,.06,.065);break
       case 'wire': for(let i=0;i<4;i++) hiss(1350+i*300,.16,.15,i*.135);tone(235,.62,.052,.1,'triangle',228);break
@@ -98,10 +144,30 @@ export function audioRoom() {
       case 'pulse': tone(160,.78,.23,0,'triangle',920);tone(775,.8,.118,.075,'sine',332);break
     }
   }
+  // Four small leitmotifs, separate from the environmental loop and
+  // timed puzzle notes. Let the last chord decay into the room tone.
+  function theme(name){
+    if(!ready||!enabled||hidden)return
+    const notes={
+      storm:[146.83,155.56,0,110,0,220,207.65,146.83],
+      glass:[293.66,440,0,349.23,329.63,0,246.94,220],
+      memory:[220,329.63,392,369.99,0,293.66,246.94,220],
+      horizon:[196,293.66,329.63,392,440,587.33,493.88,392]
+    }[name]
+    const pace=name==='storm'?.46:.63
+    for(const [i,f] of notes.entries()){
+      if(!f)continue
+      const t=i*pace,pan=i%2?.37:-.37
+      if(i%4===0)tone(f/2,4.4,.049,t,'sine',f*.501,.44,-pan)
+      tone(f,2.77,.062,t,'sine',0,.024,pan)
+      tone(2.002*f,.98,.019,t,'triangle',0,.008,pan)
+      tone(f*1.498,1.6,.021,t+pace*.66,'sine',0,.11,-pan)
+    }
+  }
   function tick() {
     if(!active||!enabled||!ready||hidden)return
     if(++ticks%7===0)hiss(1850,.19,.036,0,Math.random()*1.6-.8)
-    if(ticks%12===1){
+    if(!['puzzle','still'].includes(space)&&ticks%12===1){
       const scale=space==='ending'?[196,0,294,246.94,392,369.99,0,196]:[146.83,0,155.56,0,220,146.83,0,103.83]
       const f=scale[Math.floor(ticks/12)%scale.length]
       if(f){
@@ -144,5 +210,5 @@ export function audioRoom() {
     if(ready)ac.close().catch(()=>{})
     ac=null;ready=false
   }
-  return {set,play,beep,close,danger:n=>{alarm=n}}
+  return {set,play,beep,close,theme,danger:n=>{alarm=n}}
 }
