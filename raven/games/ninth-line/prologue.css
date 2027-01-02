@@ -1,0 +1,54 @@
+/* The picture stays full-bleed. Leave room for captions below the face on phones. */
+#game[data-mode=intro] #set::after{background:linear-gradient(#01080bc2,transparent 19%,transparent 47%,#03090c80 69%,#03090c 100%)}
+#game[data-mode=intro] #weather{mask-image:linear-gradient(#0009,transparent 76%)}
+#game[data-mode=intro] #hud .caption{font-size:clamp(1.06rem,2.38cqh,1.44rem);gap:.54em}
+#game[data-mode=intro] #hud bdi{font:600 .9em Plex,Arial,sans-serif;letter-spacing:.07em;color:#f6cc8d}
+#game[data-mode=intro] .bolt-lamps{display:none}
+#game[data-mode=intro] #set>.frame{mask-image:linear-gradient(#000 78%,transparent 100%)}
+.prologue{position:absolute;inset:0;overflow:hidden;text-shadow:0 1px 6px #000,0 1px 30px #000}
+.intro-text{position:absolute;bottom:max(10cqh,calc(var(--bottom) + 52px));inset-inline:var(--side);text-align:center}
+.intro-identity,.intro-actions,.intro-link,.intro-replay{display:flex;align-items:center;justify-content:center}
+.intro-identity{font-weight:600;font-size:clamp(1rem,2.6cqh,1.54rem);color:#ffcb86;gap:.6em}
+.intro-identity::before,.intro-identity::after{content:'';width:clamp(38px,7cqw,95px);height:1px;background:linear-gradient(90deg,transparent,#b68952,transparent)}
+.intro-identity i{width:.55em;aspect-ratio:1;border-radius:50%;background:#e65c41;box-shadow:0 0 10px #ea4c2da1}
+.intro-text p{font-weight:600;font-size:clamp(1.4rem,4.4cqh,3.25rem);line-height:1.5;text-wrap:balance;padding:.25em 0 .45em}
+.intro-actions{position:absolute;inset-inline:var(--side);bottom:var(--bottom);justify-content:flex-end;gap:8px}
+.intro-link,.intro-replay{min-height:44px;font-size:clamp(1rem,2.2cqh,1.33rem);gap:7px;color:#ffe0b8}
+.intro-link{padding:0 .7em;background:#030b0f78;border:1px solid #efb77470;border-radius:6px}
+.intro-replay{margin-inline:auto}
+.intro-link:hover,.intro-replay:hover{color:#ffb654}
+.intro-link .icon,.intro-replay .icon{width:1.1em;height:1.1em}
+[dir=rtl] .intro-link .i-next{transform:scaleX(-1)}
+.caution .intro-replay+span{display:none}
+.intro-track{position:absolute;bottom:0;inset-inline:0;height:3px;background:#534a3b}
+.intro-track i{height:100%;display:block;background:#ffd18b;transform:scaleX(0);transform-origin:left}
+[dir=rtl] .intro-track i{transform-origin:right}
+@keyframes intro-expose{from{opacity:.38}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  :root:not([data-calm]) #game[data-mode=intro] #set>.frame{animation:intro-expose .32s ease-out}
+}
+@container(max-aspect-ratio:1/1){
+  #game[data-mode=intro] #set>.frame{width:max(100cqw,122.67cqh);height:max(56.25cqw,69cqh);top:34.5cqh}
+  #game[data-mode=intro] #set>.art-waiting{left:40%}
+  #game[data-mode=intro] #set::after{background:linear-gradient(#000b,transparent 17%,transparent 43%,#040c0f 69%)}
+  .intro-text{bottom:auto;top:63%}
+  .intro-text p{font-size:clamp(1.2rem,5.9cqw,2rem)}
+  .intro-actions{justify-content:center}
+  .intro-link{font-size:1rem}
+}
+@container(max-height:575px) and (max-aspect-ratio:1/1){
+  .intro-text{top:58%}
+  .intro-text p{font-size:1.14rem}
+}
+@container(max-height:490px) and (min-aspect-ratio:1/1){
+  .intro-text{bottom:calc(var(--bottom) + 44px)}
+  .intro-text p{font-size:clamp(1.05rem,5.1cqh,1.35rem);padding:0}
+  .intro-identity{font-size:.92rem}
+  .intro-link{min-height:41px}
+  #game[data-mode=intro] #set::after{background:linear-gradient(#000b,transparent 23%,transparent 42%,#03090cbb 60%,#03090c 100%)}
+  .intro-replay{min-height:34px}
+}
+@container(max-width:360px){
+  #game[data-mode=intro] #hud .caption{font-size:.92rem}
+  .intro-link{padding-inline:.46em;font-size:.91rem}
+}

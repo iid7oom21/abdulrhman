@@ -1,4 +1,4 @@
-import { observation } from './apartment.js?v=apartment-1'
+import { observation } from './apartment.js?v=evelyn-1'
 import { people, circuits, routes, endings } from './calls.js?v=apartment-1'
 
 // A save is a position, an inventory and a list of decisions. No live DOM,
@@ -23,16 +23,16 @@ export function chapter(s, n = s.ch) {
   ][n]
 }
 export const journal = {
-  otherMe:['خلف الباب · ٣:٠٩','Beyond the door · 03:09','ردّت عليّ من الممرّ بنفس دقّاتي. الرابعة من وراي، من عند التلفون. ليه حطّت إصبعها على فمها؟','Another me answered with my own knocks. A fourth came from the phone behind me. Why did she want me quiet?'],
-  otherHand:['خلفي · ٣:٠٩','Behind me · 03:09','دقّاتي الثلاث رجعت من الممرّ. الرابعة من وراي، من عند التلفون. لمحت على كتفي يد مو لي.','Three knocks came back from the hall. A fourth came from the telephone behind me. I caught a hand on my shoulder.'],
+  otherMe:['وجهي في الممرّ','My face in the hall','دقّيت ثلاث مرّات عشان أحد يفتح لي. وحدة بوجهي ردّت من الممرّ بنفس الدقّات. بعدها سمعت دقّة رابعة من تلفوني وراي.','I knocked three times for help. A woman with my face copied all three in the hall. Then a fourth came from the phone behind me.'],
+  otherHand:['يد عند التلفون','A hand by the phone','دقّيت ثلاث مرّات أطلب المساعدة. أحد قلّدني من الممرّ، ثم سمعت دقّة رابعة من تلفوني. شفت وحدة بمعطفي ويد على كتفها.','I knocked three times for help. Someone in the hall copied me. A fourth knock came from the phone. I saw my coat and a hand on its shoulder.'],
   warnSelf:['الدقّة الرابعة','The fourth knock','وصلت الخطّ التاسع بشقّتي قبل ساعتين. دقّيت على السماعة أحذّر نفسي. كنت أنا اللي سمعتها في البداية.','Line Nine reached my apartment two hours ago. I tapped the receiver to warn myself. It was me I heard at the start.'],
   letIt:['الدقّة الرابعة','The fourth knock','ما دقّيت. يد الردّاد نزلت على السماعة قبلي. من أول دقيقة في الشقّة وهو معي.','I held still. The Repeater tapped the receiver instead. It was in the room with me from the start.'],
   reply:['ومضتان','Two flashes','أجابت فيرا من خلف الستارة. المعطف الأصفر ما زال في المطبخ.','Vera answered from behind the curtain. The yellow coat stayed in the kitchen.'],
   evidence:['الصورة الوحيدة','One exposure','أنا في المصعد. البلاط مبلّل إلا تحت رجليّ. السماعة في الصورة بلا سلك.','Me, in the lift. The floor is wet except under my feet. There is no cord on the receiver.'],
   signal:['آخر إشارة','One last signal','ومضة طويلة، بعدها ومضتان. تحذير غرايمور من فيضان الطريق السفلي.','A long flash, then two short. Greymoor’s warning for a flooded road.'],
-  lock:['المزلاج','The bolt','ثلاث لمبات حمراء. كل واحدة تسحب تيارها من مشترك محبوس مثلي.','Three red lamps, each drawing power from someone trapped like me.'],
-  glass:['زجاج مسلّح','Wired glass','السلك يسدّ الشباك من داخل الزجاج. لمّا طرقت ردّت عليّ يد صفراء من برّا.','Wire runs inside the glass. A yellow sleeve knocked back from outside.'],
-  forecast:['نشرة قبل وقتها','A premature announcement','الساعة ٣ و٩ دقائق. صوتي يعلن انتهاء الإخلاء عند الخامسة واثنتي عشرة دقيقة.','It is 03:09. My voice announces an all-clear at 05:12.'],
+  lock:['قفل الطوارئ','Emergency lock','ثلاث لمبات حمراء على قفل بابي. السلك اللي يغذّيها راجع لبدّالة الطوارئ.','Three red lamps on my door. The cable that powers them leads back to the emergency switchboard.'],
+  glass:['تحذير فيرا','Vera’s warning','فيرا جارتي في العمارة المقابلة شافت وحدة تشبهني عند بابي. حذّرتني من فتح الباب.','Vera lives across the street. She saw someone who looks like me at my door and warned me to keep it shut.'],
+  forecast:['الساعة ٥:١٢','The 05:12 call','صوتي أعلن انتهاء الإخلاء قبل موعده بساعتين. أمّي روث قالت إن قفل بابي مربوط بثلاثة خطوط. لازم أنقذ أصحابها.','My own all-clear arrived two hours early. Mum says my door lock is wired to three lines. I have to rescue the people on them.'],
   wire:['بطاقة الصيانة','Service tag','كل خط علوي يكمل تسعة مع خط سفلي. اترك ٤ و٥ مفصولين.','Each top number and its bottom partner must add to nine. Leave 4 and 5 empty.'],
   record:['خطوط الأمان','Safety circuits','محطة التلفريك ٢، الفخّار ٥، الحافلة ٧. عند فكّ القفل أدر القرص بترتيب السجل هذا.','Cable station 2, pottery 5, bus 7. Dial in this ledger order when unlocking the door.'],
   paradox:['نسختان من الغرفة','Two rooms','جسدي لا يزال على الكرسي. صرت أشوف عبر النحاس. لا أقدر أطلع من هنا بصوت أحد غيري.','My body is still in the chair. I can see through copper now. I cannot escape in someone else’s voice.'],
@@ -111,18 +111,18 @@ export function scene(s) {
       ['reem','أحاول ألفّ المقبض. فيه يد تلفّه من الجهة الثانية… بنفس رجفة يدي. مين واقف عند باب شقّة ١٧؟','I try the handle. Someone on the other side turns it with the very same tremor as my hand. Who’s outside number 17?','bolt','knock']
     ],'room')
     case 'firstEye': return talk('outside',[
-      ['reem','هذي أنا. ليه تأشّر لي أسكت؟','That’s me. Why is she telling me to keep quiet?','outside','breath']
+      ['reem','اللي قلّدت دقّاتي واقفة برا… لها نفس وجهي! تأشّر لي أسكت.','The woman who knocked back is right outside. She has my face! She’s telling me to keep quiet.','outside','breath']
     ],'room')
     case 'firstBack': return talk('backHere',[
-      ['reem','أنا عند الباب. كيف أشوف ظهري؟','I’m at the door. How can I see my own back?','backHere','wire']
+      ['reem','أنا عند الباب. مين اللي لابسة معطفي عند التلفون؟ وش هاليد على كتفها؟','I’m at the door. Who’s wearing my coat by the phone? Whose hand is on her shoulder?','backHere','wire']
     ],'room')
     case 'room': {
       const target = !read('lock') ? 'door' : !read('glass') ? 'window' : !phone ? 'phone' : !cabinet ? 'drawer' : !book ? 'log' : 'board'
       const aim = {
-        door:['راقب الممرّ من عين الباب','Look through the peephole'],
-        window:['راقب العمارة المقابلة من الشباك','Watch the flats across the street'],
-        phone:s.knocks?['تفقّد الهاتف الأحمر','Check the red phone']:['اطلب النجدة من الهاتف الأحمر','Call for help on the red phone'],
-        drawer:['فتّش درج الملفات','Search the filing drawer'],
+        door:read('otherMe')?['شوف وين راحت من عين الباب','Check the peephole. Where did she go?']:['شوف مين برا من عين الباب','Check who’s outside through the peephole'],
+        window:['نادِ جارتك فيرا من الشبّاك','Signal your neighbour Vera at the window'],
+        phone:s.knocks?['الهاتف الأحمر يرنّ. شوف مين يتّصل','The red phone is ringing. Check the caller']:['اطلب النجدة من الهاتف الأحمر','Call for help on the red phone'],
+        drawer:['خذ أدوات أمّك من درج الملفات','Get Mum’s tools from the filing drawer'],
         log:['اقرأ سجلّ الخطوط','Read the line register'],
         board:['أعد توصيل البدّالة','Reconnect the board']
       }[target]
@@ -146,7 +146,7 @@ export function scene(s) {
     }
     case 'door':
       if(s.knocks)return talk('bolt',[
-        ['reem',read('otherMe')?'اختفت. في أحد يتنفّس تحت الباب.':'اليد اختفت. أسمع نَفَس تحت الباب.',read('otherMe')?'She’s gone. Someone’s breathing under the door.':'The hand is gone. I hear breathing under the door.','gap','breath']
+        ['reem',read('otherMe')?'اختفت من الممرّ… بس أسمعها تتنفّس تحت الباب.':'الممرّ فاضي… بس أسمع أحد يتنفّس تحت الباب.',read('otherMe')?'She’s gone from the hall. But I can hear her breathing under the door.':'The hall is empty. But I can hear someone breathing under the door.','gap','breath']
       ],'listenDoor')
       return talk('bolt',[
       ['reem','ثلاث لمبات فوق المزلاج. السلك يمتدّ من تحت الباب ويرجع للبدّالة.','Three lamps on the bolt. The wire goes under the door and back to the switchboard.','bolt','bolt'],
@@ -157,8 +157,8 @@ export function scene(s) {
     case 'listenLine': return {kind:'still',bg:'hunter',id:'line',next:'reverse'}
     case 'window':
       if(s.knocks)return talk('palm',[
-        ['vera','فيرا تكتب على البخار «لا تفتحين له». تمسحها. «لها».','Vera writes in the mist. “Don’t let him in.” She wipes it away. “Her.”','vera','twice'],
-        ['reem','كفّ على القزاز من برّا. أنا في الرابع.','A hand on the outside. I’m four floors up.','palm','knock']
+        ['vera','«إيفلين، لا تفتحين! شفت وحدة تشبهك عند بابك».','“Evelyn, keep the door shut! I saw your double in the hall.”','vera','twice'],
+        ['reem','الحين فيه كفّ على شبّاكي من برّا. أنا في الدور الرابع!','Now there’s a hand outside my window. I live on the fourth floor!','palm','knock']
       ],goRoom('glass'))
       return talk('palm',[
       ['vera','تكتب فيرا بإصبعها على بخار الشباك. «لا تفتحي له». تمسح آخر حرف وتكتب «لها».','Vera writes in the condensation. “Don’t open it for him.” She rubs out the last word. “Her.”','vera','twice'],
@@ -169,13 +169,15 @@ export function scene(s) {
       return talk('title',[
         ...(flags('declined')?[['reem','قفلت الخطّ. يد من تحت المكتب رفعت السماعة.','I hang up. A hand under the desk picks up.','wireHand','bolt']]:[]),
         ['unknown','هنا إيفلين كارتر. الخامسة واثنتا عشرة دقيقة. تمّ الإخلاء.','Evelyn Carter speaking. 05:12. Evacuation complete.','phone','wire'],
-        ['reem','هذا صوتي… وباقي ساعتين على المكالمة.','That’s my voice. Two hours from now.','title'],
-        ['nawal','بنتي اسمعيني. السيل حاصر ثلاثة. أنقذيهم تنطفي لمبات القفل.','Sweetheart, listen. The flood trapped three people. Save them to put out the lights on the lock.','nawal','rain'],
-        ['ninth',flags('declined')?'حتى لو ما رديتِ يا إيفلين… أنا أردّ عنك.':'عندكم ثمانية خطوط. شكرًا إنك رديتِ على التاسع.',flags('declined')?'If you don’t answer, Evelyn, I will.':'You have eight lines. Thank you for answering the ninth.','phone','breath']
+        ['reem','هذا صوتي! الحين ثلاث وتسع دقايق. كيف وصلني اتّصال من بعد ساعتين؟','That’s my voice! It’s only 03:09. How did a call reach me from two hours ahead?','title'],
+        ['nawal','إيفلين، معك أمّك. أنا تحت عند المولّد. السيل حاصر ثلاثة من أهل القرية.','Evelyn, it’s Mum. I’m downstairs by the generator. Three villagers are trapped in the flood.','nawal','rain'],
+        ['nawal','كل لمبة على قفل بابك مربوطة بخطّ واحد منهم. أنقذي الثلاثة عشان ينفتح.','Each lamp on your lock is wired to one of their lines. Rescue all three to open your door.','bolt'],
+        ['nawal','أدواتي في الدرج. وتذكّري، عندك ثمانية خطوط بس.','My tools are in the drawer. Remember, the board only has eight lines.','kit'],
+        ['ninth',flags('declined')?'أنا الخطّ التاسع يا إيفلين. إذا ما رديتِ، أردّ عنك.':'إيفلين… شكرًا إنك ردّيتي على الخطّ التاسع.',flags('declined')?'This is Line Nine, Evelyn. If you don’t answer, I will.':'Evelyn… thank you for answering Line Nine.','phone','breath']
       ],goRoom('forecast'))
     case 'phone':
       if(s.knocks)return talk('phone',[
-        ['reem','رقمي يتّصل فيني.','My own number is calling me.','phone','ring']
+        ['reem','رقم المتّصل… هذا رقم شقّتي!','The number calling me… that’s my own apartment!','phone','ring']
       ],null,[
         ['أردّ','Answer',{to:'incoming',flag:'answered'}],
         ['أقفل الخطّ','Hang up',{to:'incoming',flag:'declined'}]
@@ -206,9 +208,9 @@ export function scene(s) {
     ],goRoom('record'))
     case 'wire': return puzzle('locked','wire','connected')
     case 'connected': return talk('locked',[
-      ['nawal','اتبعي خطاكِ داخل السلك. جسمك باقٍ على الكرسي.','Follow your footsteps into the wire. Your body stays in that chair.','locked','wire'],
-      ['reem','من وين تعرفين هذا كلّه؟','How do you know all this?'],
-      ['nawal','لأنّي للحين أشوفني في هالغرفة يوم أغمّض عيوني.','Because every time I close my eyes, I’m still in that room.']
+      ['nawal','اختاري خطّ واتبعي صوت صاحبه. جسمك يبقى في الشقّة، وصداك يمشي داخل السلك.','Choose a line and follow the caller’s voice. Your body stays here. Your echo travels through the wire.','locked','wire'],
+      ['reem',s.knocks?'يمّه، مين اللي قلّد دقّاتي عند الباب؟':'يمّه، مين اللي تكلّم من الخطّ التاسع؟',s.knocks?'Mum, who copied my knocks at the door?':'Mum, who was that on Line Nine?'],
+      ['nawal','نسمّيه الردّاد. يسكن الخطّ التاسع. يبدأ بدقّاتك، بعدها يسرق صوتك ووجهك.','We call it the Repeater. It lives on Line Nine. First your knocks, then your voice and your face.','nawal']
     ],{to:'hub',flag:'connected'})
     case 'hub': {
       const n=order.length
@@ -244,9 +246,9 @@ export function scene(s) {
       hint:['اختر القصّافة بمقبضها العازل.','Choose the cutters with the insulated grips.']}
     case 'visitor':
       if(s.knocks?.length===3)return talk('near',[
-        ['sound','ثلاث دقّات. نفس الوقفات. نفس الأماكن.','Three knocks. Same pauses. Same spots.','knockDoor'],
+        ['sound','الردّاد يكرّر دقّات إيفلين الثلاث من الممرّ. نفس الوقفات. نفس الأماكن.','The Repeater copies Evelyn’s three knocks in the hall. Same pauses. Same spots.','knockDoor'],
         ['unknown','إيفلين… علّميني الرابعة وأقدر أطلع.','Evelyn… Teach me the fourth and I can get out.','near','alarm'],
-        ['reem','تطلع؟ هي أصلاً برّا.','Get out? She’s already outside.','outside','breath']
+        ['reem','يبغى يطلع من الخطّ التاسع. عشان كذا يحاول يقلّدني.','It wants out of Line Nine. That’s why it’s trying to copy me.','outside','breath']
       ],'double')
       return talk('near',[
       ['sound','دقّة عند المصعد. دقّة عند شقّة ١٨. الدقّة الثالثة على عيني.','One tap by the lift. A second by 18. The third on my eye.','hallShift','footfall'],
@@ -381,8 +383,8 @@ export function scene(s) {
     }
     case 'mother': return talk('nawal',[
       ['nawal','رجع من الخطوط الثلاثة '+['ولا صوت.','صوت واحد.','صوتين.','كل صوت لصاحبه.'][mimic],['None of our callers made it.','One voice made it back.','Two voices made it back.','All three voices made it back.'][mimic]],
-      ['reem','أنا للحين في الغرفة. وش اللي ورا الباب؟','I’m still in my room. What’s behind that door?'],
-      ['nawal','أنا. أنا اللي قاعدة أدقّ عليك من تحت. يدك على ماسورة التدفئة؟','Me. I’ve been knocking from downstairs. Put a hand on the heating pipe.'],
+      ['reem','يمّه… أسمع دقّتين من تحت الأرض. هذي بعد من الردّاد؟','Mum… Two taps under the floor. Is that the Repeater again?'],
+      ['nawal','هالمرّة أنا. أدقّ على ماسورة التدفئة من غرفة المولّد. حطّي يدك عليها.','This time it’s me. I’m tapping the heating pipe from the generator room. Feel it.'],
       ['sound','تدقّ دقّتين، تستنى، ثم تدقّ مع نبضي. لعبتنا يوم كنت أخاف من الرعد.','Two taps. A pause. Then she taps in time with my pulse. Our game when I was afraid of thunder.','pipe','twice'],
       ['nawal','جرّبي تشغّلين المولّد الاحتياطي من عندك. النشرة اللي سمعتيها بتطلع مع أوّل ضو.','Start the backup generator through my line. That bulletin you heard goes out at first light.']
     ],'power')
@@ -472,11 +474,11 @@ export function scene(s) {
     case 'dial': return puzzle('unlock','dial',s.knocks?.length===3?'ringBack':'broadcast')
     case 'ringBack': return {kind:'knock',bg:'reverseDoor',returning:true,next:{to:'myKnock',note:'warnSelf'}}
     case 'myKnock': return talk('outside',[
-      ['reem',read('otherMe')?'سمعت نفسي أهمس «هذي أنا». كنت أقول لها تسكت.':'سمعت نفسي تلتفت. اليد على كتفي… كانت توصل للتلفون.',read('otherMe')?'I hear myself whisper “That’s me.” I was telling her to be quiet.':'I hear myself turn. That hand on my shoulder was reaching for the phone.',read('otherMe')?'outside':'backHere','release'],
-      ['reem','الدقّة اللي خوّفتني أول الليل… أنا اللي دقّيتها.','That fourth knock that scared me at three… I made it.','phone','wire']
+      ['reem','الخطّ التاسع وصّلني بتلفون شقّتي الساعة ثلاث وتسع. أسمع الردّاد يقلّد دقّاتي من الممرّ.','Line Nine put me through to my flat at 03:09. I can hear the Repeater copying my knocks in the hall.','reverseDoor','release'],
+      ['reem','أنا اللي دقّيت الرابعة على السماعة. كنت أحذّر نفسي من اللي برا.','I made the fourth knock on the receiver. I was warning myself about the thing outside.','phone','wire']
     ],'broadcast')
     case 'itsKnock': return talk('wireHand',[
-      ['reem','رفعت يدي عن السماعة. نزلت يد ثانية.','I pulled my hand away. Another one came down.','wireHand'],
+      ['reem','سحبت يدي. الردّاد دقّ على السماعة بدالي. هذي الدقّة الرابعة اللي سمعتها أول الليل!','I pulled back. The Repeater struck the receiver for me. That’s the fourth knock I heard at the start!','wireHand'],
       ['echo','طول الليل تراقبين الباب. وأنا على كتفك.','All night you watched the door. I was on your shoulder.','backHere','breath']
     ],'broadcast')
     case 'broadcast': return talk('title',[

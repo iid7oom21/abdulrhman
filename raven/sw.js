@@ -5,7 +5,7 @@ const CORE_ASSETS = ['./', './index.html', './content.html', './manifest.json'];
 const scope = new URL(self.registration.scope);
 const prefix = CACHE_NAME + ':' + scope.pathname + ':';
 // Start generated shell (node scripts/pwa-snapshot.mjs)
-const REVISION = '91cc543b86f38412';
+const REVISION = '85fe8094450add45';
 const SHELL = [
   "../assets/film/raven-wings-tall.webp",
   "../assets/film/raven-wings-wide.webp",
@@ -45,7 +45,7 @@ const SHELL = [
   "./assets/home-files.js?v=home-3",
   "./assets/home-games.js?v=ninth-1",
   "./assets/home-library.js?v=ninth-1",
-  "./assets/home.js?v=ninth-2",
+  "./assets/home.js?v=evelyn-1",
   "./assets/home/covers.js?v=moon-1",
   "./assets/home/eden.webp",
   "./assets/icon-192.png",
@@ -67,7 +67,7 @@ const SHELL = [
   "./assets/raven-obsidian-noir.css?v=wings-1",
   "./assets/raven-reading.css?v=moon-1",
   "./assets/raven-refinement-v2.js?v=hall-3",
-  "./assets/raven-visual-home.js?v=ninth-2",
+  "./assets/raven-visual-home.js?v=evelyn-1",
   "./assets/reading-controls.css?v=moon-1",
   "./assets/screen-privacy.js",
   "./assets/screening.js?v=hall-3",
