@@ -69,6 +69,7 @@ export default function performanceRoom(ui){
   function syncTime(){const e=w.controls.querySelector('[data-practical=time]');if(e){e.value=time;e.nextSibling.value=time;}}
   function controls(){
     const rows=[],primary=el('div',null,'pra-row');
+    w.canvas.dataset.crew=s.phase==='done'?'win':'step';
     w.canvas.hidden=s.phase==='pass';w.canvas.parentElement.hidden=s.phase==='pass';
     if(s.phase==='pass'){
       const start=button('watch',t('افتح العرض للمشاهد','Open the viewer’s screening'),()=>{s.phase='viewer';time=0;change();});start.className='pra-main';

@@ -93,6 +93,7 @@ export function mountMicrocase(config) {
       hints.append(element('p', (i + 1) + '. ' + t(...copy)));
     });
     if (envelope.hints) root.append(hints);
+    context.scene?.(envelope.result?(envelope.result.correct?'win':'danger'):envelope.hints?'clue':'play');
     if (envelope.result) {
       const result = element('section', null, 'mc-result');
       result.tabIndex = -1; result.dataset.focusKey = 'mc-result'; result.setAttribute('aria-label', t('نتيجة التحقيق', 'Investigation result'));

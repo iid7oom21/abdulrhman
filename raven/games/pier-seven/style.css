@@ -223,3 +223,25 @@ select { width: min(60%, 16rem); background: #122637; text-align: start }
   #circuit { width: min(100%,77svh) }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important } }
+
+#crew{width:min(790px,100%);margin-inline:auto}
+#crew:has(+.home){width:min(1080px,100%)}
+#crew .rs-drawer{grid-template-columns:minmax(130px,34%) minmax(0,1fr)}
+#crew .rs-art,#crew .rs-setting{aspect-ratio:2;align-self:center;border-radius:5px;width:100%;height:auto;min-height:0}
+#crew .rs-setting{width:clamp(150px,26%,200px)}
+#crew .rs-tip{font-size:.99rem}
+#crew .rs-mood{display:inline;margin-inline-start:.55em}
+#crew .rs-head{padding:7px 10px}
+#crew .rs-report{font-size:1.05rem}
+@container(max-width:540px){
+  #crew .rs-head{grid-template-columns:auto minmax(0,1fr) minmax(0,31%) auto;gap:5px 8px;padding:7px}
+  #crew .rs-setting{width:100%;display:block}
+  #crew .rs-mood{margin:0}
+  #crew .rs-report{font-size:1rem}
+  #crew .rs-case{grid-column:4;font-size:.92rem;padding-inline:7px}
+  #crew .rs-name{font-size:1rem}
+}
+@container(max-width:315px){
+  #crew .rs-head{grid-template-columns:auto minmax(0,1fr) minmax(0,27%) auto;gap:5px}
+  #crew .rs-mood{font-size:.75rem}
+}

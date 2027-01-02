@@ -1,3 +1,4 @@
+import {partner} from '../partners.js'
 import { CASES, pad } from './catalog.js'
 import { saveCase, loadCase, wins, recordWin, progressCase, mountNotes, journal, ranks, rankFor, award } from './archive.js'
 import { el, line, num, button, link, picture, tag, row, stack, details, listen } from './ui.js'
@@ -79,12 +80,22 @@ export function mountCases(root,id=0){
   const foot=row(reset,details('فرضية عن هذا التحدّي',notes))
   const caution=el('small')
   shell.append(panel,status,foot,caution)
+  // The two watch scenes have one switch for both the soundscape and the
+  // companion's closing music. A restart keeps that switch where it was.
+  let watchMuted=false
+  const crew=partner(panel,id,meta.cover,null,watch[id]?()=>!watchMuted:undefined)
+  function muteWatch(value){
+    watchMuted=value
+    if(value)crew.audio.silence()
+  }
   function clear(){
     for(const fn of disposers.splice(0))fn()
     audio.stop()
   }
   function restart(){
     finished=false
+    crew.resetInk()
+    crew.express('ready')
     state={}
     saveCase(id,null)
     foot.replaceChildren(reset,details('فرضية عن هذا التحدّي',notes))
@@ -95,11 +106,15 @@ export function mountCases(root,id=0){
     Object.assign(state,patch)
     if(!saveCase(id,state))caution.textContent='التخزين المحلي غير متاح. سيبقى التقدّم حتى تغلق الصفحة.'
   }
-  function say(text){status.textContent=text}
+  function say(text,mood='step'){
+    status.textContent=text
+    if(text)crew.express(mood)
+  }
   function win(message){
     if(finished||disposed)return
     finished=true
     clear()
+    crew.express('win')
     recordWin(id)
     const rank=rankFor(wins().length)
     const next=CASES.slice(0,23).find(c=>c.id>id&&!wins().includes(c.id))||CASES.slice(0,23).find(c=>!wins().includes(c.id))
@@ -121,7 +136,7 @@ export function mountCases(root,id=0){
     say('')
     const moveFocus=panel.contains(document.activeElement)
     panel.replaceChildren()
-    games[id]({id,meta,state,save,run,say,win,panel,audio,restart,
+    games[id]({id,meta,state,save,run,say,win,panel,audio,restart,react:crew.express,watchMuted,muteWatch,
       add:(...nodes)=>panel.append(...nodes),
       later:(fn,ms)=>{const t=setTimeout(fn,ms);disposers.push(()=>clearTimeout(t))},
       every:(fn,ms)=>{const t=setInterval(fn,ms);disposers.push(()=>clearInterval(t))},
@@ -133,5 +148,5 @@ export function mountCases(root,id=0){
     }
   }
   run()
-  return ()=>{disposed=true;clear();audio.close()}
+  return ()=>{disposed=true;clear();audio.close();crew.destroy()}
 }

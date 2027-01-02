@@ -54,6 +54,15 @@ export function input(hint) {
   return field
 }
 
+// Frames are a local 3 × 4 film strip. Keep story text outside the art so it
+// remains legible at large type sizes and with high contrast enabled.
+export function still(frame,label,large=false){
+  const art=el('span','rn-still')
+  art.setAttribute('aria-hidden','true')
+  art.style.backgroundPosition=(frame%3)*50+'% '+Math.floor(frame/3)*100/3+'%'
+  return el('div','rn-film'+(large?' rn-closeup':''),art,el('span','rn-line',label))
+}
+
 export function table(g, photo) {
   const root = el('div', 'rn-table')
   root.dir = 'rtl'
@@ -108,8 +117,9 @@ export function table(g, photo) {
   }
   function retry(hint, reset) {
     g.tone(126,.16)
-    g.say(hint)
-    show(card(tag('محاولة أخرى'),note(hint)))
+    g.say(hint,'danger')
+    if(g.id>=51&&g.id<=60)show(still(10,'محاولة أخرى',true),note(hint))
+    else show(card(tag('محاولة أخرى'),note(hint)))
     g.actions(['جرّب مجددًا', () => {
       g.actions()
       reset()

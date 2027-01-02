@@ -353,13 +353,49 @@ const audio = (()=>{
     staticFilter.frequency.setTargetAtTime(other?1400:2400, ac.currentTime, 0.3);
   }
   function tone(freq, dur, type='sine', vol=0.15, when=0){
-    if (!ac || !prefs.sound) return;
+    if (!ac || !prefs.sound || document.hidden) return;
     const o = ac.createOscillator(), g = ac.createGain(); o.type=type; o.frequency.value=freq;
     const t0 = ac.currentTime + when; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
     o.connect(g).connect(master); o.start(t0); o.stop(t0+dur+0.05);
   }
+  // Variations on Adam’s five-note theme. Keep the score out of the music-box puzzle.
+  const themes={
+    ch1:[220,329.63,349.23,246.94,220],
+    ch2:[196,293.66,311.13,185,146.83],
+    ch3:[174.61,261.63,277.18,196,164.81],
+    dawn:[220,329.63,369.99,277.18,440,329.63,220],
+    stay:[220,329.63,349.23,246.94,233.08,246.94],
+    echo:[220,329.63,349.23,246.94,220,196,185],
+    memory:[440,659.25,698.46,493.88,440]
+  };
+  let lastBeat=-Infinity;
+  function theme(key){
+    if(!prefs.sound||!ac)return;
+    const notes=themes[key];
+    notes.forEach((f,i)=>{
+      const delay=i*.46+(i>2?.29:0);
+      tone(f,1.55,'sine',.064,delay);
+      tone(f*2.003,.54,'triangle',.013,delay);
+      if(i===0||i===notes.length-1)tone(f/2,2,'sine',.061,delay);
+    });
+  }
+  function pulse(distance,still){
+    if(!ac||!prefs.sound||prefs.reduce||distance>310||document.hidden)return;
+    const urgency=1-Math.max(0,distance)/310;
+    if(ac.currentTime-lastBeat>.98-.51*urgency){
+      lastBeat=ac.currentTime;
+      const g=(.025+.057*urgency)*(still?.76:1);
+      tone(86,.21,'triangle',g);
+      tone(68,.24,'sine',g,.14);
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(!ac)return;
+    if(document.hidden)ac.suspend().catch(()=>{});
+    else if(prefs.sound)ac.resume().catch(()=>{});
+  });
   return {
-    resume, setSound, setStatic,
+    resume, setSound, setStatic, theme, pulse,
     click(){ tone(620, 0.06, 'triangle', 0.05); },
     pickup(){ tone(880, 0.25, 'sine', 0.08); tone(1320, 0.3, 'sine', 0.05, 0.08); },
     wrong(){ tone(110, 0.4, 'sawtooth', 0.06); },
@@ -479,7 +515,7 @@ addEventListener('pagehide', ()=>{
 
 // ---------- game logic ----------
 let shapes = [];
-let caption = null, captionUntil = 0;
+let caption = null, captionUntil = 0, captionArt=0;
 let fade = 0, fadeDir = 0, fadeCb = null;
 let shiftFlash = 0;
 let hidden = false;
@@ -494,7 +530,26 @@ function spawnShapes(){
   shadowNear = shadowPassed = false;
   shapes = room().shapes.map(s=>({ x:s.x, min:s.min, max:s.max, speed:s.speed, dir:-1, phase:Math.random()*6 }));
 }
-function setCaption(text, secs=5){ caption = text; captionUntil = time + secs; say(text); }
+const objects={letter:11,receipt:4,calendar:5,drawing:6,map:7,tape1:8,tape2:9,clinic:10,confession:11,shoe:12,radio:13,key:14};
+const speakers={letter:0,tape1:3,tape2:2,drawing:2,confession:0,clinic:0};
+function tile(frame=0,wide=false){
+  const columns=wide?3:4;
+  const pic=el('span',wide?'ah-still':'ah-face');
+  pic.setAttribute('aria-hidden','true');
+  pic.dataset.frame=frame;
+  pic.style.backgroundPosition=(frame%columns)*100/(columns-1)+'% '+Math.floor(frame/columns)*100/(columns-1)+'%';
+  return pic;
+}
+function setCaption(text, secs=5, frame=G.other?1:0){
+  caption=text; captionArt=frame;
+  captionUntil=time+secs; say(text);
+}
+function subtitle(node,text,frame){
+  if(!node||(node.textContent===text&&node.dataset.frame===String(frame)))return;
+  node.dataset.frame=frame;
+  node.replaceChildren();
+  if(text)node.append(tile(frame),el('span','ah-words',text));
+}
 function hasItem(i){ return G.items.includes(i); }
 
 function enterRoom(id, spawn){
@@ -533,6 +588,7 @@ function interact(){
     if (s.item==='shoe') setCaption(L(['حذاء أحمر صغير، مبلل، موضوع في منتصف الطريق. مقاس طفل.','A small red shoe, wet, set in the middle of the road. A child\'s size.']), 6);
     if (s.item==='radio') { setCaption(L(['راديو جيب قديم. يعمل بلا بطارية. ومن بين التشويش… صوت ينادي باسمك.','An old pocket radio. Playing without batteries. And through the static… a voice calling your name.']), 6); audio.voice(); }
     if (s.item==='key') setCaption(L(['مفتاح صغير عليه بطاقة: غرفة الموسيقى.','A small key tagged: music room.']), 5);
+    captionArt=objects[s.item];
     saveGame(); updateHud(); return;
   }
   if (s.type==='note') { if (!G.notes.includes(s.note)) G.notes.push(s.note); saveGame(); openNote(s.note); return; }
@@ -574,7 +630,7 @@ function toggleHide(){
   if (hidden){ hidden=false; updateHud(); return; }
   const near = room().hides.some(h=>Math.abs(h-G.x)<110);
   if (!near){ setCaption(shapes.length ? t('stealth') : L(['لا يوجد مكان للاختباء هنا.','Nowhere to hide here.']), 5); return; }
-  hidden = true; setCaption(t('hidden'), 3); updateHud();
+  hidden = true; setCaption(t('hidden'), 3,1); updateHud();
 }
 
 function caught(){
@@ -589,7 +645,7 @@ function caught(){
     shadowNear = shadowPassed = false;
     cam = cameraTarget();
     updateHud();
-    setCaption(t('caught') + ' ' + t('stealth'), 7);
+    setCaption(t('caught') + ' ' + t('stealth'), 7,15);
   });
 }
 
@@ -605,6 +661,8 @@ function showChapter(ch){
   scr.dataset.card = CHAPTERS[ch].card;
   const c = CHAPTERS[ch][prefs.lang];
   scr.append(el('p','ah-sub', c[0]), el('h2','ah-chapter', c[1]));
+  scr.append(tile(ch,true));
+  audio.theme(CHAPTERS[ch].card);
   const lines = chapterIntro[ch][prefs.lang];
   for (const ln of lines) scr.append(el('p','ah-warn', ln));
   scr.append(button(prefs.lang==='en'?'Continue':'تابع', ()=>{
@@ -636,6 +694,8 @@ function renderPlay(){
   hud.append(left, right);
   ui.append(hud);
   const cap = el('div','ah-caption'); cap.id='ah-caption'; ui.append(cap);
+  const memory=tile(4,true);
+  memory.id='ah-hide-still'; memory.hidden=true; ui.append(memory);
   const pr = el('div','ah-prompt'); pr.id='ah-prompt'; pr.hidden = true;
   pr.setAttribute('role','status'); ui.append(pr);
   updateControls();
@@ -696,6 +756,11 @@ function openNote(id){
   openPanel(()=>{
     const n = NOTES[id]; const [title, text] = n[prefs.lang];
     const c = card(title);
+    const head=el('div','ah-contact');
+    head.append(tile(objects[id]));
+    if(speakers[id]!==undefined)head.append(tile(speakers[id]));
+    c.append(head);
+    if(n.kind==='tape')audio.voice();
     c.append(el('div', 'ah-note' + (n.kind==='tape'?' tape':''), text));
     const row = el('div','ah-row'); row.append(button(t('close'), closePanel, 'primary')); c.append(row);
     audio.pickup();
@@ -705,10 +770,24 @@ function openJournal(){
   if (mode!=='play' && mode!=='pause') return;
   openPanel(()=>{
     const c = card(t('journal'));
-    if (G.items.length){ c.append(el('p','ah-small', t('items') + ': ' + G.items.map(i=>L(ITEM_NAMES[i])).join(prefs.lang==='en'?', ':'، '))); }
+    if (G.items.length){
+      c.append(el('p','ah-small',t('items')));
+      const tools=el('div','ah-objects');
+      for(const item of G.items){
+        const prop=el('span','ah-object');
+        prop.append(tile(objects[item]),el('span',null,L(ITEM_NAMES[item])));
+        tools.append(prop);
+      }
+      c.append(tools);
+    }
     if (!G.notes.length) c.append(el('p',null,t('journalEmpty')));
     const list = el('ul','ah-list');
-    for (const id of G.notes){ const li = el('li'); li.append(button(NOTES[id][prefs.lang][0], ()=>openNote(id))); list.append(li); }
+    for (const id of G.notes){
+      const li=el('li'), entry=button(NOTES[id][prefs.lang][0],()=>openNote(id));
+      entry.prepend(tile(objects[id]));
+      li.append(entry);
+      list.append(li);
+    }
     c.append(list);
     c.append(el('p','ah-small', saveStatus()));
     const row = el('div','ah-row'); row.append(button(t('close'), closePanel, 'primary')); c.append(row);
@@ -738,6 +817,7 @@ function marksPanel(){
 function codePanel(){
   const digits = [0,0,0];
   const c = card(t('needCode'));
+  c.append(tile(1,true));
   c.append(el('p','ah-small', t('locked')));
   const wrap = el('div','ah-code');
   digits.forEach((d,i)=>{
@@ -763,7 +843,7 @@ const SYMBOLS = { ar:['الموجة','القمر','الطائر'], en:['Wave','M
 function musicPanel(){
   const cur = [0,0,0];
   const c = card(L(['صندوق الموسيقى','The music box']));
-  c.append(el('p','ah-small', t('musicHint')));
+  c.append(tile(5,true),el('p','ah-small', t('musicHint')));
   const wrap = el('div','ah-code');
   cur.forEach((d,i)=>{
     const col = el('div','ah-digit');
@@ -788,13 +868,13 @@ function musicPanel(){
 function cliffhanger2(){
   if (G.flags.cliff2) return;
   G.flags.cliff2 = true;
-  setTimeout(()=>{ if (mode==='play') { audio.voice(); setCaption(L(['من الراديو: «الباب اللي قفلتيه يا سلمى… انفتح من الداخل.»','From the radio: "The door you locked, Salma… it opened from the inside."']), 7); } }, 7500);
+  setTimeout(()=>{ if (mode==='play') { audio.voice(); setCaption(L(['من الراديو: «الباب اللي قفلتيه يا سلمى… انفتح من الداخل.»','From the radio: "The door you locked, Salma… it opened from the inside."']), 7,2); } }, 7500);
 }
 
 function clockPanel(){
   let h = 12, m = 0;
   const c = card(L(['ساعة المنارة','The lighthouse clock']));
-  c.append(el('p','ah-small', t('clockHint')));
+  c.append(tile(2,true),el('p','ah-small', t('clockHint')));
   const face = el('p',null,'12:00'); face.dir='ltr'; face.style.fontSize='3rem'; face.style.textAlign='center'; face.style.margin='6px 0';
   const upd = ()=>{ face.textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0'); };
   const wrap = el('div','ah-code');
@@ -821,6 +901,8 @@ function finalPanel(){
 }
 function endingChoices(){
   const c = card(L(['المقعد','The bench']));
+  c.append(tile(3,true));
+  audio.theme('memory');
   c.append(el('p',null,L(['على المقعد مكان فارغ بحجم طفل. الراديو يهمس بثلاثة أشياء يمكنك فعلها.','On the bench, an empty space the size of a child. The radio whispers three things you could do.'])));
   const opts = el('div','ah-opts');
   const dawn = button(L(['ضعي الحذاء الأحمر على المقعد وانتظري الفجر','Put the red shoe on the bench and wait for dawn']), ()=>{
@@ -841,6 +923,8 @@ function finish(id){
   ui.replaceChildren();
   const scr = el('div','ah-screen solid');
   const [name, text] = ENDINGS[id][prefs.lang];
+  audio.theme(id);
+  scr.append(tile({dawn:6,stay:7,echo:8}[id],true));
   scr.append(el('p','ah-sub', t('theEnd')), el('h2','ah-chapter', name));
   const p = el('p','ah-warn', text); p.style.whiteSpace='pre-line'; scr.append(p);
   scr.append(el('p','ah-small', t('endingsTitle') + ': ' + G.seenEndings.map(e=>ENDINGS[e][prefs.lang][0]).join(prefs.lang==='en'?', ':'، ')));
@@ -968,7 +1052,7 @@ function playIntro(done){
     const sec = (performance.now()-introStart)/1000;
     let cur = '';
     for (const [at, txt] of lines) if (sec>=at) cur = txt;
-    cold.textContent = cur;
+    subtitle(cold,cur,sec<2.2?13:2);
     if (sec >= INTRO_LEN) { skipIntro(); return; }
     introTimer = requestAnimationFrame(tick);
   };
@@ -1393,26 +1477,35 @@ function update(dt){
     // patrol pass even in a corridor without a physical hiding spot.
     const concealed = hidden || (!G.light && !moving);
     if (d < reach && fadeDir === 0) {
-      if (concealed) shadowPassed = true;
+      if(concealed){
+        if(!shadowPassed)setCaption(L(['وقف بجانبك. انتظري حتى تبتعد الخطوات.','It stopped beside you. Wait for the steps to fade.']),3,1);
+        shadowPassed=true;
+      }
       else caught();
     }
   }
   if (!shadowNear && nearest < 290) {
     shadowNear = true;
-    if (G.light && !hidden && fadeDir === 0) setCaption(t('near'), 4);
+    if (fadeDir===0){
+      if(G.light&&!hidden)setCaption(t('near'),4,1);
+      else setCaption(L(['خطوته الجاية عندك. لا تتحرّكي.','One more step and it’s here. Don’t move.']),4,1);
+    }
   }
   if (shadowPassed && nearest > 90) {
     shadowPassed = false;
-    setCaption(t('safe'), 3);
+    setCaption(t('safe'), 3,0);
   }
   if (nearest > 340) shadowNear = false;
+  audio.pulse(nearest,hidden||(!G.light&&!moving));
   const level = hasItem('radio') || G.chapter>0 ? (nearest===Infinity ? 0.04 : Math.max(0.04, 1 - nearest/700)) : 0.02;
   audio.setStatic(level, G.other);
   const fill = document.getElementById('ah-static'); if (fill) fill.style.width = Math.round(level*100) + '%';
   // caption
   const cap = document.getElementById('ah-caption');
   const text = caption && time < captionUntil ? caption : '';
-  if (cap && cap.textContent !== text) cap.textContent = text;
+  subtitle(cap,text,captionArt);
+  const memory=document.getElementById('ah-hide-still');
+  if(memory)memory.hidden=!(hidden&&shadowNear&&nearest<200);
   updatePrompt();
 }
 

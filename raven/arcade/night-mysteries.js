@@ -1,4 +1,5 @@
-import {table,el,btn,tag,head,note,row,card,grid,floor,next,moves,arrow,pick,mix} from './night-kit.js'
+import {portrait} from '../late-night/scene-kit/scene.js'
+import {table,still,el,btn,tag,head,note,row,card,grid,floor,next,moves,arrow,pick,mix} from './night-kit.js'
 
 export const mysteries = [door,train,banquet,house,glance,found,service,shadow,radio,guest]
 
@@ -8,10 +9,15 @@ function door(g) {
     ['سلمى','١٤','◆','أزرق'], ['فواز','١٧','◉','أخضر'],
     ['نور','٢٢','◆','أخضر'], ['سامي','٢٨','✦','أزرق']
   ]
-  const badge = ([name,flat,seal,color]) => {
+  const residents={'سلمى':14,'فواز':15,'نور':12,'سامي':0}
+  const badge = ([name,flat,seal,color],visitor=false) => {
     const mark = head(seal)
     mark.style.color = color === 'أخضر' ? '#7ffabb' : '#6ebcff'
-    return card(mark,tag(name+' · '+flat),note('ختم '+color))
+    // A duplicate borrows the same face. Only the original visual clues
+    // matter, and the portrait never reveals a correct decision.
+    const id=card(portrait(residents[name]),mark,tag(name+' · '+flat),note('ختم '+color))
+    id.classList.add(visitor?'rn-visitor':'rn-id')
+    return id
   }
   let queue
   function start(){
@@ -29,10 +35,12 @@ function door(g) {
   function show(){
     if (!queue.length) return ui.win('أغلق الحارس المدخل ولم تتسلل أي نسخة. كلّ من عبر الباب طابق ختمه سجلّ السكان.',5)
     const visitor = queue[0]
-    ui.show(tag('طرق الباب · '+(6-queue.length)+' / 5'),badge(visitor),
-      head('سجل السكان'),grid(2,...tenants.map(badge)))
+    const beat=5-queue.length
+    ui.show(still(0,['ثلاث طرقات. لم يرنّ الجرس.','سمعتَ الباب يغلق. الطرق مستمر.','صوتك من خلف الباب يقول «افتح».','انطفأ نور الدرج.','آخر زائر. يده على المقبض.'][beat]),
+      tag('طرق الباب · '+(beat+1)+' / 5'),badge(visitor,true),
+      head('سجل السكان'),grid(2,...tenants.map(person=>badge(person))))
     g.say('طابق الاسم والشقة وشكل الختم ولونه، ثم قرّر.')
-    g.tone(122,.09,'triangle')
+    if(beat)g.moment(beat===4?'لا تتعجل. قارن الختم للمرة الأخيرة.':'لا تثق بالوجه وحده. النسخة تحمل الملامح نفسها.','knock',beat>=3)
     function decide(allow) {
       const honest = tenants.some(a=>a.every((x,k)=>x===visitor[k]))
       if (honest!==allow) return ui.retry(honest?'منعت ساكنًا يحمل ختمًا مطابقًا.':'دخلت نسخة تحمل بطاقة مزوّرة.',start)
@@ -50,7 +58,7 @@ function train(g){
   function start(){
     round=0
     signs=mix(['◯','◈','△','◉','◇','☾']).slice(0,5)
-    ui.show(head('محطة الانطلاق'),board(signs),note('احفظ رموز نوافذ الرصيف وترتيبها.'))
+    ui.show(still(1,'الحارس الذي أغلق الباب يقف الآن داخل عربتك.'),head('محطة الانطلاق'),board(signs),note('احفظ رموز نوافذ الرصيف وترتيبها.'))
     g.say('ستمر بخمس محطات. انزل عند أول تغيير، ثم كرّرها في الخط الثاني.')
     g.actions(['اركب القطار',line])
   }
@@ -71,10 +79,11 @@ function train(g){
       const i=pick([0,1,2,3])
       ;[display[i],display[i+1]]=[display[i+1],display[i]]
     }
-    ui.show(tag('الخط '+(round+1)+' · رصيف '+stop),board(display),
+    ui.show(still(1,['صوت المقصّ أول العربة.','تذكرة تُثقب في الظلام.','خطوات تقترب من مقعدك.','ظلّ خلف الزجاج.','يد على مسند مقعدك.'][stop-1]),tag('الخط '+(round+1)+' · رصيف '+stop),board(display),
       row(...Array.from({length:5},(_,i)=>el('span','rn-path'+(i<stop?' lit':'')))))
     g.tone(390,.3)
     g.say('إذا تبدّل ترتيب رمزين انزل، وإلا ابق في القطار.')
+    g.moment(stop>2?'تسمع وقع حذائه. راقب النوافذ ولا تلتفت.':'ما زال الحارس يعدّ الركاب. راقب الترتيب.',stop===3?'walk':'bell',stop>2)
     function decide(exit){
       if(exit!==(stop===target))return ui.retry(exit?'الرموز لا تزال كما كانت.':'فاتت المحطة، تبدّل رمزان.',start)
       if(!exit)return arrive()
@@ -91,6 +100,7 @@ function train(g){
 
 function banquet(g){
   const ui=table(g,'echo-last-seat')
+  const guests={'عمر':3,'سحر':14,'زيد':15,'هند':12}
   let night=0, count=4, seats, chosen, order
   function setup(){
     order=mix(['عمر','سحر','زيد','هند'])
@@ -115,19 +125,25 @@ function banquet(g){
       },name?'is-on':'')
       const a=2*Math.PI*i/count
       seat.style.cssText='position:absolute;transform:translate(-50%,-50%);left:'+(50+37*Math.sin(a))+'%;top:'+(50-37*Math.cos(a))+'%;width:25%;padding:4px'
+      if(name)seat.prepend(portrait(guests[name]))
       dinner.append(seat)
     })
     const waiting=order.slice(1).sort().filter(n=>!seats.includes(n))
-    ui.show(tag('المقاعد · '+count+'   |   الضيوف · 4'),dinner,
+    ui.show(still(2,['أربعة يتعشّون. من أين يأتي صرير الكرسي؟','ظهر مقعد خامس. لا تضع عليه اسمًا.','يتحرك كرسيان تحت المائدة. يدا الضيوف فوقها.'][night]),tag('المقاعد · '+count+'   |   الضيوف · 4'),dinner,
       note('بدءًا من الأعلى مع عقارب الساعة، بلا فراغات'),
       head(order.join(' ثم ')),
-      row(...waiting.map(n=>btn(n,()=>{chosen=n;draw()},chosen===n?'is-on':''))))
+      row(...waiting.map(n=>{
+        const key=btn(n,()=>{chosen=n;draw()},chosen===n?'is-on':'')
+        key.prepend(portrait(guests[n]))
+        return key
+      })))
     g.say(chosen?'اختر مقعدًا لـ'+chosen:'اختر اسمًا ثم كرسيًا. اضغط على الجالس لإعادته.')
     g.actions(['قدّم العشاء',()=>{
       if(!order.every((name,i)=>seats[i]===name)) return g.say('راجع ترتيب المقاعد بدءًا من الأعلى.')
       if(++night===3)return ui.win('يتوقف صرير الخشب. بقي كرسيان لا اسم لهما.',3)
       count++
       setup()
+      g.moment('صار على المائدة مقعد آخر. الأربعة لم يرفعوا عيونهم.','chill',true)
     }])
   }
   setup()
@@ -156,9 +172,10 @@ function house(g){
       },i===pos?'is-on':adjacent.includes(i)?'is-go':'locked')
       return cell
     })
-    ui.show(tag('مفاتيح '+keys+' / 2 · خطوات '+turns),head(room.name),plan,
+    ui.show(still(3,['ثلاثة أبواب تمرّ من مكان الباب الذي جئت منه.','صوت معدن خلف الجدار. معك مفتاح واحد.','يدور القفل بنفسه. أين المخرج؟'][keys]),tag('مفاتيح '+keys+' / 2 · خطوات '+turns),head(room.name),plan,
       note('● أنت   ·   ✦ علامة   ·   ⇱ مخرج معلّم'))
     g.say('علّم الغرف وزر المربعات المجاورة حتى تجمع مفتاحين وتصل للمخرج. يتحرك الصف التالي مع كل خطوة.')
+    if(turns&&room.name==='خزنة فارغة')g.moment('خذ علامة على المكان قبل أن يبتعد الصف عنك.','gear')
     g.actions([room.marked?'امسح العلامة':'ضع علامة',()=>{room.marked=!room.marked;enter()}])
   }
   enter()
@@ -175,7 +192,7 @@ function glance(g){
     draw()
   }
   function draw(){
-    ui.show(tag('التغيّر '+look+' / 3   ·   اكتشاف '+hits+' / 2'),
+    ui.show(still(4,changed<0?'في الزجاج، شخص يقف وراء كتفك.':'توقفت الخطوات. أي غرض لم يكن هنا؟'),tag('التغيّر '+look+' / 3   ·   اكتشاف '+hits+' / 2'),
       grid(4,...objects.map((v,i)=>{
         const prop=btn(head(v),()=>{
           if(changed<0) return g.say('أدر ظهرك أولًا.')
@@ -198,14 +215,16 @@ function glance(g){
       if(!look)g.say('احفظ الرموز. اكتشف تغيّرين خلال ثلاث محاولات.')
       g.actions(['أدر ظهرك',()=>{
         g.actions()
-        ui.show(head('◌'),tag('خُطى خلفك…'))
+        const words=['وقع قدمين…','خطوة واحدة تفصلك عنه…','صمتٌ تامّ.'][look]
+        ui.show(still(4,words,true))
+        g.moment(words,'walk',true)
         g.after(()=>{
           changed=pick(objects.map((_,i)=>i))
           objects[changed]=pick(['♜','♢','♬','✈','♧','☂','✿','☯','✉','☽','✸','♕','☁','❖','♣'].filter(x=>!objects.includes(x)))
           look++
           g.say('أي غرض تغيّر؟ اضغط موضعه.')
           draw()
-        },550)
+        },1480)
       }])
     }
   }
@@ -229,7 +248,9 @@ function found(g){
     if(!queue.length)return ui.win('عاد كل غرض إلى صاحبه في الزمن الصحيح. على رفّ الغد، لم تبقَ حتى المظلّة.',6)
     const target=queue[0]
     const shelf=goods.filter(item=>item[3]===day && queue.includes(item))
-    ui.show(tag('بلاغ '+(7-queue.length)+' / 6'),card(head(target[2])),
+    const speaker=portrait([12,13,15,1,6,0][goods.indexOf(target)])
+    ui.show(still(5,queue.length<3?'اليد الممدودة لا تظهر في زجاج الخزانة.':'تصل البلاغات قبل أن تضيع الأشياء.'),tag('بلاغ '+(7-queue.length)+' / 6'),
+      el('div','rn-witness',speaker,head('«'+target[2]+'»')),
       grid(3,...days.map((text,i)=>btn(text,()=>{day=i;display()},i===day?'is-on':''))),
       shelf.length?grid(2,...shelf.map(item=>btn(el('span','',head(item[1]),item[0]),()=>{
         if(item!==target)return g.say('رفض صاحب البلاغ هذا الغرض. اقرأ الوصف مجددًا.')
@@ -249,7 +270,8 @@ function service(g){
     draw()
   }
   function draw(){
-    ui.show(head('نقطة الأمان ٥'),...systems.map((s,i)=>{
+    const critical=systems.some(s=>s.v===1||s.v===9)
+    ui.show(still(6,critical?'صريرٌ حادّ. درجة واحدة تفصلك عن انقطاع التيار.':'يهمس صوت من شبكة التهوية بعكس ما تراه.'),head('نقطة الأمان ٥'),...systems.map((s,i)=>{
       const delta=Math.sign(5-s.v)*(s.liar?-1:1)
       return card(tag(labels[i]+' · '+s.v+' / 10'),
         row(...Array.from({length:10},(_,k)=>el('span','rn-path'+(s.v>k?' lit':'')))),
@@ -263,6 +285,7 @@ function service(g){
     g.tone(140+35*s.v,.1)
     if(!s.v||s.v===10)return ui.retry('انقطع التيار. أعد ضبط الطابق.',start)
     draw()
+    if(s.v===1||s.v===9)g.moment('نظرة أخيرة على المؤشر قبل الظلام.','chill',true)
     if(systems.every(s=>s.v===5))ui.win('استقر الطابق وتوقف التعميم المزيّف. اتّفقت العدّادات الثلاثة على رقم واحد، وبقي النور مضاءً.',3)
   }
   start()
@@ -278,7 +301,7 @@ function shadow(g){
     const delta=target%5-shade%5
     const hint=target===shade?'•':delta===0?(target>shade?'↓':'↑'):delta>0?'→':'←'
     const near=moves(pos,5).filter(i=>!walls.includes(i))
-    ui.show(tag('أثر '+(3-relics.length)+' / 3 · خطوة '+steps),floor(5,i=>{
+    ui.show(still(7,['الظل واقف. أنت الوحيد الذي يتحرك الآن.','هل تأخّر، أم كان يبحث عن شيء؟','بقي أثر. يدك عند خاصرتك، ويده تشير.'][3-relics.length]),tag('أثر '+(3-relics.length)+' / 3 · خطوة '+steps),floor(5,i=>{
       if(walls.includes(i))return el('div','','▧')
       const symbol=i===shade?'◐'+hint:i===pos?'●':near.includes(i)?'·':''
       return btn(symbol,()=>{
@@ -305,7 +328,7 @@ function radio(g){
     const choices=moves(pos,5)
     const forecast=pick(choices.filter(i=>i!==previous))
     const dir=arrow.findIndex((_,i)=>next(pos,i,5)===forecast)
-    ui.show(tag('FM  97.'+freq+' · عودات '+mistakes),head('«الآن سيتحرك '+arrow[dir]+'»'),
+    ui.show(still(8,['تعرف صوت المذيع. إنه صوتك.','سمعتَ صراخك قبل أن تفتح فمك.','آخر عودة. المذياع يكمل عنك الكلمات.'][mistakes]),tag('FM  97.'+freq+' · عودات '+mistakes),head('«الآن سيتحرك '+arrow[dir]+'»'),
       floor(5,i=>btn(i===pos?'◉':i===4?'⇱':i===forecast?'✧':'·',()=>{
         if(!choices.includes(i))return
         if(i===forecast){
@@ -314,6 +337,7 @@ function radio(g){
         } else pos=i
         if(pos===4)return ui.win('خرجت من نطاق البث. عند المخرج، خطوتَ خطوةً لم يسبقك صوت المذيع إليها.',Math.max(1,40-turns))
         turns++;freq=(freq+1)%10;broadcast()
+        if(i===forecast)g.moment('سمعك. لا تكرّر الخطوة التي يتنبّأ بها.','chill',true)
       },pos===i?'is-on':choices.includes(i)?'is-go':'locked')))
     g.say('انتقل إلى خانة مجاورة حتى تصل إلى ⇱. اتّباع صوت المذيع يعيدك للبداية. غيّر التردد لتبديل التوقع.')
     g.actions(['غيّر التردد',()=>{freq=(freq+1)%10;g.tone(211+freq*19);broadcast(forecast)}])
@@ -330,7 +354,7 @@ function guest(g){
   const rules=[[1,0],[3,2],[2,3],[4,4],[0,1],[5,5]]
   let night=0, first=-1
   function draw(){
-    ui.show(tag('ليلة '+(night+1)+' / 3'),...clues.slice(0,night+1).map(c=>note(c)),
+    ui.show(still(9,['على الكرسي أثر معطف مبتل.','عُزفت نغمة في الطابق المهجور.','يطلب المفتاح الأخير. لا تنسَ وصاياه.'][night]),tag('ليلة '+(night+1)+' / 3'),...clues.slice(0,night+1).map(c=>note(c)),
       grid(2,...order.map((id,i)=>btn(el('span','',tag(places[i]),head(furniture[id])),()=>{
         if(first===-1)first=i
         else { [order[i],order[first]]=[order[first],order[i]]; first=-1 }
@@ -342,6 +366,7 @@ function guest(g){
       first=-1
       if(++night===3)return ui.win('يرفع الضيف الغطاء ويبدأ بالعزف. عاد عازف الفندق بعد غياب ثلاثين عامًا.',3)
       draw()
+      g.moment('عودة أخرى. ما زالت نغمة واحدة ناقصة.','bell')
     }])
   }
   draw()

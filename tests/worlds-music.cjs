@@ -128,10 +128,16 @@ test('one song plays through the worlds', {timeout:240000}, async t => {
       const y = await frame.locator('html').evaluate(() => scrollY);
       // On a slow line the page builds itself well after it has loaded.
       await page.route(/late-night\/sims\/(?!main\.js)[\w-]+\.js/, async route => { await new Promise(done => setTimeout(done, 700)); await route.continue(); });
+      await page.route(/late-night\/scene-kit\/scene\.css/, async route => {
+        await new Promise(done => setTimeout(done, 450)); await route.continue();
+      });
       await page.reload(); await settled();
       assert.equal(await place(), 'late-night/echo-last-seat.html?lang=ar');
       assert.ok(await page.locator('.site-player').isVisible(), 'the player is back around the page');
       await page.waitForFunction(at => Math.abs(document.querySelector('#site-content').contentWindow.scrollY - at) < 3, y);
+      await frame.locator('.rs-guide').waitFor();
+      assert.ok(await frame.locator('.rs-guide').evaluate(el => getComputedStyle(el).containerType === 'inline-size'));
+      assert.ok(Math.abs(await frame.locator('html').evaluate(() => scrollY) - y) < 3);
       // The earlier entries still open their own pages.
       await page.goBack(); await page.waitForURL(url => url.pathname.endsWith('/late-night/')); await settled();
       await page.goBack(); await page.waitForURL(url => url.pathname.endsWith('/raven/')); await frame.locator('.worlds').waitFor();

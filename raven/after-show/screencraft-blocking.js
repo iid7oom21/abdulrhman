@@ -137,6 +137,7 @@ export function blocking(ui){
       lines.push(t('يتوقف المفتاح عند ','Key waits at ')+mark+' · '+t('أضف العلامة إلى مسار ','Add the mark to ')+t(...names[i+1]));
     }
     lines.push(t('مجموع مسافات المشي','Total walking distance')+' '+state.paths.reduce((sum,p)=>sum+p.reduce((v,id,j)=>v+(j?distance(id,p[j-1]):0),0),0).toFixed(1));
+    w.result.dataset.crew=model.events.length<2?'step':model.events.every(e=>e.visible)?'win':'danger';
     w.result.textContent=lines.join('\n');w.frame.setAttribute('aria-label',t('بروفة المداخل','Entrance rehearsal')+' · '+lines.join('. '));
   }
   function update(){model=rehearse(state.paths);save();render();w.seek(0);}

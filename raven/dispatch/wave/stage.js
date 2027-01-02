@@ -6,9 +6,10 @@ export function stage(root,api){
   root.innerHTML='<div class="ws"></div><div class="w-controls"></div><p class="w-answer" role="status"></p>';
   const board=q('.ws'),controls=q('.w-controls'),message=q('.w-answer');
   const on=(target,type,handler)=>target.addEventListener(type,handler,{signal});
-  const finish=(text,win=true)=>{
+  const finish=(text,win=true,feedback)=>{
     message.textContent=text;message.classList.toggle('solved',win);
     if(win)api.done();
+    else if(feedback)api.react?.(feedback);
   };
   function add(label,action,parent=controls){
     const button=document.createElement('button');
@@ -49,7 +50,7 @@ export function stage(root,api){
   function quiz(choices,answer,reason){
     choices.forEach((s,i)=>add(s,b=>{
       b.setAttribute('aria-pressed',String(i===answer));
-      finish(i===answer?reason:'راجع التفاصيل وجرّب قراءة أخرى.',i===answer);
+      finish(i===answer?reason:'راجع التفاصيل وجرّب قراءة أخرى.',i===answer,'danger');
     }));
   }
   return {q,all,board,controls,message,add,range,timer,sound,finish,quiz,scan,on};

@@ -29,13 +29,19 @@ test('one assistant loader with a real local path covers every non-redirect publ
     const tags = [...html.matchAll(/<script\b[^>]*data-raven-visitor-loader[^>]*>/g)];
     assert.equal(tags.length,1,page);
     const direct = tags[0][0].match(/src="([^"]+)"/);
-    // The home content guards its dynamic import to avoid loading a second guide in a frame.
-    if (!direct) {
-      assert.equal(page,'raven/content.html');
-      assert.match(html,/if \(window\.self === window\.top\) import\('\.\/assistant\/widget\.js'\)/);
+    // Embedded content delegates to its host so there is never a second guide.
+    let src = direct?.[1];
+    if (!src) {
+      assert.ok(['raven/content.html','raven/short-cases/content.html'].includes(page),page);
+      const guarded = html.match(/if \(window\.self === window\.top\) import\('([^']+)'\)/);
+      assert.ok(guarded,page);
+      src = guarded[1];
     }
-    const src = direct ? direct[1] : './assistant/widget.js';
-    assert.ok(fs.existsSync(path.resolve(siteRoot,path.dirname(page),src)),page);
+    // Pages uses versions in the search string. Only the URL path names the file.
+    const requested = new URL(src, 'https://raven.test/' + page);
+    assert.equal(requested.origin,'https://raven.test',page);
+    assert.equal(requested.pathname,'/raven/assistant/widget.js',page);
+    assert.ok(fs.statSync(path.join(siteRoot,requested.pathname)).isFile(),page);
   }
   assert.equal(eligiblePage('raven/terminal-preview/index.html','<head><meta http-equiv="refresh" content="0; url=../"></head><body></body>'),false);
   assert.equal(eligiblePage('raven/late-night/microcases-preview.html','<head></head><body></body>'),false);

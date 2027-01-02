@@ -182,7 +182,7 @@ export function mount(root,id,api){
   const box=s.q('.v-ask div');
   choices.forEach((text,i)=>s.add(text,b=>{
     b.setAttribute('aria-pressed',String(i===answer));
-    s.finish(i===answer?'قرار في مكانه. المدة الكلية '+digits(total)+' ثانية.':'فكّر في ما يشعر به المشاهد، لا في ما يسهّل التصوير.',i===answer);
+    s.finish(i===answer?'قرار في مكانه. المدة الكلية '+digits(total)+' ثانية.':'فكّر في ما يشعر به المشاهد، لا في ما يسهّل التصوير.',i===answer,'danger');
   },box));
   still(0);
   if(window.RavenInside?.plays())play.onclick();

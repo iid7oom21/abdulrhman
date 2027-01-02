@@ -2,6 +2,7 @@ import {
   answer, begin, board, channel, chart, circuit, createShift, desks, dispatch,
   frame, move, reflect, restoreShift, rotate, signals, strength
 } from './rules.js'
+import { crew } from './crew.js'
 import { project, waveform } from './sea.js'
 
 const $ = selector => document.querySelector(selector)
@@ -31,7 +32,7 @@ try { shift = restoreShift(localStorage.getItem(storage)) } catch { memoryOnly =
 if (!shift) shift = start()
 let view = ''
 let scope
-let audio, sound = false
+let companion, audio, sound = false
 let leaving = () => {}
 function save() {
   try { localStorage.setItem(storage, JSON.stringify(shift)) } catch { memoryOnly = true }
@@ -76,8 +77,8 @@ function refreshBar() {
   $('#sound').onclick = () => {
     audio ??= new AudioContext()
     sound = !sound
-    if (sound) { audio.resume().catch(() => {}); tone() }
-    else audio.suspend()
+    if (sound) { audio.resume().catch(() => {}); companion?.audio.unlock(); tone() }
+    else { audio.suspend(); companion?.audio.silence() }
     refreshBar()
     $('#sound').focus()
   }
@@ -89,6 +90,7 @@ function refreshBar() {
 
 function show(next, initial = false) {
   leaving()
+  companion?.destroy()
   leaving = () => {}
   scope?.abort()
   scope = new AbortController()
@@ -100,6 +102,7 @@ function show(next, initial = false) {
   refreshBar()
   main.className = next
   document.title = (name[next] ? name[next] + ' · ' : '') + title + ' | RAVEN'
+  companion=crew({host:$('#crew'),surface:main,desk:next,level:shift[next],sound:()=>sound,en,rescued:shift.rescued})
   if (next === 'home') home()
   else if (next === 'rescue') rescue()
   else if (shift[next] === 3) found(next)
@@ -147,6 +150,7 @@ function layout(text, content, after = '') {
   </section>`
 }
 function reply(text) {
+  companion.caution()
   $('#reply').textContent = text
   tone(205)
 }
@@ -230,6 +234,7 @@ function movie() {
   function seek(n) {
     draw(n)
     setPlay(false)
+    companion.update()
     $('#reply').textContent = ''
   }
   $('#before').onclick = () => seek(tick - 1)
@@ -327,6 +332,8 @@ function courier() {
       cell.setAttribute('aria-label', (Math.floor(i / 5) + 1) + ', ' + (i % 5 + 1) + ' · ' + tiles[symbol])
       cell.disabled = tile === '#'
     })
+    if(s.turns>=map.limit)companion.caution()
+    else companion.update()
     $('#reply').textContent = s.turns >= map.limit ? warnings.limit : ''
     $('#waypoint').dataset.markSpot = cells[s.at].dataset.mapPlace
     document.dispatchEvent(new Event('raven:pier'))
@@ -339,6 +346,7 @@ function courier() {
     if (next.won) return stageDone()
     update()
     if (next.carried !== s.carried) $('#reply').textContent = t('الرسالة معك. اتّجه للراية.', 'Letter collected. Head to the flag.')
+    if (next.bridge !== s.bridge || next.carried !== s.carried) companion.audio.play('gear')
     if (next.bridge !== s.bridge) $('#reply').textContent = t('فُتح الجسر.', 'Bridge opened.')
     tone(next.bridge !== s.bridge || next.carried !== s.carried ? 670 : 278, .16)
   }
@@ -378,6 +386,7 @@ function radio() {
     $('#tuner output').textContent = (Number(dial.value) / 10).toFixed(1) + ' MHz'
     $('#level').textContent = t('قوة الإشارة ', 'Signal ') + number(score) + '%'
     dial.setAttribute('aria-valuetext', $('#tuner output').textContent + ' · ' + $('#level').textContent)
+    companion.update()
     $('#reply').textContent = ''
     waveform(canvas, score, 0)
   }
@@ -412,7 +421,7 @@ function patch() {
   const jacks = pieces.map((_, i) => {
     const jack = document.createElement('button')
     jack.type = 'button'
-    jack.onclick = () => { pieces[i] = rotate(pieces[i]); $('#reply').textContent = ''; draw(); tone(292) }
+    jack.onclick = () => { companion.update(); pieces[i] = rotate(pieces[i]); $('#reply').textContent = ''; draw(); tone(292) }
     $('#circuit').append(jack)
     return jack
   })
@@ -452,6 +461,7 @@ function pulses() {
   const lamp = $('#lamp')
   function playCode() {
     clearTimeout(timer)
+    companion.update()
     $('#reply').textContent = ''
     let i = 0
     track.innerHTML = pattern('____')
@@ -475,6 +485,7 @@ function pulses() {
     $('#entry').innerHTML = pattern(entry.padEnd(4, '_'))
     $('#undo').disabled = !entry
     $('#short').disabled = $('#long').disabled = entry.length === 4
+    companion.update()
     $('#reply').textContent = ''
   }
   $('#short').onclick = () => { edit(entry + '.'); tone(648, .19) }

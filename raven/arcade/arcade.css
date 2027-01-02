@@ -71,3 +71,40 @@ h1,h2{font-family:RavenKufi,RavenText,sans-serif;font-weight:500;line-height:1.4
 /* Standalone games need the full touch surface. Keep the assistant below the stage. */
 body > [data-raven-visitor-widget] {width:min(1160px,100%);margin:20px auto}
 body > [data-raven-visitor-widget] .rvw-launcher {position:static}
+#round-story .rs-guide{margin:9px 0 14px}
+#round-story .rs-head{background:linear-gradient(90deg,#0b162d45,#091423e8 46%,#09131cdb),var(--rs-setting) center/cover}
+#round-story [data-rs-mood=danger] .rs-head{background:linear-gradient(90deg,#430d14aa,#310e12ea 56%,#160b13e0),var(--rs-setting) center/cover}
+#round-story #description{margin:0;font-size:1rem;line-height:1.45;text-wrap:pretty;max-width:none}
+#round-story .rs-face{width:68px}
+#round-story .rs-art{display:none}
+#round-story .rs-drawer{grid-template-columns:1fr}
+.round-win{height:120px;width:min(100%,410px);margin:auto auto 14px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:flex-end;padding:14px;border-radius:8px}
+.round-win .rs-face{width:90px}
+@media(max-width:580px){
+  #round-story .rs-face{width:48px}
+  #round-story .rs-guide{margin:6px 0 10px}
+  #round-story .rs-head{gap:5px 10px}
+  #round-story .rs-case{font-size:.96rem}
+  #round-story #description{font-size:.98rem}
+}
+
+.rn-film{display:flex;align-items:center;gap:12px;background:#040e1ccd;border-radius:6px;overflow:hidden;border:1px solid #aabbdb42;line-height:1.5;text-align:start}
+.rn-still{display:block;flex:none;width:min(43%,205px);aspect-ratio:2;background:#0c1421 url(../late-night/scene-kit/after-dark.webp) no-repeat;background-size:300% 400%}
+.rn-line{color:#ffdda4;flex:1;padding:5px 0;padding-inline-end:8px}
+.rn-closeup{display:grid;place-items:center;text-align:center;gap:0;max-width:508px;margin-inline:auto;width:100%}
+.rn-closeup .rn-still{width:100%}
+.rn-closeup .rn-line{padding:10px 8px}
+.round-light.round-win{position:relative;isolation:isolate;overflow:hidden}
+.round-light .rn-film{position:absolute;inset:0;z-index:-1;border:0;border-radius:0}
+.round-light .rn-line{display:none}
+.round-light .rn-still{position:absolute;top:50%;transform:translateY(-50%)}
+.rn-table .rn-card.rn-id{grid-template-columns:auto 1fr;align-items:center;gap:2px 8px}
+.rn-table .rn-id .rs-face{grid-row:1/4;width:clamp(40px,13vw,74px);justify-self:center}
+.rn-table .rn-id .rn-head{line-height:1}
+.rn-table .rn-card.rn-visitor{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;background:#0e1a25e0;border-color:#b18d5d}
+.rn-table .rn-visitor .rs-face{width:clamp(50px,17vw,88px)}
+.rn-table .rn-btn .rs-face{width:34px;margin:0 auto 2px}
+.rn-table .rn-row .rn-btn .rs-face{display:inline-block;vertical-align:middle;margin:0 0 0 6px}
+.rn-table .rn-witness{display:flex;align-items:center;justify-content:center;gap:10px}
+.rn-table .rn-witness .rs-face{width:54px}
+@media(max-width:380px){.rn-table .rn-card.rn-id{gap:2px 4px}.rn-table .rn-visitor{column-gap:6px}.rn-table .rn-tag,.rn-table .rn-note{font-size:.9rem}}

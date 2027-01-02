@@ -44,7 +44,7 @@ export function mount(root,id,api){
     cells.forEach((b,i)=>b.onclick=()=>{
       me=[i%tail.w,Math.floor(i/tail.w)];t++;
       const lost=tail.judge(me,t);
-      if(lost){s.finish(lost+' ابدأ من أول الشارع.',false);return reset()}
+      if(lost){s.finish(lost+' ابدأ من أول الشارع.',false,'danger');return reset()}
       if(t===tail.path.length-1){draw();cells.forEach(x=>x.disabled=true);return s.finish('وصل إلى وجهته وأنت خلفه ولم يلتفت إليك مرة.')}
       draw();
     });
@@ -81,7 +81,7 @@ export function mount(root,id,api){
       const light=360+310*Math.sin(clock*.85);
       if(go&&!over)x=Math.min(692,x+95*dt);
       if(hidden(x))safe=x;
-      if(!over&&!hidden(x)&&Math.abs(x-light)<62&&x>40){x=safe;s.finish('لمحك الكشّاف. عدت إلى آخر عمود.',false)}
+      if(!over&&!hidden(x)&&Math.abs(x-light)<62&&x>40){x=safe;s.finish('لمحك الكشّاف. عدت إلى آخر عمود.',false,'danger')}
       c.fillStyle='#0b0e13';c.fillRect(0,0,720,260);
       c.fillStyle='#17130f';c.fillRect(0,200,720,60);
       const beam=c.createLinearGradient(light-62,0,light+62,0);
@@ -113,14 +113,14 @@ export function mount(root,id,api){
     }
     s.on(pad,'pointerdown',()=>{
       if(state==='idle')return arm();
-      if(state==='wait'){clearTimeout(wait);state='idle';pad.textContent='ضغطت قبل الإشارة. ابدأ من جديد';return}
+      if(state==='wait'){api.react?.('danger');clearTimeout(wait);state='idle';pad.textContent='ضغطت قبل الإشارة. ابدأ من جديد';return}
       if(state!=='go')return;
       times.push(performance.now()-stamp);
       info.textContent='المحاولة '+digits(times.length)+' من ٥ · '+digits(Math.round(times.at(-1)))+' مللي ثانية';
       if(times.length<5)return arm();
       const avg=Math.round(times.reduce((a,b)=>a+b)/5);
       state='idle';pad.className='v-brake';pad.textContent='جولة جديدة';
-      s.finish(avg<=500?'متوسطك '+digits(avg)+' مللي ثانية. توقفت في الوقت.':'متوسطك '+digits(avg)+' مللي ثانية. تحتاج أقل من ٥٠٠ لتقف قبل الحاجز.',avg<=500);
+      s.finish(avg<=500?'متوسطك '+digits(avg)+' مللي ثانية. توقفت في الوقت.':'متوسطك '+digits(avg)+' مللي ثانية. تحتاج أقل من ٥٠٠ لتقف قبل الحاجز.',avg<=500,'danger');
       times.length=0;
     });
     s.on(pad,'keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();pad.dispatchEvent(new PointerEvent('pointerdown'))}});
@@ -144,9 +144,9 @@ export function mount(root,id,api){
       frame=requestAnimationFrame(loop);
     }
     s.add('ثبّت الدبوس',b=>{
-      if(Math.abs(pos-centre)>widths[pin]/2)return s.finish('انزلق الدبوس. أعد هذا الدبوس وحده.',false);
+      if(Math.abs(pos-centre)>widths[pin]/2)return s.finish('انزلق الدبوس. أعد هذا الدبوس وحده.',false,'danger');
       if(++pin===4){cancelAnimationFrame(frame);b.disabled=true;pins(4);return s.finish('أربعة دبابيس في مكانها. دار القفل.')}
-      set();s.finish('ثبت. المجال التالي أضيق.',false);
+      set();s.finish('ثبت. المجال التالي أضيق.',false,'step');
     });
     set();frame=requestAnimationFrame(loop);
     return ()=>cancelAnimationFrame(frame);
@@ -173,7 +173,7 @@ export function mount(root,id,api){
         if(n===3){
           s.controls.replaceChildren();
           s.add('مشهد جديد',round);
-          return s.finish(right===3?'ثلاث إجابات صحيحة. عينك تحفظ ما تراه.':'أصبت '+digits(right)+' من ٣. الشاهد الجيد يحتاج الثلاث.',right===3);
+          return s.finish(right===3?'ثلاث إجابات صحيحة. عينك تحفظ ما تراه.':'أصبت '+digits(right)+' من ٣. الشاهد الجيد يحتاج الثلاث.',right===3,'danger');
         }
         const [text,opts,ok]=qs[n];
         sheet(s,'<div class="v-note">'+text+'</div>');
@@ -258,7 +258,7 @@ export function mount(root,id,api){
     cases.forEach((b,i)=>b.onclick=()=>{
       if(busy)return;
       busy=true;cases[key].innerHTML=bag(true);cases[key].classList.add('on');
-      s.finish(i===key?'عينك لم تترك الحقيبة.':'المفتاح كان في حقيبة أخرى. جولة جديدة.',i===key);
+      s.finish(i===key?'عينك لم تترك الحقيبة.':'المفتاح كان في حقيبة أخرى. جولة جديدة.',i===key,'danger');
       if(i!==key)s.timer(round,1500);
     });
     round();
@@ -278,11 +278,11 @@ export function mount(root,id,api){
         <div class="v-wires">${wires.map((c,i)=>`<button type="button" style="--c:${hex[c]}"><b>${digits(i+1)}</b> ${names[c]}</button>`).join('')}</div><p class="v-left" role="status"></p>`);
       const show=()=>s.q('.v-left').textContent='بقي '+digits(left)+' ثانية';
       show();clearInterval(clock);
-      clock=s.timer(()=>{left--;show();if(left<=0){s.finish('انتهى الوقت. لوحة جديدة.',false);round()}},1000,true);
+      clock=s.timer(()=>{left--;show();if(left<=0){s.finish('انتهى الوقت. لوحة جديدة.',false,'danger');round()}},1000,true);
       s.all('.v-wires button').forEach((b,i)=>b.onclick=()=>{
         clearInterval(clock);
         if(i===rule(wires)){s.all('.v-wires button').forEach(x=>x.disabled=true);return s.finish('السلك الصحيح. توقف العدّاد عند '+digits(left)+' ثانية.')}
-        s.finish('سلك خاطئ، انطفأت اللوحة التدريبية. هذه لوحة جديدة.',false);round();
+        s.finish('سلك خاطئ، انطفأت اللوحة التدريبية. هذه لوحة جديدة.',false,'danger');round();
       });
     }
     round();

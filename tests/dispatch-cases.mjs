@@ -28,6 +28,12 @@ test('dispatch case exercises, records, replay, notes and local card export',asy
   })
   await page.addInitScript(()=>{
     window.won=[]
+    window.notes=0
+    const playNote=OscillatorNode.prototype.start
+    OscillatorNode.prototype.start=function(...args){
+      window.notes++
+      return playNote.apply(this,args)
+    }
     window.sounds=[]
     addEventListener('dispatch-win',evt=>window.won.push(evt.detail.id))
     document.addEventListener('play',evt=>window.sounds.push(evt.target.src),true)
@@ -90,9 +96,19 @@ test('dispatch case exercises, records, replay, notes and local card export',asy
   })
   await game(4,async()=>{
     await click('ابدأ الدقيقتين')
+    const shot=()=>loc('.dc-watch-frame').getAttribute('data-shot')
+    assert.equal(await shot(),'0')
+    await click('اكتم الصوت')
+    const muted=await page.evaluate(()=>window.notes)
+    assert.ok(muted>0)
     await page.clock.runFor(60000)
+    assert.equal(await shot(),'3')
+    assert.equal(await loc('.rs-guide').getAttribute('data-rs-mood'),'danger')
     await click('أتتبّع الإشعار')
-    await page.clock.runFor(60000)
+    await page.clock.runFor(19000)
+    assert.equal(await shot(),'6')
+    await page.clock.runFor(41000)
+    assert.equal(await page.evaluate(()=>window.notes),muted,'watch mute covers the ending music')
   })
   await game(5,async()=>{
     await nth('.dc-point',0)
@@ -114,7 +130,10 @@ test('dispatch case exercises, records, replay, notes and local card export',asy
     await click('الرصيف ثم المكتب ثم البهو')
   })
   await game(10,async()=>{
-    await click('ابدأ الدقيقتين','تقدّم إلى الحدث','أقرع الجرس','تقدّم إلى الحدث','ألتقط الورقة','تقدّم إلى الحدث','أنتظر في الرصيف','تقدّم إلى الحدث')
+    await click('ابدأ الدقيقتين','تقدّم إلى الحدث')
+    assert.equal(await loc('.dc-watch-frame').getAttribute('data-shot'),'10')
+    assert.doesNotMatch(await loc('.dc-caption').innerText(),/على جرسك/)
+    await click('أقرع الجرس','تقدّم إلى الحدث','ألتقط الورقة','تقدّم إلى الحدث','أنتظر في الرصيف','تقدّم إلى الحدث')
     assert.match(await loc('.dc-result').innerText(),/صاحب التذكرة/)
   })
   await game(11,async()=>{

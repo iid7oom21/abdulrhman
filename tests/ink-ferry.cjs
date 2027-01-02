@@ -33,7 +33,10 @@ async function fixture(t,viewport,language){
 
 test('choose a shore or deck ending, pause, switch language and replay from the quay',async t=>{
   const {page,stage,errors,images}=await fixture(t,{width:320,height:760},'ar');
-  assert.deepEqual(images,['ferry-pier.webp']);
+  // The two shared portraits may load with the shell. Keep all other art
+  // (including the unchosen camera angle) out of the opening shot.
+  assert.deepEqual(images.filter(name=>!['eden.webp','guides.webp'].includes(name)),['ferry-pier.webp']);
+  await expect(page.locator('.rs-guide .rs-photo')).toHaveAttribute('src',/ferry-pier\.webp$/);
   await page.getByRole('button',{name:'ابقَ على الرصيف'}).tap();
   await page.clock.runFor(3300);
   await expect(stage).toHaveAttribute('data-plate','signal');

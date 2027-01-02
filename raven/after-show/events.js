@@ -123,6 +123,7 @@ function continuity(ui) {
     area.append(node('p','evt-caption',t('المشهد ','Set ')+n+' / '+continuityRounds.length),answers,check);
     if(submitted) {
       const correct=changedProp(round);
+      area.dataset.crew=pick===correct?'win':'danger';
       if(pick===correct) {
         area.append(feedback(t(...propDetails[correct][round.a[correct]])+' · '+t(...propDetails[correct][round.b[correct]])));
         area.append(actions(button('next',n===continuityRounds.length?t('العب من جديد','Play again'):t('المشهد التالي','Next set'),()=>{
@@ -164,6 +165,7 @@ function budget(ui) {
     receipt.append(node('span','',t('أمر الإنتاج','Production order')),node('strong','',result.spent+' / 10'));
     area.append(stock,receipt,button('review-budget',t('راجع أمر الإنتاج','Review order'),()=>{submitted=true;update();},true));
     if(submitted) {
+      area.dataset.crew=result.valid?'win':'danger';
       const notes=[];
       if(result.spent>10) notes.push(t('تجاوزت الميزانية بمقدار ','Over budget by ')+(result.spent-10));
       if(result.missing.length) notes.push(t('المطلوب المتبقي: ','Still needed: ')+result.missing.map(k=>t(...needsText[k])).join(' / '));
@@ -330,6 +332,7 @@ function festival(ui) {
       mute.setAttribute('aria-pressed',String(!state.muted));
       play.textContent=playing?t('أوقف مؤقتًا','Pause'):state.head>=total?t('أعد العرض','Replay'):t('اعرض نسختي','Screen my cut');
       card.disabled=!state.finished;
+      card.dataset.crew=state.finished?'win':'play';
     }
     function fireCue(offset) {
       if(state.muted || offset>=cueDuration[state.cue]) return;

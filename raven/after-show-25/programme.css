@@ -1,4 +1,5 @@
 @import url("../assets/raven-obsidian-noir.css?v=wings-1");
+@import url("../late-night/scene-kit/scene.css?v=story-1");
 @font-face { font-family:RavenArabic; src:url('../terminal-preview/assets/ibm-plex-arabic.woff2') format('woff2'); font-weight:400 700; font-display:swap; }
 @font-face { font-family:RavenCinema; src:url('../terminal-preview/assets/cinzel.woff2') format('woff2'); font-weight:400 700; font-display:swap; }
 :root {
@@ -86,3 +87,32 @@ input[type=time] { max-width:100%; padding:.4rem; background:var(--void); color:
   .game-card small {text-align:end;max-width:45%}
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; } }
+
+/* Film stills share a contact sheet. Captions and control names remain in the DOM. */
+.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap; }
+.workbench [hidden] { display:none!important; }
+.rush:not(:empty) { display:grid;gap:.72rem;margin-block:.8rem; }
+.rush-row { display:flex;gap:clamp(.28rem,1.4vw,.7rem);flex-wrap:wrap;align-items:stretch; }
+.rush-row:empty { display:none; }
+.rush-row>:is(button,span) { flex:1 1 24%;display:grid;align-content:center;justify-items:center;text-align:center;gap:.4rem;min-width:0;font-weight:500;line-height:1.38;font-size:clamp(.95rem,2vw,1.08rem);padding:.34rem;margin:0; }
+.rush-row>span { border:1px solid #b4915c55;border-radius:3px;background:#0b121e;color:#f9f0d8; }
+.rush-row>span[data-filled=false] { min-height:4rem;border:1px dashed #58728a;color:var(--muted); }
+.rush-row button:disabled { filter:saturate(.25);opacity:.55;cursor:default; }
+.rush-row [style*="--level"]:after { content:"";height:.38rem;width:100%;background:linear-gradient(to right,#e3b967 var(--level),#1e3246 var(--level)); }
+.rush-image { display:block;width:100%;max-width:25rem;aspect-ratio:2;background-size:cover;background-position:center;border-radius:2px; }
+.rush-photo { background-image:url('./takes.webp');background-size:300% 400%; }
+.rush-contact>span { border-color:#dda95f;box-shadow:0 0 1.4rem #dda95f33; }
+.rush-strip { height:2rem;position:relative;margin:.5rem .3rem;background:repeating-linear-gradient(90deg,#ffffff35 0 1px,transparent 1px 5%) center / 100% 50% no-repeat;border-block:1px solid #7c93a6; }
+.rush-strip::before,.rush-strip::after { content:"";width:4px;position:absolute;top:0;bottom:0;left:var(--beat);transform:translateX(-50%);background:#e6ba73; }
+.rush-strip::after { left:var(--cue);width:.88rem;height:.88rem;top:50%;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #071627;background:#98dcff; }
+.rhythm-dots { gap:1rem;padding:1rem;justify-content:center; }
+.rhythm-dots i { height:1.3rem;width:1.3rem;border-radius:50%;border:1px solid #d9b480; }
+.rhythm-dots .lit { background:#ffca82;box-shadow:0 0 1rem #ffce8a99; }
+.rush a { display:inline-flex;align-items:center;justify-content:center;min-height:48px;color:#fcd78e; }
+#lib { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.42rem;margin-bottom:.7rem; }
+#lib .shot { display:flex;flex-direction:column;align-items:center;gap:.35rem;font-size:.96rem;line-height:1.4;margin:0;padding:.34rem; }
+.shot::before,.slot[style*="--shot"]::before { content:"";width:100%;aspect-ratio:16/9;background:var(--shot) center / cover; }
+#lib .shot[aria-pressed=true] { border-color:#f7ce8c;box-shadow:inset 0 0 .75rem #ebb4652b; }
+button.slot { display:flex;align-items:center;gap:.84rem;padding:.3rem .6rem; }
+.slot[style*="--shot"]::before { width:4rem; }
+@media(max-width:490px){ #lib {grid-template-columns:1fr 1fr} .rush-row>:is(button,span) {padding-inline:.2rem;} }

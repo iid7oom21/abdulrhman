@@ -214,3 +214,18 @@
   .dc-frames{gap:.28rem}
   .dc-paper{font-size:.9rem}
 }
+
+.dc>.dc-title+div .rs-guide[data-placement=bar] {margin-block:0}
+
+/* At the desk the still and timecode share a row. On a phone keep the
+   action visible, with the full transcript below each still. */
+.dc-watch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:0;background:#071421}
+.dc-watch-frame{width:100%;aspect-ratio:3/2;background:url(./midnight.webp) 0 0/400% 400% no-repeat}
+.dc-watch .dc-caption{align-content:center}
+.dc-watch[data-decision] .dc-num{color:#ffd389}
+.dc-watch[data-decision] .dc-watch-frame{box-shadow:inset 0 0 0 2px #ddab65}
+@media(max-width:680px){
+  .dc-watch{grid-template-columns:1fr}
+  .dc-watch .dc-caption{padding:.6rem .9rem .9rem;gap:.1rem}
+  .dc-watch .dc-caption .dc-num{font-size:1.17rem}
+}

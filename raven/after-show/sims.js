@@ -112,6 +112,7 @@ function mountProjection(ui,box) {
     clockFace.textContent=clock(lang,tick);
     play.textContent=timer!==null?t('وقّف البروفة','Pause rehearsal'):tick>=plan.opens?t('شغّل من البداية','Run from start'):t('شغّل الوردية','Run shift');
     step.disabled=tick>=plan.opens;
+    result.dataset.crew=tick<plan.opens?'play':scenario!=='practice'&&plan.delay>0?'danger':'win';
     result.textContent=tick>=plan.opens
       ? t('جاهز للعرض عند ','Ready to screen at ')+clock(lang,plan.opens)+(scenario==='practice'?'':t('، تأخّر ',' · delay ')+number(lang,plan.delay)+t(' د',' min'))
       : t('موعد الجاهزية حسب جدولك ','Your plan is ready at ')+clock(lang,plan.end);
@@ -151,8 +152,9 @@ function mountLight(ui,box){
       metrics.append(group('sim-meter',node('small',label),node('bdi',number(lang,value,1)+'%')));
     }
     metrics.append(group('sim-meter',node('small',t('تباين الملمس','Texture contrast')),node('bdi',number(lang,m.texture,1))));
-    if(goal==='free'){report.textContent='';return;}
+    if(goal==='free'){report.textContent='';delete report.dataset.crew;return;}
     const pass=goal==='texture'?m.texture>=12:m.high<=2&&m.low<=2;
+    report.dataset.crew=pass?'win':'step';
     report.textContent=(pass?t('تحقّق الشرط. ','Target met. '):t('جرّب ضبط الضوء. ','Adjust the light. '))+
       (goal==='texture'?t('المطلوب تباين ملمس ١٢ فأكثر.','Aim for a texture contrast of 12 or higher.'):t('المطلوب ٢٪ أو أقل في كل من المناطق الفاتحة جدًا والداكنة جدًا.','Keep both the near-white and near-black patches at 2% or less.'));
   }
@@ -246,6 +248,7 @@ function mountSound(ui,box){
   const secs=v=>number(lang,v,1)+t(' ث',' s');
   function explain(){
     verdict.replaceChildren();
+    verdict.dataset.crew=auditioned?(foley.every(cue=>cueResult(offsets[cue.id],cue.target).matched)?'win':'danger'):'step';
     for(const cue of foley){
       const result=cueResult(offsets[cue.id],cue.target);
       const txt=result.delta===0?t('متزامن تمامًا','In sync'):
@@ -380,6 +383,7 @@ function mountArchive(ui,box){
         const result=inspectShipment(item.request,item.item);
         const rationale=result.fields.map(i=>fields[i]+t(' المطلوب ',' wanted ')+value(item.request[i])+t(' والوارد ',' / received ')+value(item.item[i])).join(t('، ',', '));
         const q=node('div',null,'sim-verdict');
+        q.dataset.crew=answers[round]===result.decision?'win':'danger';
         q.append(node('p',t('قرارك ','Your decision ')+names[answers[round]]),node('strong',t('ما يدعمه الطلب ','Supported by the order ')+names[result.decision]),node('p',rationale));
         main.append(q,button(round===shipments.length-1?t('اعرض سجل الوردية','View shift log'):t('افتح الشحنة التالية','Open next delivery'),()=>{round++;save();render(true);},'sim-primary'));
       }else{

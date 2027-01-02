@@ -168,6 +168,7 @@ function branch(ui) {
     editor.hidden=s.watching;viewer.hidden=!s.watching;w.status.hidden=s.watching;
     editors.forEach((pair,i)=>pair.forEach((e,j)=>e.value=s.doors[i][j]));stills.forEach((e,i)=>e.value=s.ends[i]);
     analysis.hidden=true;
+    w.status.dataset.crew=s.room>=3?'win':'play';
     w.caption.textContent=rooms[s.room]+(s.room>=3?' · '+endings[s.ends[s.room-3]]:'');
     w.canvas.setAttribute('aria-label',w.caption.textContent);prompt.textContent=s.room<3?t('أي باب تفتح؟','Which door will you open?'):t('نهاية العرض','End of the screening')+' · '+endings[s.ends[s.room-3]];
     left.hidden=right.hidden=s.room>=3;again.hidden=s.room<3;

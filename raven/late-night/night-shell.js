@@ -1,3 +1,5 @@
+import {nightCompanion} from './night-scenes.js';
+import {nightNotes} from './field-notes.js';
 import {pieces,writePiece,events,recordEvent,loadDraft,saveDraft,download} from './night-store.js';
 
 // A location still accompanies activities whose working view is a diagram or script.
@@ -81,7 +83,13 @@ export function mount({id,title,intro=['',''],render}) {
     header.append(still);
     still.src = new URL('./assets/photo/' + id + '.webp' + (cinemaGames.has(id) ? '?v=polish-1' : ''), import.meta.url).href;
   }
-  shell.replaceChildren(header,notice,bench);
+  let companion,guide,board;
+  if(Object.hasOwn(nightNotes,id)){
+    guide=element('div',null,'night-companion');
+    board=element('div',null,'night-board');
+    board.append(bench);
+    shell.replaceChildren(header,notice,guide,board);
+  }else shell.replaceChildren(header,notice,bench);
   let lastIssue=null, lastSaved=null, clean;
   function showIssue(problem) {
     lastIssue=problem;lastSaved=null;
@@ -139,9 +147,13 @@ export function mount({id,title,intro=['',''],render}) {
       if(lastSaved?.id!==pieceId)return;
       lastSaved=null;notice.hidden=true;notice.replaceChildren();
     },
+    scene:(...args)=>companion?.send(...args),
     pieces, events, savePiece:p=>{
       const item=writePiece(id,p);
-      if(item)showSaved(item);
+      if(item){
+        showSaved(item);
+        if(!challenge.has(id)&&!cinemaGames.has(id))companion?.send('step',t('انحفظت في دفتر أعمالك.','Saved in your portfolio.'),undefined,'bell');
+      }
       return item;
     }, setFinished, recordEvent(e, outcome){
       const item=recordEvent(id,e);
@@ -149,11 +161,13 @@ export function mount({id,title,intro=['',''],render}) {
         const won=outcome?.won ?? (id==='station-shadow' ||
           (id==='dome-sky' && e.data?.match===true) ||
           (id==='lost-and-found' && e.data?.claims?.length>0 && e.data.claims.every(x=>x==='returned')));
+        companion?.send(won?'win':'danger');
         if(won || finalEvents.has(id))window.RavenCheckpoint?.({
           id,slot:bench,state:'finished',title:t(...title),tier:outcome?.step===2?'gold':'silver',
           award:won?(outcome?.step?id+'-'+outcome.step:id):null,step:outcome?.step
         });
       }
+      else if(finalEvents.has(id))companion?.send('win');
       if(item && (finalEvents.has(id) || (id==='dome-sky' && e.data?.match===true))) setFinished(true);
       return item;
     },
@@ -181,6 +195,11 @@ export function mount({id,title,intro=['',''],render}) {
     all.textContent=t('كل التجارب','All experiences'); all.href=url('./#catalog');
     home.textContent=t('العودة إلى RAVEN','Return to RAVEN');home.href=url('../');
     if(lastIssue)showIssue(lastIssue);else if(lastSaved)showSaved(lastSaved);
+    if(guide){
+      const muted=companion?.muted();
+      companion?.destroy();
+      companion=nightCompanion(id,guide,board,bench,lang==='en',cinemaGames.has(id),muted);
+    }
     bench.replaceChildren(); clean=render(ui);
     if(challenge.has(id))window.RavenCheckpoint?.({id,state:'playing',slot:bench});
     // The site player copies the page's language and title.

@@ -29,6 +29,9 @@ export function createCinema(stories) {
     const index = nightly ? Math.min(Math.max(Number(run.game?.step) || 0, 0), story.levels.length - 1)
       : Math.min(run.level, story.levels.length - 1);
     const level = story.levels[index];
+    root.dispatchEvent(new CustomEvent('raven:cinema-cue',{
+      detail:{phase:run.phase,index,mistakes:run.mistakes}
+    }));
 
     if (run.phase === 'intro') {
       const card = qs('intro');
